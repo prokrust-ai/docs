@@ -35,6 +35,8 @@ html[data-theme='dark'] {
 }
 .navbar__logo {height: 56px;}
 .navbar__logo img {width: auto; height: 100%;}
+/* The lowercase wordmark baseline sits below the center of the symbol. */
+.navbar__items > .navbar__link {transform: translateY(7px);}
 /* Leave room for the theme and close buttons in the slide-out menu. */
 .navbar-sidebar__brand .navbar__logo {max-width: 100%; margin-right: 0;}
 .navbar-sidebar__brand .navbar__logo img {max-width: 100%; object-fit: contain;}
