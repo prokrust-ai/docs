@@ -67,4 +67,36 @@ pnpm refresh:api --control "$CONTROL_PROTO" --protocol "$CONNECTOR_PROTOCOL" --l
 pnpm build
 ```
 
-The importer reads each service’s required `@audience` directive in the three modules and follows the types reachable from public RPCs. Buf decodes each request and successful response example against the method signature. Reachable field and enum descriptions, method examples and service classifications are required. The bundle records SHA-256 fingerprints of the public projections and contains only reachable public types. Build the site to review links, field tables and streaming examples.
+The importer follows types reachable from public services. Buf decodes the examples against the method signatures. The public bundle includes descriptions, examples and a SHA-256 fingerprint for each module's public API.
+
+Write the description first. Use a separate Markdown paragraph for the audience of a service and for each example label. Keep blank lines inside the leading comment.
+
+````protobuf
+// Check whether the provider is ready.
+//
+// **Audience** Provider
+service ExampleService {
+  // Read the current state.
+  //
+  // **Request**
+  //
+  // ```json
+  // {}
+  // ```
+  //
+  // **Response**
+  //
+  // ```json
+  // {
+  //   "ready": true
+  // }
+  // ```
+  rpc Check(CheckRequest) returns (CheckResponse);
+}
+````
+
+- Use `Installation`, `Provider`, `Licensing` or `Private` after the bold audience label. Private services and their private types stay out of the site.
+- Use two spaces for each level of ProtoJSON. For a stream, show one message and identify the event in the description.
+- For an RPC that always returns an unimplemented error, replace the response with **Unimplemented error** and a JSON block containing the Connect code and message.
+- For troubleshooting, put **Errors** above a list. Start each bullet with the Connect code in backticks and tell readers what to check.
+- For a field, put **Example** before an inline JSON value such as `"42"`.
