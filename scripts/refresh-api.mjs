@@ -1,3 +1,4 @@
+import {extractComments} from './rpc-comments.mjs';
 import {byName, checkPublicBundle, publicProjection} from './rpc-reference.mjs';
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
@@ -8,7 +9,6 @@ import {parseArgs} from 'node:util';
 const {values} = parseArgs({options: {
   control: {type: 'string'}, protocol: {type: 'string'}, license: {type: 'string'}, check: {type: 'boolean'},
 }});
-const audiences = new Set(['installation', 'provider', 'licensing', 'private']);
 const sources = [];
 const publicTypes = new Map();
 const catalog = [];
@@ -18,20 +18,6 @@ const work = mkdtempSync(path.join(tmpdir(), 'prokrust-rpc-'));
 function requireText(value, name) {
   if (!value) throw Error('Missing public documentation for ' + name);
   return value;
-}
-function extractComments(raw) {
-  const tags = {};
-  const prose = [];
-  for (const line of (raw ?? '').trim().split('\n').map(line => line.trim())) {
-    if (!line.startsWith('@')) { prose.push(line); continue; }
-    const match = line.match(/^@(request|response|unimplemented|error|errors|example|audience)(?:\s+(.*))?$/);
-    if (!match || Object.hasOwn(tags, match[1])) throw Error('Invalid or duplicate RPC comment directive: ' + line);
-    const [, key, data] = match;
-    if (key === 'audience' && audiences.has(data)) tags[key] = data;
-    else if (key === 'unimplemented' && !data) tags[key] = true;
-    else tags[key] = JSON.parse(data);
-  }
-  return {description: prose.join('\n').trim(), tags};
 }
 function exportModule(label, repo) {
   if (!repo) throw Error('Supply --control, --protocol and --license with their protobuf source directories.');
@@ -92,7 +78,7 @@ function exportModule(label, repo) {
       if (!file.package.startsWith('prokrust.')) continue;
       const docs = extractComments(comments.get(String([6,i])));
       const audience = docs.tags.audience;
-      if (!audiences.has(audience)) throw Error('Missing @audience for ' + name);
+      if (!audience) throw Error('Missing audience for ' + name);
       if (audience === 'private') continue;
       const description = requireText(docs.description, name);
       const methods = service.method.map((m, j) => {
@@ -110,15 +96,15 @@ function exportModule(label, repo) {
           if (tags.error) examples.error = tags.error;
         }
         for (const key of ['request', ...(tags.unimplemented ? [] : ['response'])]) {
-          if (examples[key] === undefined) throw Error('Missing @' + key + ' for ' + id);
+          if (examples[key] === undefined) throw Error('Missing ' + key + ' for ' + id);
           try {
             execFileSync('buf', ['convert', image, '--type', key === 'request' ? input : output, '--from', '-#format=json', '--to', '-#format=binpb'],
               {input: JSON.stringify(examples[key]), stdio: ['pipe', 'ignore', 'pipe']});
-          } catch (err) { throw Error(id + ' @' + key + ': ' + err.stderr); }
+          } catch (err) { throw Error(id + ' ' + key + ': ' + err.stderr); }
         }
         if (tags.errors && (Array.isArray(tags.errors) || typeof tags.errors !== 'object' ||
             Object.entries(tags.errors).some(([code, text]) => !/^[a-z]+(?:_[a-z]+)*$/.test(code) || typeof text !== 'string' || !text.trim()))) {
-          throw Error('Invalid @errors guidance for ' + id);
+          throw Error('Invalid error guidance for ' + id);
         }
         return {name: m.name, description, ...(tags.errors && {errors: tags.errors}), input, output, ...(m.clientStreaming && {clientStreaming:true}),
           ...(m.serverStreaming && {serverStreaming:true}), ...(tags.unimplemented && {unimplemented:true}), examples};

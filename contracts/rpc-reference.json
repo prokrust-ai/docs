@@ -18,7 +18,7 @@
         "prokrust.connector.v1.ConnectorService",
         "prokrust.profile.v1.TableProfileService"
       ],
-      "sha256": "bfe1ad9fce4bb82992fae236e0f0a37859eb8584d2efe6eabe241ed4c6a485b7"
+      "sha256": "1c29ef57eb1f3151d9771426c0c72e0e19e3d5ef16b556c8e789a711bbbf71a4"
     },
     {
       "module": "license",
@@ -6578,6 +6578,60 @@
           }
         },
         {
+          "name": "ProbeArtifactAccess",
+          "description": "Verify the connection runtime's workspace artifact access. The authenticated workspace\nplanner supplies a fresh challenge and retains cleanup ownership even on timeout.",
+          "input": "prokrust.connector.v1.ProbeArtifactAccessRequest",
+          "output": "prokrust.connector.v1.ProbeArtifactAccessResponse",
+          "examples": {
+            "request": {
+              "expected": {
+                "installationNamespaceUid": "00000000-0000-4000-8000-000000000001",
+                "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
+                "connection": {
+                  "apiVersion": "sources.prokrust.ai/v1beta1",
+                  "kind": "SyntheticConnection",
+                  "namespace": "analytics",
+                  "name": "fixture",
+                  "uid": "00000000-0000-4000-8000-000000000003"
+                },
+                "providerId": "prokrust.ai/synthetic",
+                "providerMajor": 1,
+                "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+              },
+              "nonce": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "control": {
+                "store": {
+                  "apiVersion": "platform.prokrust.ai/v1beta1",
+                  "kind": "ArtifactStore",
+                  "name": "workspace",
+                  "namespace": "analytics",
+                  "uid": "00000000-0000-4000-8000-000000000004"
+                },
+                "key": "artifacts/connector-control/workspace/connection/access-probe/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bin",
+                "version": "control-version-01",
+                "sha256": "f1d642e18c1c32fe8a0fc2e000353da00abdf55689379e1ff738a0aeee142455",
+                "sizeBytes": "70"
+              }
+            },
+            "response": {
+              "outcome": "Ready",
+              "staged": {
+                "store": {
+                  "apiVersion": "platform.prokrust.ai/v1beta1",
+                  "kind": "ArtifactStore",
+                  "name": "workspace",
+                  "namespace": "analytics",
+                  "uid": "00000000-0000-4000-8000-000000000004"
+                },
+                "key": "artifacts/connector-staging/workspace/connection/access-probe/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bin",
+                "version": "staging-version-01",
+                "sha256": "f1d642e18c1c32fe8a0fc2e000353da00abdf55689379e1ff738a0aeee142455",
+                "sizeBytes": "70"
+              }
+            }
+          }
+        },
+        {
           "name": "BrowseSources",
           "description": "List potential source selectors for the connection. The planner omits the parent for\nthe first level and passes back a continuation token to fetch another page.",
           "input": "prokrust.connector.v1.BrowseSourcesRequest",
@@ -12538,6 +12592,55 @@
           "description": "Reference to the completed immutable plan. A successful stream ends with this event.",
           "type": "prokrust.connector.v1.ArtifactRef",
           "oneof": "event"
+        }
+      ]
+    },
+    {
+      "name": "prokrust.connector.v1.ProbeArtifactAccessRequest",
+      "description": "Operator-issued challenge for a read of a specific control version and a create-only\nstaging write followed by a read of that exact version.",
+      "kind": "message",
+      "fields": [
+        {
+          "name": "expected",
+          "protoName": "expected",
+          "number": 1,
+          "description": "Full identity of the connection resolved by the planner.",
+          "type": "prokrust.connector.v1.ConnectionIdentity"
+        },
+        {
+          "name": "nonce",
+          "protoName": "nonce",
+          "number": 2,
+          "description": "Fresh 32-character lowercase hexadecimal nonce used once per probe.",
+          "type": "string"
+        },
+        {
+          "name": "control",
+          "protoName": "control",
+          "number": 3,
+          "description": "Immutable version of the operator-issued control challenge in this connection's binding.",
+          "type": "prokrust.connector.v1.ArtifactRef"
+        }
+      ]
+    },
+    {
+      "name": "prokrust.connector.v1.ProbeArtifactAccessResponse",
+      "description": "Storage-only readiness result for the responding replica.",
+      "kind": "message",
+      "fields": [
+        {
+          "name": "outcome",
+          "protoName": "outcome",
+          "number": 1,
+          "description": "Ready, CredentialsUnavailable, ConnectivityUnavailable, ControlReadDenied,\nStagingWriteDenied, StagingReadDenied, InvalidEvidence or TimedOut.",
+          "type": "string"
+        },
+        {
+          "name": "staged",
+          "protoName": "staged",
+          "number": 2,
+          "description": "Exact created staging version when available. The planner owns cleanup even if\nno response is received and must only delete the challenge's two scoped objects.",
+          "type": "prokrust.connector.v1.ArtifactRef"
         }
       ]
     },
