@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {basename, dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
-import {bundlePath, chartInventory, crdsFromBytes, gvk, makeReference, readBundle, readCrds, sameInventory, uniqueIndex} from './resource-reference.mjs';
+import {bundlePath, catalogFile, catalogs, chartInventory, controllerCatalogs, crdsFromBytes, makeReference, readBundle, readCrds, sameInventory, uniqueIndex} from './resource-reference.mjs';
 
 const {values: options} = parseArgs({options: {
   api: {type: 'string'}, operator: {type: 'string'}, connectors: {type: 'string'},
@@ -22,16 +22,6 @@ const pair = options.crd || options.controller;
 assert.equal([source, options.charts, pair].filter(Boolean).length, 1,
   'Use --api DIR --operator DIR --connectors DIR, --charts DIR, or --crd FILE --controller FILE.');
 const scratch = mkdtempSync(join(tmpdir(), 'prokrust-crd-reference-'));
-
-function catalogFile(path) {
-  const bytes = readFileSync(path);
-  const value = JSON.parse(bytes);
-  return {id: gvk(value.apiVersion, value.kind), value};
-}
-
-function catalogs(dir) {
-  return readdirSync(dir).filter(name => name.endsWith('.json')).sort().map(name => catalogFile(join(dir, name)));
-}
 
 const hasProvider = (provider) => [...pins.values()].filter(pin => pin.provider === provider);
 const providers = [...new Set([...pins.values()].map(pin => pin.provider).filter(Boolean))].sort();
@@ -78,10 +68,11 @@ function fromCharts() {
   const charts = resolve(options.charts);
   const released = chartInventory(join(charts, 'prokrust-crds'));
   sameInventory(pins, released, 'Release charts');
-  for (const provider of [undefined, ...providers]) {
-    const name = provider ? 'connector-' + provider : 'prokrust-system';
+  const controllers = controllerCatalogs(charts, released);
+  controllers.set(undefined, catalogs(join(charts, 'prokrust-system/files/reference')));
+  for (const [provider, refs] of controllers) {
     const definitions = [...released.values()].filter(row => row.provider === provider);
-    addProducer(provider, definitions, catalogs(join(charts, name, 'files/reference')));
+    addProducer(provider, definitions, refs);
   }
 }
 

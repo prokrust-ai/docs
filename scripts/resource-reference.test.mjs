@@ -4,7 +4,7 @@ import {mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync} from 'node:fs
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
-import {bundlePath, chartInventory, contractDigest, hydrateReference, readBundle, sameInventory} from './resource-reference.mjs';
+import {bundlePath, chartInventory, contractDigest, controllerCatalogs, hydrateReference, readBundle, sameInventory} from './resource-reference.mjs';
 
 const pins = chartInventory('contracts/kubernetes');
 const refs = readBundle(bundlePath, pins);
@@ -45,6 +45,41 @@ test('locked connector CRDs work in expanded Helm packages and archived GitHub e
   assert.equal(archived.dependency.url, source + revision + file);
   put('Chart.lock', {dependencies: [{...pin, version: '1.2.1'}]});
   assert.throws(() => chartInventory(root), /differ from Chart.lock/);
+});
+
+test('System controller catalogs supersede standalone files and must match the CRD release', t => {
+  const root = mkdtempSync(join(tmpdir(), 'docs-system-'));
+  t.after(() => rmSync(root, {recursive: true, force: true}));
+  const name = 'connector-synthetic';
+  const version = '1.7.0';
+  const system = join(root, 'prokrust-system');
+  const charts = join(system, 'charts');
+  const child = join(charts, name);
+  const put = (dir, file, value) => writeFileSync(join(dir, file), JSON.stringify(value));
+  const [pin, ref] = fixture('SyntheticConnection');
+  const released = new Map([[pin.id, {...pin, dependency: {version}}]]);
+  const read = () => controllerCatalogs(root, released).get('synthetic')[0].value;
+  for (const dir of [child, join(root, name)]) mkdirSync(join(dir, 'files/reference'), {recursive: true});
+  const file = 'files/reference/syntheticconnection-v1beta1.json';
+  put(join(root, name), file, {...ref.controller, stale: true});
+  put(system, 'Chart.yaml', {dependencies: [{name: 'web-api'}]});
+  assert.equal(read().stale, true);
+
+  const dependency = {name, version, repository: 'oci://ar.prokrust.io/charts'};
+  put(system, 'Chart.yaml', {dependencies: [{...dependency, alias: 'synthetic'}]});
+  put(system, 'Chart.lock', {dependencies: [dependency]});
+  put(child, 'Chart.yaml', {name, version});
+  put(child, file, ref.controller);
+  assert.deepEqual(read(), ref.controller);
+  const archive = name + '-' + version + '.tgz';
+  execFileSync('tar', ['-czf', archive, name], {cwd: charts});
+  renameSync(child, join(root, 'expanded'));
+  assert.deepEqual(read(), ref.controller);
+  released.get(pin.id).dependency.version = '1.8.0';
+  assert.throws(read, /Controller and CRD versions differ/);
+  released.get(pin.id).dependency.version = version;
+  renameSync(join(charts, archive), join(root, archive));
+  assert.throws(read, /Missing connector chart/);
 });
 
 test('every served version has one matching producer and valid public guidance', () => {
