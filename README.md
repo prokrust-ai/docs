@@ -41,9 +41,11 @@ pnpm build
 
 The core API generates its CRDs from Rust. The operator exercises its status writers and exports one JSON document per kind into the system chart’s `files/reference/`. Each provider supplies its rendered connection CRD. The SDK exports the provider’s status contract into the runtime chart’s `files/reference/`. A change to a condition, reason, message in an example, or field explanation belongs in its producer.
 
-To import packaged artifacts, extract the matching `prokrust-crds`, `prokrust-system`, and `connector-<provider>` charts into a common directory. Use chart versions that contain the reference exports. The local source workflow also supports previewing producer changes before their first release.
+To import a release, extract matching `prokrust-crds` and `prokrust-system` charts into one directory. You can also use the public Helm repository’s `charts/` directory.
 
-Keep the dependencies under `prokrust-crds/charts/`. The importer reads each connector's static `templates/connection.yaml` from the expanded chart or its `.tgz` archive. Reading archives requires `tar`. The importer checks the chart names and versions against `Chart.lock` and uses the local files without contacting the registry.
+Keep both charts’ dependencies in their respective `charts/` directories. The importer matches each connector's CRD to its controller version. It checks both chart locks and reads expanded directories or `.tgz` archives locally. Reading archives requires `tar`.
+
+For older System releases without bundled controllers, extract each matching `connector-<provider>` chart alongside System. When System declares controllers, the importer ignores standalone charts.
 
 ```sh
 pnpm refresh:reference --charts "$CHARTS_DIR"

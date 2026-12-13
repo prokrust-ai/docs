@@ -68,29 +68,45 @@ function legacyConnectors(directory) {
     readCrds(join(directory, 'connectors', provider), {provider, files}));
 }
 
-// GitHub exports archives. Helm expands them inside the packaged parent chart.
-function connectorCharts(directory) {
-  const {dependencies} = parse(readFileSync(join(directory, 'Chart.yaml'), 'utf8'));
+function checkLock(directory, dependencies) {
   const lock = parse(readFileSync(join(directory, 'Chart.lock'), 'utf8'));
   const pins = deps => deps.map(({name, version, repository}) => ({name, version, repository}));
   assert.deepEqual(pins(dependencies), pins(lock.dependencies), 'Connector dependencies differ from Chart.lock');
+}
+
+// GitHub exports archives. Helm expands them inside the packaged parent chart.
+function childChart(charts, shipped, name, version) {
+  assert.match(version, /^\d+\.\d+\.\d+([-+][a-zA-Z0-9.+-]+)?$/);
+  const archive = name + '-' + version + '.tgz';
+  const packed = shipped.delete(archive);
+  assert.ok(packed || shipped.delete(name), 'Missing connector chart ' + name);
+  const read = member => packed
+    ? execFileSync('tar', ['-xOzf', join(charts, archive), name + '/' + member], {maxBuffer: 16 * 1024 * 1024})
+    : readFileSync(join(charts, name, member));
+  const chart = parse(read('Chart.yaml').toString());
+  assert.equal(chart.name, name);
+  assert.equal(chart.version, version, 'Wrong connector chart version for ' + name);
+  const references = () => {
+    if (!packed) return catalogs(join(charts, name, 'files/reference'));
+    const prefix = name + '/files/reference/';
+    return execFileSync('tar', ['-tzf', join(charts, archive)], {encoding: 'utf8'}).split('\n')
+      .filter(path => path.startsWith(prefix) && path.endsWith('.json')).sort()
+      .map(path => catalog(read(path.slice(name.length + 1))));
+  };
+  return {chart, read, references};
+}
+
+function connectorCharts(directory) {
+  const {dependencies} = parse(readFileSync(join(directory, 'Chart.yaml'), 'utf8'));
+  checkLock(directory, dependencies);
   const charts = join(directory, 'charts');
   const shipped = new Set(readdirSync(charts));
   const rows = dependencies.flatMap(({name, version, condition, repository}) => {
     const provider = /^prokrust-([a-z][a-z0-9-]*)-crds$/.exec(name)?.[1];
     assert.ok(provider, 'Unexpected dependency ' + name);
-    assert.match(version, /^\d+\.\d+\.\d+([-+][a-zA-Z0-9.+-]+)?$/);
     assert.match(repository, /^oci:\/\//);
     assert.equal(condition, 'features.connectors.' + provider, 'Wrong condition for ' + name);
-    const archive = name + '-' + version + '.tgz';
-    const packed = shipped.delete(archive);
-    assert.ok(packed || shipped.delete(name), 'Missing connector chart ' + name);
-    const read = member => packed
-      ? execFileSync('tar', ['-xOzf', join(charts, archive), name + '/' + member], {maxBuffer: 16 * 1024 * 1024})
-      : readFileSync(join(charts, name, member));
-    const chart = parse(read('Chart.yaml').toString());
-    assert.equal(chart.name, name);
-    assert.equal(chart.version, version, 'Wrong connector chart version for ' + name);
+    const {chart, read} = childChart(charts, shipped, name, version);
     const revision = chart.annotations?.['org.opencontainers.image.revision'];
     if (revision !== undefined) assert.match(revision, /^[a-f0-9]{40}$/);
     const file = 'templates/connection.yaml';
@@ -101,6 +117,35 @@ function connectorCharts(directory) {
   });
   assert.deepEqual([...shipped], [], 'Unexpected connector charts');
   return rows;
+}
+
+function catalog(bytes) {
+  const value = JSON.parse(bytes);
+  return {id: gvk(value.apiVersion, value.kind), value};
+}
+
+export const catalogFile = path => catalog(readFileSync(path));
+export const catalogs = dir => readdirSync(dir).filter(name => name.endsWith('.json')).sort().map(name => catalogFile(join(dir, name)));
+
+export function controllerCatalogs(root, released) {
+  const system = join(root, 'prokrust-system');
+  const manifest = join(system, 'Chart.yaml');
+  const {dependencies = []} = existsSync(manifest) ? parse(readFileSync(manifest, 'utf8')) : {};
+  const controllers = dependencies.filter(dep => dep.name.startsWith('connector-'));
+  const versions = new Map([...released.values()].filter(row => row.provider).map(row => [row.provider, row.dependency?.version]));
+  // Older System charts have no bundled controllers. Never mix the two sources.
+  if (!controllers.length) {
+    return new Map([...versions.keys()].map(provider => [provider, catalogs(join(root, 'connector-' + provider, 'files/reference'))]));
+  }
+  checkLock(system, dependencies);
+  const pins = uniqueIndex(controllers, dep => dep.name.slice('connector-'.length), 'System controller');
+  sameInventory(versions, pins, 'System controllers');
+  const charts = join(system, 'charts');
+  const shipped = new Set(readdirSync(charts));
+  return new Map([...pins].map(([provider, {name, version}]) => {
+    assert.equal(version, versions.get(provider), 'Controller and CRD versions differ for ' + provider);
+    return [provider, childChart(charts, shipped, name, version).references()];
+  }));
 }
 
 export function chartInventory(directory) {
