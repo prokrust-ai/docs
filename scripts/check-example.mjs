@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import Ajv from 'ajv';
 import {parse, parseAllDocuments} from 'yaml';
+import {chartInventory, gvk} from './resource-reference.mjs';
 
 const read = (path) => readFileSync(path, 'utf8');
 const exampleDocs = parseAllDocuments(read('static/examples/synthetic-table.yaml'));
@@ -16,15 +17,12 @@ function check(schema, object, label) {
   const valid = ajv.compile(schema);
   assert.ok(valid(object), label + ': ' + ajv.errorsText(valid.errors));
 }
-for (const [file, object] of [
-  ['connectors/synthetic/syntheticconnections.sources.prokrust.ai.yaml', connection],
-  ['crds/data.prokrust.ai_tables.yaml', table],
-]) {
-  const {spec} = parse(read('contracts/kubernetes/' + file));
-  const version = spec.versions.find(v => v.served && object.apiVersion === spec.group + '/' + v.name);
-  assert.ok(version, object.apiVersion);
-  assert.equal(object.kind, spec.names.kind);
-  check(version.schema.openAPIV3Schema, object, object.kind);
+const resources = chartInventory('contracts/kubernetes');
+for (const [kind, object] of [['SyntheticConnection', connection], ['Table', table]]) {
+  assert.equal(object.kind, kind);
+  const id = gvk(object.apiVersion, object.kind);
+  assert.ok(resources.has(id), 'Unknown served resource ' + id);
+  check(resources.get(id).version.schema.openAPIV3Schema, object, object.kind);
 }
 const {version, schemas} = JSON.parse(read('contracts/releases.json')).synthetic;
 for (const [file, object] of [

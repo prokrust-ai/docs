@@ -76,7 +76,7 @@ function addProducer(provider, definitions, controllers) {
 
 function fromCharts() {
   const charts = resolve(options.charts);
-  const released = chartInventory(join(charts, 'prokrust-crds/files'));
+  const released = chartInventory(join(charts, 'prokrust-crds'));
   sameInventory(pins, released, 'Release charts');
   for (const provider of [undefined, ...providers]) {
     const name = provider ? 'connector-' + provider : 'prokrust-system';
