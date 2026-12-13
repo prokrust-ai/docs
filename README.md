@@ -21,7 +21,7 @@ Pull requests run the production build. On each push to `main`, GitHub Actions u
 
 `contracts/releases.json` pins the Kubernetes chart source and provider schemas independently. The versions identify the inputs used to build this reference.
 
-- **Kubernetes.** Copy the selected public `prokrust-crds` chart's complete `files/` into `contracts/kubernetes/` when changing the pin. The reference uses every served core kind and every connector in the chart's lock. The refresh checks their validation schemas against the selected producers. [Public charts](https://github.com/prokrust-ai/helm-charts/tree/main/charts/prokrust-crds)
+- **Kubernetes.** Select a [public CRD chart](https://github.com/prokrust-ai/helm-charts/tree/main/charts/prokrust-crds) revision. Replace the contents of `contracts/kubernetes/` with its `Chart.yaml`, `Chart.lock`, `files/` and `charts/`. For older releases with `files/connector-crds.lock.json`, use the contents of `files/` alone. The reference includes all served core resources and every locked connector, even when disabled by default.
 - **Connector configuration.** Keep each published version's schemas under `contracts/<connector>/<release>/`. Add a release page below the provider in the sidebar. Bind the page to those versioned files. When the quickstart moves to a new release, update its pin and schema digests in `contracts/releases.json`. Keep previous release pages and schema files available. The synthetic walkthrough generates its per-resource YAML and Connect request bodies from the same validated example under `static/examples/`.
 - **Public APIs.** The RPC bundle comes from the owning protobuf descriptors and leading comments. See [Generate the public API reference](#generate-the-public-api-reference).
 
@@ -42,6 +42,8 @@ pnpm build
 The core API generates its CRDs from Rust. The operator exercises its status writers and exports one JSON document per kind into the system chart’s `files/reference/`. Each provider supplies its rendered connection CRD. The SDK exports the provider’s status contract into the runtime chart’s `files/reference/`. A change to a condition, reason, message in an example, or field explanation belongs in its producer.
 
 To import packaged artifacts, extract the matching `prokrust-crds`, `prokrust-system`, and `connector-<provider>` charts into a common directory. Use chart versions that contain the reference exports. The local source workflow also supports previewing producer changes before their first release.
+
+Keep the dependencies under `prokrust-crds/charts/`. The importer reads each connector's static `templates/connection.yaml` from the expanded chart or its `.tgz` archive. Reading archives requires `tar`. The importer checks the chart names and versions against `Chart.lock` and uses the local files without contacting the registry.
 
 ```sh
 pnpm refresh:reference --charts "$CHARTS_DIR"

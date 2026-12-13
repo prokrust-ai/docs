@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {readFileSync, readdirSync} from 'node:fs';
+import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
-import {parseAllDocuments} from 'yaml';
+import {parse, parseAllDocuments} from 'yaml';
 
 export const bundlePath = 'contracts/resource-reference.json';
 export const sha = data => createHash('sha256').update(data).digest('hex');
@@ -59,13 +60,54 @@ export function uniqueIndex(entries, key, label) {
   return result;
 }
 
-export function chartInventory(directory) {
-  const core = readCrds(join(directory, 'crds'));
+function legacyConnectors(directory) {
   const {providers} = JSON.parse(readFileSync(join(directory, 'connector-crds.lock.json'), 'utf8'));
   const shipped = readdirSync(join(directory, 'connectors'), {withFileTypes: true}).filter(e => e.isDirectory()).map(e => e.name).sort();
   assert.deepEqual(shipped, Object.keys(providers).sort(), 'Connector directories differ from the chart lock');
-  const connectors = Object.entries(providers).flatMap(([provider, {files}]) =>
+  return Object.entries(providers).flatMap(([provider, {files}]) =>
     readCrds(join(directory, 'connectors', provider), {provider, files}));
+}
+
+// GitHub exports archives. Helm expands them inside the packaged parent chart.
+function connectorCharts(directory) {
+  const {dependencies} = parse(readFileSync(join(directory, 'Chart.yaml'), 'utf8'));
+  const lock = parse(readFileSync(join(directory, 'Chart.lock'), 'utf8'));
+  const pins = deps => deps.map(({name, version, repository}) => ({name, version, repository}));
+  assert.deepEqual(pins(dependencies), pins(lock.dependencies), 'Connector dependencies differ from Chart.lock');
+  const charts = join(directory, 'charts');
+  const shipped = new Set(readdirSync(charts));
+  const rows = dependencies.flatMap(({name, version, condition, repository}) => {
+    const provider = /^prokrust-([a-z][a-z0-9-]*)-crds$/.exec(name)?.[1];
+    assert.ok(provider, 'Unexpected dependency ' + name);
+    assert.match(version, /^\d+\.\d+\.\d+([-+][a-zA-Z0-9.+-]+)?$/);
+    assert.match(repository, /^oci:\/\//);
+    assert.equal(condition, 'features.connectors.' + provider, 'Wrong condition for ' + name);
+    const archive = name + '-' + version + '.tgz';
+    const packed = shipped.delete(archive);
+    assert.ok(packed || shipped.delete(name), 'Missing connector chart ' + name);
+    const read = member => packed
+      ? execFileSync('tar', ['-xOzf', join(charts, archive), name + '/' + member], {maxBuffer: 16 * 1024 * 1024})
+      : readFileSync(join(charts, name, member));
+    const chart = parse(read('Chart.yaml').toString());
+    assert.equal(chart.name, name);
+    assert.equal(chart.version, version, 'Wrong connector chart version for ' + name);
+    const revision = chart.annotations?.['org.opencontainers.image.revision'];
+    if (revision !== undefined) assert.match(revision, /^[a-f0-9]{40}$/);
+    const file = 'templates/connection.yaml';
+    const url = 'https://github.com/prokrust-ai/connector-' + provider + '/blob/' +
+      (revision ?? 'v' + version) + '/charts/' + name + '/' + file;
+    const dependency = {chart: name, version, url};
+    return crdsFromBytes(read(file), file, provider).map(row => ({...row, dependency}));
+  });
+  assert.deepEqual([...shipped], [], 'Unexpected connector charts');
+  return rows;
+}
+
+export function chartInventory(directory) {
+  // Early pins contain only the chart's files/ directory.
+  const files = existsSync(join(directory, 'files')) ? join(directory, 'files') : directory;
+  const core = readCrds(join(files, 'crds'));
+  const connectors = existsSync(join(directory, 'Chart.lock')) ? connectorCharts(directory) : legacyConnectors(files);
   return uniqueIndex([...core, ...connectors].sort((a, b) => ordered(a.id, b.id)), e => e.id, 'served GVK');
 }
 

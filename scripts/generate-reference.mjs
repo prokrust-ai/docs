@@ -175,9 +175,11 @@ function statusSection(schema, controller) {
   return lines;
 }
 
-function pageFor(crd, version, filename, provider, schema, controller) {
+function pageFor({crd, version, filename, provider, dependency}, schema, controller) {
   const {group, names, scope} = crd.spec;
-  const source = 'https://github.com/prokrust-ai/helm-charts/blob/' + chart.revision + '/charts/prokrust-crds/files/' + filename;
+  const path = provider ? 'connectors/' + provider + '/' + filename : 'crds/' + filename;
+  const release = dependency ?? chart;
+  const source = dependency?.url ?? 'https://github.com/prokrust-ai/helm-charts/blob/' + chart.revision + '/charts/prokrust-crds/files/' + path;
   const lines = ['---', 'title: ' + names.kind, '---', ''];
   lines.push(schema.description.trim(), '');
   lines.push(code(group + '/' + version.name) + ' · ' + scope + ' · ' + code(names.plural));
@@ -208,14 +210,14 @@ function pageFor(crd, version, filename, provider, schema, controller) {
   if (schema.properties.status) lines.push(...statusSection(schema, controller));
   else if (controller.narrative) lines.push('', '## Status {#status}', '', controller.narrative);
   if (schema.properties.spec) lines.push(...specSection(schema.properties.spec, names.kind, schema.required?.includes('spec') ? 'yes' : 'no'));
-  lines.push('', 'The validation schema matches [' + chart.chart + ' ' + chart.version + '](' + source + ').');
+  lines.push('', 'The validation schema matches [' + release.chart + ' ' + release.version + '](' + source + ').');
   return lines.join('\n');
 }
 
 const pages = new Map();
 const inventory = {};
 for (const [id, entry] of resources) {
-  const {crd, version, provider, filename} = entry;
+  const {crd, version, provider} = entry;
   const ref = references.get(id);
   const schema = hydrateReference(entry, ref);
   const group = crd.spec.group;
@@ -223,8 +225,7 @@ for (const [id, entry] of resources) {
   const kind = crd.spec.names.kind;
   const path = join(dir, kind.toLowerCase() + '.md');
   if (pages.has(path)) throw Error('Duplicate resource path: ' + path);
-  const source = provider ? 'connectors/' + provider + '/' + filename : 'crds/' + filename;
-  pages.set(path, {dir, body: pageFor(crd, version, source, provider, schema, ref.controller)});
+  pages.set(path, {dir, body: pageFor(entry, schema, ref.controller)});
   const url = '/' + path.slice('docs/'.length, -'.md'.length) + '/';
   (inventory[group] ??= []).push({kind, version: version.name, url, purpose: schema.description, ...(provider && {provider})});
 }

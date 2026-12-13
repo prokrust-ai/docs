@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import test from 'node:test';
 import {bundlePath, chartInventory, contractDigest, hydrateReference, readBundle, sameInventory} from './resource-reference.mjs';
 
@@ -8,6 +12,40 @@ function fixture(kind) {
   const pin = [...pins.values()].find(p => p.crd.spec.names.kind === kind);
   return [pin, structuredClone(refs.get(pin.id))];
 }
+
+test('locked connector CRDs work in expanded Helm packages and archived GitHub exports', t => {
+  const root = mkdtempSync(join(tmpdir(), 'docs-charts-'));
+  t.after(() => rmSync(root, {recursive: true, force: true}));
+  const put = (file, value) => writeFileSync(join(root, file), JSON.stringify(value));
+  const name = 'prokrust-synthetic-crds';
+  const version = '1.2.0-rc.1';
+  const pin = {name, version, repository: 'oci://ar.prokrust.io/charts'};
+  const child = 'charts/' + name;
+  mkdirSync(join(root, 'files/crds'), {recursive: true});
+  mkdirSync(join(root, child, 'templates'), {recursive: true});
+  put('Chart.yaml', {dependencies: [{...pin, condition: 'features.connectors.synthetic'}]});
+  put('Chart.lock', {dependencies: [pin]});
+  put(child + '/Chart.yaml', {name, version});
+  const [connection] = fixture('SyntheticConnection');
+  put(child + '/templates/connection.yaml', connection.crd);
+  const row = chartInventory(root).get(connection.id);
+  assert.equal(row.provider, 'synthetic');
+  const source = 'https://github.com/prokrust-ai/connector-synthetic/blob/';
+  const file = '/charts/prokrust-synthetic-crds/templates/connection.yaml';
+  assert.equal(row.dependency.url, source + 'v' + version + file);
+
+  put(child + '/Chart.yaml', {name, version: '1.2.1'});
+  assert.throws(() => chartInventory(root), /Wrong connector chart version/);
+  const revision = 'b'.repeat(40);
+  put(child + '/Chart.yaml', {name, version, annotations: {'org.opencontainers.image.revision': revision}});
+  renameSync(join(root, child), join(root, name));
+  execFileSync('tar', ['-czf', child + '-' + version + '.tgz', name], {cwd: root});
+  const archived = chartInventory(root).get(connection.id);
+  assert.equal(archived.digest, row.digest);
+  assert.equal(archived.dependency.url, source + revision + file);
+  put('Chart.lock', {dependencies: [{...pin, version: '1.2.1'}]});
+  assert.throws(() => chartInventory(root), /differ from Chart.lock/);
+});
 
 test('every served version has one matching producer and valid public guidance', () => {
   for (const [id, pin] of pins) hydrateReference(pin, refs.get(id));
