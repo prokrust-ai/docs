@@ -21,7 +21,7 @@ Pull requests run the production build. On each push to `main`, GitHub Actions u
 
 `contracts/releases.json` pins the Kubernetes chart source and provider schemas independently. The versions identify the inputs used to build this reference.
 
-- **Kubernetes.** Select a [public CRD chart](https://github.com/prokrust-ai/helm-charts/tree/main/charts/prokrust-crds) revision. Replace the contents of `contracts/kubernetes/` with its `Chart.yaml`, `Chart.lock`, `files/` and `charts/`. For older releases with `files/connector-crds.lock.json`, use the contents of `files/` alone. The reference includes all served core resources and every locked connector, even when disabled by default.
+- **Kubernetes.** Select a [public CRD chart](https://github.com/prokrust-ai/helm-charts/tree/main/charts/prokrust-crds) revision. [Fetch its dependencies](#generate-the-kubernetes-reference) before copying files from Git. Replace the contents of `contracts/kubernetes/` with its `Chart.yaml`, `Chart.lock`, `files/` and `charts/`. For older releases with `files/connector-crds.lock.json`, use the contents of `files/` alone. The reference includes all served core resources and every locked connector, even when disabled by default.
 - **Connector configuration.** Keep each published version's schemas under `contracts/<connector>/<release>/`. Add a release page below the provider in the sidebar. Bind the page to those versioned files. When the quickstart moves to a new release, update its pin and schema digests in `contracts/releases.json`. Keep previous release pages and schema files available. The synthetic walkthrough generates its per-resource YAML and Connect request bodies from the same validated example under `static/examples/`.
 - **Public APIs.** The RPC bundle comes from the owning protobuf descriptors and leading comments. See [Generate the public API reference](#generate-the-public-api-reference).
 
@@ -41,7 +41,12 @@ pnpm build
 
 The core API generates its CRDs from Rust. The operator exercises its status writers and exports one JSON document per kind into the system chart’s `files/reference/`. Each provider supplies its rendered connection CRD. The SDK exports the provider’s status contract into the runtime chart’s `files/reference/`. A change to a condition, reason, message in an example, or field explanation belongs in its producer.
 
-To import a release, extract matching `prokrust-crds` and `prokrust-system` charts into one directory. You can also use the public Helm repository’s `charts/` directory.
+To import a release, extract matching `prokrust-crds` and `prokrust-system` charts into one directory. If you use a checkout of the public Helm repository, set `CHARTS_DIR` to its `charts/` directory. Download the locked dependencies from Harbor first.
+
+```sh
+helm dependency build --skip-refresh "$CHARTS_DIR/prokrust-crds"
+helm dependency build --skip-refresh "$CHARTS_DIR/prokrust-system"
+```
 
 Keep both charts’ dependencies in their respective `charts/` directories. The importer matches each connector's CRD to its controller version. It checks both chart locks and reads expanded directories or `.tgz` archives locally. Reading archives requires `tar`.
 
