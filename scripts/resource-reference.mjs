@@ -74,7 +74,7 @@ function checkLock(directory, dependencies) {
   assert.deepEqual(pins(dependencies), pins(lock.dependencies), 'Connector dependencies differ from Chart.lock');
 }
 
-// GitHub exports archives. Helm expands them inside the packaged parent chart.
+// Helm downloads archives during dependency build and expands them in packaged charts.
 function childChart(charts, shipped, name, version) {
   assert.match(version, /^\d+\.\d+\.\d+([-+][a-zA-Z0-9.+-]+)?$/);
   const archive = name + '-' + version + '.tgz';
