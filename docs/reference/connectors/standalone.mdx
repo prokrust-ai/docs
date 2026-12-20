@@ -5,6 +5,8 @@ slug: /reference/connectors/standalone
 description: Verify the CRD and controller chart digests for a standalone warehouse, database or lake provider.
 ---
 
+Use these steps only if you [install a separate controller](/operator/installation/connector-providers/#standalone-sources). If the [core charts manage the provider](/operator/installation/connector-providers/#use-a-bundled-provider), System supplies the signed runtime evidence.
+
 Choose one provider. Its two charts, image and descriptor must come from the same connector release. The System release has its own version. For GitHub, use the [GitHub verification commands](/reference/connectors/github/#verify-the-signed-charts).
 
 | Provider | `PROVIDER` | Chart sources | Release |

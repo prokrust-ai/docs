@@ -9,9 +9,11 @@ description: Read native Snowflake tables through the SQL API with workload iden
 import connection from '@site/contracts/snowflake/1.0.0/connection-v1.json';
 import selector from '@site/contracts/snowflake/1.0.0/selector-v1.json';
 
-The standalone `snowflake` provider reads native tables through the Snowflake SQL API. Exclude views, external tables, dynamic tables, hybrid tables and Iceberg tables. Probes and discovery can resume a suspended warehouse. Set warehouse timeouts and spending controls before use.
+The `snowflake` provider reads native tables through the Snowflake SQL API. Exclude views, external tables, dynamic tables, hybrid tables and Iceberg tables. Probes and discovery can resume a suspended warehouse. Set warehouse timeouts and spending controls before use.
 
-[Release and schemas](https://github.com/prokrust-ai/connector-snowflake/releases/tag/v1.0.0) · [Controller values](https://github.com/prokrust-ai/connector-snowflake/blob/v1.0.0/charts/connector-snowflake/README.md) · [Verify the charts](/reference/connectors/standalone/) · [Install the provider](/operator/installation/connector-providers/#standalone-sources)
+[Release and schemas](https://github.com/prokrust-ai/connector-snowflake/releases/tag/v1.0.0) · [Controller values](https://github.com/prokrust-ai/connector-snowflake/blob/v1.0.0/charts/connector-snowflake/README.md) · [Enable in the core charts](/operator/installation/connector-providers/#use-a-bundled-provider) · [Verify standalone charts](/reference/connectors/standalone/)
+
+For a bundled installation, put the controller settings below under `snowflake` in `system.yaml`. For a [separate installation](/operator/installation/connector-providers/#standalone-sources), use them at the top level of the controller values file.
 
 ## Source access
 

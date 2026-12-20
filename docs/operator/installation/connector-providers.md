@@ -1,22 +1,67 @@
 ---
 title: Configure connector providers
 sidebar_label: Connector providers
-description: Install a standalone provider or enable a bundled connector and grant workspace access.
+description: Enable any of twelve bundled connector providers, grant workspace access or use a separate controller.
 ---
 
 Connectors are optional. Enable one when a team needs to read a source. A **provider** supports one type of data source. A **connection** gives a workspace access to a specific source. For example, the BigQuery controller can manage connections to several projects.
 
 ## Choose a provider
 
-For Redshift, Azure Data Lake Storage Gen2, Databricks, PostgreSQL or Snowflake, [install a standalone provider](#standalone-sources). Each provider has its own release and source permissions.
+The [current core charts](/reference/#connectors) include twelve optional providers. All are off by default. For the [retail quickstart](/user/retail-quickstart/), [enable GitHub](#read-public-github-files) to read the four public files directly. You can also [copy the same files to S3](/user/how-to/connect-a-data-source/).
 
-The [retail quickstart](/user/retail-quickstart/) reads four Parquet files from [Prokrust datasets](https://github.com/prokrust-ai/datasets/tree/e78434217f72860a6c3c2ba698de0693d5b42c9a/uci-retail/v1). Use the [standalone GitHub provider](#read-public-github-files) to read them directly. If your System uses only bundled providers, [copy the same files to S3](/user/how-to/connect-a-data-source/) and enable S3 below. Both paths use the same graph and prediction query.
+Check the [chart release](./system.md#choose-a-chart-release) you plan to use. Earlier releases can have fewer providers.
 
-## Install the GitHub provider {#read-public-github-files}
+```bash
+for chart in prokrust-crds prokrust-system; do
+  helm show chart "oci://ar.prokrust.io/charts/$chart" \
+    --version "${CHART_VERSION:?Set CHART_VERSION first}" |
+    grep 'condition: features.connectors.'
+done
+```
+
+If both charts list your provider, [use the bundled charts](#use-a-bundled-provider). If the switch is absent, [upgrade the core charts](../operations/upgrade.md#plan-the-upgrade) or install [GitHub](#install-github-separately) or a [database, warehouse or lake provider](#standalone-sources) separately.
+
+If another Helm release owns a CRD or controller, leave its corresponding core switch off. A core upgrade does not transfer Helm ownership.
+
+## Use a bundled provider
+
+Use the same provider key in `features.connectors` in both charts. In `system.yaml`, put controller settings under the top-level key from this table. In `workspace.yaml`, enable the resource and name its staging entry after the controller chart.
+
+| Source and settings | Provider key | Controller chart | Workspace resource |
+| --- | --- | --- | --- |
+| [GitHub and GitHub Enterprise](/reference/connectors/github/) | `github` | `connector-github` | `githubconnections` |
+| [Amazon Redshift](/reference/connectors/redshift/1.0.0/#source-access) | `redshift` | `connector-redshift` | `redshiftconnections` |
+| [Amazon S3](https://github.com/prokrust-ai/connector-s3) | `s3` | `connector-s3` | `s3connections` |
+| [Apache Iceberg](https://github.com/prokrust-ai/connector-iceberg) | `iceberg` | `connector-iceberg` | `icebergconnections` |
+| [Apache Paimon](https://github.com/prokrust-ai/connector-paimon) | `paimon` | `connector-paimon` | `paimonconnections` |
+| [Azure Data Lake Storage Gen2](/reference/connectors/adls/1.0.0/#source-access) | `adls` | `connector-adls` | `adlsconnections` |
+| [Databricks SQL](/reference/connectors/databricks/1.0.0/#source-access) | `databricks` | `connector-databricks` | `databricksconnections` |
+| [Google BigQuery](https://github.com/prokrust-ai/connector-bigquery) | `bigquery` | `connector-bigquery` | `bigqueryconnections` |
+| [Google Cloud Storage](https://github.com/prokrust-ai/connector-gcs) | `gcs` | `connector-gcs` | `gcsconnections` |
+| [PostgreSQL](/reference/connectors/postgres/1.0.0/#source-access) | `postgres` | `connector-postgres` | `postgresconnections` |
+| [Snowflake](/reference/connectors/snowflake/1.0.0/#source-access) | `snowflake` | `connector-snowflake` | `snowflakeconnections` |
+| [Synthetic](https://github.com/prokrust-ai/connector-synthetic) | `synthetic` | `connector-synthetic` | `syntheticconnections` |
+
+System registers enabled bundled controllers automatically when `connectors.discovery.enabled` is `false`, the default. Keep the signed runtime evidence that System supplies. Leave `controllerImage`, `runtimeImage` and `descriptorDigest` at their packaged values.
+
+If you also install separate controllers, [enable discovery](#enable-discovery). When discovery is on, `connectors.discovery.providers` must include every trusted separate provider and every enabled bundled provider. Its default list contains only `bigquery`, `gcs`, `iceberg`, `paimon`, `s3` and `synthetic`. Add the other keys you use explicitly.
+
+The release files and Helm charts are public. Controller and runtime images require registry access in System and each workspace. Use cluster credentials or [image pull Secrets](./system.md#image-pull-secrets). Configure licensing and release evidence separately.
+
+## Enable GitHub for the retail quickstart {#read-public-github-files}
 
 The [GitHub connector](/reference/connectors/github/) reads files at a specific commit and checks their length and SHA-256. Public GitHub.com files need no credentials. For private repositories or custom hosts, [prepare a source Secret](/reference/connectors/github/#authenticate-to-github). Both modes require workspace storage.
 
-GitHub is a standalone provider. The bundled charts have no `features.connectors.github` switch. For a local check without Kubernetes, [verify the retail files from source](https://github.com/prokrust-ai/connector-github#verify-the-retail-files).
+1. In [`crds.yaml`](./system.md#install-the-crds), set `features.connectors.github: true` once per cluster. This installs `GitHubConnection`.
+2. In [`system.yaml`](./system.md#optional-source-connectors), set `features.connectors.github: true`. Configure [controller access](#configure-workspace-access) under `github`. Allow DNS, [GitHub destinations](../configuration/networking.md#github-destinations) and staging access in `github.egress`.
+3. In [`workspace.yaml`](../workspaces.mdx#optional-connector-access), enable `githubconnections` in `sources.prokrust.ai`. Use `connector-github` for the staging entry and `prokrust-connector-runtime-github` for its account.
+
+[Check registration](#check-the-provider) after installation. To use another provider, substitute its key, controller chart and workspace resource from the table. Give each runtime its own staging account and configure the source permissions linked above.
+
+## Install GitHub separately
+
+Use this path for an earlier release without the GitHub switch or an independently managed controller. For a local check without Kubernetes, [verify the retail files from source](https://github.com/prokrust-ai/connector-github#verify-the-retail-files).
 
 ### Verify the release
 
@@ -70,9 +115,9 @@ helm install connector-github "oci://${GITHUB_CONTROLLER_CHART:?Verify the GitHu
 
 ## Install a standalone warehouse, database or lake provider {#standalone-sources}
 
-Install the provider’s connection CRD once per cluster and its controller once per System namespace. These providers ship separately from the core charts. Keep `features.connectors` for providers that your System bundles.
+Use this path when your release lacks the provider switch or you manage the provider separately. Install its CRD once per cluster and its controller once per System namespace. Leave the matching switches off in the core charts.
 
-The release files and Helm charts are public. Pulling the controller and runtime images requires registry access in System and each workspace. Use cluster credentials or [image pull Secrets](./system.md#image-pull-secrets) in each namespace. Set `imagePullSecrets` on the controller chart and `global.imagePullSecrets` on the Workspace chart for runtime ServiceAccounts it creates. If you manage a ServiceAccount separately, set `imagePullSecrets` on that account. Configure licensing and release evidence separately.
+Use [workspace access settings](#configure-workspace-access) at the top level of the standalone controller values file.
 
 | Source and required access | Provider key | Reads | Authentication |
 | --- | --- | --- | --- |
@@ -130,36 +175,18 @@ Expect `true`. In [Workspace values](../workspaces.mdx#optional-connector-access
 
 A valid credential reference cannot confirm remote access. [Probe the source](/reference/api/provider-catalog-service/probe-source-connection/) and [inspect one table or file](/reference/api/provider-catalog-service/inspect-connector-source/). To verify staging, scan a small test table or file and compare the row count and values with the source.
 
-## Use a bundled provider
-
-| Source | Chart name | Key in `crds.yaml` and `system.yaml` |
-| --- | --- | --- |
-| Google BigQuery | `connector-bigquery` | `bigquery` |
-| Google Cloud Storage | `connector-gcs` | `gcs` |
-| Amazon S3 | `connector-s3` | `s3` |
-| Apache Iceberg | `connector-iceberg` | `iceberg` |
-| Apache Paimon | `connector-paimon` | `paimon` |
-
-The [System chart](https://github.com/prokrust-ai/helm-charts/blob/main/charts/prokrust-system/Chart.yaml) assigns a short key to each bundled connector. In `workspace.yaml`, the examples use the full chart name to label the storage permissions.
-
-For example, to read from BigQuery, make these changes before you install.
-
-1. In [`crds.yaml`](./system.md#install-the-crds), uncomment `features`, `connectors` and `bigquery: true`. Kubernetes can then store `BigQueryConnection` resources.
-2. In [`system.yaml`](./system.md#optional-source-connectors), enable the same switch. Uncomment the controller block and change its top-level key from `s3` to `bigquery`. This starts the controller that manages BigQuery connections.
-3. In [`workspace.yaml`](../workspaces.mdx#optional-connector-access), enable connectors and uncomment the `bigqueryconnections` row. Under `connectors.artifactAccess`, name the entry `connector-bigquery` and set `serviceAccount.name` to `prokrust-connector-runtime-bigquery`. This gives the runtime an identity for staging data.
-
-Configure [BigQuery source access](https://github.com/prokrust-ai/connector-bigquery) separately from [staging access](../configuration/storage.md#grant-connector-access). For multiple providers, add a separate controller block, connection type and staging account for each.
-
 ## Configure workspace access
 
-The controller runs in System. Its runtime reads the source from your workspace. For standalone providers, set these keys in the controller values file. For a bundled provider, put the same settings under its key in `system.yaml`, as in the [S3 example](./system.md#optional-source-connectors).
+The controller runs in System. Its runtime reads the source from your workspace. Put controller settings under the provider key in `system.yaml`, as in the [GitHub example](./system.md#optional-source-connectors). For a separate controller, set these keys at the top level of its own values file. For example, `snowflake.providerConfig.bindings` in System becomes `providerConfig.bindings` in the Snowflake chart.
 
 | Controller setting | How to choose it |
 | --- | --- |
-| `imagePullSecrets` | Name the registry Secret in the System namespace if the controller needs it to pull its image. |
+| `imagePullSecrets` | Name the controller’s registry Secret in System. Set `global.imagePullSecrets` in the Workspace chart for runtime ServiceAccounts it creates. On separately managed accounts, set `imagePullSecrets` directly. |
 | `controllerApiServerEndpoints` | Use the Kubernetes API destination `cidr` and `port` that the controller can reach. |
 | `workspaceRbacBindings` | List only workspaces in this System that need the connector. [Create each namespace](./system.md#when-to-create-a-namespace-in-advance) before installing or upgrading System so Helm can create its RoleBinding there. |
 | `runtimeServiceAccountManagers` | When Helm creates the runtime ServiceAccount, list the Workspace installer’s Kubernetes username under its workspace namespace. These users also need Kubernetes RBAC permissions. |
+| `providerConfig.bindings` | Configure approved workspaces and sources for ADLS, Databricks, Redshift and Snowflake. Use the exact binding fields in the [provider reference](#use-a-bundled-provider). Keep credentials out of Helm values. |
+| `runtimeSourceTokenAudience` | Set the audience for a projected source token if the provider requires one. Include that audience in `runtimeTokenAudiences`. |
 | `runtimeTokenAudiences` | Allow `sts.amazonaws.com` for IRSA. Include any other audience required by your source identity. |
 | `egress` | Preserve DNS. Add the [network routes](../configuration/networking.md#choose-the-allowed-routes) for the source, storage and credential endpoints. For S3, include the regional S3 and STS addresses. |
 | `runtimeServiceAccountName` | Use a dedicated account for each provider, such as `prokrust-connector-runtime-github` for GitHub. Use the same name in [Workspace values](../workspaces.mdx#optional-connector-access). |

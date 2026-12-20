@@ -14,7 +14,7 @@ Use the addresses and ports that the network plugin sees at the Pod. Ask the clu
 | Traffic | Chart settings |
 | --- | --- |
 | Pods to DNS | In both charts, match `global.networkPolicy.dns.namespaceSelector` and `podSelector` to the namespace and Pods that serve DNS. For a node-local resolver, add its host address to `global.dnsServerCIDRs` as a `/32` or `/128`. Allow UDP and TCP on port 53. |
-| Pods to Kubernetes | In both charts, set `global.networkPolicy.apiServerEndpoints` to the destination ranges and TCP ports. Set `controllerApiServerEndpoints` in the [GitHub controller values](../installation/connector-providers.md#configure-workspace-access) or `s3.controllerApiServerEndpoints` in System for bundled S3. |
+| Pods to Kubernetes | In both charts, set `global.networkPolicy.apiServerEndpoints` to the destination ranges and TCP ports. In System, set [each controller’s API endpoints](../installation/connector-providers.md#configure-workspace-access), such as `github.controllerApiServerEndpoints` or `s3.controllerApiServerEndpoints`. |
 | GitHub runtime to source files | Allow TCP 443 to the [GitHub destinations](#github-destinations) for the connections this controller serves. |
 | Kubernetes to webhooks | In System, set `licensing.webhook.apiServerIngressCIDRs` to the **source** ranges that reach the application controller. The webhook Service maps TCP 443 to 8443. If your cluster routes webhook calls through Konnectivity agents, check `licensing.webhook.allowKonnectivityAgents` instead. |
 | Controller to license server | In System, restrict `licensing.serverEgressCIDRs` to the approved addresses for `license.prokrust.ai`. An empty list allows TCP 443 to any destination from the application controller. |
@@ -25,7 +25,7 @@ A provider can require separate access to its source. Check the [provider settin
 
 ## GitHub destinations
 
-Use the `egress` list in the [standalone GitHub chart](../installation/connector-providers.md#install-the-controller) for the approved destination ranges. For hostname rules, use a network plugin that enforces them. Preserve DNS, staging and identity routes when replacing the list.
+List the approved destination ranges in `github.egress` in `system.yaml`. For [a separate GitHub controller](../installation/connector-providers.md#install-the-controller), set `egress` in its own values file. For hostname rules, use a network plugin that enforces them. Preserve DNS, staging and identity routes when replacing the list.
 
 | Connection | HTTPS destination on TCP 443 |
 | --- | --- |

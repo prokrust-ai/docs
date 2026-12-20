@@ -9,9 +9,11 @@ description: Read a PostgreSQL table over TLS with a client certificate or a pas
 import connection from '@site/contracts/postgres/1.0.0/connection-v1.json';
 import selector from '@site/contracts/postgres/1.0.0/selector-v1.json';
 
-The standalone `postgres` provider reads ordinary, permanent tables on PostgreSQL 14 or later. Use one server that supports snapshot export and import. A load balancer that sends new sessions to different replicas can break the scan.
+The `postgres` provider reads ordinary, permanent tables on PostgreSQL 14 or later. Use one server that supports snapshot export and import. A load balancer that sends new sessions to different replicas can break the scan.
 
-[Release and schemas](https://github.com/prokrust-ai/connector-postgres/releases/tag/v1.0.0) · [Controller values](https://github.com/prokrust-ai/connector-postgres/blob/v1.0.0/charts/connector-postgres/README.md) · [Verify the charts](/reference/connectors/standalone/) · [Install the provider](/operator/installation/connector-providers/#standalone-sources)
+[Release and schemas](https://github.com/prokrust-ai/connector-postgres/releases/tag/v1.0.0) · [Controller values](https://github.com/prokrust-ai/connector-postgres/blob/v1.0.0/charts/connector-postgres/README.md) · [Enable in the core charts](/operator/installation/connector-providers/#use-a-bundled-provider) · [Verify standalone charts](/reference/connectors/standalone/)
+
+For a bundled installation, put the controller settings below under `postgres` in `system.yaml`. For a [separate installation](/operator/installation/connector-providers/#standalone-sources), use them at the top level of the controller values file.
 
 ## Source access
 

@@ -28,7 +28,7 @@ Use Helm and `kubectl` with permission to manage namespaces, custom resource def
 | A [license credential](../configuration/licensing.md#configure-the-credential) and access to DNS | The controller uses the credential to request a challenge. You publish a TXT record to prove control of the licensed domain. |
 | Object storage | Prokrust saves snapshots, models and prediction results here. The example uses Amazon S3. You can [choose another storage setup](../configuration/storage.md#choose-the-backend). |
 
-**Source connectors are optional at installation.** Enable a [connector](./connector-providers.md) when you want to read a data source. For example, you can save models in S3 without enabling the S3 source connector. For the [retail quickstart](/user/retail-quickstart/), use the [GitHub provider](./connector-providers.md#read-public-github-files) if your installation supports it. With the bundled S3 provider, copy the same four public files to a versioned bucket.
+**Source connectors are optional at installation.** Enable a [connector](./connector-providers.md) when you want to read a data source. For example, you can save models in S3 without enabling the S3 source connector. For the [retail quickstart](/user/retail-quickstart/), enable the [GitHub provider](./connector-providers.md#read-public-github-files) to read the public files directly. If you prefer S3, copy the four files to a versioned bucket.
 
 ## Choose your namespaces and data source
 
@@ -93,14 +93,21 @@ Save the following as `crds.yaml`. Leave all lines commented for the core resour
 ```yaml
 # features:
 #   connectors:
-#     bigquery: true   # Google BigQuery
-#     gcs: true        # Google Cloud Storage
-#     s3: true         # Amazon S3
-#     iceberg: true    # Apache Iceberg
-#     paimon: true     # Apache Paimon
+#     github: true      # GitHub and GitHub Enterprise
+#     adls: true        # Azure Data Lake Storage Gen2
+#     bigquery: true    # Google BigQuery
+#     databricks: true  # Databricks SQL
+#     gcs: true         # Google Cloud Storage
+#     iceberg: true     # Apache Iceberg
+#     paimon: true      # Apache Paimon
+#     postgres: true    # PostgreSQL
+#     redshift: true    # Amazon Redshift
+#     s3: true          # Amazon S3
+#     snowflake: true   # Snowflake
+#     synthetic: true   # Synthetic
 ```
 
-The [standalone GitHub provider](./connector-providers.md#read-public-github-files) has its own CRD chart. Use the flags above for bundled providers. For example, `features.connectors.s3` adds the `S3Connection` resource type. The System chart uses the same switch to install its controller.
+For example, `features.connectors.github` adds the `GitHubConnection` resource type. The System chart uses the same switch to install its controller. Check [which providers your release includes](./connector-providers.md#choose-a-provider) before enabling them. Leave the switch off if a separate chart already owns the CRD.
 
 ```bash
 helm install prokrust-crds oci://ar.prokrust.io/charts/prokrust-crds \
@@ -200,21 +207,28 @@ For details, see [network settings](../configuration/networking.md#choose-the-al
 
 ### Optional source connectors
 
-Skip this section if you do not need a source yet. For GitHub, follow [Install the GitHub provider](./connector-providers.md#read-public-github-files). For bundled providers, append the following to `system.yaml`. Uncomment the same provider switches as in `crds.yaml` and the controller settings for your provider.
+Skip this section if you do not need a source yet. For bundled providers, append the following to `system.yaml`. Uncomment the switches for the controllers this System needs. First check that each connection type is installed in the cluster. Keep the switch off for [separately installed controllers](./connector-providers.md#choose-a-provider).
 
-The `connector-s3` chart uses `s3` as its [System values key](./connector-providers.md#choose-a-provider). Replace `analytics` with your workspace namespace in both places. [Create that namespace](#when-to-create-a-namespace-in-advance) before installing System. Run `kubectl auth whoami` as the Workspace installer and use the reported username in place of `alice@example.com`.
+The `connector-github` chart uses `github` as its [System values key](./connector-providers.md#choose-a-provider). Replace `analytics` with your workspace namespace in both places. [Create that namespace](#when-to-create-a-namespace-in-advance) before installing System. Run `kubectl auth whoami` as the Workspace installer and use the reported username in place of `alice@example.com`.
 
 ```yaml
 # features:
 #   connectors:
-#     bigquery: true   # Google BigQuery
-#     gcs: true        # Google Cloud Storage
-#     s3: true         # Amazon S3
-#     iceberg: true    # Apache Iceberg
-#     paimon: true     # Apache Paimon
+#     github: true      # GitHub and GitHub Enterprise
+#     adls: true        # Azure Data Lake Storage Gen2
+#     bigquery: true    # Google BigQuery
+#     databricks: true  # Databricks SQL
+#     gcs: true         # Google Cloud Storage
+#     iceberg: true     # Apache Iceberg
+#     paimon: true      # Apache Paimon
+#     postgres: true    # PostgreSQL
+#     redshift: true    # Amazon Redshift
+#     s3: true          # Amazon S3
+#     snowflake: true   # Snowflake
+#     synthetic: true   # Synthetic
 
-## connector-s3
-# s3:
+## connector-github
+# github:
 #   imagePullSecrets:  # Only if the controller needs a System pull Secret.
 #     - name: registry-credentials
 #   controllerApiServerEndpoints:  # Same API destination as System.
@@ -226,7 +240,7 @@ The `connector-s3` chart uses `s3` as its [System values key](./connector-provid
 #   runtimeTokenAudiences: [sts.amazonaws.com]  # For S3 staging with IRSA.
 ```
 
-For another source, copy the controller block under its [provider key](./connector-providers.md#choose-a-provider) and review the [workspace permissions](./connector-providers.md#configure-workspace-access). Configure access to that source and to the workspace's staging storage.
+For GitHub, set `github.egress` to allow [GitHub destinations](../configuration/networking.md#github-destinations), DNS and staging access. For another source, copy the controller block under its [provider key](./connector-providers.md#use-a-bundled-provider), such as `s3`. Review [workspace permissions and source settings](./connector-providers.md#configure-workspace-access) for each controller.
 
 ## Start the controllers and Web API
 

@@ -9,9 +9,11 @@ description: Use the Redshift Data API to read a table in a provisioned cluster 
 import connection from '@site/contracts/redshift/1.0.0/connection-v1.json';
 import selector from '@site/contracts/redshift/1.0.0/selector-v1.json';
 
-The standalone `redshift` provider uses the Redshift Data API. Both database authentication modes exchange the runtime ServiceAccount token for a short-lived AWS role session. The database principal needs read access to the intended schemas and tables.
+The `redshift` provider uses the Redshift Data API. Both database authentication modes exchange the runtime ServiceAccount token for a short-lived AWS role session. The database principal needs read access to the intended schemas and tables.
 
-[Release and schemas](https://github.com/prokrust-ai/connector-redshift/releases/tag/v1.0.0) · [Controller values](https://github.com/prokrust-ai/connector-redshift/blob/v1.0.0/charts/connector-redshift/README.md) · [Verify the charts](/reference/connectors/standalone/) · [Install the provider](/operator/installation/connector-providers/#standalone-sources)
+[Release and schemas](https://github.com/prokrust-ai/connector-redshift/releases/tag/v1.0.0) · [Controller values](https://github.com/prokrust-ai/connector-redshift/blob/v1.0.0/charts/connector-redshift/README.md) · [Enable in the core charts](/operator/installation/connector-providers/#use-a-bundled-provider) · [Verify standalone charts](/reference/connectors/standalone/)
+
+For a bundled installation, put the controller settings below under `redshift` in `system.yaml`. For a [separate installation](/operator/installation/connector-providers/#standalone-sources), use them at the top level of the controller values file.
 
 ## Source access
 
