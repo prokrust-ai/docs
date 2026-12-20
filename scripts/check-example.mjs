@@ -53,7 +53,7 @@ for (const [provider, apiVersion, kind] of [
   ['redshift', 'aws.sources.prokrust.ai/v1beta1', 'RedshiftConnection'],
   ['snowflake', 'sources.prokrust.ai/v1beta1', 'SnowflakeConnection'],
 ]) {
-  const page = read(`docs/reference/connectors/${provider}/1.0.0.mdx`);
+  const page = read(`docs/reference/connectors/${provider}/index.mdx`);
   const schema = name => JSON.parse(read(`contracts/${provider}/1.0.0/${name}-v1.json`));
   const [resource, {source}] = [...page.matchAll(/^```yaml\n([\s\S]+?)^```$/gm)].map(([, yaml]) => parse(yaml));
   assert.equal(resource.apiVersion, apiVersion);

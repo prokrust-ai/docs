@@ -23,10 +23,10 @@ export function sdkIndex(input, crds, methodUrl, typeUrl, summary) {
   const resources = Object.fromEntries(specs.map(({kind, url, purpose}) => [
     kind + 'Spec', {url: url + '#spec', purpose},
   ]));
-  // Standalone providers have versioned guides outside the bundled CRD inventory.
+  // Standalone provider guides have stable URLs independent of their schema pins.
   const standalone = ['GitHub', 'Adls', 'Databricks', 'Postgres', 'Redshift', 'Snowflake'];
   for (const provider of standalone) {
-    const base = '/reference/connectors/' + provider.toLowerCase() + '/' + (provider === 'GitHub' ? '' : '1.0.0/');
+    const base = '/reference/connectors/' + provider.toLowerCase() + '/';
     resources[provider + 'ConnectionSpec'] = {url: base + '#connection-fields', purpose: 'Configure source access and authentication.'};
     resources[provider + 'Selector'] = {url: base + '#table-selector', purpose: 'Select a source for the table.'};
   }

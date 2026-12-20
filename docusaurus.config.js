@@ -30,6 +30,16 @@ export default {
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
   markdown: {format: 'detect', mermaid: true, hooks: {onBrokenMarkdownLinks: 'throw'}},
+  // Preserve the original release links, including their query strings and field anchors.
+  plugins: [['@docusaurus/plugin-client-redirects', {
+    redirects: [
+      ...['adls', 'databricks', 'postgres', 'redshift', 'snowflake'].map(provider => ({
+        from: '/reference/connectors/' + provider + '/1.0.0/',
+        to: '/reference/connectors/' + provider + '/',
+      })),
+      {from: '/reference/connectors/synthetic/1.1.0-rc.1/', to: '/reference/connectors/synthetic/'},
+    ],
+  }]],
   presets: [['classic', {
     docs: {routeBasePath: '/', sidebarPath: './sidebars.js'},
     blog: false,

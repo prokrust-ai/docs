@@ -17,16 +17,16 @@ Check **Connections** in the Web app or ask your workspace administrator which c
 | Your source | Connection | What each table selects |
 | --- | --- | --- |
 | GitHub or GitHub Enterprise | [GitHubConnection](/reference/connectors/github/) | One CSV or Parquet file from a pinned commit |
-| Amazon Redshift | [RedshiftConnection](/reference/connectors/redshift/1.0.0/#connection-fields) | A table on a cluster or Serverless workgroup |
-| Azure Data Lake Storage Gen2 | [AdlsConnection](/reference/connectors/adls/1.0.0/#connection-fields) | One approved CSV or Parquet file |
-| Databricks SQL | [DatabricksConnection](/reference/connectors/databricks/1.0.0/#connection-fields) | A managed Delta table in Unity Catalog |
-| PostgreSQL | [PostgresConnection](/reference/connectors/postgres/1.0.0/#connection-fields) | An ordinary permanent table |
-| Snowflake | [SnowflakeConnection](/reference/connectors/snowflake/1.0.0/#connection-fields) | A native table in an approved schema |
-| Amazon S3 | [S3Connection](/reference/kubernetes/aws.sources.prokrust.ai/v1beta1/s3connection/#spec) | An object or prefix |
-| Google Cloud Storage | [GCSConnection](/reference/kubernetes/google.sources.prokrust.ai/v1beta1/gcsconnection/#spec) | An object or prefix |
-| Google BigQuery | [BigQueryConnection](/reference/kubernetes/google.sources.prokrust.ai/v1beta1/bigqueryconnection/#spec) | A dataset and table |
-| Apache Iceberg | [IcebergConnection](/reference/kubernetes/apache.sources.prokrust.ai/v1beta1/icebergconnection/#spec) | A table in the catalog |
-| Apache Paimon | [PaimonConnection](/reference/kubernetes/apache.sources.prokrust.ai/v1beta1/paimonconnection/#spec) | A table in the warehouse |
+| Amazon Redshift | [RedshiftConnection](/reference/connectors/redshift/#connection-fields) | A table on a cluster or Serverless workgroup |
+| Azure Data Lake Storage Gen2 | [AdlsConnection](/reference/connectors/adls/#connection-fields) | One approved CSV or Parquet file |
+| Databricks SQL | [DatabricksConnection](/reference/connectors/databricks/#connection-fields) | A managed Delta table in Unity Catalog |
+| PostgreSQL | [PostgresConnection](/reference/connectors/postgres/#connection-fields) | An ordinary permanent table |
+| Snowflake | [SnowflakeConnection](/reference/connectors/snowflake/#connection-fields) | A native table in an approved schema |
+| Amazon S3 | [S3Connection](/reference/connectors/s3/#connection-fields) | An object or prefix |
+| Google Cloud Storage | [GCSConnection](/reference/connectors/gcs/#connection-fields) | An object or prefix |
+| Google BigQuery | [BigQueryConnection](/reference/connectors/bigquery/#connection-fields) | A dataset and table |
+| Apache Iceberg | [IcebergConnection](/reference/connectors/iceberg/#connection-fields) | A table in the catalog |
+| Apache Paimon | [PaimonConnection](/reference/connectors/paimon/#connection-fields) | A table in the warehouse |
 
 If a type is missing, ask your operator to [enable the provider for the workspace](/operator/installation/connector-providers/#configure-workspace-access).
 

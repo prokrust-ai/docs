@@ -1,0 +1,24 @@
+---
+title: Amazon S3 connector
+sidebar_label: S3
+slug: /reference/connectors/s3
+description: Read one object or a group of files under an approved prefix in an Amazon S3 bucket.
+---
+
+Use one connection for each bucket and reader. Several tables can use the same connection if their files share a prefix.
+
+## Connection fields
+
+| Field | What to supply |
+| --- | --- |
+| `spec.bucket`, `spec.region` | The source bucket name and its AWS Region. |
+| `spec.prefix` | The key prefix for the export. An empty string allows all objects the reader can access in the bucket. |
+| `spec.bucketOwner` | The AWS account ID of the bucket owner, even when the reader belongs to another account. |
+| `spec.expectedPrincipalArn` | The ARN of the AWS principal that reads the objects. |
+| `spec.credentialsSecretRef.name` | The workspace Secret that holds the reader’s AWS access key, secret key and optional session token. |
+
+## Table selector
+
+For a single file, set `config.kind` to `object`. Set `config.path` to the full object key, including the connection prefix. Use `prefix` for a group of files with compatible schemas that belong to the same table.
+
+[Source selector](/user/create-a-table/#source-selector) · [S3Connection specification](/reference/kubernetes/aws.sources.prokrust.ai/v1beta1/s3connection/#spec) · [Controller status](/reference/kubernetes/aws.sources.prokrust.ai/v1beta1/s3connection/#status)

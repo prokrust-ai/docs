@@ -1,0 +1,28 @@
+---
+title: Google BigQuery connector
+sidebar_label: BigQuery
+slug: /reference/connectors/bigquery
+description: Read tables from selected BigQuery datasets in one project and location.
+---
+
+Use a separate connection for each source project and location. The project that runs the read sessions can differ from the project that owns the data.
+
+## Connection fields
+
+Set `spec.project` to the source project and `spec.location` to the datasets’ region or multi-region. List the allowed dataset IDs in `spec.datasets`. Set `spec.billingProject` to the project where the reader can create BigQuery read sessions.
+
+Set `spec.expectedServiceAccountEmail` to the service account that reads the data. Choose `spec.authMode` to match the workload identity.
+
+| Mode | What to supply |
+| --- | --- |
+| `federation` | For an external Kubernetes identity, set `spec.federationAudience` to the full resource name of the workload identity pool provider. |
+| `impersonation` | For GKE workload identity, use the target service account’s email. |
+| `serviceAccountKey` | Set `spec.credentialsSecretRef.name` to the workspace Secret containing the account’s `service-account.json`. This mode is the default. |
+
+Omit `spec.credentialsSecretRef` for federation and impersonation. Only federation uses `spec.federationAudience`.
+
+## Table selector
+
+Choose an allowed dataset and a table in that dataset with the [source selector](/user/create-a-table/#source-selector).
+
+[BigQueryConnection specification](/reference/kubernetes/google.sources.prokrust.ai/v1beta1/bigqueryconnection/#spec) · [Controller status](/reference/kubernetes/google.sources.prokrust.ai/v1beta1/bigqueryconnection/#status)

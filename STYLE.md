@@ -6,7 +6,7 @@
 - Start each how-to with the result and its prerequisites. Use the reader's own workspace, names, connections, and data. Keep a concrete dataset in a named quickstart. Explain why the quickstart needs that dataset.
 - Group the operator guide by Installation, Configuration, and Operations. Give System and Workspace installation separate pages. Keep installing a connector provider separate from creating a source connection in a workspace.
 - During navigation review, use a title and a one-sentence scope for each planned guide. Mark it as planned. Use the sidebar to generate section indexes. Preserve published routes, anchors used by generated references, and content rendered from contracts.
-- Put provider settings under **Reference Doc → Connectors → provider → release**. Link to the release and section that define the field. Distinguish the connector release, Kubernetes API version, and selector schema version.
+- Put provider settings under **Reference Doc → Connectors → provider**. Use one direct link per provider. Keep release numbers and API versions out of guide titles, sidebar labels and guide URLs. Link to the field section. Keep exact versions in schema sources, installation commands and Kubernetes examples.
 
 ## Navigation icons and cards
 

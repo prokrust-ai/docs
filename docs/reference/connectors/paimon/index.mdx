@@ -1,0 +1,25 @@
+---
+title: Apache Paimon connector
+sidebar_label: Paimon
+slug: /reference/connectors/paimon
+description: Read Paimon tables from a filesystem warehouse or through a REST catalog.
+---
+
+Use a warehouse path when you know the warehouse root. Use a REST catalog when it resolves the database and table names.
+
+## Connection fields
+
+Set `spec.storage` to the backend, bucket, prefix and reader identity for the table files. For Amazon S3, supply the bucket’s Region and the reader’s role ARN. For Google Cloud Storage, supply the service account email and omit the Region.
+
+Set `spec.credentialsSecretRef.name` to the workspace Secret with the storage credentials. A catalog that uses bearer authentication also reads `catalog-token` from this Secret.
+
+| Source | What to supply |
+| --- | --- |
+| Filesystem warehouse | Set `spec.warehousePath` relative to the storage prefix. Use an empty path if the prefix is the warehouse root. |
+| REST catalog | Set `spec.catalog` to the approved HTTPS endpoint, endpoint policy, authentication mode and allowed namespaces. Omit `spec.warehousePath`. |
+
+## Table selector
+
+Use the [source selector](/user/create-a-table/#source-selector) to choose a table in the warehouse or a database and table in the catalog.
+
+[PaimonConnection specification](/reference/kubernetes/apache.sources.prokrust.ai/v1beta1/paimonconnection/#spec) · [Controller status](/reference/kubernetes/apache.sources.prokrust.ai/v1beta1/paimonconnection/#status)

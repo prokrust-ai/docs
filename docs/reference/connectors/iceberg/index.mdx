@@ -1,0 +1,25 @@
+---
+title: Apache Iceberg connector
+sidebar_label: Iceberg
+slug: /reference/connectors/iceberg
+description: Read Iceberg tables on Amazon S3 or Google Cloud Storage using a metadata file or a REST catalog.
+---
+
+Choose a metadata file when you know its exact path. Use a REST catalog when readers select tables by namespace and name.
+
+## Connection fields
+
+In either mode, set `spec.storage` to the backend, bucket, prefix and reader identity for the table files. For Amazon S3, supply the bucket’s Region and the reader’s role ARN. For Google Cloud Storage, supply the service account email and omit the Region.
+
+Set `spec.credentialsSecretRef.name` to the workspace Secret with the storage credentials. A catalog that uses bearer authentication also reads `catalog-token` from this Secret.
+
+| Source | What to supply |
+| --- | --- |
+| Metadata file | Set `spec.metadataPath` to the table metadata JSON file’s path relative to the storage prefix. |
+| REST catalog | Set `spec.catalog` to the approved HTTPS endpoint, endpoint policy, authentication mode and allowed namespaces. Omit `spec.metadataPath`. |
+
+## Table selector
+
+Use the [source selector](/user/create-a-table/#source-selector) for the chosen mode. Even with a catalog, the table files must stay within the connection’s storage prefix.
+
+[IcebergConnection specification](/reference/kubernetes/apache.sources.prokrust.ai/v1beta1/icebergconnection/#spec) · [Controller status](/reference/kubernetes/apache.sources.prokrust.ai/v1beta1/icebergconnection/#status)
