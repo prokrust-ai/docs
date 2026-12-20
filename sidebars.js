@@ -5,6 +5,9 @@ function section(label, slug, items) {
   return {type: 'category', label, link: {type: 'generated-index', title: label, slug}, items};
 }
 
+// Keep the original document IDs so published links and method anchors stay valid.
+const sdkPages = ['python', 'typescript', 'go', 'java', 'rust'].map(language => 'user/sdk/' + language);
+
 const providers = new Map();
 for (const resource of Object.values(inventory).flat()) {
   if (!resource.provider) continue;
@@ -84,10 +87,7 @@ export default {
         'user/how-to/serve-a-model',
         'user/how-to/predict-after-an-event',
       ]),
-      section('SDK', '/user/sdk', ['Python', 'TypeScript', 'Go', 'Java', 'Rust'].map(label => {
-        const id = 'user/sdk/' + label.toLowerCase();
-        return {type: 'category', label, items: [id, id + '/reference']};
-      })),
+      section('SDK setup', '/user/sdk', sdkPages),
     ]),
     {
       type: 'category', label: 'Reference Doc', link: {type: 'doc', id: 'reference/overview'},
@@ -103,6 +103,7 @@ export default {
             'reference/pql/diagnostics',
           ],
         },
+        section('SDK reference', '/reference/sdk', sdkPages.map(id => id + '/reference')),
         {type: 'category', label: 'Connectors',
           link: {type: 'generated-index', slug: '/reference/connectors', title: 'Connectors'},
           items: ['reference/connectors/standalone', ...standalonePages, 'reference/connectors/github/files', ...connectorPages]},

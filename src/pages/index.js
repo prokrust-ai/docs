@@ -5,7 +5,7 @@ import Link from '@docusaurus/Link';
 const sections = [
   {title: 'Operator guide', to: '/operator/', accent: 'cyan', description: 'Installation, configuration, and operations in your Kubernetes cluster.'},
   {title: 'User guide', to: '/user/', accent: 'moss', description: 'Train and tune a model, rank links, and request predictions after an event.'},
-  {title: 'Reference Doc', to: '/reference/', accent: 'rust', description: 'Connector releases, Kubernetes resources, and public APIs.'},
+  {title: 'Reference Doc', to: '/reference/', accent: 'rust', description: 'SDKs, connector releases, Kubernetes resources, and public APIs.'},
 ];
 
 export default function Home() {

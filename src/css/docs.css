@@ -53,10 +53,24 @@ html[data-theme='dark'] {
 .navbar__logo img {height: 100%; width: auto;}
 
 /* Align the section names with the lowercase wordmark, leaving the controls centered. */
-.navbar__items > .navbar__link {transform: translateY(7px);}
-@media (min-width: 997px) and (max-width: 1150px) {
+.navbar__items:not(.navbar__items--right) > .navbar__link {transform: translateY(7px);}
+
+/* Show the three destinations directly on wide screens and in the mobile drawer. */
+.navbar-sidebar .menu__list-item:has(.project-menu) {display: none;}
+@media (min-width: 1360px) {
+  .navbar .dropdown:has(> .project-menu) {display: none;}
+}
+@media (width < 1360px) {
+  .navbar__items--right > .project-link {display: none;}
+}
+@media (min-width: 997px) and (max-width: 1500px) {
   .navbar {--ifm-navbar-item-padding-horizontal: 0.4rem;}
   .navbar .navbar__search-input {width: 9rem;}
+}
+@media (min-width: 997px) and (max-width: 1160px) {
+  .navbar__logo {height: 40px;}
+  .navbar__items .navbar__link {font-size: 0.875rem;}
+  .navbar__items:not(.navbar__items--right) > .navbar__link {transform: translateY(5px);}
 }
 /* The mobile search input expands on focus. Reserve its space and the drawer controls. */
 @media (max-width: 996px) {
