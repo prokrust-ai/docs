@@ -47,9 +47,8 @@
 .icon-paimon {--icon-mask: url('~lucide-static/icons/waves.svg');}
 .icon-synthetic {--icon-mask: url('~lucide-static/icons/dices.svg');}
 
-/* Guide and release cards. Article links in the sidebar stay text-only. */
+/* Guide cards. Article links in the sidebar stay text-only. */
 .icon-verify {--icon-mask: url('~lucide-static/icons/shield-check.svg');}
-.icon-release {--icon-mask: url('~lucide-static/icons/tag.svg');}
 .icon-workspace {--icon-mask: url('~lucide-static/icons/panels-top-left.svg');}
 .icon-identity {--icon-mask: url('~lucide-static/icons/fingerprint.svg');}
 .icon-permissions {--icon-mask: url('~lucide-static/icons/users-round.svg');}

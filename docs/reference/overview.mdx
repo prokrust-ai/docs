@@ -16,29 +16,15 @@ Use [PQL](./pql/index.md) to define a prediction task. Look up [statement syntax
 
 ## Connectors
 
-[Browse connector releases](/reference/connectors/)
-
-Core Helm release [0.46.0](https://github.com/prokrust-ai/helm-charts/tree/b7f6e0a0dd68f281020ed0cef6a0d9c4e566a569/charts) offers [twelve optional providers](/operator/installation/connector-providers/#use-a-bundled-provider). The following release guides cover the six additions. Use them to choose authentication settings, connection fields and selectors.
-
-- [Amazon Redshift](/reference/connectors/redshift/)
-- [Azure Data Lake Storage Gen2](/reference/connectors/adls/)
-- [Databricks SQL](/reference/connectors/databricks/)
-- [GitHub](/reference/connectors/github/)
-- [PostgreSQL](/reference/connectors/postgres/)
-- [Snowflake](/reference/connectors/snowflake/)
-
-The generated Kubernetes reference below uses an earlier CRD chart, <code>{releases.crds.version}</code>. Its six connection types remain available in the current bundle. For any installed version, check the provider switches in [both core charts](/operator/installation/connector-providers/#choose-a-provider).
-
-<ul>{Object.values(Inventory).flat().filter(resource => resource.provider).map(({kind, url}) =>
-  <li key={url}><Link to={url}>{kind}</Link></li>
-)}</ul>
-
+[Choose a connector](/reference/connectors/) to look up source access, connection fields and table selection. To enable a provider, [check the provider switches in both core charts](/operator/installation/connector-providers/#choose-a-provider).
 
 ## Public API
 
 [Browse services, methods, and types](/reference/api/)
 
 ## Kubernetes resources
+
+The Kubernetes reference covers the connection types in the pinned CRD chart. For other providers, see the [connector guides](/reference/connectors/).
 
 The field definitions come from <code>{releases.crds.chart}</code> <code>{releases.crds.version}</code>. The status descriptions for core resources use the Operator from <code>prokrust-system</code> <code>{releases.operator.systemChartVersion}</code>.
 

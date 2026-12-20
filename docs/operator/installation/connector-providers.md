@@ -31,17 +31,17 @@ Use the same provider key in `features.connectors` in both charts. In `system.ya
 | Source and settings | Provider key | Controller chart | Workspace resource |
 | --- | --- | --- | --- |
 | [GitHub and GitHub Enterprise](/reference/connectors/github/) | `github` | `connector-github` | `githubconnections` |
-| [Amazon Redshift](/reference/connectors/redshift/1.0.0/#source-access) | `redshift` | `connector-redshift` | `redshiftconnections` |
-| [Amazon S3](https://github.com/prokrust-ai/connector-s3) | `s3` | `connector-s3` | `s3connections` |
-| [Apache Iceberg](https://github.com/prokrust-ai/connector-iceberg) | `iceberg` | `connector-iceberg` | `icebergconnections` |
-| [Apache Paimon](https://github.com/prokrust-ai/connector-paimon) | `paimon` | `connector-paimon` | `paimonconnections` |
-| [Azure Data Lake Storage Gen2](/reference/connectors/adls/1.0.0/#source-access) | `adls` | `connector-adls` | `adlsconnections` |
-| [Databricks SQL](/reference/connectors/databricks/1.0.0/#source-access) | `databricks` | `connector-databricks` | `databricksconnections` |
-| [Google BigQuery](https://github.com/prokrust-ai/connector-bigquery) | `bigquery` | `connector-bigquery` | `bigqueryconnections` |
-| [Google Cloud Storage](https://github.com/prokrust-ai/connector-gcs) | `gcs` | `connector-gcs` | `gcsconnections` |
-| [PostgreSQL](/reference/connectors/postgres/1.0.0/#source-access) | `postgres` | `connector-postgres` | `postgresconnections` |
-| [Snowflake](/reference/connectors/snowflake/1.0.0/#source-access) | `snowflake` | `connector-snowflake` | `snowflakeconnections` |
-| [Synthetic](https://github.com/prokrust-ai/connector-synthetic) | `synthetic` | `connector-synthetic` | `syntheticconnections` |
+| [Amazon Redshift](/reference/connectors/redshift/#source-access) | `redshift` | `connector-redshift` | `redshiftconnections` |
+| [Amazon S3](/reference/connectors/s3/) | `s3` | `connector-s3` | `s3connections` |
+| [Apache Iceberg](/reference/connectors/iceberg/) | `iceberg` | `connector-iceberg` | `icebergconnections` |
+| [Apache Paimon](/reference/connectors/paimon/) | `paimon` | `connector-paimon` | `paimonconnections` |
+| [Azure Data Lake Storage Gen2](/reference/connectors/adls/#source-access) | `adls` | `connector-adls` | `adlsconnections` |
+| [Databricks SQL](/reference/connectors/databricks/#source-access) | `databricks` | `connector-databricks` | `databricksconnections` |
+| [Google BigQuery](/reference/connectors/bigquery/) | `bigquery` | `connector-bigquery` | `bigqueryconnections` |
+| [Google Cloud Storage](/reference/connectors/gcs/) | `gcs` | `connector-gcs` | `gcsconnections` |
+| [PostgreSQL](/reference/connectors/postgres/#source-access) | `postgres` | `connector-postgres` | `postgresconnections` |
+| [Snowflake](/reference/connectors/snowflake/#source-access) | `snowflake` | `connector-snowflake` | `snowflakeconnections` |
+| [Synthetic](/reference/connectors/synthetic/) | `synthetic` | `connector-synthetic` | `syntheticconnections` |
 
 System registers enabled bundled controllers automatically when `connectors.discovery.enabled` is `false`, the default. Keep the signed runtime evidence that System supplies. Leave `controllerImage`, `runtimeImage` and `descriptorDigest` at their packaged values.
 
@@ -121,11 +121,11 @@ Use [workspace access settings](#configure-workspace-access) at the top level of
 
 | Source and required access | Provider key | Reads | Authentication |
 | --- | --- | --- | --- |
-| [Amazon Redshift](/reference/connectors/redshift/1.0.0/#source-access) | `redshift` | A cluster or Serverless table | AWS role with IAM database credentials or a Secrets Manager secret |
-| [Azure Data Lake Storage Gen2](/reference/connectors/adls/1.0.0/#source-access) | `adls` | One approved CSV or Parquet file | Entra federation or application client secret |
-| [Databricks SQL](/reference/connectors/databricks/1.0.0/#source-access) | `databricks` | A managed Delta table in Unity Catalog | Federation, OAuth client credentials or personal access token |
-| [PostgreSQL](/reference/connectors/postgres/1.0.0/#source-access) | `postgres` | An ordinary permanent table | TLS client certificate or password |
-| [Snowflake](/reference/connectors/snowflake/1.0.0/#source-access) | `snowflake` | A native table | Federation or programmatic access token |
+| [Amazon Redshift](/reference/connectors/redshift/#source-access) | `redshift` | A cluster or Serverless table | AWS role with IAM database credentials or a Secrets Manager secret |
+| [Azure Data Lake Storage Gen2](/reference/connectors/adls/#source-access) | `adls` | One approved CSV or Parquet file | Entra federation or application client secret |
+| [Databricks SQL](/reference/connectors/databricks/#source-access) | `databricks` | A managed Delta table in Unity Catalog | Federation, OAuth client credentials or personal access token |
+| [PostgreSQL](/reference/connectors/postgres/#source-access) | `postgres` | An ordinary permanent table | TLS client certificate or password |
+| [Snowflake](/reference/connectors/snowflake/#source-access) | `snowflake` | A native table | Federation or programmatic access token |
 
 ### Install the verified CRD
 

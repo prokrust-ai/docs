@@ -1,0 +1,25 @@
+---
+title: Google Cloud Storage connector
+sidebar_label: GCS
+slug: /reference/connectors/gcs
+description: Read objects under an approved bucket prefix using a Google service account key or impersonation.
+---
+
+Use one connection per bucket. A cross-project connection identifies the project that owns the bucket and the service account that reads it.
+
+## Connection fields
+
+Set `spec.bucket` to the bucket name and `spec.bucketProjectNumber` to its owner’s numeric project number. Limit `spec.prefix` to the export directory. An empty prefix allows all objects the reader can access in the bucket.
+
+Set `spec.expectedServiceAccountEmail` to the reader’s service account email. Choose `spec.authMode` to match how the workload obtains credentials.
+
+| Mode | What to supply |
+| --- | --- |
+| `impersonation` | For GKE workload identity, use the target account’s email and omit `spec.credentialsSecretRef`. |
+| `serviceAccountKey` | Set `spec.credentialsSecretRef.name` to the workspace Secret containing the account’s `service-account.json`. This mode is the default. |
+
+## Table selector
+
+Use the [source selector](/user/create-a-table/#source-selector) to choose an object or prefix within the connection’s scope.
+
+[GCSConnection specification](/reference/kubernetes/google.sources.prokrust.ai/v1beta1/gcsconnection/#spec) · [Controller status](/reference/kubernetes/google.sources.prokrust.ai/v1beta1/gcsconnection/#status)
