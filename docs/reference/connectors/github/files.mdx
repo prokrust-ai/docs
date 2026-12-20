@@ -1,0 +1,59 @@
+---
+title: Read public GitHub files
+sidebar_label: GitHub
+slug: /reference/connectors/github
+description: Pin CSV or Parquet files by repository, commit, path, size and checksum.
+---
+
+import connection from '@site/contracts/examples/github/connection-v1.json';
+import selector from '@site/contracts/examples/github/selector-v1.json';
+import CodeBlock from '@theme/CodeBlock';
+import example from '!!raw-loader!@site/static/examples/retail/uci-retail-github.yaml';
+
+The [standalone GitHub provider](/operator/installation/connector-providers/#read-public-github-files) reads public files directly from `raw.githubusercontent.com`. A connection lists the files the workspace can select. Each table selects one file. The runtime needs no GitHub token.
+
+This page describes the [provider source](https://github.com/prokrust-ai/connector-github/tree/3a86cffac73e0ac9b8db2d5148080e9f41c889e9/descriptor). Check that your operator has installed a trusted provider before you create the connection. With bundled S3, [copy the same files to your bucket](/user/how-to/connect-a-data-source/#prepare-the-retail-files).
+
+## Connection fields
+
+The [retail quickstart](/user/retail-quickstart/#connect-to-github) uses this connection for customers, products, invoices and invoice lines. The [dataset manifest](https://github.com/prokrust-ai/datasets/blob/e78434217f72860a6c3c2ba698de0693d5b42c9a/uci-retail/v1/manifest.json) supplies the file lengths and checksums.
+
+<CodeBlock language="yaml" title="uci-retail-github.yaml">{example.trim()}</CodeBlock>
+
+| Field | How to choose it |
+| --- | --- |
+| `apiVersion`, `kind` | Use `sources.prokrust.ai/v1beta1` and `GitHubConnection` for the [provider CRD](https://github.com/prokrust-ai/connector-github/blob/3a86cffac73e0ac9b8db2d5148080e9f41c889e9/charts/prokrust-github-crds/templates/connection.yaml). |
+| `metadata.name` | Choose an unused name in the workspace. Use the same name in every table's `connectionRef`. |
+| `spec.repository` | Enter the public owner and repository name separated by a slash. Omit the host and URL scheme. |
+| `spec.commit` | Copy the full 40-character lowercase commit ID from GitHub. Keep that commit reachable. Branch names and tags are invalid. |
+| `spec.files` | Include 1 to {connection.properties.files.maxItems} distinct paths from this commit. |
+| `spec.files[].path` | Use the repository-relative path, including any directories. The provider reads uncompressed `.csv` and `.parquet` files directly. It does not fetch Git LFS objects or follow redirects. |
+| `spec.files[].bytes` | Enter the exact size, from 1 through {connection.properties.files.items.properties.bytes.maximum.toLocaleString('en-US')} bytes. The provider checks the scan budget before downloading. |
+| `spec.files[].sha256` | Supply the lowercase 64-digit hexadecimal SHA-256 of the file itself. Use a reviewed manifest or compute it from the original file. |
+| `spec.placementTemplateRef.name` | Optionally select a runtime placement template defined by the workspace operator. Omit it to use the default placement. |
+
+The spec is immutable. To read a new version, create another connection and use its name when defining the new tables.
+
+## Table selector
+
+Set `spec.source` on a [Table](/user/create-a-table/#source-selector) to match the connection and the file.
+
+```yaml
+source:
+  connectionRef:
+    apiVersion: sources.prokrust.ai/v1beta1
+    kind: GitHubConnection
+    name: uci-retail-github
+  selector:
+    schemaVersion: v1
+    config:
+      path: uci-retail/v1/customers.parquet
+```
+
+Copy the connection’s API version, kind and name into `connectionRef`. Use `selector.schemaVersion: v1` for this selector. Set `selector.config.path` to exactly one listed path, up to {selector.properties.path.maxLength} characters. For invoices, change only the path to `uci-retail/v1/invoices.parquet` and define the invoice columns.
+
+## Check the result
+
+Browse lists the declared paths. A connection probe checks the first file. Inspect checks the selected file's metadata. Only a scan downloads the complete file and verifies its byte count and SHA-256.
+
+If a file fails verification, compare the path, commit and checksum with the original export. If no files are reachable, check [HTTPS access](/operator/configuration/networking/#choose-the-allowed-routes). For staging failures, check [the runtime account's storage permissions](/operator/configuration/storage/#grant-connector-access).

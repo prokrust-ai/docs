@@ -130,12 +130,12 @@ If a connection is recreated, Kubernetes assigns it a [new UID](https://kubernet
 
 Replace `team/artifacts/` with your prefix. See [connector artifact permissions](https://github.com/prokrust-ai/helm-charts/blob/main/charts/prokrust-workspace/README.md#give-connector-runtimes-artifact-access) for listing and retention settings.
 
-For Synthetic, set `connectors.artifactAccess.connector-synthetic.auth` in `workspace.yaml` to match the controller settings in `system.yaml`.
+For public GitHub files, set `connectors.artifactAccess.connector-github.auth` in `workspace.yaml` to match the GitHub controller values. These credentials apply only to staging. For bundled S3, use `connector-s3` as the entry name and put the controller settings under `s3` in `system.yaml`.
 
-| Storage identity | Workspace authentication | System settings |
+| Storage identity | Workspace authentication | Controller settings |
 | --- | --- | --- |
-| S3 with IRSA | Use the staging role from the [Workspace example](../workspaces.mdx#optional-connector-access). | Include `sts.amazonaws.com` in `synthetic.runtimeTokenAudiences`. |
-| S3 with access keys | Set `secretName` to a dedicated staging Secret such as `prokrust-connector-runtime-artifact-synthetic`. Create it in the workspace before enrollment. | Set `synthetic.runtimeArtifactCredentialsSecretName` to the same name. |
+| S3 with IRSA | Use the staging role from the [Workspace example](../workspaces.mdx#optional-connector-access). | Include `sts.amazonaws.com` in `runtimeTokenAudiences`. |
+| S3 with access keys | Set `secretName` to a dedicated staging Secret such as `prokrust-connector-runtime-artifact-github`. Create it in the workspace before enrollment. | Set `runtimeArtifactCredentialsSecretName` to the same name. |
 | Google Cloud Storage | Set `provider` to `ADC`. Grant the runtime ServiceAccount access to the staging prefix. | Allow access to the metadata service and Google APIs. |
 
 When changing identities, replace the previous authentication block. Remove any token audiences the runtime no longer uses.

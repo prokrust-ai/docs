@@ -68,27 +68,29 @@ If the cluster needs an [image pull Secret](./installation/system.md#image-pull-
 
 Skip this section if the team does not need a source yet. Otherwise, append the following to `workspace.yaml`. Use the Kubernetes account listed in the [System connector settings](./installation/connector-providers.md#configure-workspace-access) to install this workspace.
 
-Uncomment `connectors`, `enabled`, `connectionResources` and one line per source the team can use. Under `artifactAccess`, add a [staging account](./configuration/storage.md#grant-connector-access) for each selected connector. Use the account name configured in System. The `connector-synthetic` example creates a ServiceAccount and assigns it the staging role.
+Uncomment `connectors`, `enabled`, `connectionResources` and one line per source the team can use. Under `artifactAccess`, add a [staging account](./configuration/storage.md#grant-connector-access) for each selected connector. Use the account name configured for the provider. The `connector-github` example creates a ServiceAccount and assigns it the staging role.
 
 ```yaml
 # connectors:
 #   enabled: true
 #   connectionResources:
-#     - {apiGroup: sources.prokrust.ai, resource: syntheticconnections}
+#     - {apiGroup: sources.prokrust.ai, resource: githubconnections}
 #     - {apiGroup: google.sources.prokrust.ai, resource: bigqueryconnections}
 #     - {apiGroup: google.sources.prokrust.ai, resource: gcsconnections}
 #     - {apiGroup: aws.sources.prokrust.ai, resource: s3connections}
 #     - {apiGroup: apache.sources.prokrust.ai, resource: icebergconnections}
 #     - {apiGroup: apache.sources.prokrust.ai, resource: paimonconnections}
 #   artifactAccess:
-#     connector-synthetic:
+#     connector-github:
 #       serviceAccount:
-#         name: prokrust-connector-runtime-synthetic
+#         name: prokrust-connector-runtime-github
 #         create: true  # Set to false if you manage this account separately.
 #       auth:
 #         provider: IRSA
 #         roleArn: arn:aws:iam::123456789012:role/team-connector-stage
 ```
+
+For the bundled S3 path, select `s3connections`, change the entry to `connector-s3` and set the account name to `prokrust-connector-runtime-s3`. Use the ARN of your staging role for `auth.roleArn`.
 
 Check that each [connection type](./installation/connector-providers.md#choose-a-provider) has its own staging account before you install.
 
@@ -139,20 +141,20 @@ kubectl -n "$WORKSPACE_NAMESPACE" get prokrustpolicy/default artifactstore/defau
 
 ## Check connector access after installation
 
-Skip this check if you did not enable a connector. For Synthetic, create a [Synthetic connection](../user/synthetic-table.mdx#create-the-connection) in the workspace. Grant the runtime access to the [connection’s storage paths](./configuration/storage.md#grant-connector-access).
+Skip this check if you did not enable a connector. For the [retail quickstart](/user/retail-quickstart/), create `uci-retail-github` from the [public file list](/user/retail-quickstart/#connect-to-github). All four tables use that connection. For a bundled S3 installation, use `s3connections.aws.sources.prokrust.ai` and `uci-retail-s3` in the check below.
 
-For the Synthetic quickstart, use the name `fixture`, seed `42`, two partitions and 64 rows per partition. Both example tables refer to this exact connection name. For other workloads, substitute your own connection name and resource type.
+Grant the runtime access to the [connection’s storage paths](./configuration/storage.md#grant-connector-access).
 
 Inspect the connection UID, current generation and conditions.
 
 ```bash
-kubectl -n "$WORKSPACE_NAMESPACE" get syntheticconnections.sources.prokrust.ai fixture -o json |
+kubectl -n "$WORKSPACE_NAMESPACE" get githubconnections.sources.prokrust.ai uci-retail-github -o json |
   jq '{uid: .metadata.uid, generation: .metadata.generation, conditions: .status.conditions}'
 ```
 
 Look for `RuntimeReady=True`, `ArtifactAccessReady=True`, and `AcceptingNewScans=True`. A connection can browse a source while staging still fails. If `ArtifactAccessReady` reports `ArtifactControlReadDenied`, check versioned reads on the control prefix. For `ArtifactStagingWriteDenied`, check write access to the staging prefix.
 
-If you created the example connection, give the team its UID and the workspace namespace. They can [continue the Synthetic quickstart](../user/synthetic-table.mdx#build-the-graph-and-run-the-model) with the existing connection.
+If you created the example connection, give the team its UID and the workspace namespace. They can [continue the retail quickstart](/user/retail-quickstart/) with the existing connection.
 
 ## Namespace labels and annotations
 

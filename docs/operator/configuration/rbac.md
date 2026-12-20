@@ -104,7 +104,9 @@ If the workspace is missing, check [enrollment](../workspaces.mdx#enroll-the-nam
 
 Keep `table-reader` read-only. Use a separate [namespaced Role](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) for trusted users who submit runs with `kubectl`. The example assumes a ready prediction query, a published graph snapshot and output in the workspace artifact store.
 
-Save the following as `run-models.yaml`. The Operator checks the submitter’s permission to create workflows and publish models during execution. Grant these permissions only to people you trust to run workloads in this workspace.
+Save the following as `run-models.yaml`. For the [S3 path](/user/how-to/connect-a-data-source/), substitute `s3connections` in API group `aws.sources.prokrust.ai` and use `uci-retail-s3`. Only grant access to the selected source.
+
+The Operator checks the submitter’s permission to create workflows and publish models during execution. Grant these permissions only to people you trust to run workloads in this workspace.
 
 ```yaml
 apiVersion: rbac.authorization.k8s.io/v1
@@ -156,20 +158,22 @@ Expect four `yes` answers. For a denial, check the namespace and the user's grou
 
 **Web access.** The Web API uses the selected ServiceAccount. Bind the role to a separate approved account and [map the group](#match-a-group-to-the-account). Grant `list` on the resource types users need to browse. To read training reports with workspace IRSA, also grant `get` on `prokrustpolicies.platform.prokrust.ai/default`. Share the Web address, sign-in provider, workspace, account and enabled connectors with the team.
 
-## Grant access for the Synthetic quickstart
+## Grant access for the retail quickstart
 
-The [quickstart](../../user/synthetic-table.mdx) also creates its own inputs. Use a dedicated test workspace. Start with the [run permissions](#allow-training-and-batch-predictions) above and extend that role for the test group.
+The [quickstart](/user/retail-quickstart/) also creates its own inputs. Use a dedicated test workspace. Start with the [run permissions](#allow-training-and-batch-predictions) above and extend that role for the test group.
 
 | API group | Additional resources | Actions |
 | --- | --- | --- |
-| `sources.prokrust.ai` | `syntheticconnections` | `create`, `get` |
+| `sources.prokrust.ai` | `githubconnections` | `create`, `get` |
 | `data.prokrust.ai` | `tables`, `graphs`, `snapshotpreparations`, `tablesnapshots`, `graphsnapshots`, `snapshotbuilds` | `create`, `get` |
 | `ml.prokrust.ai` | `predictionqueries` | `create`, `get` |
 | `platform.prokrust.ai` | `prokrustpolicies` named `default` | `get` for the output preview with workspace IRSA |
 
-The Operator checks the submitter’s permissions for snapshots and builds even when it creates them automatically. If you [create the exact `fixture` connection](../workspaces.mdx#check-connector-access-after-installation) for the team, users only need to read it. Grant `list` for the resources users browse in the Web app. Keep cleanup permissions separate if an administrator will remove the resources.
+For the [S3 path](/user/how-to/connect-a-data-source/), substitute `s3connections` in API group `aws.sources.prokrust.ai` and use `uci-retail-s3`. Only grant access to the selected source.
 
-After the connection exists, [grant staging access](./storage.md#grant-connector-access) and [check its conditions](../workspaces.mdx#check-connector-access-after-installation). Give the team the name of the workspace and tell them whether to create `fixture` or use the existing connection.
+The Operator checks the submitter’s permissions for snapshots and builds even when it creates them automatically. If you [create the exact `uci-retail-github` connection](../workspaces.mdx#check-connector-access-after-installation) for the team, users only need to read it. Grant `list` for the resources users browse in the Web app. Keep cleanup permissions separate if an administrator will remove the resources.
+
+After the connection exists, [grant staging access](./storage.md#grant-connector-access) and [check its conditions](../workspaces.mdx#check-connector-access-after-installation). Give the team the name of the workspace and tell them whether to create `uci-retail-github` or use the existing connection.
 
 ## Revoke access
 
