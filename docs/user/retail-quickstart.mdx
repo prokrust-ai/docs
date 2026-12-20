@@ -15,7 +15,7 @@ import preparation from '!!raw-loader!@site/static/examples/guides/retail-histor
 import training from '!!raw-loader!@site/static/examples/guides/next-products-final.yaml';
 import batch from '!!raw-loader!@site/static/examples/guides/next-products-batch.yaml';
 
-In February 2011, customer `4472` bought 100 red bags. Imagine it's **November 25 at midnight UTC**. Would you recommend more bags? Which other products would you show?
+In February 2011, customer `4472` bought 100 red bags. Imagine it's **November 25, 2011 at midnight UTC**. Would you recommend more bags? Which other products would you show?
 
 Use the shop's purchase history to train a graph model on CPU. Ask for five recommendations per customer. Then check what customer `4472` actually bought over the next 14 days.
 
@@ -398,7 +398,9 @@ Find the row where `entity_key` equals `4472`. Read the [ranked candidates](./ho
 | `333` | Red doormat | 4 |
 | `377` | Popcorn holder | 12 |
 
-If two of those products appear in the top five, recall for this customer is **2 ÷ 3, about 67%**. Your recommendations may differ. Check the [test metrics](./how-to/train-a-model.mdx#verify-the-result) to judge how well the model ranks products across customers.
+One local CPU run ranked `106`, `2988`, **`149`**, **`377`** and `31` for this customer. The model found the bags and the popcorn holder. It missed the doormat. That gives **recall at five of 2 ÷ 3, about 67%**.
+
+The run used the public Parquet files and the training settings above. The local scoring library returned five distinct products for each of 5,796 eligible customers. A workspace run can return a different ranking. Check the [test metrics](./how-to/train-a-model.mdx#verify-the-result) to judge how well the model ranks products across customers.
 
 ## Recover a partial submission
 
