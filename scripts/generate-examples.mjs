@@ -38,5 +38,5 @@ writeFileSync(dir + '/generated/create-table-template.json', JSON.stringify(crea
 // Match each SDK example to its Kubernetes resource by name and kind.
 const guides = readdirSync(dir + '/guides').filter(file => file.endsWith('.yaml')).sort()
   .map(file => parse(readFileSync(dir + '/guides/' + file, 'utf8')));
-const manifests = Object.fromEntries(guides.map(doc => [doc.metadata.name, doc]));
+const manifests = Object.fromEntries([...guides, connection].map(doc => [doc.metadata.name, doc]));
 writeFileSync(dir + '/generated/sdk-manifests.json', JSON.stringify(manifests, null, 2) + '\n');

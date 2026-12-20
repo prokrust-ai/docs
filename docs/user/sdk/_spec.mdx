@@ -9,3 +9,5 @@ The [retail quickstart](/user/retail-quickstart/#rank-five-products) uses this s
 <SdkSpec language={props.language} name="next-products-14d" />
 
 Building the spec makes no API call. When you create the query, pass its name (`next-products-14d`) separately. This name corresponds to `metadata.name` in the manifest.
+
+Version 0.4.0 adds typed connections and selectors for six more providers. The SDK now covers [twelve source providers](/user/how-to/connect-a-data-source/#choose-a-connection). Use `GitHubConnectionSpec` to pin the repository and files. Use `GitHubSelector` to select one file for a table. See the [GitHub example](/user/retail-quickstart/#connect-to-github).

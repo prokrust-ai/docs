@@ -817,6 +817,26 @@
       "description": "WatchTrainingStudyByName pins the UID from the first snapshot in this workspace."
     },
     {
+      "name": "model.AdlsConnection",
+      "signature": "model.AdlsConnection() *ConnectionType",
+      "description": "Returns the connection type for Adls."
+    },
+    {
+      "name": "model.AdlsConnectionSpec.ConnectionType",
+      "signature": "model.AdlsConnectionSpec.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.AdlsSelector.ConnectionType",
+      "signature": "model.AdlsSelector.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.AdlsSelector.SchemaVersion",
+      "signature": "model.AdlsSelector.SchemaVersion() string",
+      "description": "Returns the schema version for this source selector."
+    },
+    {
       "name": "model.BigQueryConnection",
       "signature": "model.BigQueryConnection() *ConnectionType",
       "description": "Returns the connection type for BigQuery."
@@ -834,6 +854,26 @@
     {
       "name": "model.BigQuerySelector.SchemaVersion",
       "signature": "model.BigQuerySelector.SchemaVersion() string",
+      "description": "Returns the schema version for this source selector."
+    },
+    {
+      "name": "model.DatabricksConnection",
+      "signature": "model.DatabricksConnection() *ConnectionType",
+      "description": "Returns the connection type for Databricks."
+    },
+    {
+      "name": "model.DatabricksConnectionSpec.ConnectionType",
+      "signature": "model.DatabricksConnectionSpec.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.DatabricksSelector.ConnectionType",
+      "signature": "model.DatabricksSelector.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.DatabricksSelector.SchemaVersion",
+      "signature": "model.DatabricksSelector.SchemaVersion() string",
       "description": "Returns the schema version for this source selector."
     },
     {
@@ -864,6 +904,26 @@
     {
       "name": "model.GCSSelector.SchemaVersion",
       "signature": "model.GCSSelector.SchemaVersion() string",
+      "description": "Returns the schema version for this source selector."
+    },
+    {
+      "name": "model.GitHubConnection",
+      "signature": "model.GitHubConnection() *ConnectionType",
+      "description": "Returns the connection type for GitHub."
+    },
+    {
+      "name": "model.GitHubConnectionSpec.ConnectionType",
+      "signature": "model.GitHubConnectionSpec.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.GitHubSelector.ConnectionType",
+      "signature": "model.GitHubSelector.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.GitHubSelector.SchemaVersion",
+      "signature": "model.GitHubSelector.SchemaVersion() string",
       "description": "Returns the schema version for this source selector."
     },
     {
@@ -912,9 +972,49 @@
       "description": "Returns the schema version for this source selector."
     },
     {
+      "name": "model.PostgresConnection",
+      "signature": "model.PostgresConnection() *ConnectionType",
+      "description": "Returns the connection type for Postgres."
+    },
+    {
+      "name": "model.PostgresConnectionSpec.ConnectionType",
+      "signature": "model.PostgresConnectionSpec.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.PostgresSelector.ConnectionType",
+      "signature": "model.PostgresSelector.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.PostgresSelector.SchemaVersion",
+      "signature": "model.PostgresSelector.SchemaVersion() string",
+      "description": "Returns the schema version for this source selector."
+    },
+    {
       "name": "model.Ptr",
       "signature": "model.Ptr[T any](v T) *T",
       "description": "Ptr sets optional fields, including explicit false, zero, and empty strings."
+    },
+    {
+      "name": "model.RedshiftConnection",
+      "signature": "model.RedshiftConnection() *ConnectionType",
+      "description": "Returns the connection type for Redshift."
+    },
+    {
+      "name": "model.RedshiftConnectionSpec.ConnectionType",
+      "signature": "model.RedshiftConnectionSpec.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.RedshiftSelector.ConnectionType",
+      "signature": "model.RedshiftSelector.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.RedshiftSelector.SchemaVersion",
+      "signature": "model.RedshiftSelector.SchemaVersion() string",
+      "description": "Returns the schema version for this source selector."
     },
     {
       "name": "model.S3Connection",
@@ -934,6 +1034,26 @@
     {
       "name": "model.S3Selector.SchemaVersion",
       "signature": "model.S3Selector.SchemaVersion() string",
+      "description": "Returns the schema version for this source selector."
+    },
+    {
+      "name": "model.SnowflakeConnection",
+      "signature": "model.SnowflakeConnection() *ConnectionType",
+      "description": "Returns the connection type for Snowflake."
+    },
+    {
+      "name": "model.SnowflakeConnectionSpec.ConnectionType",
+      "signature": "model.SnowflakeConnectionSpec.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.SnowflakeSelector.ConnectionType",
+      "signature": "model.SnowflakeSelector.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.SnowflakeSelector.SchemaVersion",
+      "signature": "model.SnowflakeSelector.SchemaVersion() string",
       "description": "Returns the schema version for this source selector."
     },
     {
@@ -1179,6 +1299,22 @@
       "description": "WatchEvent contains a snapshot, modification or deletion for the pinned UID."
     },
     {
+      "name": "model.AdlsConnectionAuthMode",
+      "definition": "type AdlsConnectionAuthMode string\n\nconst (\n    AdlsConnectionAuthModeFederation AdlsConnectionAuthMode = \"federation\"\n    AdlsConnectionAuthModeClientSecret AdlsConnectionAuthMode = \"clientSecret\"\n)"
+    },
+    {
+      "name": "model.AdlsConnectionCredentialsSecretRef",
+      "definition": "type AdlsConnectionCredentialsSecretRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.AdlsConnectionSpec",
+      "definition": "type AdlsConnectionSpec struct {\n    AccountName          string\n    AuthMode             AdlsConnectionAuthMode\n    ClientID             string\n    CredentialsSecretRef *AdlsConnectionCredentialsSecretRef\n    FileSystem           string\n    Files                []string\n    PlacementTemplateRef *PlacementTemplateRef\n    TenantID             string\n}"
+    },
+    {
+      "name": "model.AdlsSelector",
+      "definition": "type AdlsSelector struct {\n    Path string\n}"
+    },
+    {
       "name": "model.ArtifactStoreBallistaAuth",
       "definition": "type ArtifactStoreBallistaAuth struct {\n    Backend ArtifactStoreBallistaAuthBackend\n    Gcs *ArtifactStoreBallistaAuthGcs\n    S3  *ArtifactStoreBallistaAuthS3\n}"
     },
@@ -1338,6 +1474,26 @@
       "definition": "type ConnectionType = api.ConnectionType"
     },
     {
+      "name": "model.DatabricksConnectionAuthMode",
+      "definition": "type DatabricksConnectionAuthMode string\n\nconst (\n    DatabricksConnectionAuthModeFederation DatabricksConnectionAuthMode = \"federation\"\n    DatabricksConnectionAuthModeToken DatabricksConnectionAuthMode = \"token\"\n    DatabricksConnectionAuthModeOauthM2M DatabricksConnectionAuthMode = \"oauthM2M\"\n)"
+    },
+    {
+      "name": "model.DatabricksConnectionCredentialsSecretRef",
+      "definition": "type DatabricksConnectionCredentialsSecretRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.DatabricksConnectionSpec",
+      "definition": "type DatabricksConnectionSpec struct {\n    AuthMode             DatabricksConnectionAuthMode\n    Catalog              string\n    CredentialsSecretRef *DatabricksConnectionCredentialsSecretRef\n    PlacementTemplateRef *PlacementTemplateRef\n    Principal            string\n    Schemas              []string\n    WarehouseID          string\n    WorkspaceHost        string\n}"
+    },
+    {
+      "name": "model.DatabricksSelector",
+      "definition": "type DatabricksSelector struct {\n    Kind   DatabricksSelectorKind\n    Schema string\n    Table  *string\n}"
+    },
+    {
+      "name": "model.DatabricksSelectorKind",
+      "definition": "type DatabricksSelectorKind string\n\nconst (\n    DatabricksSelectorKindSchema DatabricksSelectorKind = \"schema\"\n    DatabricksSelectorKindTable DatabricksSelectorKind = \"table\"\n)"
+    },
+    {
       "name": "model.GCSConnectionAuthMode",
       "definition": "type GCSConnectionAuthMode string\n\nconst (\n    GCSConnectionAuthModeServiceAccountKey GCSConnectionAuthMode = \"serviceAccountKey\"\n    GCSConnectionAuthModeImpersonation GCSConnectionAuthMode = \"impersonation\"\n)"
     },
@@ -1356,6 +1512,22 @@
     {
       "name": "model.GCSSelectorKind",
       "definition": "type GCSSelectorKind string\n\nconst (\n    GCSSelectorKindPrefix GCSSelectorKind = \"prefix\"\n    GCSSelectorKindObject GCSSelectorKind = \"object\"\n)"
+    },
+    {
+      "name": "model.GitHubConnectionCredentialsSecretRef",
+      "definition": "type GitHubConnectionCredentialsSecretRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.GitHubConnectionFile",
+      "definition": "type GitHubConnectionFile struct {\n    Bytes  int64\n    Path   string\n    Sha256 string\n}"
+    },
+    {
+      "name": "model.GitHubConnectionSpec",
+      "definition": "type GitHubConnectionSpec struct {\n    Commit               string\n    CredentialsSecretRef *GitHubConnectionCredentialsSecretRef\n    Files                []GitHubConnectionFile\n    Host                 *string\n    PlacementTemplateRef *PlacementTemplateRef\n    Repository           string\n}"
+    },
+    {
+      "name": "model.GitHubSelector",
+      "definition": "type GitHubSelector struct {\n    Path string\n}"
     },
     {
       "name": "model.GraphRelation",
@@ -1538,6 +1710,26 @@
     {
       "name": "model.PlacementTemplateRef",
       "definition": "type PlacementTemplateRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.PostgresConnectionAuthMode",
+      "definition": "type PostgresConnectionAuthMode string\n\nconst (\n    PostgresConnectionAuthModePassword PostgresConnectionAuthMode = \"password\"\n    PostgresConnectionAuthModeClientCertificate PostgresConnectionAuthMode = \"clientCertificate\"\n)"
+    },
+    {
+      "name": "model.PostgresConnectionCredentialsSecretRef",
+      "definition": "type PostgresConnectionCredentialsSecretRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.PostgresConnectionSpec",
+      "definition": "type PostgresConnectionSpec struct {\n    AuthMode             PostgresConnectionAuthMode\n    CredentialsSecretRef PostgresConnectionCredentialsSecretRef\n    Database             string\n    Host                 string\n    PlacementTemplateRef *PlacementTemplateRef\n    Port                 int64\n    Role                 string\n    Schemas              []string\n}"
+    },
+    {
+      "name": "model.PostgresSelector",
+      "definition": "type PostgresSelector struct {\n    Kind   PostgresSelectorKind\n    Schema string\n    Table  *string\n}"
+    },
+    {
+      "name": "model.PostgresSelectorKind",
+      "definition": "type PostgresSelectorKind string\n\nconst (\n    PostgresSelectorKindSchema PostgresSelectorKind = \"schema\"\n    PostgresSelectorKindTable PostgresSelectorKind = \"table\"\n)"
     },
     {
       "name": "model.PredictionQueryGraphRef",
@@ -2046,6 +2238,26 @@
       "description": "Set the workspace rules for accepting resources, authorizing access, and executing workloads."
     },
     {
+      "name": "model.RedshiftConnectionAuthMode",
+      "definition": "type RedshiftConnectionAuthMode string\n\nconst (\n    RedshiftConnectionAuthModeIam RedshiftConnectionAuthMode = \"iam\"\n    RedshiftConnectionAuthModeSecretsManager RedshiftConnectionAuthMode = \"secretsManager\"\n)"
+    },
+    {
+      "name": "model.RedshiftConnectionSpec",
+      "definition": "type RedshiftConnectionSpec struct {\n    AuthMode             RedshiftConnectionAuthMode\n    Database             string\n    ExpectedUser         string\n    PlacementTemplateRef *PlacementTemplateRef\n    Region               string\n    RoleARN              string\n    Schemas              []string\n    SecretARN            *string\n    TargetName           string\n    TargetType           RedshiftConnectionTargetType\n}"
+    },
+    {
+      "name": "model.RedshiftConnectionTargetType",
+      "definition": "type RedshiftConnectionTargetType string\n\nconst (\n    RedshiftConnectionTargetTypeCluster RedshiftConnectionTargetType = \"cluster\"\n    RedshiftConnectionTargetTypeWorkgroup RedshiftConnectionTargetType = \"workgroup\"\n)"
+    },
+    {
+      "name": "model.RedshiftSelector",
+      "definition": "type RedshiftSelector struct {\n    Kind   RedshiftSelectorKind\n    Schema string\n    Table  *string\n}"
+    },
+    {
+      "name": "model.RedshiftSelectorKind",
+      "definition": "type RedshiftSelectorKind string\n\nconst (\n    RedshiftSelectorKindSchema RedshiftSelectorKind = \"schema\"\n    RedshiftSelectorKindTable RedshiftSelectorKind = \"table\"\n)"
+    },
+    {
       "name": "model.ResourceRequirements",
       "definition": "type ResourceRequirements struct {\n    Limits map[string]string\n    Requests map[string]string\n}",
       "description": "The SDK omits nil values for Limits."
@@ -2150,6 +2362,26 @@
     {
       "name": "model.SnapshotPreparationTablesSnapshotTemplate",
       "definition": "type SnapshotPreparationTablesSnapshotTemplate struct {\n    Resources *ResourceRequirements\n}"
+    },
+    {
+      "name": "model.SnowflakeConnectionAuthMode",
+      "definition": "type SnowflakeConnectionAuthMode string\n\nconst (\n    SnowflakeConnectionAuthModeFederation SnowflakeConnectionAuthMode = \"federation\"\n    SnowflakeConnectionAuthModeToken SnowflakeConnectionAuthMode = \"token\"\n)"
+    },
+    {
+      "name": "model.SnowflakeConnectionCredentialsSecretRef",
+      "definition": "type SnowflakeConnectionCredentialsSecretRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.SnowflakeConnectionSpec",
+      "definition": "type SnowflakeConnectionSpec struct {\n    AccountHost          string\n    AuthMode             SnowflakeConnectionAuthMode\n    CredentialsSecretRef *SnowflakeConnectionCredentialsSecretRef\n    Database             string\n    ExpectedUser         string\n    PlacementTemplateRef *PlacementTemplateRef\n    Role                 string\n    Schemas              []string\n    Warehouse            string\n}"
+    },
+    {
+      "name": "model.SnowflakeSelector",
+      "definition": "type SnowflakeSelector struct {\n    Kind   SnowflakeSelectorKind\n    Schema string\n    Table  *string\n}"
+    },
+    {
+      "name": "model.SnowflakeSelectorKind",
+      "definition": "type SnowflakeSelectorKind string\n\nconst (\n    SnowflakeSelectorKindSchema SnowflakeSelectorKind = \"schema\"\n    SnowflakeSelectorKindTable SnowflakeSelectorKind = \"table\"\n)"
     },
     {
       "name": "model.Spec",

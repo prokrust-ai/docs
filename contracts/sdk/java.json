@@ -889,6 +889,11 @@
       "description": "Inspect the last observed run and its status for diagnostics."
     },
     {
+      "name": "AdlsConnectionSpec.from",
+      "signature": "static AdlsConnectionSpec from(Resource resource) throws IOException",
+      "description": "Decode the saved AdlsConnectionSpec from a resource. Unrecognized fields cause an IOException."
+    },
+    {
       "name": "ArtifactStoreSpec.from",
       "signature": "static ArtifactStoreSpec from(Resource resource) throws IOException",
       "description": "Decode the saved ArtifactStoreSpec from a resource. Unrecognized fields cause an IOException."
@@ -909,9 +914,19 @@
       "description": "Reject a selector for a different provider before issuing a request."
     },
     {
+      "name": "DatabricksConnectionSpec.from",
+      "signature": "static DatabricksConnectionSpec from(Resource resource) throws IOException",
+      "description": "Decode the saved DatabricksConnectionSpec from a resource. Unrecognized fields cause an IOException."
+    },
+    {
       "name": "GCSConnectionSpec.from",
       "signature": "static GCSConnectionSpec from(Resource resource) throws IOException",
       "description": "Decode the saved GCSConnectionSpec from a resource. Unrecognized fields cause an IOException."
+    },
+    {
+      "name": "GitHubConnectionSpec.from",
+      "signature": "static GitHubConnectionSpec from(Resource resource) throws IOException",
+      "description": "Decode the saved GitHubConnectionSpec from a resource. Unrecognized fields cause an IOException."
     },
     {
       "name": "GraphSnapshotSpec.from",
@@ -944,6 +959,11 @@
       "description": "Decode the saved PaimonConnectionSpec from a resource. Unrecognized fields cause an IOException."
     },
     {
+      "name": "PostgresConnectionSpec.from",
+      "signature": "static PostgresConnectionSpec from(Resource resource) throws IOException",
+      "description": "Decode the saved PostgresConnectionSpec from a resource. Unrecognized fields cause an IOException."
+    },
+    {
       "name": "PredictionQuerySpec.from",
       "signature": "static PredictionQuerySpec from(Resource resource) throws IOException",
       "description": "Decode the saved PredictionQuerySpec from a resource. Unrecognized fields cause an IOException."
@@ -957,6 +977,11 @@
       "name": "ProkrustPolicySpec.from",
       "signature": "static ProkrustPolicySpec from(Resource resource) throws IOException",
       "description": "Decode the saved ProkrustPolicySpec from a resource. Unrecognized fields cause an IOException."
+    },
+    {
+      "name": "RedshiftConnectionSpec.from",
+      "signature": "static RedshiftConnectionSpec from(Resource resource) throws IOException",
+      "description": "Decode the saved RedshiftConnectionSpec from a resource. Unrecognized fields cause an IOException."
     },
     {
       "name": "S3ConnectionSpec.from",
@@ -977,6 +1002,11 @@
       "name": "SnapshotPreparationSpec.from",
       "signature": "static SnapshotPreparationSpec from(Resource resource) throws IOException",
       "description": "Decode the saved SnapshotPreparationSpec from a resource. Unrecognized fields cause an IOException."
+    },
+    {
+      "name": "SnowflakeConnectionSpec.from",
+      "signature": "static SnowflakeConnectionSpec from(Resource resource) throws IOException",
+      "description": "Decode the saved SnowflakeConnectionSpec from a resource. Unrecognized fields cause an IOException."
     },
     {
       "name": "SyntheticConnectionSpec.from",
@@ -1044,6 +1074,30 @@
       "name": "RunFailedException",
       "definition": "final class RunFailedException extends IOException",
       "description": "The run failed, was cancelled, or is being deleted. Inspect the resource for diagnostics."
+    },
+    {
+      "name": "AdlsConnectionSpec",
+      "definition": "record AdlsConnectionSpec(\n    String accountName,\n    AuthMode authMode,\n    String clientId,\n    CredentialsSecretRef credentialsSecretRef,\n    String fileSystem,\n    List<String> files,\n    PlacementTemplateRef placementTemplateRef,\n    String tenantId\n) implements ConnectionSpec {\n    String apiVersion();\n    String connectionKind();\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder accountName(String value);\n    Builder authMode(AuthMode value);\n    Builder clientId(String value);\n    Builder credentialsSecretRef(CredentialsSecretRef value);\n    Builder fileSystem(String value);\n    Builder files(List<String> value);\n    Builder placementTemplateRef(PlacementTemplateRef value);\n    Builder tenantId(String value);\n    AdlsConnectionSpec build();\n}",
+      "description": "credentialsSecretRef and placementTemplateRef are optional."
+    },
+    {
+      "name": "AdlsConnectionSpec.AuthMode",
+      "definition": "enum AuthMode {\n    FEDERATION, CLIENT_SECRET\n}"
+    },
+    {
+      "name": "AdlsConnectionSpec.CredentialsSecretRef",
+      "definition": "record CredentialsSecretRef(String name) {\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder name(String value);\n    CredentialsSecretRef build();\n}",
+      "description": "All fields are required."
+    },
+    {
+      "name": "AdlsConnectionSpec.PlacementTemplateRef",
+      "definition": "record PlacementTemplateRef(String name) {\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder name(String value);\n    PlacementTemplateRef build();\n}",
+      "description": "All fields are required."
+    },
+    {
+      "name": "AdlsSelector",
+      "definition": "record AdlsSelector(String path) implements SelectorConfig {\n    String apiVersion();\n    String connectionKind();\n    String schemaVersion();\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder path(String value);\n    AdlsSelector build();\n}",
+      "description": "All fields are required."
     },
     {
       "name": "ArtifactStoreSpec",
@@ -1246,7 +1300,7 @@
     },
     {
       "name": "ConnectionSpec",
-      "definition": "sealed interface ConnectionSpec permits BigQueryConnectionSpec, GCSConnectionSpec,\n    IcebergConnectionSpec, PaimonConnectionSpec, S3ConnectionSpec,\n    SyntheticConnectionSpec {\n    String connectionKind();\n    String apiVersion();\n}"
+      "definition": "sealed interface ConnectionSpec permits AdlsConnectionSpec,\n    BigQueryConnectionSpec, DatabricksConnectionSpec, GCSConnectionSpec,\n    GitHubConnectionSpec, IcebergConnectionSpec, PaimonConnectionSpec,\n    PostgresConnectionSpec, RedshiftConnectionSpec, S3ConnectionSpec,\n    SnowflakeConnectionSpec, SyntheticConnectionSpec {\n    String connectionKind();\n    String apiVersion();\n}"
     },
     {
       "name": "ConnectorSelector",
@@ -1256,6 +1310,34 @@
     {
       "name": "ControlSpec",
       "definition": "sealed interface ControlSpec permits ArtifactStoreSpec, BallistaClusterSpec,\n    GraphSnapshotSpec, GraphSpec, InferenceEndpointSpec, ModelSpec,\n    PredictionQuerySpec, PredictionRunSpec, ProkrustPolicySpec, SnapshotBuildSpec,\n    SnapshotPreparationSpec, TableSnapshotSpec, TableSpec, TrainingRunSpec,\n    TrainingStudySpec"
+    },
+    {
+      "name": "DatabricksConnectionSpec",
+      "definition": "record DatabricksConnectionSpec(\n    AuthMode authMode,\n    String catalog,\n    CredentialsSecretRef credentialsSecretRef,\n    PlacementTemplateRef placementTemplateRef,\n    String principal,\n    List<String> schemas,\n    String warehouseId,\n    String workspaceHost\n) implements ConnectionSpec {\n    String apiVersion();\n    String connectionKind();\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder authMode(AuthMode value);\n    Builder catalog(String value);\n    Builder credentialsSecretRef(CredentialsSecretRef value);\n    Builder placementTemplateRef(PlacementTemplateRef value);\n    Builder principal(String value);\n    Builder schemas(List<String> value);\n    Builder warehouseId(String value);\n    Builder workspaceHost(String value);\n    DatabricksConnectionSpec build();\n}",
+      "description": "credentialsSecretRef and placementTemplateRef are optional."
+    },
+    {
+      "name": "DatabricksConnectionSpec.AuthMode",
+      "definition": "enum AuthMode {\n    FEDERATION, TOKEN, OAUTH_M2_M\n}"
+    },
+    {
+      "name": "DatabricksConnectionSpec.CredentialsSecretRef",
+      "definition": "record CredentialsSecretRef(String name) {\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder name(String value);\n    CredentialsSecretRef build();\n}",
+      "description": "All fields are required."
+    },
+    {
+      "name": "DatabricksConnectionSpec.PlacementTemplateRef",
+      "definition": "record PlacementTemplateRef(String name) {\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder name(String value);\n    PlacementTemplateRef build();\n}",
+      "description": "All fields are required."
+    },
+    {
+      "name": "DatabricksSelector",
+      "definition": "record DatabricksSelector(\n    Kind kind,\n    String schema,\n    String table\n) implements SelectorConfig {\n    String apiVersion();\n    String connectionKind();\n    String schemaVersion();\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder kind(Kind value);\n    Builder schema(String value);\n    Builder table(String value);\n    DatabricksSelector build();\n}",
+      "description": "table is optional."
+    },
+    {
+      "name": "DatabricksSelector.Kind",
+      "definition": "enum Kind {\n    SCHEMA, TABLE\n}"
     },
     {
       "name": "GCSConnectionSpec",
@@ -1284,6 +1366,31 @@
     {
       "name": "GCSSelector.Kind",
       "definition": "enum Kind {\n    PREFIX, OBJECT\n}"
+    },
+    {
+      "name": "GitHubConnectionSpec",
+      "definition": "record GitHubConnectionSpec(\n    String commit,\n    CredentialsSecretRef credentialsSecretRef,\n    List<File> files,\n    String host,\n    PlacementTemplateRef placementTemplateRef,\n    String repository\n) implements ConnectionSpec {\n    String apiVersion();\n    String connectionKind();\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder commit(String value);\n    Builder credentialsSecretRef(CredentialsSecretRef value);\n    Builder files(List<File> value);\n    Builder host(String value);\n    Builder placementTemplateRef(PlacementTemplateRef value);\n    Builder repository(String value);\n    GitHubConnectionSpec build();\n}",
+      "description": "credentialsSecretRef, host and placementTemplateRef are optional."
+    },
+    {
+      "name": "GitHubConnectionSpec.CredentialsSecretRef",
+      "definition": "record CredentialsSecretRef(String name) {\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder name(String value);\n    CredentialsSecretRef build();\n}",
+      "description": "All fields are required."
+    },
+    {
+      "name": "GitHubConnectionSpec.File",
+      "definition": "record File(Integer bytes, String path, String sha256) {\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder bytes(Integer value);\n    Builder path(String value);\n    Builder sha256(String value);\n    File build();\n}",
+      "description": "All fields are required."
+    },
+    {
+      "name": "GitHubConnectionSpec.PlacementTemplateRef",
+      "definition": "record PlacementTemplateRef(String name) {\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder name(String value);\n    PlacementTemplateRef build();\n}",
+      "description": "All fields are required."
+    },
+    {
+      "name": "GitHubSelector",
+      "definition": "record GitHubSelector(String path) implements SelectorConfig {\n    String apiVersion();\n    String connectionKind();\n    String schemaVersion();\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder path(String value);\n    GitHubSelector build();\n}",
+      "description": "All fields are required."
     },
     {
       "name": "GraphSnapshotSpec",
@@ -1500,6 +1607,34 @@
       "name": "PaimonSelector",
       "definition": "record PaimonSelector(\n    String database,\n    String snapshotId,\n    String table,\n    String tag\n) implements SelectorConfig {\n    String apiVersion();\n    String connectionKind();\n    String schemaVersion();\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder database(String value);\n    Builder snapshotId(String value);\n    Builder table(String value);\n    Builder tag(String value);\n    PaimonSelector build();\n}",
       "description": "snapshotId, table and tag are optional."
+    },
+    {
+      "name": "PostgresConnectionSpec",
+      "definition": "record PostgresConnectionSpec(\n    AuthMode authMode,\n    CredentialsSecretRef credentialsSecretRef,\n    String database,\n    String host,\n    PlacementTemplateRef placementTemplateRef,\n    Integer port,\n    String role,\n    List<String> schemas\n) implements ConnectionSpec {\n    String apiVersion();\n    String connectionKind();\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder authMode(AuthMode value);\n    Builder credentialsSecretRef(CredentialsSecretRef value);\n    Builder database(String value);\n    Builder host(String value);\n    Builder placementTemplateRef(PlacementTemplateRef value);\n    Builder port(Integer value);\n    Builder role(String value);\n    Builder schemas(List<String> value);\n    PostgresConnectionSpec build();\n}",
+      "description": "placementTemplateRef is optional."
+    },
+    {
+      "name": "PostgresConnectionSpec.AuthMode",
+      "definition": "enum AuthMode {\n    PASSWORD, CLIENT_CERTIFICATE\n}"
+    },
+    {
+      "name": "PostgresConnectionSpec.CredentialsSecretRef",
+      "definition": "record CredentialsSecretRef(String name) {\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder name(String value);\n    CredentialsSecretRef build();\n}",
+      "description": "All fields are required."
+    },
+    {
+      "name": "PostgresConnectionSpec.PlacementTemplateRef",
+      "definition": "record PlacementTemplateRef(String name) {\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder name(String value);\n    PlacementTemplateRef build();\n}",
+      "description": "All fields are required."
+    },
+    {
+      "name": "PostgresSelector",
+      "definition": "record PostgresSelector(\n    Kind kind,\n    String schema,\n    String table\n) implements SelectorConfig {\n    String apiVersion();\n    String connectionKind();\n    String schemaVersion();\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder kind(Kind value);\n    Builder schema(String value);\n    Builder table(String value);\n    PostgresSelector build();\n}",
+      "description": "table is optional."
+    },
+    {
+      "name": "PostgresSelector.Kind",
+      "definition": "enum Kind {\n    SCHEMA, TABLE\n}"
     },
     {
       "name": "PredictionQuerySpec",
@@ -2121,6 +2256,33 @@
       "description": "All fields are required."
     },
     {
+      "name": "RedshiftConnectionSpec",
+      "definition": "record RedshiftConnectionSpec(\n    AuthMode authMode,\n    String database,\n    String expectedUser,\n    PlacementTemplateRef placementTemplateRef,\n    String region,\n    String roleArn,\n    List<String> schemas,\n    String secretArn,\n    String targetName,\n    TargetType targetType\n) implements ConnectionSpec {\n    String apiVersion();\n    String connectionKind();\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder authMode(AuthMode value);\n    Builder database(String value);\n    Builder expectedUser(String value);\n    Builder placementTemplateRef(PlacementTemplateRef value);\n    Builder region(String value);\n    Builder roleArn(String value);\n    Builder schemas(List<String> value);\n    Builder secretArn(String value);\n    Builder targetName(String value);\n    Builder targetType(TargetType value);\n    RedshiftConnectionSpec build();\n}",
+      "description": "placementTemplateRef and secretArn are optional."
+    },
+    {
+      "name": "RedshiftConnectionSpec.AuthMode",
+      "definition": "enum AuthMode {\n    IAM, SECRETS_MANAGER\n}"
+    },
+    {
+      "name": "RedshiftConnectionSpec.PlacementTemplateRef",
+      "definition": "record PlacementTemplateRef(String name) {\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder name(String value);\n    PlacementTemplateRef build();\n}",
+      "description": "All fields are required."
+    },
+    {
+      "name": "RedshiftConnectionSpec.TargetType",
+      "definition": "enum TargetType {\n    CLUSTER, WORKGROUP\n}"
+    },
+    {
+      "name": "RedshiftSelector",
+      "definition": "record RedshiftSelector(\n    Kind kind,\n    String schema,\n    String table\n) implements SelectorConfig {\n    String apiVersion();\n    String connectionKind();\n    String schemaVersion();\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder kind(Kind value);\n    Builder schema(String value);\n    Builder table(String value);\n    RedshiftSelector build();\n}",
+      "description": "table is optional."
+    },
+    {
+      "name": "RedshiftSelector.Kind",
+      "definition": "enum Kind {\n    SCHEMA, TABLE\n}"
+    },
+    {
       "name": "ResourceRequirements",
       "definition": "record ResourceRequirements(\n    Map<String, String> limits,\n    Map<String, String> requests\n) {\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder limits(Map<String, String> value);\n    Builder requests(Map<String, String> value);\n    ResourceRequirements build();\n}",
       "description": "limits is optional."
@@ -2156,7 +2318,7 @@
     },
     {
       "name": "SelectorConfig",
-      "definition": "sealed interface SelectorConfig permits BigQuerySelector, GCSSelector,\n    IcebergSelector, PaimonSelector, S3Selector, SyntheticSelector {\n    String connectionKind();\n    String apiVersion();\n    String schemaVersion();\n}"
+      "definition": "sealed interface SelectorConfig permits AdlsSelector, BigQuerySelector,\n    DatabricksSelector, GCSSelector, GitHubSelector, IcebergSelector,\n    PaimonSelector, PostgresSelector, RedshiftSelector, S3Selector,\n    SnowflakeSelector, SyntheticSelector {\n    String connectionKind();\n    String apiVersion();\n    String schemaVersion();\n}"
     },
     {
       "name": "SnapshotBuildSpec",
@@ -2267,6 +2429,34 @@
       "name": "SnapshotPreparationSpec.Table.SnapshotTemplate",
       "definition": "record SnapshotTemplate(ResourceRequirements resources) {\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder resources(ResourceRequirements value);\n    SnapshotTemplate build();\n}",
       "description": "Each field is individually optional."
+    },
+    {
+      "name": "SnowflakeConnectionSpec",
+      "definition": "record SnowflakeConnectionSpec(\n    String accountHost,\n    AuthMode authMode,\n    CredentialsSecretRef credentialsSecretRef,\n    String database,\n    String expectedUser,\n    PlacementTemplateRef placementTemplateRef,\n    String role,\n    List<String> schemas,\n    String warehouse\n) implements ConnectionSpec {\n    String apiVersion();\n    String connectionKind();\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder accountHost(String value);\n    Builder authMode(AuthMode value);\n    Builder credentialsSecretRef(CredentialsSecretRef value);\n    Builder database(String value);\n    Builder expectedUser(String value);\n    Builder placementTemplateRef(PlacementTemplateRef value);\n    Builder role(String value);\n    Builder schemas(List<String> value);\n    Builder warehouse(String value);\n    SnowflakeConnectionSpec build();\n}",
+      "description": "credentialsSecretRef and placementTemplateRef are optional."
+    },
+    {
+      "name": "SnowflakeConnectionSpec.AuthMode",
+      "definition": "enum AuthMode {\n    FEDERATION, TOKEN\n}"
+    },
+    {
+      "name": "SnowflakeConnectionSpec.CredentialsSecretRef",
+      "definition": "record CredentialsSecretRef(String name) {\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder name(String value);\n    CredentialsSecretRef build();\n}",
+      "description": "All fields are required."
+    },
+    {
+      "name": "SnowflakeConnectionSpec.PlacementTemplateRef",
+      "definition": "record PlacementTemplateRef(String name) {\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder name(String value);\n    PlacementTemplateRef build();\n}",
+      "description": "All fields are required."
+    },
+    {
+      "name": "SnowflakeSelector",
+      "definition": "record SnowflakeSelector(\n    Kind kind,\n    String schema,\n    String table\n) implements SelectorConfig {\n    String apiVersion();\n    String connectionKind();\n    String schemaVersion();\n    static Builder builder();\n    Builder toBuilder();\n}\n\nstatic final class Builder {\n    Builder kind(Kind value);\n    Builder schema(String value);\n    Builder table(String value);\n    SnowflakeSelector build();\n}",
+      "description": "table is optional."
+    },
+    {
+      "name": "SnowflakeSelector.Kind",
+      "definition": "enum Kind {\n    SCHEMA, TABLE\n}"
     },
     {
       "name": "SyntheticConnectionSpec",

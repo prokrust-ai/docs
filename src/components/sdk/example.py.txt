@@ -303,21 +303,71 @@ spec = m.S3ConnectionSpec(
     credentials_secret_ref=m.SecretRef(name="retail-source"),
 )
 
-# --- spec_customers
-spec = m.TableSpec(
-    source=m.TableSource(
-        connection_ref=m.TableSourceConnectionRef(
-            api_version="aws.sources.prokrust.ai/v1beta1",
-            kind="S3Connection",
-            name="uci-retail-s3",
+# --- connection_uci_retail_github
+kind = ConnectionType(
+    api_version="sources.prokrust.ai/v1beta1",
+    kind="GitHubConnection",
+)
+
+# --- spec_uci_retail_github
+spec = m.GitHubConnectionSpec(
+    repository="prokrust-ai/datasets",
+    commit="e78434217f72860a6c3c2ba698de0693d5b42c9a",
+    files=[
+        m.GitHubConnectionFile(
+            path="uci-retail/v1/customers.parquet",
+            sha256="67b73d2605c5737b04d4c9a78683004bfecd404265f89ac00ad5f82392a45201",
+            bytes=68691,
         ),
-        selector=m.SourceSelector(
-            schema_version="v1",
-            config=m.S3Selector(
-                kind=m.S3SelectorKind.OBJECT, path="retail/customers.parquet"
-            ),
+        m.GitHubConnectionFile(
+            path="uci-retail/v1/products.parquet",
+            sha256="90cb89d7b460f084f411fe1d1bf8ba9d72fcc51a397c063f7ca7efbd8d03aa2d",
+            bytes=64160,
+        ),
+        m.GitHubConnectionFile(
+            path="uci-retail/v1/invoices.parquet",
+            sha256="0e592b868a2624637cd3889684773275307292e49a35c926d418bc2020e8bfc9",
+            bytes=541046,
+        ),
+        m.GitHubConnectionFile(
+            path="uci-retail/v1/invoice_lines.parquet",
+            sha256="13995f173d21d01d2fa573954ceb66d8e564bdf4ff5877f30821dda3077a084b",
+            bytes=5099505,
+        ),
+    ],
+)
+
+# --- source_s3
+source=m.TableSource(
+    connection_ref=m.TableSourceConnectionRef(
+        api_version="aws.sources.prokrust.ai/v1beta1",
+        kind="S3Connection",
+        name="uci-retail-s3",
+    ),
+    selector=m.SourceSelector(
+        schema_version="v1",
+        config=m.S3Selector(
+            kind=m.S3SelectorKind.OBJECT, path="retail/SOURCE_FILE"
         ),
     ),
+),
+
+# --- source_github
+source=m.TableSource(
+    connection_ref=m.TableSourceConnectionRef(
+        api_version="sources.prokrust.ai/v1beta1",
+        kind="GitHubConnection",
+        name="uci-retail-github",
+    ),
+    selector=m.SourceSelector(
+        schema_version="v1",
+        config=m.GitHubSelector(path="uci-retail/v1/SOURCE_FILE"),
+    ),
+),
+
+# --- spec_customers
+spec = m.TableSpec(
+    # SOURCE
     primary_key="id",
     event_time="created_at",
     feature_time_policy=m.TableFeatureTimePolicy.ROW_EVENT_TIME,
@@ -345,19 +395,7 @@ spec = m.TableSpec(
 
 # --- spec_products
 spec = m.TableSpec(
-    source=m.TableSource(
-        connection_ref=m.TableSourceConnectionRef(
-            api_version="aws.sources.prokrust.ai/v1beta1",
-            kind="S3Connection",
-            name="uci-retail-s3",
-        ),
-        selector=m.SourceSelector(
-            schema_version="v1",
-            config=m.S3Selector(
-                kind=m.S3SelectorKind.OBJECT, path="retail/products.parquet"
-            ),
-        ),
-    ),
+    # SOURCE
     primary_key="id",
     event_time="created_at",
     feature_time_policy=m.TableFeatureTimePolicy.ROW_EVENT_TIME,
@@ -397,19 +435,7 @@ spec = m.TableSpec(
 
 # --- spec_invoices
 spec = m.TableSpec(
-    source=m.TableSource(
-        connection_ref=m.TableSourceConnectionRef(
-            api_version="aws.sources.prokrust.ai/v1beta1",
-            kind="S3Connection",
-            name="uci-retail-s3",
-        ),
-        selector=m.SourceSelector(
-            schema_version="v1",
-            config=m.S3Selector(
-                kind=m.S3SelectorKind.OBJECT, path="retail/invoices.parquet"
-            ),
-        ),
-    ),
+    # SOURCE
     primary_key="id",
     event_time="created_at",
     feature_time_policy=m.TableFeatureTimePolicy.ROW_EVENT_TIME,
@@ -443,19 +469,7 @@ spec = m.TableSpec(
 
 # --- spec_invoice_lines
 spec = m.TableSpec(
-    source=m.TableSource(
-        connection_ref=m.TableSourceConnectionRef(
-            api_version="aws.sources.prokrust.ai/v1beta1",
-            kind="S3Connection",
-            name="uci-retail-s3",
-        ),
-        selector=m.SourceSelector(
-            schema_version="v1",
-            config=m.S3Selector(
-                kind=m.S3SelectorKind.OBJECT, path="retail/invoice_lines.parquet"
-            ),
-        ),
-    ),
+    # SOURCE
     primary_key="id",
     event_time="created_at",
     feature_time_policy=m.TableFeatureTimePolicy.ROW_EVENT_TIME,

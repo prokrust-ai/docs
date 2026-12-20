@@ -16,17 +16,24 @@ function insert(source, marker, value) {
     value.split('\n').map(line => line && indent + line).join('\n'));
 }
 
-export function specification(examples, name) {
+export function specification(examples, name, provider = 's3') {
   const spec = examples['spec_' + name.replaceAll('-', '_')];
   if (!spec) throw Error('Missing SDK spec: ' + name);
-  return spec;
+  // Both retail paths use the same columns and keys. Select the matching
+  // connection and native selector when inserting each table's source.
+  if (!/^[ \t]*(?:#|\/\/) SOURCE$/m.test(spec)) return spec;
+  const source = examples['source_' + provider];
+  if (!source) throw Error('Missing SDK table source: ' + provider);
+  return insert(spec, 'SOURCE', source)
+    .replaceAll('SOURCE_FILE', name.replaceAll('-', '_') + '.parquet')
+    .replaceAll('SOURCE_NAME', 'uci-retail-' + provider);
 }
 
-export function program(examples, action, name, complete) {
+export function program(examples, action, name, complete, provider) {
   if (!examples[action]) throw Error('Missing SDK example: ' + action);
   let snippet = examples[action];
   const create = action.startsWith('create');
-  if (create) snippet = insert(snippet, 'SPEC', specification(examples, name));
+  if (create) snippet = insert(snippet, 'SPEC', specification(examples, name, provider));
   if (snippet.includes('CONNECTION')) {
     const type = examples['connection_' + name.replaceAll('-', '_')];
     if (!type) throw Error('Missing connection type: ' + name);

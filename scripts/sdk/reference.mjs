@@ -23,6 +23,13 @@ export function sdkIndex(input, crds, methodUrl, typeUrl, summary) {
   const resources = Object.fromEntries(specs.map(({kind, url, purpose}) => [
     kind + 'Spec', {url: url + '#spec', purpose},
   ]));
+  // Standalone providers have versioned guides outside the bundled CRD inventory.
+  const standalone = ['GitHub', 'Adls', 'Databricks', 'Postgres', 'Redshift', 'Snowflake'];
+  for (const provider of standalone) {
+    const base = '/reference/connectors/' + provider.toLowerCase() + '/' + (provider === 'GitHub' ? '' : '1.0.0/');
+    resources[provider + 'ConnectionSpec'] = {url: base + '#connection-fields', purpose: 'Configure source access and authentication.'};
+    resources[provider + 'Selector'] = {url: base + '#table-selector', purpose: 'Select a source for the table.'};
+  }
   const guidance = fieldGuidance(specs, summary);
   for (const language of languages) {
     const path = new URL('../../contracts/sdk/' + language + '.json', import.meta.url);
@@ -45,6 +52,11 @@ export function sdkIndex(input, crds, methodUrl, typeUrl, summary) {
       const local = name.replace(/^model\./, '');
       const key = local.replace('Spec.', '').replaceAll('.', '').toLowerCase();
       if (guidance.has(key)) resources[local] = guidance.get(key);
+    }
+    for (const provider of standalone) {
+      for (const type of [provider + 'ConnectionSpec', provider + 'Selector']) {
+        assert.ok(names.has(type) || names.has('model.' + type), language + ': missing ' + type);
+      }
     }
     for (const {kind} of specs) {
       const spec = kind + 'Spec';

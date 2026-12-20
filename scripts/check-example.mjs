@@ -193,18 +193,37 @@ for (const name of ['next-products-live', 'next-products-batch']) {
   assert.deepEqual(manifests[name].spec.modelSource, {kind: 'TrainingRun', name: 'next-products-final'});
   assert.deepEqual(manifests[name].spec.graphSnapshotSource, manifests['next-products-final'].spec.graphSnapshotSource);
 }
+assert.deepEqual(manifests[connection.metadata.name], connection);
+actions.push(['createSourceConnection', connection.metadata.name], ['getSourceConnection', connection.metadata.name]);
+for (const table of retailTables) {
+  const name = table.metadata.name;
+  assert.deepEqual({...table.spec, source: undefined}, {...manifests[name].spec, source: undefined});
+  actions.push(['createTable', name, 'github'], ['getTable', name, 'github']);
+}
 for (const file of ['example.py', 'example.mts', 'main.go', 'Example.java', 'main.rs']) {
   const examples = parseExamples(read('src/components/sdk/' + file + '.txt'));
-  for (const [action, name] of actions) {
+  for (const [action, name, provider] of actions) {
     const label = [file, action, name].join(' ');
-    const snippet = program(examples, action, name, false);
-    const full = program(examples, action, name, true);
+    const snippet = program(examples, action, name, false, provider);
+    const full = program(examples, action, name, true, provider);
     assert.ok(full.includes('PROKRUST_TOKEN_FILE'), label);
     assert.ok(full.replace(/^[ \t]+/gm, '').includes(snippet.replace(/^[ \t]+/gm, '')), label);
-    assert.doesNotMatch(full, /(?:#|\/\/) (?:ACTION|IMPORTS|SPEC|CONNECTION)|RESOURCE_NAME|\.json["']|undefined/, label);
+    assert.doesNotMatch(full, /(?:#|\/\/) (?:ACTION|IMPORTS|SPEC|CONNECTION)|SOURCE_(?:NAME|FILE)|RESOURCE_NAME|\.json["']|undefined/, label);
     if (name) assert.ok(snippet.includes('"' + name + '"'), label);
     if (action.startsWith('create')) {
-      const spec = specification(examples, name);
+      const spec = specification(examples, name, provider);
+      if (action === 'createTable') {
+        const doc = provider === 'github' ? retailTables.find(t => t.metadata.name === name) : manifests[name];
+        assert.ok(spec.includes(doc.spec.source.connectionRef.name), label);
+        assert.ok(spec.includes(doc.spec.source.selector.config.path), label);
+        assert.ok(spec.includes(provider === 'github' ? 'GitHubSelector' : 'S3Selector') || file === 'example.mts', label);
+      }
+      if (name === connection.metadata.name) {
+        assert.ok(spec.includes(connection.spec.commit), label);
+        for (const {path, sha256, bytes} of connection.spec.files) {
+          assert.ok(spec.includes(path) && spec.includes(sha256) && spec.replaceAll('_', '').includes(String(bytes)), label);
+        }
+      }
       assert.ok(spec.includes(manifests[name].kind + 'Spec'), label);
       assert.ok(snippet.includes(spec), label);
     } else {

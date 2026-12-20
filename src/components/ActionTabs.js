@@ -45,7 +45,7 @@ export function SdkSpec({language, name}) {
   return <CodeBlock language={language.toLowerCase()}>{specification(examples, name)}</CodeBlock>;
 }
 
-export function SdkCode({action, name, title}) {
+export function SdkCode({action, name, title, provider}) {
   const {examples, label, path} = useContext(Sdk);
   const [complete, setComplete] = useState(false);
   return <>
@@ -57,17 +57,17 @@ export function SdkCode({action, name, title}) {
       </button>
     </div>
     <CodeBlock language={label.toLowerCase()} title={complete ? path : undefined}>
-      {program(examples, action, name, complete)}
+      {program(examples, action, name, complete, provider)}
     </CodeBlock>
   </>;
 }
 
-export function SdkResource({name, children}) {
+export function SdkResource({name, children, provider}) {
   const {kind} = manifests[name];
   const resource = kind.endsWith('Connection') ? 'SourceConnection' : kind;
   return <>
     {children}
-    <SdkCode action={'create' + resource} name={name} title={'Create ' + kind}/>
+    <SdkCode action={'create' + resource} name={name} provider={provider} title={'Create ' + kind}/>
     <SdkCode action={'get' + resource} name={name} title={'Read ' + kind}/>
   </>;
 }

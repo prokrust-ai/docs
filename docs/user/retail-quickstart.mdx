@@ -29,7 +29,7 @@ Use an [enrolled test workspace](../operator/workspaces.mdx#check-the-workspace-
 | Available provider | Where to start |
 | --- | --- |
 | [Standalone GitHub](../operator/installation/connector-providers.md#read-public-github-files) installed and trusted | [Read the files directly](#connect-to-github). No GitHub account, token or cloud bucket is required for the source. |
-| Bundled S3 | [Verify the files and copy them to a versioned bucket](./how-to/connect-a-data-source.mdx#prepare-the-retail-files). Create `uci-retail-s3` and [register its four tables](./create-a-table.mdx#register-the-tables). Then skip to [Link the tables](#link-the-tables). This path has typed SDK examples throughout. |
+| Bundled S3 | [Verify the files and copy them to a versioned bucket](./how-to/connect-a-data-source.mdx#prepare-the-retail-files). Create `uci-retail-s3` and [register its four tables](./create-a-table.mdx#register-the-tables). Then skip to [Link the tables](#link-the-tables). |
 
 Use one source, one method and one workspace throughout. Check that your installation supports temporal ranking with historical links and NDCG at five. Choose a workspace where the example names are free. If your operator created the connection, compare its UID and settings before reusing it. For each resource, create it once and record its UID. [Check what succeeded](#recover-a-partial-submission) before retrying a failed step.
 
@@ -76,42 +76,13 @@ kubectl -n "$NS" get -f uci-retail-github.yaml -o yaml
 </TabItem>
 <TabItem value="sdk">
 
-The SDKs have no typed GitHub connection or selector yet. Register the connection and four tables once with Kubernetes, the Web app or the public control API below. Then use your SDK for the graph, query, training and predictions.
+The connection pins the public repository, commit, file sizes and SHA-256 checksums. It needs no GitHub credentials. Your workspace still requires a ServiceAccount token.
 
-For the API, save <a href="/examples/generated/retail-inputs.json" download>retail-inputs.json</a> in an empty directory. It contains the same connection and four table definitions. Set the three workspace variables from the SDK setup page. Use Bash with `curl` and `jq` in that directory. Keep shell tracing off to protect the workspace token.
+<SdkResource name="uci-retail-github">
 
-```bash
-set -o pipefail
-retail_input() {
-  local operation=$1 name=$2 rpc body
-  case "$operation" in Create|Get) ;; *) return 1 ;; esac
-  case "$name" in
-    uci-retail-github) rpc="ProviderCatalogService/${operation}SourceConnection" ;;
-    customers|products|invoices|invoice-lines) rpc="CatalogService/${operation}Table" ;;
-    *) return 1 ;;
-  esac
-  body=$(jq -ce --arg ns "${PROKRUST_NAMESPACE:?}" --arg name "$name" --arg op "$operation" '
-    .[] | select(.metadata.name == $name) |
-    {namespace: $ns, name: $name} +
-    (if .kind == "GitHubConnection" then
-       {type: {apiVersion, kind}} +
-       (if $op == "Create" then {specJson: (.spec | tojson | @base64)} else {} end)
-     elif $op == "Create" then {spec} else {} end)
-  ' retail-inputs.json) || return 1
-  printf 'Authorization: Bearer %s\n' "$(<"${PROKRUST_TOKEN_FILE:?}")" |
-    curl --disable --proto '=https' -fsS -H @- -H 'Content-Type: application/json' \
-      -H 'Connect-Protocol-Version: 1' --data-binary "$body" \
-      "${PROKRUST_URL:?}/prokrust.api.v1alpha1.$rpc" |
-    jq -e 'select(.name and .uid)'
-}
-```
+Create the connection once. If it already exists, read it and compare the UID and the four file entries.
 
-This calls [CreateSourceConnection](/reference/api/provider-catalog-service/create-source-connection/) with the provider type and a base64-encoded JSON spec. The [table call](/reference/api/catalog-service/create-table/) takes a plain spec. Both use the workspace token. Use `Get` alone to inspect an existing resource.
-
-```bash
-retail_input Create uci-retail-github
-retail_input Get uci-retail-github
-```
+</SdkResource>
 
 </TabItem>
 </ActionTabs>
@@ -159,21 +130,23 @@ kubectl -n "$NS" get -f retail-tables.yaml -o yaml
 </TabItem>
 <TabItem value="sdk">
 
-If the tables already exist, verify their names, settings and UIDs and skip creation. Otherwise, use the function from [Connect to GitHub](#connect-to-github) in the same shell. Stop on the first failed request.
+Create each table once. The SDK uses the GitHub selector for the exact path in the connection. If a table exists, read it and check its UID, source path, columns and keys before you continue.
 
-```bash
-for table in customers products invoices invoice-lines; do
-  retail_input Create "$table" || break
-done
-```
+**Customers**
 
-Repeat these reads to check progress.
+<SdkResource name="customers" provider="github" />
 
-```bash
-for table in customers products invoices invoice-lines; do
-  retail_input Get "$table" || break
-done
-```
+**Products**
+
+<SdkResource name="products" provider="github" />
+
+**Invoices**
+
+<SdkResource name="invoices" provider="github" />
+
+**Invoice lines**
+
+<SdkResource name="invoice-lines" provider="github" />
 
 </TabItem>
 </ActionTabs>
