@@ -79,7 +79,7 @@ If you care about the order of the five recommendations, [check the ranking metr
 
 ## Save the query
 
-You need a `Ready` graph named `uci-retail` with the aliases and links above. The [public definitions](https://github.com/prokrust-ai/demo-cd/tree/45c941c10c4dc7bcb864c9717ea36751a06efd51/apps/uci-retail/definitions) describe the graph. The demo’s prepared Parquet files are private. To build your own graph, [prepare the public workbook](https://github.com/prokrust-ai/demo-cd/tree/45c941c10c4dc7bcb864c9717ea36751a06efd51/apps/uci-retail#data-and-clock) and [register your tables](../create-a-table.mdx). Then [connect their keys](./create-a-graph.mdx). To run an example without that setup, use the [Synthetic quickstart](../synthetic-table.mdx).
+You need a `Ready` graph named `uci-retail` with the aliases and links above. Use the [retail quickstart](../retail-quickstart.mdx#connect-to-github) to connect to the public Parquet files, register the tables and link their keys. You can also [use your own S3 bucket](./connect-a-data-source.mdx#prepare-the-retail-files).
 
 If you [created the graph in the Web app](./create-a-graph.mdx#save-the-definition) with the alias `lines`, replace `invoice_lines.product_id` with `lines.product_id`.
 

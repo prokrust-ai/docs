@@ -1,0 +1,584 @@
+{
+  "maxProperties": 1024,
+  "properties": {
+    "anchors": {
+      "maxProperties": 1024,
+      "properties": {
+        "end": {
+          "maxLength": 16384,
+          "type": "string"
+        },
+        "event": {
+          "maxProperties": 1024,
+          "properties": {
+            "entityRelation": {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[a-z0-9_-]+$",
+              "type": "string"
+            },
+            "table": {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[a-z0-9_-]+$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "entityRelation",
+            "table"
+          ],
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false
+        },
+        "start": {
+          "maxLength": 16384,
+          "type": "string"
+        },
+        "step": {
+          "maxLength": 16384,
+          "pattern": "^0*[1-9][0-9]*(m|h|d|mo)$",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "end",
+        "start"
+      ],
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false
+    },
+    "cpuWorkers": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ],
+      "maximum": 4294967295
+    },
+    "evaluationMode": {
+      "enum": [
+        "Full",
+        "ValidationOnly",
+        null
+      ],
+      "maxLength": 16384,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "forecast": {
+      "maxProperties": 1024,
+      "properties": {
+        "forecastLength": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "maximum": 4294967295
+        },
+        "lagTimesteps": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "maximum": 4294967295
+        },
+        "yearOverYear": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false
+    },
+    "graphSnapshotSource": {
+      "maxProperties": 1024,
+      "properties": {
+        "expected": {
+          "maxProperties": 1024,
+          "properties": {
+            "output": {
+              "maxProperties": 1024,
+              "properties": {
+                "artifactDigest": {
+                  "maxLength": 71,
+                  "pattern": "^sha256:[0-9a-f]{64}$",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "dataIdentity": {
+                  "maxLength": 71,
+                  "pattern": "^sha256:[0-9a-f]{64}$",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "uid": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false
+            },
+            "producerUid": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false
+        },
+        "kind": {
+          "enum": [
+            "SnapshotPreparation",
+            "GraphSnapshot"
+          ],
+          "maxLength": 16384,
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 253,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "name"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "materializationPlacementTemplateRef": {
+      "maxProperties": 1024,
+      "properties": {
+        "name": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false
+    },
+    "model": {
+      "maxProperties": 1024,
+      "properties": {
+        "batchSize": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "dropout": {
+          "type": "number"
+        },
+        "earlyStoppingMinDelta": {
+          "minimum": 0,
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "earlyStoppingPatience": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "family": {
+          "enum": [
+            "HeteroCountTimeV2",
+            "IndependentTemporalV1"
+          ],
+          "maxLength": 16384,
+          "type": "string"
+        },
+        "fanout": {
+          "items": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "maxItems": 256,
+          "type": "array"
+        },
+        "fanoutByEdge": {
+          "items": {
+            "maxProperties": 1024,
+            "properties": {
+              "edgeTypeId": {
+                "minimum": 0,
+                "type": "integer",
+                "maximum": 4294967295
+              },
+              "fanout": {
+                "items": {
+                  "type": "integer",
+                  "minimum": -2147483648,
+                  "maximum": 2147483647
+                },
+                "maxItems": 256,
+                "type": "array"
+              }
+            },
+            "required": [
+              "edgeTypeId",
+              "fanout"
+            ],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "maxItems": 512,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "hiddenDimension": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "layers": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "learningRate": {
+          "type": "number"
+        },
+        "linkTraining": {
+          "maxProperties": 1024,
+          "properties": {
+            "excludeSeen": {
+              "type": "boolean"
+            },
+            "experts": {
+              "maxProperties": 1024,
+              "properties": {
+                "contextWeight": {
+                  "maximum": 4000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "discovery": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "discoveryWeight": {
+                  "maximum": 4000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "peerWeight": {
+                  "maximum": 4000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "recencyScale": {
+                  "maximum": 4000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "repeat": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "repeatWeight": {
+                  "maximum": 4000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "seasonality": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false
+            },
+            "hardPoolSize": {
+              "maximum": 32,
+              "minimum": 2,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "loss": {
+              "enum": [
+                "BinaryCrossEntropyWithLogits",
+                "BprWithBce",
+                null
+              ],
+              "maxLength": 16384,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "negativeSampling": {
+              "enum": [
+                "Uniform",
+                "MixedHard",
+                "UniformEligible",
+                "Stratified",
+                null
+              ],
+              "maxLength": 16384,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pairFeatures": {
+              "enum": [
+                "HistoryV1",
+                null
+              ],
+              "maxLength": 16384,
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false
+        },
+        "maxEpochs": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "relationVisibility": {
+          "maxProperties": 1024,
+          "properties": {
+            "targetRelation": {
+              "enum": [
+                "Masked",
+                "HistoricalOnly"
+              ],
+              "maxLength": 16384,
+              "type": "string"
+            }
+          },
+          "required": [
+            "targetRelation"
+          ],
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false
+        },
+        "reportRankingMetrics": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "temporalStrategy": {
+          "enum": [
+            "Uniform",
+            "Last"
+          ],
+          "maxLength": 16384,
+          "type": "string"
+        },
+        "validationIntervalSteps": {
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "maximum": 9007199254740991
+        },
+        "validationMetric": {
+          "enum": [
+            "TaskLoss",
+            "Mae",
+            "NdcgAtK",
+            "RecallAtK",
+            null
+          ],
+          "maxLength": 16384,
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "batchSize",
+        "dropout",
+        "earlyStoppingPatience",
+        "fanout",
+        "hiddenDimension",
+        "layers",
+        "learningRate",
+        "maxEpochs",
+        "temporalStrategy"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "placementTemplateRef": {
+      "maxProperties": 1024,
+      "properties": {
+        "name": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false
+    },
+    "queryRef": {
+      "maxProperties": 1024,
+      "properties": {
+        "name": {
+          "maxLength": 253,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "resources": {
+      "maxProperties": 1024,
+      "properties": {
+        "limits": {
+          "additionalProperties": {
+            "maxLength": 16384,
+            "type": "string"
+          },
+          "maxProperties": 1024,
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "requests": {
+          "additionalProperties": {
+            "maxLength": 16384,
+            "type": "string"
+          },
+          "maxProperties": 1024,
+          "type": "object"
+        }
+      },
+      "required": [
+        "requests"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "seed": {
+      "maxLength": 16384,
+      "type": "string"
+    },
+    "split": {
+      "maxProperties": 1024,
+      "properties": {
+        "test": {
+          "type": "number"
+        },
+        "train": {
+          "type": "number"
+        },
+        "type": {
+          "enum": [
+            "TemporalRatio",
+            "HashRatio"
+          ],
+          "maxLength": 16384,
+          "type": "string"
+        },
+        "validation": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "test",
+        "train",
+        "type",
+        "validation"
+      ],
+      "type": "object",
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "graphSnapshotSource",
+    "model",
+    "queryRef",
+    "resources",
+    "seed",
+    "split"
+  ],
+  "type": "object",
+  "additionalProperties": false
+}

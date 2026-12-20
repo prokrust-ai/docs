@@ -117,15 +117,15 @@ ingestion:
 
 ## Register the tables
 
-These four definitions use the [prepared retail files](/user/how-to/connect-a-data-source/#prepare-the-retail-files). For your own data, repeat the procedure for each source. Choose unused names. If a table already exists, read it and compare its source, key and columns before reusing it.
+For a GitHub connection, use the [four GitHub table definitions](/user/retail-quickstart/#register-four-tables). The examples below select the same [prepared retail files on S3](/user/how-to/connect-a-data-source/#prepare-the-retail-files). For your own data, repeat the procedure for each source. Choose unused names. If a table already exists, read it and compare its source, key and columns before reusing it.
 
 ### Source selector
 
 Choose a connection in the same workspace as the table. Copy its `apiVersion`, `kind` and `metadata.name` into `spec.source.connectionRef`. The [provider catalog](/reference/api/provider-catalog-service/list-connector-providers/) lists the connection types and selector schemas available in your workspace.
 
-To read a different object through the same connection, change `spec.source.selector.config`. Set `schemaVersion` to the version of the provider's selector schema. For example, Synthetic uses `v1` for its selector and `sources.prokrust.ai/v1beta1` for its connection.
+To read a different object through the same connection, change `spec.source.selector.config`. Set `schemaVersion` to the version of the provider's selector schema. For GitHub, use selector `v1`, with a `config.path` that exactly matches a file listed in the connection. The connection API version is `sources.prokrust.ai/v1beta1`.
 
-[Complete Table example](/reference/kubernetes/data.prokrust.ai/v1beta1/table/#example) · [Selector fields](/reference/kubernetes/data.prokrust.ai/v1beta1/table/#source) · [Synthetic selector schema](/reference/connectors/synthetic/1.1.0-rc.1/#table-selector)
+[Complete Table example](/reference/kubernetes/data.prokrust.ai/v1beta1/table/#example) · [Selector fields](/reference/kubernetes/data.prokrust.ai/v1beta1/table/#source) · [GitHub selector schema](/reference/connectors/github/#table-selector)
 
 For S3, use `config.kind: object` for a single file. Set `config.path` to the full object key including the connection prefix. Use `prefix` only for a group of files that belong to the same table and have compatible schemas.
 
@@ -147,7 +147,7 @@ Open **Tables → Create Table** for each row of the table above. If you plan to
 
 If you [added the calculated feature](#add-a-calculated-feature), select `retail/invoice_lines_enriched.parquet` for the lines. Add `line_total` as `Float64`, choose `Numerical` and turn **Feature** on.
 
-1. Under **Source and discovery**, select **S3Connection** and `uci-retail-s3`. Select the object through **Browse sources** or enter its full path with kind `object`. Use selector `v1`.
+1. Under **Source and discovery**, select **S3Connection** and `uci-retail-s3`. Select the object through **Browse sources** or enter its full path with kind `object`. For **GitHubConnection**, use `uci-retail-github` and the [repository path](/user/retail-quickstart/#register-four-tables) instead. Both use selector `v1`.
 2. Choose **Add column** for each column below. Set the physical type, semantic role and feature switch.
 3. Under **Key and feature time**, select `id`, **RowEventTime** and `created_at`. Leave the candidate end time empty.
 4. Select **Review Table → Create Table**. Open the saved definition to check the settings.

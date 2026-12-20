@@ -61,7 +61,7 @@ FOR EACH customers.id
 
 Regression predicts a number in the units of the target. Use a `Numerical` value of type `Int64` or `Float64`. An estimate can be fractional even when the underlying quantity is an integer.
 
-A direct value such as [a sensor reading](../../user/synthetic-table.mdx) gives a static task. A future total gives a temporal task.
+A direct value such as a product’s first price gives a static task. A future total gives a temporal task.
 
 ## Multilabel classification
 

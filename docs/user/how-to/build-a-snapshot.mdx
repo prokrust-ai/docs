@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 
 Use a `SnapshotPreparation` to turn a [graph definition](/user/how-to/create-a-graph/) into data for training or prediction. The preparation builds or reuses a snapshot for each table. Then it connects the rows and publishes a `GraphSnapshot`.
 
-Start with a ready graph in your workspace. You need access to its tables and connections. Ask your operator for [permission to create and read preparations, snapshots and builds](/operator/configuration/rbac/#grant-access-for-the-synthetic-quickstart). Prokrust checks your permissions even when it creates the builds for you.
+Start with a ready graph in your workspace. You need access to its tables and connections. Ask your operator for [permission to create and read preparations, snapshots and builds](/operator/configuration/rbac/#grant-access-for-the-retail-quickstart). Prokrust checks your permissions even when it creates the builds for you.
 
 ## Choose the coverage
 
@@ -99,7 +99,7 @@ In `SnapshotPreparationSpec`, set the [coverage](#choose-the-coverage), [graph a
 
 Check for `Ready=True` at the current generation. Record the name and UID from `status.outputs.graphSnapshot`. The [published snapshot](/reference/kubernetes/data.prokrust.ai/v1beta1/graphsnapshot/#conditions) has its own name and UID.
 
-For a data check, find the invoice lines under `status.tables`. Use `snapshotRef.name` and `snapshotRef.uid` to read the [table snapshot profile](/reference/api/catalog-service/get-table-snapshot-profile/). If you used the unmodified [retail export](https://github.com/prokrust-ai/demo-cd/tree/45c941c10c4dc7bcb864c9717ea36751a06efd51/apps/uci-retail#data-and-clock), expect 766,079 invoice lines. Compare `rowCount` with your source export. An absent count means the total is unknown.
+For a data check, find the invoice lines under `status.tables`. Use `snapshotRef.name` and `snapshotRef.uid` to read the [table snapshot profile](/reference/api/catalog-service/get-table-snapshot-profile/). If you used the unmodified [retail export](https://github.com/prokrust-ai/datasets/blob/e78434217f72860a6c3c2ba698de0693d5b42c9a/uci-retail/v1/manifest.json), expect 766,079 invoice lines. Compare `rowCount` with your source export. An absent count means the total is unknown.
 
 For [training](/user/how-to/train-a-model/#check-your-inputs), set `graphSnapshotSource.kind` to `GraphSnapshot` and `graphSnapshotSource.name` to `status.outputs.graphSnapshot.name`. To refer to the preparation directly, use `SnapshotPreparation` and `retail-history` instead. Choose a query on the same graph. For the retail example, use [dates within the export's coverage](./train-a-model.mdx#train-on-the-retail-export).
 

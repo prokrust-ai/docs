@@ -1,0 +1,444 @@
+---
+title: Recommend five products to a customer
+sidebar_label: Retail quickstart
+description: Train a graph model on public UCI Retail purchases and compare its recommendations with a customer's next order.
+---
+
+import ActionTabs, {SdkResource, SdkCode} from '@site/src/components/ActionTabs';
+import TabItem from '@theme/TabItem';
+import CodeBlock from '@theme/CodeBlock';
+import connection from '!!raw-loader!@site/static/examples/retail/uci-retail-github.yaml';
+import tables from '!!raw-loader!@site/static/examples/generated/retail-tables.yaml';
+import graph from '!!raw-loader!@site/static/examples/guides/uci-retail.yaml';
+import query from '!!raw-loader!@site/static/examples/guides/next-products-14d.yaml';
+import preparation from '!!raw-loader!@site/static/examples/guides/retail-history.yaml';
+import training from '!!raw-loader!@site/static/examples/guides/next-products-final.yaml';
+import batch from '!!raw-loader!@site/static/examples/guides/next-products-batch.yaml';
+
+In February 2011, customer `4472` bought 100 red bags. Imagine it's **November 25 at midnight UTC**. Would you recommend more bags? Which other products would you show?
+
+Use the shop's purchase history to train a graph model on CPU. Ask for five recommendations per customer. Then check what customer `4472` actually bought over the next 14 days.
+
+**No workspace yet?** [Check the purchases in DuckDB](/reference/connectors/github/#check-the-purchases), [follow the customer through the query](./how-to/write-a-prediction-query.mdx#follow-one-customer) or [download the four public Parquet files](https://github.com/prokrust-ai/datasets/tree/e78434217f72860a6c3c2ba698de0693d5b42c9a/uci-retail/v1). The files total 5.5 MiB.
+
+## Choose a source
+
+Use an [enrolled test workspace](../operator/workspaces.mdx#check-the-workspace-defaults) with [quickstart permissions](../operator/configuration/rbac.md#grant-access-for-the-retail-quickstart). Check the [snapshot budget](./how-to/build-a-snapshot.mdx#set-a-build-budget) and reserve two CPUs and up to 8 GiB for each run. You need workspace storage. You can run this exercise without KServe.
+
+| Available provider | Where to start |
+| --- | --- |
+| [Standalone GitHub](../operator/installation/connector-providers.md#read-public-github-files) installed and trusted | [Read the files directly](#connect-to-github). No GitHub account, token or cloud bucket is required for the source. |
+| Bundled S3 | [Verify the files and copy them to a versioned bucket](./how-to/connect-a-data-source.mdx#prepare-the-retail-files). Create `uci-retail-s3` and [register its four tables](./create-a-table.mdx#register-the-tables). Then skip to [Link the tables](#link-the-tables). This path has typed SDK examples throughout. |
+
+Use one source, one method and one workspace throughout. Check that your installation supports temporal ranking with historical links and NDCG at five. Choose a workspace where the example names are free. If your operator created the connection, compare its UID and settings before reusing it. For each resource, create it once and record its UID. [Check what succeeded](#recover-a-partial-submission) before retrying a failed step.
+
+## Connect to GitHub
+
+Check the [GitHub provider](../operator/installation/connector-providers.md#read-public-github-files) with your operator first. The bundled charts alone do not install it.
+
+<CodeBlock language="yaml" title="uci-retail-github.yaml">{connection.trim()}</CodeBlock>
+
+- `apiVersion` and `kind` select [GitHubConnection](/reference/connectors/github/). Each table uses `metadata.name` to find the connection in this workspace.
+- `spec.repository` and `spec.commit` identify one public repository and an exact revision. A branch name can move. Use the full commit ID.
+- Each `spec.files` entry lists a permitted repository path, its SHA-256 digest and its length in bytes. The [export manifest](https://github.com/prokrust-ai/datasets/blob/e78434217f72860a6c3c2ba698de0693d5b42c9a/uci-retail/v1/manifest.json) gives the values for this version. The connector checks the data before staging completes. Create a new connection to change the file list or revision.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+1. Open **Connections → Create connection**. Select **GitHubConnection**. Name it `uci-retail-github`.
+2. Under **Provider configuration**, copy the repository and commit from the example. Use **Add Files entry** once per file. Enter its path, digest and byte count.
+3. Select **Save connection**. Open the saved connection. Select **Refresh connection** and check **Configuration and status → Runtime status**.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+Save the YAML as `uci-retail-github.yaml` in an empty directory. Use Bash with `kubectl` and `jq`. Replace `analytics` with your namespace and check the cluster.
+
+```bash
+set -o pipefail
+export NS=analytics
+kubectl config current-context
+```
+
+Skip the first command if your operator already created the connection. Repeat only the second to check progress.
+
+```bash
+kubectl -n "$NS" create -f uci-retail-github.yaml -o json | jq -r .metadata.uid
+kubectl -n "$NS" get -f uci-retail-github.yaml -o yaml
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+The SDKs have no typed GitHub connection or selector yet. Register the connection and four tables once with Kubernetes, the Web app or the public control API below. Then use your SDK for the graph, query, training and predictions.
+
+For the API, save <a href="/examples/generated/retail-inputs.json" download>retail-inputs.json</a> in an empty directory. It contains the same connection and four table definitions. Set the three workspace variables from the SDK setup page. Use Bash with `curl` and `jq` in that directory. Keep shell tracing off to protect the workspace token.
+
+```bash
+set -o pipefail
+retail_input() {
+  local operation=$1 name=$2 rpc body
+  case "$operation" in Create|Get) ;; *) return 1 ;; esac
+  case "$name" in
+    uci-retail-github) rpc="ProviderCatalogService/${operation}SourceConnection" ;;
+    customers|products|invoices|invoice-lines) rpc="CatalogService/${operation}Table" ;;
+    *) return 1 ;;
+  esac
+  body=$(jq -ce --arg ns "${PROKRUST_NAMESPACE:?}" --arg name "$name" --arg op "$operation" '
+    .[] | select(.metadata.name == $name) |
+    {namespace: $ns, name: $name} +
+    (if .kind == "GitHubConnection" then
+       {type: {apiVersion, kind}} +
+       (if $op == "Create" then {specJson: (.spec | tojson | @base64)} else {} end)
+     elif $op == "Create" then {spec} else {} end)
+  ' retail-inputs.json) || return 1
+  printf 'Authorization: Bearer %s\n' "$(<"${PROKRUST_TOKEN_FILE:?}")" |
+    curl --disable --proto '=https' -fsS -H @- -H 'Content-Type: application/json' \
+      -H 'Connect-Protocol-Version: 1' --data-binary "$body" \
+      "${PROKRUST_URL:?}/prokrust.api.v1alpha1.$rpc" |
+    jq -e 'select(.name and .uid)'
+}
+```
+
+This calls [CreateSourceConnection](/reference/api/provider-catalog-service/create-source-connection/) with the provider type and a base64-encoded JSON spec. The [table call](/reference/api/catalog-service/create-table/) takes a plain spec. Both use the workspace token. Use `Get` alone to inspect an existing resource.
+
+```bash
+retail_input Create uci-retail-github
+retail_input Get uci-retail-github
+```
+
+</TabItem>
+</ActionTabs>
+
+Wait for `RuntimeReady`, `ArtifactAccessReady` and `AcceptingNewScans` to be `True` for the current generation. If staging is pending, give the connection UID to your operator to [grant access](../operator/configuration/storage.md#grant-connector-access).
+
+## Register four tables
+
+Each table selects one file through `uci-retail-github`. Use selector version `v1` and the exact `path` from the file list. The keys link rows. Keep all IDs out of the input features because their assignment order can reveal time.
+
+| Table | Repository path | Rows |
+| --- | --- | ---: |
+| `customers` | `uci-retail/v1/customers.parquet` | 5,852 |
+| `products` | `uci-retail/v1/products.parquet` | 4,619 |
+| `invoices` | `uci-retail/v1/invoices.parquet` | 36,594 |
+| `invoice-lines` | `uci-retail/v1/invoice_lines.parquet` | 766,079 |
+
+Use `id` as each primary key. With `RowEventTime`, a row becomes visible at `created_at`. For example, a customer's country is first known at their first purchase. See [keys, times and features](./create-a-table.mdx#keys-times-and-features) for the remaining columns and [source selectors](./create-a-table.mdx#source-selector) for the connection fields.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+1. Open **Tables → Create Table** for each file. Name the last table `lines`. The Web graph editor uses the table name as its alias. A hyphen would prevent snapshot preparation.
+2. Select **GitHubConnection** and `uci-retail-github`. Use selector version `v1`. Enter the corresponding path from the table above.
+3. Use the [Web column settings](./create-a-table.mdx#keys-times-and-features) for each file. Set the key, time policy and event time as above.
+4. Select **Review Table → Create Table**. Open the saved definition.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+Save <a href="/examples/generated/retail-tables.yaml" download>retail-tables.yaml</a>. Review the four resources before creating them.
+
+<details>
+<summary>Show the four table definitions</summary>
+
+<CodeBlock language="yaml" title="retail-tables.yaml">{tables.trim()}</CodeBlock>
+
+</details>
+
+```bash
+kubectl -n "$NS" create -f retail-tables.yaml -o name
+kubectl -n "$NS" get -f retail-tables.yaml -o yaml
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+If the tables already exist, verify their names, settings and UIDs and skip creation. Otherwise, use the function from [Connect to GitHub](#connect-to-github) in the same shell. Stop on the first failed request.
+
+```bash
+for table in customers products invoices invoice-lines; do
+  retail_input Create "$table" || break
+done
+```
+
+Repeat these reads to check progress.
+
+```bash
+for table in customers products invoices invoice-lines; do
+  retail_input Get "$table" || break
+done
+```
+
+</TabItem>
+</ActionTabs>
+
+Wait for all four tables to reach `Ready`. The snapshot step reads and checks the rows.
+
+## Link the tables
+
+One line on invoice `36447` links customer `4472` to product `149`. The [four graph relations](./how-to/create-a-graph.mdx#match-the-keys) link each line to its customer, product and invoice. Each invoice also links to its customer. The direct line-to-customer link lets the query collect products for each shopper.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+[Create the graph](./how-to/create-a-graph.mdx#save-the-definition) as `uci-retail`. Select `customers`, `products`, `invoices` and `lines`. Use **Fail snapshot** for unmatched keys. Check all four links before saving.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+<CodeBlock language="yaml" title="uci-retail.yaml">{graph.trim()}</CodeBlock>
+
+`tables` assigns aliases to table names. Each `source` carries a foreign key. Its `destination` is a primary key. `missingDestination: Error` stops the snapshot if a key has no match.
+
+```bash
+kubectl -n "$NS" create -f uci-retail.yaml -o json | jq -r .metadata.uid
+kubectl -n "$NS" get -f uci-retail.yaml
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="uci-retail">
+
+Create `uci-retail`. The alias `invoice_lines` refers to the table `invoice-lines`. If you registered it as `lines`, change only the table reference and keep the alias.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+Wait for `uci-retail` to reach `Ready`. Its definition should show all four tables and all four relations.
+
+## Rank five products
+
+The [prediction query](./how-to/write-a-prediction-query.mdx#write-the-question-in-pql) collects the distinct product IDs bought after each observation through day 14. A repeat purchase counts. Buying 30 units of one product still counts as one product.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+Open **Queries → New query**. Name the query `next-products-14d` and select `uci-retail`. For the Web graph with alias `lines`, enter the following PQL.
+
+```sql
+PREDICT LIST_DISTINCT(lines.product_id, 0, 14, days)
+RANK TOP 5 FOR EACH customers.id
+```
+
+Select **Review query → Create PredictionQuery**.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+<CodeBlock language="yaml" title="next-products-14d.yaml">{query.trim()}</CodeBlock>
+
+`graphRef` selects the graph. The aliases in `pql` must match the saved graph.
+
+```bash
+kubectl -n "$NS" create -f next-products-14d.yaml -o json | jq -r .metadata.uid
+kubectl -n "$NS" get -f next-products-14d.yaml
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="next-products-14d">
+
+Use the graph name and aliases from the preceding step. The query ranks up to five products for each customer.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+Wait for `next-products-14d` to reach `Ready`. Check that the task is temporal link prediction.
+
+## Build a snapshot
+
+Read all four files and check the declared coverage. The export treats workbook times as UTC. It covers `2009-12-01T07:45:00Z` through `2011-12-09T12:50:00Z`. The observation on November 25 leaves 14 full days to check the answers.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+Open `uci-retail` and select **Prepare training data**. Follow [Start the preparation](./how-to/build-a-snapshot.mdx#start-the-preparation) with the name `retail-history`. Enter the coverage above. Choose **Create snapshot** for every alias, including `lines`.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+<CodeBlock language="yaml" title="retail-history.yaml">{preparation.trim()}</CodeBlock>
+
+`graphRef` selects the graph. Each empty `snapshotTemplate` creates a table snapshot with the shared settings. Check [coverage](./how-to/build-a-snapshot.mdx#choose-the-coverage) and the [build budgets](./how-to/build-a-snapshot.mdx#set-a-build-budget) under `execution` before starting.
+
+```bash
+kubectl -n "$NS" create -f retail-history.yaml -o json | jq -r .metadata.uid
+kubectl -n "$NS" get -f retail-history.yaml -o yaml
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="retail-history">
+
+Use the graph aliases as keys. The [build budgets](./how-to/build-a-snapshot.mdx#set-a-build-budget) allow two table builds at a time. The graph build follows.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+Wait for `retail-history` to reach `Ready`. Check `status.outputs.graphSnapshot` and [compare the table profiles](./how-to/build-a-snapshot.mdx#find-the-published-snapshot) with the row counts above.
+
+## Train on earlier purchases
+
+Use a two-layer graph model. Let it see earlier purchases on the target relation with [HistoricalOnly](./how-to/tune-link-ranking.md#choose-what-the-model-can-see). The model can use the red bag purchase from February. It cannot see the December order when scoring in November.
+
+The run takes observations every 14 days from June 1 through October 31, 2011. The last scheduled observation is October 19. Its label window ends November 2. The later November 25 example stays outside training, validation and test. One epoch keeps this first run short.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+Follow [Start the run](./how-to/train-a-model.mdx#start-the-run). Select `next-products-14d` and **SnapshotPreparation → retail-history**. Use the name `next-products-final` and check the seed, model settings and CPU budget before creating the run.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+<CodeBlock language="yaml" title="next-products-final.yaml">{training.trim()}</CodeBlock>
+
+Use the [training settings](./how-to/train-a-model.mdx#configure-one-run) to check the query, snapshot, time split, model and resource limits. Create the run once.
+
+```bash
+kubectl -n "$NS" create -f next-products-final.yaml -o json | jq -r .metadata.uid
+kubectl -n "$NS" get -f next-products-final.yaml -o yaml
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="next-products-final">
+
+The [training settings](./how-to/train-a-model.mdx#configure-one-run) split observations in time order and use NDCG at five to evaluate the ranking.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+Wait for `next-products-final` to reach `Succeeded`. Check that `status.outputs.model` identifies the published model.
+
+## Predict purchases over 14 days
+
+Use the same graph snapshot and the trained model. Set the observation to `2011-11-25T00:00:00Z`. Save the batch as one Parquet partition in workspace storage.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+[Start a batch](./how-to/run-batch-predictions.mdx#start-the-run) named `next-products-batch`. Choose **TrainingRun → next-products-final** and **SnapshotPreparation → retail-history**. Enter the observation above. Open the saved run and record its **Identity**.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+<CodeBlock language="yaml" title="next-products-batch.yaml">{batch.trim()}</CodeBlock>
+
+`modelSource` and `graphSnapshotSource` select the outputs from the previous two steps. Check the [cutoff, output and resources](./how-to/run-batch-predictions.mdx#configure-the-output). Record the UID printed by the first command.
+
+```bash
+kubectl -n "$NS" create -f next-products-batch.yaml -o json | jq -r .metadata.uid
+kubectl -n "$NS" get -f next-products-batch.yaml
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="next-products-batch">
+
+Check the [output settings](./how-to/run-batch-predictions.mdx#configure-the-output). Record the UID returned by the create call.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+Wait for `next-products-batch` to reach `Succeeded`. Check that the UID still matches and the observed generation equals the current generation. If a step fails, inspect its conditions and [trace the run](../operator/operations/troubleshoot.md#trace-a-run).
+
+## Check the result
+
+For Kubernetes or an SDK, run `export RUN_UID=your-uid` in the same shell. Use the UID from batch creation.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+Open `next-products-batch` in **Predictions**. Check the identity. Under **Published files**, select **Preview rows**. Use **Download file** to search all customers.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+```bash
+kubectl -n "$NS" get predictionrun next-products-batch -o json |
+  jq -e --arg uid "${RUN_UID:?Set RUN_UID from the creation output}" '
+    select(.metadata.uid == $uid and .status.phase == "Succeeded" and
+           .metadata.generation == .status.observedGeneration) |
+    .status.result | select(.uri and .digest)'
+```
+
+Expect a URI and digest. With direct storage access, open the result JSON, follow `manifest.uri` and read the Parquet file in `objects[].uri`. Otherwise, use the Web app or an SDK to open the published results.
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkCode action="preview" name="next-products-batch" title="Preview the first five rankings" />
+
+The [preview](./how-to/run-batch-predictions.mdx#open-the-published-predictions) shows a few customers. Use the Web download or authorized storage access to inspect the full partition.
+
+</TabItem>
+</ActionTabs>
+
+Find the row where `entity_key` equals `4472`. Read the [ranked candidates](./how-to/run-batch-predictions.mdx#read-a-customer-ranking) and compare their keys with invoice `36447`, placed December 8.
+
+| Product ID | What the customer bought | Quantity |
+| --- | --- | ---: |
+| `149` | Red bag | 30 |
+| `333` | Red doormat | 4 |
+| `377` | Popcorn holder | 12 |
+
+If two of those products appear in the top five, recall for this customer is **2 ÷ 3, about 67%**. Your recommendations may differ. Check the [test metrics](./how-to/train-a-model.mdx#verify-the-result) to judge how well the model ranks products across customers.
+
+## Recover a partial submission
+
+After a timeout, repeat only the read step. Compare the saved name, UID and settings with your records. A permission error cannot establish that a resource is missing. Create only missing resources. If some tables succeeded, submit only the missing documents from the file.
+
+For example, if training succeeded but the prediction request timed out, look up `next-products-batch`. If the name is free, submit only the batch. If the run is present, check its UID and status. Stop if the identity changed or you cannot confirm ownership.
+
+## Clean up
+
+Record generated names and UIDs before deleting anything. Keep shared resources and any reused snapshots.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+Open `retail-history`. Under **Preparation steps**, check **Reused snapshot**. Expand **Input provenance, outputs and step diagnostics**. Record the graph and table snapshot references. Open `next-products-final` and check **Details → Status → Outputs → Model**. Give these identities to your operator for cleanup.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+```bash
+kubectl -n "$NS" get snapshotpreparation retail-history -o json |
+  jq '.status | {graph: .outputs.graphSnapshot,
+    tables: (.tables | map_values({snapshotRef, reused}))}'
+kubectl -n "$NS" get trainingrun next-products-final -o json |
+  jq '.status.outputs.model'
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkCode action="cleanup" title="Inspect outputs before cleanup" />
+
+</TabItem>
+</ActionTabs>
+
+Use an account with deletion rights or ask your operator for help. Remove only resources that match your records.
+
+1. Wait for work to finish. Remove `next-products-batch`, the model published by `next-products-final`, then the training run.
+2. Remove `next-products-14d` and `retail-history`. Removing a preparation preserves its snapshots.
+3. Remove exclusive graph and table snapshots, then `uci-retail` and its four tables. Remove the connection only if you created it for this exercise.
+4. Keep staging access in place until connection cleanup finishes. Ask the operator to retire grants dedicated to the old UID.
+
+The [retail export](https://github.com/prokrust-ai/datasets#source-and-changes) comes from D. Chen (2012), [Online Retail II](https://doi.org/10.24432/C5CG6D), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The export combines worksheets, filters purchases, groups invoice lines and replaces identifiers. Product names here are shortened.

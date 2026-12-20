@@ -3,24 +3,25 @@ kind: TrainingRun
 metadata:
   name: next-products-final
 spec:
-  queryRef: {name: next-products}
-  graphSnapshotSource: {kind: GraphSnapshot, name: purchase-history}
+  queryRef: {name: next-products-14d}
+  graphSnapshotSource: {kind: SnapshotPreparation, name: retail-history}
   anchors:
-    start: "2024-01-01T00:00:00Z"
-    end: "2025-01-01T00:00:00Z"
-    step: 7d
+    start: "2011-06-01T00:00:00Z"
+    end: "2011-10-31T00:00:00Z"
+    step: 14d
   split: {type: TemporalRatio, train: 0.7, validation: 0.15, test: 0.15}
   model:
     family: HeteroCountTimeV2
-    hiddenDimension: 32
+    relationVisibility: {targetRelation: HistoricalOnly}
+    hiddenDimension: 16
     layers: 2
-    fanout: [16, 4]
+    fanout: [8, 3]
     temporalStrategy: Last
     dropout: 0.1
     learningRate: 0.001
     batchSize: 256
-    maxEpochs: 10
-    earlyStoppingPatience: 3
+    maxEpochs: 1
+    earlyStoppingPatience: 1
     validationMetric: NdcgAtK
   seed: "42"
   evaluationMode: Full

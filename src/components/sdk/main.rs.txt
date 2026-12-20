@@ -141,19 +141,12 @@ println!("{}", serde_json::to_string_pretty(&page)?);
 
 // --- cleanup
 for resource in [
-    client.get_snapshot_preparation("event-data").await?,
-    client.get_training_run("event-model").await?,
-    client.get_prediction_run("event-scores").await?,
+    client.get_snapshot_preparation("retail-history").await?,
+    client.get_training_run("next-products-final").await?,
+    client.get_prediction_run("next-products-batch").await?,
 ] {
     println!("{}", serde_json::to_string_pretty(&resource)?);
 }
-
-// --- connection_fixture
-let kind = prokrust::ConnectionType {
-    api_version: "sources.prokrust.ai/v1beta1".into(),
-    kind: "SyntheticConnection".into(),
-    ..Default::default()
-};
 
 // --- connection_uci_retail_s3
 let kind = prokrust::ConnectionType {
@@ -161,196 +154,6 @@ let kind = prokrust::ConnectionType {
     kind: "S3Connection".into(),
     ..Default::default()
 };
-
-// --- spec_fixture
-use prokrust::models::{ConnectionSpec, SyntheticConnectionSpec};
-
-let spec = ConnectionSpec::Synthetic(SyntheticConnectionSpec {
-    seed: 42,
-    partitions: 2,
-    rows_per_partition: 64,
-    placement_template_ref: None,
-});
-let kind = spec.connection_type();
-
-// --- spec_events
-use prokrust::models::*;
-
-let selector = SyntheticSelector::new(SyntheticDataset::Events);
-let columns = vec![
-    TableColumn::new("event_id", PhysicalType::Utf8, SemanticType::Id, false),
-    TableColumn::new(
-        "reading",
-        PhysicalType::Float64,
-        SemanticType::Numerical,
-        false,
-    ),
-];
-let mut spec = TableSpec::new(
-    TableSource::new("fixture", selector),
-    columns,
-    "event_id",
-    FeatureTimePolicy::Static,
-);
-let input = IngestionSource {
-    name: Some("value".into()),
-    ..Default::default()
-};
-spec.ingestion = Some(TableIngestion {
-    columns: Some(vec![IngestionColumn::new("reading", input)]),
-    ..Default::default()
-});
-
-// --- spec_reference
-use prokrust::models::*;
-
-let selector = SyntheticSelector::new(SyntheticDataset::Events);
-let columns = vec![
-    TableColumn::new("event_id", PhysicalType::Utf8, SemanticType::Id, false),
-    TableColumn::new("day", PhysicalType::Utf8, SemanticType::Categorical, true),
-];
-let mut spec = TableSpec::new(
-    TableSource::new("fixture", selector),
-    columns,
-    "event_id",
-    FeatureTimePolicy::Static,
-);
-let input = IngestionSource {
-    name: Some("event_time".into()),
-    ..Default::default()
-};
-spec.ingestion = Some(TableIngestion {
-    columns: Some(vec![IngestionColumn::new("day", input)]),
-    ..Default::default()
-});
-
-// --- spec_event_graph
-use prokrust::models::*;
-
-let tables = ["events", "reference"]
-    .into_iter()
-    .map(|name| (name.into(), GraphTable::new(NameRef::new(name))))
-    .collect();
-let relation = GraphRelation::new(
-    "events-reference",
-    RelationEnd::new("events", "event_id"),
-    RelationEnd::new("reference", "event_id"),
-    MissingDestination::Error,
-);
-let spec = GraphSpec::new(tables, vec![relation]);
-
-// --- spec_predict_reading
-use prokrust::models::{NameRef, PredictionQuerySpec};
-
-let spec = PredictionQuerySpec::new(
-    NameRef::new("event-graph"),
-    "PREDICT events.reading FOR EACH events.event_id",
-);
-
-// --- spec_event_data
-use prokrust::models::*;
-use std::collections::BTreeMap;
-
-let resources = ResourceRequirements {
-    requests: BTreeMap::from([
-        ("cpu".into(), "250m".into()),
-        ("memory".into(), "512Mi".into()),
-        ("ephemeral-storage".into(), "512Mi".into()),
-    ]),
-    limits: Some(BTreeMap::from([
-        ("cpu".into(), "1".into()),
-        ("memory".into(), "2Gi".into()),
-        ("ephemeral-storage".into(), "2Gi".into()),
-    ])),
-};
-let table = PreparationTable {
-    snapshot_template: Some(SnapshotTemplate::default()),
-    ..Default::default()
-};
-let mut spec = SnapshotPreparationSpec::new(
-    SnapshotCoverage::new("2026-02-01T00:00:00Z"),
-    SnapshotPreparationGraphRef::new("event-graph"),
-    BTreeMap::from([
-        ("events".into(), table.clone()),
-        ("reference".into(), table),
-    ]),
-);
-spec.execution = Some(PreparationExecution {
-    max_concurrent_table_builds: Some(1),
-    table_resources: Some(resources.clone()),
-    graph_resources: Some(resources),
-    ..Default::default()
-});
-
-// --- spec_event_model
-use prokrust::models::*;
-use std::collections::BTreeMap;
-
-let resources = ResourceRequirements {
-    requests: BTreeMap::from([
-        ("cpu".into(), "250m".into()),
-        ("memory".into(), "512Mi".into()),
-        ("ephemeral-storage".into(), "512Mi".into()),
-    ]),
-    limits: Some(BTreeMap::from([
-        ("cpu".into(), "500m".into()),
-        ("memory".into(), "2Gi".into()),
-        ("ephemeral-storage".into(), "2Gi".into()),
-    ])),
-};
-let model = TrainingModel {
-    family: Some(ModelFamily::HeteroCountTimeV2),
-    hidden_dimension: 4,
-    layers: 1,
-    fanout: vec![2],
-    temporal_strategy: TemporalStrategy::Last,
-    validation_metric: Some(ValidationMetric::Mae),
-    dropout: 0.0,
-    learning_rate: 0.01,
-    batch_size: 16,
-    max_epochs: 2,
-    early_stopping_patience: 1,
-    relation_visibility: None,
-    early_stopping_min_delta: None,
-    fanout_by_edge: None,
-    link_training: None,
-    report_ranking_metrics: None,
-    validation_interval_steps: None,
-};
-let mut spec = TrainingRunSpec::new(
-    NameRef::new("predict-reading"),
-    GraphSnapshotSource::new(GraphSnapshotKind::SnapshotPreparation, "event-data"),
-    model,
-    TrainingSplit::new(SplitType::HashRatio, 0.7, 0.15, 0.15),
-    "42",
-    resources,
-);
-spec.evaluation_mode = Some(EvaluationMode::Full);
-spec.cpu_workers = Some(1);
-
-// --- spec_event_scores
-use prokrust::models::*;
-use std::collections::BTreeMap;
-
-let resources = ResourceRequirements {
-    requests: BTreeMap::from([
-        ("cpu".into(), "250m".into()),
-        ("memory".into(), "512Mi".into()),
-        ("ephemeral-storage".into(), "512Mi".into()),
-    ]),
-    limits: Some(BTreeMap::from([
-        ("cpu".into(), "500m".into()),
-        ("memory".into(), "2Gi".into()),
-        ("ephemeral-storage".into(), "2Gi".into()),
-    ])),
-};
-let mut spec = PredictionRunSpec::new(
-    ModelSource::new(ModelSourceKind::TrainingRun, "event-model"),
-    GraphSnapshotSource::new(GraphSnapshotKind::SnapshotPreparation, "event-data"),
-    PredictionOutput::new(PredictionFormat::Parquet, 1),
-    resources,
-);
-spec.population = Some(PredictionPopulation::AllEligible);
 
 // --- spec_compare_width
 use prokrust::models::*;
@@ -383,16 +186,16 @@ let model = TrainingModel {
     validation_interval_steps: None,
 };
 let mut template = StudyTemplate::new(
-    GraphSnapshotSource::new(GraphSnapshotKind::GraphSnapshot, "purchase-history"),
+    GraphSnapshotSource::new(GraphSnapshotKind::SnapshotPreparation, "retail-history"),
     model,
-    NameRef::new("next-products"),
+    NameRef::new("next-products-14d"),
     resources,
     TrainingSplit::new(SplitType::TemporalRatio, 0.7, 0.15, 0.15),
 );
 template.anchors = Some(TrainingAnchors {
-    start: "2024-01-01T00:00:00Z".into(),
-    end: "2025-01-01T00:00:00Z".into(),
-    step: Some("7d".into()),
+    start: "2011-06-01T00:00:00Z".into(),
+    end: "2011-10-31T00:00:00Z".into(),
+    step: Some("14d".into()),
     event: None,
 });
 template.cpu_workers = Some(2);
@@ -432,17 +235,19 @@ let resources = ResourceRequirements {
 };
 let model = TrainingModel {
     family: Some(ModelFamily::HeteroCountTimeV2),
-    hidden_dimension: 32,
+    hidden_dimension: 16,
     layers: 2,
-    fanout: vec![16, 4],
+    fanout: vec![8, 3],
     temporal_strategy: TemporalStrategy::Last,
     validation_metric: Some(ValidationMetric::NdcgAtK),
     dropout: 0.1,
     learning_rate: 0.001,
     batch_size: 256,
-    max_epochs: 10,
-    early_stopping_patience: 3,
-    relation_visibility: None,
+    max_epochs: 1,
+    early_stopping_patience: 1,
+    relation_visibility: Some(TrainingRunModelRelationVisibility::new(
+        TrainingRunModelRelationVisibilityTargetRelation::HistoricalOnly,
+    )),
     early_stopping_min_delta: None,
     fanout_by_edge: None,
     link_training: None,
@@ -450,17 +255,17 @@ let model = TrainingModel {
     validation_interval_steps: None,
 };
 let mut spec = TrainingRunSpec::new(
-    NameRef::new("next-products"),
-    GraphSnapshotSource::new(GraphSnapshotKind::GraphSnapshot, "purchase-history"),
+    NameRef::new("next-products-14d"),
+    GraphSnapshotSource::new(GraphSnapshotKind::SnapshotPreparation, "retail-history"),
     model,
     TrainingSplit::new(SplitType::TemporalRatio, 0.7, 0.15, 0.15),
     "42",
     resources,
 );
 spec.anchors = Some(TrainingAnchors {
-    start: "2024-01-01T00:00:00Z".into(),
-    end: "2025-01-01T00:00:00Z".into(),
-    step: Some("7d".into()),
+    start: "2011-06-01T00:00:00Z".into(),
+    end: "2011-10-31T00:00:00Z".into(),
+    step: Some("14d".into()),
     event: None,
 });
 spec.evaluation_mode = Some(EvaluationMode::Full);
@@ -743,11 +548,11 @@ let resources = ResourceRequirements {
 };
 let mut spec = PredictionRunSpec::new(
     ModelSource::new(ModelSourceKind::TrainingRun, "next-products-final"),
-    GraphSnapshotSource::new(GraphSnapshotKind::GraphSnapshot, "purchase-history"),
+    GraphSnapshotSource::new(GraphSnapshotKind::SnapshotPreparation, "retail-history"),
     PredictionOutput::new(PredictionFormat::Parquet, 1),
     resources,
 );
-spec.anchor_time = Some("2025-01-08T00:00:00Z".into());
+spec.anchor_time = Some("2011-11-25T00:00:00Z".into());
 
 // --- spec_next_products_live
 use prokrust::models::*;
@@ -763,8 +568,8 @@ let resources = ResourceRequirements {
 let spec = InferenceEndpointSpec {
     model_source: ModelSource::new(ModelSourceKind::TrainingRun, "next-products-final"),
     graph_snapshot_source: GraphSnapshotSource::new(
-        GraphSnapshotKind::GraphSnapshot,
-        "purchase-history",
+        GraphSnapshotKind::SnapshotPreparation,
+        "retail-history",
     ),
     deployment_mode: InferenceEndpointDeploymentMode::Standard,
     replicas: InferenceEndpointReplicas::new(1, 1),

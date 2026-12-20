@@ -139,133 +139,12 @@ preview := must(client.Prediction.Preview(ctx, run, page.ManifestDigest, page.Fi
 fmt.Println(protojson.Format(preview))
 
 // --- cleanup
-show(client.GetSnapshotPreparation(ctx, "event-data"))
-show(client.Training.Get(ctx, "event-model"))
-show(client.Prediction.Get(ctx, "event-scores"))
-
-// --- connection_fixture
-kind := model.SyntheticConnection()
+show(client.GetSnapshotPreparation(ctx, "retail-history"))
+show(client.Training.Get(ctx, "next-products-final"))
+show(client.Prediction.Get(ctx, "next-products-batch"))
 
 // --- connection_uci_retail_s3
 kind := model.S3Connection()
-
-// --- spec_fixture
-spec := model.SyntheticConnectionSpec{
-	Seed: 42, Partitions: 2, RowsPerPartition: 64,
-}
-
-// --- spec_events
-spec := model.TableSpec{
-	Source: model.TableSource{
-		ConnectionName: "fixture",
-		Selector:       model.SyntheticSelector{Dataset: "events"},
-	},
-	Columns: []model.TableColumn{
-		{Name: "event_id", PhysicalType: "Utf8", SemanticType: "Id", Feature: false},
-		{Name: "reading", PhysicalType: "Float64", SemanticType: "Numerical", Feature: false},
-	},
-	PrimaryKey:        "event_id",
-	FeatureTimePolicy: "Static",
-	Ingestion: &model.TableIngestion{
-		Columns: []model.TableIngestionColumn{{
-			Name:   "reading",
-			Source: model.TableIngestionColumnSource{Name: model.Ptr("value")},
-		}},
-	},
-}
-
-// --- spec_reference
-spec := model.TableSpec{
-	Source: model.TableSource{
-		ConnectionName: "fixture",
-		Selector:       model.SyntheticSelector{Dataset: "events"},
-	},
-	Columns: []model.TableColumn{
-		{Name: "event_id", PhysicalType: "Utf8", SemanticType: "Id", Feature: false},
-		{Name: "day", PhysicalType: "Utf8", SemanticType: "Categorical", Feature: true},
-	},
-	PrimaryKey:        "event_id",
-	FeatureTimePolicy: "Static",
-	Ingestion: &model.TableIngestion{
-		Columns: []model.TableIngestionColumn{{
-			Name:   "day",
-			Source: model.TableIngestionColumnSource{Name: model.Ptr("event_time")},
-		}},
-	},
-}
-
-// --- spec_event_graph
-spec := model.GraphSpec{
-	Tables: map[string]model.GraphTables{
-		"events":    {TableRef: model.GraphTablesTableRef{Name: "events"}},
-		"reference": {TableRef: model.GraphTablesTableRef{Name: "reference"}},
-	},
-	Relations: []model.GraphRelation{{
-		Name:               "events-reference",
-		Source:             model.GraphRelationSource{Table: "events", Column: "event_id"},
-		Destination:        model.GraphRelationDestination{Table: "reference", Column: "event_id"},
-		MissingDestination: "Error",
-	}},
-}
-
-// --- spec_predict_reading
-spec := model.PredictionQuerySpec{
-	GraphRef: model.PredictionQueryGraphRef{Name: "event-graph"},
-	Pql:      "PREDICT events.reading FOR EACH events.event_id",
-}
-
-// --- spec_event_data
-resources := model.ResourceRequirements{
-	Requests: map[string]string{"cpu": "250m", "memory": "512Mi", "ephemeral-storage": "512Mi"},
-	Limits:   map[string]string{"cpu": "1", "memory": "2Gi", "ephemeral-storage": "2Gi"},
-}
-spec := model.SnapshotPreparationSpec{
-	GraphRef: model.SnapshotPreparationGraphRef{Name: "event-graph"},
-	Coverage: model.SnapshotPreparationCoverage{CompleteThrough: "2026-02-01T00:00:00Z"},
-	Tables: map[string]model.SnapshotPreparationTables{
-		"events":    {SnapshotTemplate: &model.SnapshotPreparationTablesSnapshotTemplate{}},
-		"reference": {SnapshotTemplate: &model.SnapshotPreparationTablesSnapshotTemplate{}},
-	},
-	Execution: &model.SnapshotPreparationExecution{
-		MaxConcurrentTableBuilds: model.Ptr(uint32(1)),
-		TableResources:           &resources,
-		GraphResources:           &resources,
-	},
-}
-
-// --- spec_event_model
-spec := model.TrainingRunSpec{
-	QueryRef:            model.TrainingRunQueryRef{Name: "predict-reading"},
-	GraphSnapshotSource: model.GraphSnapshotSource{Kind: "SnapshotPreparation", Name: "event-data"},
-	Split:               model.TrainingSplit{Type: "HashRatio", Train: 0.7, Validation: 0.15, Test: 0.15},
-	Model: model.TrainingModel{
-		Family:          model.Ptr(model.TrainingModelFamilyHeteroCountTimeV2),
-		HiddenDimension: 4, Layers: 1, Fanout: []int32{2},
-		TemporalStrategy: "Last",
-		ValidationMetric: model.Ptr(model.TrainingModelValidationMetricMae),
-		Dropout:          0, LearningRate: 0.01, BatchSize: 16,
-		MaxEpochs: 2, EarlyStoppingPatience: 1,
-	},
-	Seed:           "42",
-	EvaluationMode: model.Ptr(model.TrainingRunEvaluationModeFull),
-	CpuWorkers:     model.Ptr(uint32(1)),
-	Resources: model.ResourceRequirements{
-		Requests: map[string]string{"cpu": "250m", "memory": "512Mi", "ephemeral-storage": "512Mi"},
-		Limits:   map[string]string{"cpu": "500m", "memory": "2Gi", "ephemeral-storage": "2Gi"},
-	},
-}
-
-// --- spec_event_scores
-spec := model.PredictionRunSpec{
-	ModelSource:         model.ModelSource{Kind: "TrainingRun", Name: "event-model"},
-	GraphSnapshotSource: model.GraphSnapshotSource{Kind: "SnapshotPreparation", Name: "event-data"},
-	Population:          model.Ptr(model.PredictionRunPopulationAllEligible),
-	Output:              model.PredictionRunOutput{Format: "Parquet", PartitionCount: 1},
-	Resources: model.ResourceRequirements{
-		Requests: map[string]string{"cpu": "250m", "memory": "512Mi", "ephemeral-storage": "512Mi"},
-		Limits:   map[string]string{"cpu": "500m", "memory": "2Gi", "ephemeral-storage": "2Gi"},
-	},
-}
 
 // --- spec_next_products_14d
 spec := model.PredictionQuerySpec{
@@ -276,21 +155,24 @@ spec := model.PredictionQuerySpec{
 
 // --- spec_next_products_final
 spec := model.TrainingRunSpec{
-	QueryRef:            model.TrainingRunQueryRef{Name: "next-products"},
-	GraphSnapshotSource: model.GraphSnapshotSource{Kind: "GraphSnapshot", Name: "purchase-history"},
+	QueryRef:            model.TrainingRunQueryRef{Name: "next-products-14d"},
+	GraphSnapshotSource: model.GraphSnapshotSource{Kind: "SnapshotPreparation", Name: "retail-history"},
 	Anchors: &model.TrainingRunAnchors{
-		Start: "2024-01-01T00:00:00Z",
-		End:   "2025-01-01T00:00:00Z",
-		Step:  model.Ptr("7d"),
+		Start: "2011-06-01T00:00:00Z",
+		End:   "2011-10-31T00:00:00Z",
+		Step:  model.Ptr("14d"),
 	},
 	Split: model.TrainingSplit{Type: "TemporalRatio", Train: 0.7, Validation: 0.15, Test: 0.15},
 	Model: model.TrainingModel{
+		RelationVisibility: &model.TrainingModelRelationVisibility{
+			TargetRelation: "HistoricalOnly",
+		},
 		Family:          model.Ptr(model.TrainingModelFamilyHeteroCountTimeV2),
-		HiddenDimension: 32, Layers: 2, Fanout: []int32{16, 4},
+		HiddenDimension: 16, Layers: 2, Fanout: []int32{8, 3},
 		TemporalStrategy: "Last",
 		ValidationMetric: model.Ptr(model.TrainingModelValidationMetricNdcgAtK),
 		Dropout:          0.1, LearningRate: 0.001, BatchSize: 256,
-		MaxEpochs: 10, EarlyStoppingPatience: 3,
+		MaxEpochs: 1, EarlyStoppingPatience: 1,
 	},
 	CpuWorkers: model.Ptr(uint32(2)),
 	Resources: model.ResourceRequirements{
@@ -304,12 +186,12 @@ spec := model.TrainingRunSpec{
 // --- spec_compare_width
 spec := model.TrainingStudySpec{
 	Template: model.TrainingStudyTemplate{
-		QueryRef:            model.TrainingStudyTemplateQueryRef{Name: "next-products"},
-		GraphSnapshotSource: model.GraphSnapshotSource{Kind: "GraphSnapshot", Name: "purchase-history"},
+		QueryRef:            model.TrainingStudyTemplateQueryRef{Name: "next-products-14d"},
+		GraphSnapshotSource: model.GraphSnapshotSource{Kind: "SnapshotPreparation", Name: "retail-history"},
 		Anchors: &model.TrainingStudyTemplateAnchors{
-			Start: "2024-01-01T00:00:00Z",
-			End:   "2025-01-01T00:00:00Z",
-			Step:  model.Ptr("7d"),
+			Start: "2011-06-01T00:00:00Z",
+			End:   "2011-10-31T00:00:00Z",
+			Step:  model.Ptr("14d"),
 		},
 		Split: model.TrainingSplit{Type: "TemporalRatio", Train: 0.7, Validation: 0.15, Test: 0.15},
 		Model: model.TrainingModel{
@@ -539,8 +421,8 @@ spec := model.SnapshotPreparationSpec{
 // --- spec_next_products_batch
 spec := model.PredictionRunSpec{
 	ModelSource:         model.ModelSource{Kind: "TrainingRun", Name: "next-products-final"},
-	GraphSnapshotSource: model.GraphSnapshotSource{Kind: "GraphSnapshot", Name: "purchase-history"},
-	AnchorTime:          model.Ptr("2025-01-08T00:00:00Z"),
+	GraphSnapshotSource: model.GraphSnapshotSource{Kind: "SnapshotPreparation", Name: "retail-history"},
+	AnchorTime:          model.Ptr("2011-11-25T00:00:00Z"),
 	Output:              model.PredictionRunOutput{Format: "Parquet", PartitionCount: 1},
 	Resources: model.ResourceRequirements{
 		Requests: map[string]string{"cpu": "2", "memory": "4Gi"},
@@ -551,7 +433,7 @@ spec := model.PredictionRunSpec{
 // --- spec_next_products_live
 spec := model.InferenceEndpointSpec{
 	ModelSource:         model.ModelSource{Kind: "TrainingRun", Name: "next-products-final"},
-	GraphSnapshotSource: model.GraphSnapshotSource{Kind: "GraphSnapshot", Name: "purchase-history"},
+	GraphSnapshotSource: model.GraphSnapshotSource{Kind: "SnapshotPreparation", Name: "retail-history"},
 	DeploymentMode:      "Standard",
 	Replicas:            model.InferenceEndpointReplicas{Min: 1, Max: 1},
 	TimeoutSeconds:      10,

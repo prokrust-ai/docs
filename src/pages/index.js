@@ -12,7 +12,7 @@ export default function Home() {
   return <Layout title="Documentation" description="Operator and user guides and API reference for Prokrust on Kubernetes.">
     <main className="docs-home">
       <h1>Prokrust documentation</h1>
-      <p>Start with <Link to="/user/how-to/write-a-prediction-query/">product recommendations from UCI Retail</Link> or <Link to="/user/synthetic-table/">run the Synthetic quickstart in your workspace</Link>.</p>
+      <p>Start with <Link to="/user/how-to/write-a-prediction-query/">product recommendations from UCI Retail</Link> or <Link to="/user/retail-quickstart/">run the retail quickstart in your workspace</Link>.</p>
       <div className="sections">{sections.map(({title, to, description, accent}) => <article key={to} data-accent={accent}>
         <h2><Link to={to}>{title}<span aria-hidden="true">→</span></Link></h2>
         <p>{description}</p>

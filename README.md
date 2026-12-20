@@ -1,6 +1,6 @@
 # Prokrust documentation
 
-Docusaurus source for `docs.prokrust.ai`. The operator and user guides currently outline planned topics. The reference includes Kubernetes resources generated from the pinned public CRD chart, the synthetic provider schemas, and the public RPC reference.
+Docusaurus source for `docs.prokrust.ai`. The retail quickstart follows real purchases through training and batch prediction. The reference includes Kubernetes resources generated from the pinned public CRD chart, connector schemas, and the public RPC reference.
 
 ## Local development
 
@@ -22,8 +22,14 @@ Pull requests run the production build. On each push to `main`, GitHub Actions u
 `contracts/releases.json` pins the Kubernetes chart source and provider schemas independently. The versions identify the inputs used to build this reference.
 
 - **Kubernetes.** Select a [public CRD chart](https://github.com/prokrust-ai/helm-charts/tree/main/charts/prokrust-crds) revision. [Fetch its dependencies](#generate-the-kubernetes-reference) before copying files from Git. Replace the contents of `contracts/kubernetes/` with its `Chart.yaml`, `Chart.lock`, `files/` and `charts/`. For older releases with `files/connector-crds.lock.json`, use the contents of `files/` alone. The reference includes all served core resources and every locked connector, even when disabled by default.
-- **Connector configuration.** Keep each published version's schemas under `contracts/<connector>/<release>/`. Add a release page below the provider in the sidebar. Bind the page to those versioned files. When the quickstart moves to a new release, update its pin and schema digests in `contracts/releases.json`. Keep previous release pages and schema files available. The synthetic walkthrough generates its per-resource YAML and Connect request bodies from the same validated example under `static/examples/`.
+- **Connector configuration.** Keep each published version's schemas under `contracts/<connector>/<release>/`. Add a release page below the provider in the sidebar. Bind the page to those versioned files. When the quickstart moves to a new release, update its pin and schema digests in `contracts/releases.json`. Keep previous release pages and schema files available.
 - **Public APIs.** The RPC bundle comes from the owning protobuf descriptors and leading comments. See [Generate the public API reference](#generate-the-public-api-reference).
+
+### Retail example
+
+The walkthrough generates GitHub table manifests and Connect requests from the same table definitions as the S3 guide. See `scripts/retail-example.mjs`. Check dataset updates against the [pinned public manifest](https://github.com/prokrust-ai/datasets/blob/e78434217f72860a6c3c2ba698de0693d5b42c9a/uci-retail/v1/manifest.json), including hashes, sizes, row counts and table names.
+
+The bundled reference chart predates the standalone GitHub provider and temporal ranking. Refresh `contracts/examples/github/{connection-v1,selector-v1}.json` from the [provider descriptors](https://github.com/prokrust-ai/connector-github/tree/3a86cffac73e0ac9b8db2d5148080e9f41c889e9/descriptor). For `contracts/examples/training-run-spec.json`, extract the `TrainingRunSpec` entry from the [Go SDK 0.3.0 schemas](https://github.com/prokrust-ai/prokrust-go/blob/v0.3.0/model/schemas.gen.json). Run `pnpm build` to validate both source paths and the prediction workflow.
 
 The default build consumes the checked-in inputs. Public API examples target the reader's installation and use copyable requests.
 

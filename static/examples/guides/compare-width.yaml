@@ -4,12 +4,12 @@ metadata:
   name: compare-width
 spec:
   template:
-    queryRef: {name: next-products}
-    graphSnapshotSource: {kind: GraphSnapshot, name: purchase-history}
+    queryRef: {name: next-products-14d}
+    graphSnapshotSource: {kind: SnapshotPreparation, name: retail-history}
     anchors:
-      start: "2024-01-01T00:00:00Z"
-      end: "2025-01-01T00:00:00Z"
-      step: 7d
+      start: "2011-06-01T00:00:00Z"
+      end: "2011-10-31T00:00:00Z"
+      step: 14d
     split: {type: TemporalRatio, train: 0.7, validation: 0.15, test: 0.15}
     model:
       family: HeteroCountTimeV2

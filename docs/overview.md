@@ -80,7 +80,7 @@ FOR EACH users.id
 
 - [Install Prokrust](./operator/installation/system.md) and [enroll a workspace](./operator/workspaces.mdx) if your team needs a new installation.
 - [Follow a UCI Retail customer](./user/how-to/write-a-prediction-query.mdx) to see how a shop can check its recommendations against real purchases.
-- [Run the Synthetic quickstart](./user/synthetic-table.mdx) to estimate readings from dates without connecting a database.
+- [Run the retail quickstart](./user/retail-quickstart.mdx) to recommend five products using public purchase histories.
 - [Trace the path from tables to a model](./architecture.md#from-source-tables-to-a-model). The [Table example](/reference/kubernetes/data.prokrust.ai/v1beta1/table/#example) shows how to select data and define columns.
 - [Train a model](./user/how-to/train-a-model.mdx) once you have a ready prediction query and a published graph snapshot in the same workspace.
 - [Set graph parameters](./user/how-to/set-model-parameters.md#graph-settings) to control how many layers and neighbors the model uses.
