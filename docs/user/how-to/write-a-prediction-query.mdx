@@ -1,0 +1,142 @@
+---
+title: Write a prediction query for UCI Retail
+sidebar_label: Write a prediction query
+description: Follow a real customer’s purchases to see how a query defines the next five products to recommend.
+---
+
+import ActionTabs, {SdkResource} from '@site/src/components/ActionTabs';
+import CodeBlock from '@theme/CodeBlock';
+import next_products_14d from '!!raw-loader!@site/static/examples/guides/next-products-14d.yaml';
+import TabItem from '@theme/TabItem';
+
+**Which five products should a shop recommend to each customer for the next 14 days?**
+
+Use a real purchase history to decide what the model can see, what it should predict and how to check its recommendations. You can work through the example without a Prokrust installation. The [last step](#save-the-query) shows how to save the query if you have the retail graph.
+
+## Follow one customer
+
+Imagine it’s **November 25, 2011 at midnight UTC**. In February, customer `4472` bought 100 red bags. Would you recommend more bags? Is there something else the customer is likely to buy?
+
+The November date is the **observation time**. The model can use purchases known by that time. We set aside the following 14 days, through December 9 at midnight UTC, to check the predictions.
+
+These selected purchases come from [UCI Online Retail II](https://doi.org/10.24432/C5CG6D). Of these four rows, the model could see only the February purchase.
+
+| When the customer bought it (UTC) | Invoice | Product ID | Item | Quantity |
+| --- | --- | --- | --- | ---: |
+| February 22, 09:15 | `21283` | `149` | Red bag | 100 |
+| December 8, 09:46 | `36447` | `149` | Red bag | 30 |
+| December 8, 09:46 | `36447` | `333` | Red doormat | 4 |
+| December 8, 09:46 | `36447` | `377` | Popcorn holder | 12 |
+
+The correct answers for this customer are **149, 333 and 377**. Each product counts once, regardless of quantity. The bags count again because the customer bought them during the 14-day window.
+
+## Find the customer and products in the graph
+
+Each invoice line tells you who bought which product and when. The [retail graph](https://github.com/prokrust-ai/demo-cd/blob/45c941c10c4dc7bcb864c9717ea36751a06efd51/apps/uci-retail/definitions/graphs/uci-retail.yaml) connects it to three other rows.
+
+```mermaid
+flowchart LR
+  L["Invoice line<br/>30 red bags"] -->|customer_id| C["Customer 4472"]
+  L -->|product_id| P["Product 149"]
+  L -->|invoice_id| I["Invoice 36447"]
+  I -->|customer_id| C
+
+  class P cyan
+  class L,I rust
+  class C moss
+```
+
+| Table definition | What one row represents |
+| --- | --- |
+| [`customers`](https://github.com/prokrust-ai/demo-cd/blob/45c941c10c4dc7bcb864c9717ea36751a06efd51/apps/uci-retail/definitions/tables/customers.yaml) | One shopper. `customers.id` identifies who receives a list. |
+| [`products`](https://github.com/prokrust-ai/demo-cd/blob/45c941c10c4dc7bcb864c9717ea36751a06efd51/apps/uci-retail/definitions/tables/products.yaml) | One item the shop sells. `products.id` identifies a candidate for that list. |
+| [`invoices`](https://github.com/prokrust-ai/demo-cd/blob/45c941c10c4dc7bcb864c9717ea36751a06efd51/apps/uci-retail/definitions/tables/invoices.yaml) | One purchase containing one or more products. |
+| [`invoice-lines`](https://github.com/prokrust-ai/demo-cd/blob/45c941c10c4dc7bcb864c9717ea36751a06efd51/apps/uci-retail/definitions/tables/invoice-lines.yaml) | One product on an invoice. `created_at` determines when the purchase becomes visible. |
+
+The graph gives the `invoice-lines` table the alias `invoice_lines`. Use that alias in the query. The link from `invoice_lines.product_id` to `products.id` tells Prokrust which products it can rank.
+
+## Write the question in PQL
+
+A prediction query describes the answer you want the model to learn. The [14-day query](https://github.com/prokrust-ai/demo-cd/blob/45c941c10c4dc7bcb864c9717ea36751a06efd51/apps/uci-retail/definitions/queries/next-products-14d.yaml) uses [Prediction Query Language (PQL)](../../reference/pql/index.md).
+
+```sql
+PREDICT LIST_DISTINCT(invoice_lines.product_id, 0, 14, days)
+RANK TOP 5
+FOR EACH customers.id
+```
+
+- `FOR EACH customers.id` asks for a separate list for each customer.
+- `LIST_DISTINCT` collects the different products that customer buys in the target window. `0, 14, days` starts the window immediately after the observation and includes its end 14 days later.
+- `RANK TOP 5` asks the model to rank up to five products. A customer can buy more or fewer than five.
+
+The [public demo study](https://github.com/prokrust-ai/demo-cd/blob/45c941c10c4dc7bcb864c9717ea36751a06efd51/apps/uci-retail/definitions/workloads/14d/training-study-gpu.yaml) uses observations from July through November 2011. It sets [`targetRelation` to `HistoricalOnly`](./tune-link-ranking.md#choose-what-the-model-can-see) so the model can see earlier purchases of the same products. To learn which products a customer buys over a longer period, compare the [90-day query](https://github.com/prokrust-ai/demo-cd/blob/45c941c10c4dc7bcb864c9717ea36751a06efd51/apps/uci-retail/definitions/queries/next-products-90d.yaml).
+
+## Check a recommendation
+
+Suppose the model recommends the bags and the doormat plus three other items, but misses the popcorn holder. It found two of the three products the customer bought. Its **recall at five** for this customer is `2 ÷ 3`, about 67%. This ranking is illustrative. The purchases above are real.
+
+If you care about the order of the five recommendations, [check the ranking metrics](./tune-link-ranking.md#read-the-ranking-report). A correct recommendation in first place can matter more than one in fifth.
+
+## Save the query
+
+You need a `Ready` graph named `uci-retail` with the aliases and links above. The [public definitions](https://github.com/prokrust-ai/demo-cd/tree/45c941c10c4dc7bcb864c9717ea36751a06efd51/apps/uci-retail/definitions) describe the graph. The demo’s prepared Parquet files are private. To build your own graph, [prepare the public workbook](https://github.com/prokrust-ai/demo-cd/tree/45c941c10c4dc7bcb864c9717ea36751a06efd51/apps/uci-retail#data-and-clock) and [register your tables](../create-a-table.mdx). Then [connect their keys](./create-a-graph.mdx). To run an example without that setup, use the [Synthetic quickstart](../synthetic-table.mdx).
+
+If you [created the graph in the Web app](./create-a-graph.mdx#save-the-definition) with the alias `lines`, replace `invoice_lines.product_id` with `lines.product_id`.
+
+Use an account that can read the graph and the query. To create a query, you also need `create` on `predictionqueries` in this workspace. If `next-products-14d` already exists, read its definition first. Reuse it if the graph and PQL match. Otherwise choose an unused name.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+1. Sign in to the Prokrust Web app. Select your workspace and account.
+2. Open **Queries → New query**. Enter `next-products-14d` and select `uci-retail`.
+3. Paste the PQL above. Select **Review query → Create PredictionQuery**.
+4. Open the saved query. Check its status and the statement under **Definition**.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+Save this resource as `next-products-14d.yaml`.
+
+<CodeBlock language="yaml" title="next-products-14d.yaml">{next_products_14d.trim()}</CodeBlock>
+
+`apiVersion` and `kind` identify the [PredictionQuery resource](/reference/kubernetes/ml.prokrust.ai/v1beta1/predictionquery/#spec). A training run refers to `metadata.name`. Set `graphRef.name` to the graph that defines the aliases in `pql`.
+
+Replace `analytics` with your workspace namespace. Confirm your cluster before creating the query.
+
+```bash
+export NS=analytics
+kubectl config current-context
+```
+
+For a new query, run the create command once.
+
+```bash
+kubectl -n "$NS" create -f next-products-14d.yaml
+```
+
+Read the saved spec and status.
+
+```bash
+kubectl -n "$NS" get -f next-products-14d.yaml -o yaml
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="next-products-14d">
+
+The [query spec](/reference/kubernetes/ml.prokrust.ai/v1beta1/predictionquery/#spec) pairs the graph with the PQL above. Use the same query name in both calls and when you train the model. If the query exists, skip creation and compare the saved definition.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+Wait for `Ready`. If you inspect the status directly, check that `observedGeneration` matches the current generation. Expect `mode: Temporal` and `task: TemporalLinkPrediction`. If validation fails, check the graph aliases, the invoice line timestamp and the links to customers and products.
+
+A ready query defines the task. To produce recommendations, [train a model on the retail export](./train-a-model.mdx#train-on-the-retail-export) with this query and a matching snapshot. The guide ends the observation period in October so you can test the November 25 recommendation on later purchases. For recommendations triggered by an order, see [Predict after an event](./predict-after-an-event.mdx#define-the-14-day-target).
+
+## Data source
+
+D. Chen (2012), [Online Retail II](https://doi.org/10.24432/C5CG6D), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [preparation script](https://github.com/prokrust-ai/demo-cd/blob/45c941c10c4dc7bcb864c9717ea36751a06efd51/scripts/prepare_uci.py) filters the transactions, groups product lines and assigns numeric IDs. The examples use these new IDs and shortened product descriptions.

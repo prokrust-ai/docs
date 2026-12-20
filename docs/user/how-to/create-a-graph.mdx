@@ -1,0 +1,106 @@
+---
+title: Create a graph
+description: Connect tables by their keys, choose what happens when a match is missing and check the graph definition.
+---
+
+import ActionTabs, {SdkResource} from '@site/src/components/ActionTabs';
+import CodeBlock from '@theme/CodeBlock';
+import graph from '!!raw-loader!@site/static/examples/guides/uci-retail.yaml';
+import TabItem from '@theme/TabItem';
+
+Create a `Graph` to tell Prokrust which rows belong together. A graph stores the linking rules. A [graph snapshot](/user/how-to/build-a-snapshot/) reads the data and builds the links.
+
+Start with [ready tables](/user/create-a-table/) in one workspace. You need permission to read those tables and to create and read graphs. The Web app also needs permission to list them.
+
+## Choose the tables and aliases
+
+Use one table for each kind of row in your question. To recommend products to customers, the [retail example](/user/how-to/write-a-prediction-query/#follow-one-customer) uses customers, products, invoices and invoice lines. An invoice line tells us which product a customer bought. Two purchases of the same product can have different dates, prices and quantities.
+
+Give each table an **alias**, the name you use in the graph, snapshot preparation and PQL. Keep the original table name in `spec.tables[alias].tableRef.name`. For example, `invoice_lines` refers to the table `invoice-lines`. The other three aliases match their table names.
+
+Start aliases with a lowercase letter. Use up to 63 lowercase letters, digits and underscores. A hyphen in an alias prevents snapshot preparation and [PQL references](/reference/pql/syntax/#names-and-comments) even if the graph is ready.
+
+## Match the keys
+
+Start each relation at the column that stores another row's key. Point it at the destination table's **primary key**. Set both columns to `semanticType: Id` with the same physical type. All the example keys are `Int64`.
+
+| Relation | Source | Destination | What the link tells us |
+| --- | --- | --- | --- |
+| `line-customer` | `invoice_lines.customer_id` | `customers.id` | Who bought the product |
+| `line-product` | `invoice_lines.product_id` | `products.id` | Which product to rank |
+| `line-invoice` | `invoice_lines.invoice_id` | `invoices.id` | Which products appeared on the same invoice |
+| `invoice-customer` | `invoices.customer_id` | `customers.id` | Who placed the order |
+
+For example, a line with `customer_id = 4472` and `product_id = 149` links to one shopper and one product. Keep the direct `line-customer` link even though you can also reach the customer through the invoice. The [retail query](/user/how-to/write-a-prediction-query/#write-the-question-in-pql) uses that link because a PQL aggregate follows [one direct relation](/reference/pql/syntax/#resolving-related-rows).
+
+Give each relation a unique name. Use a source column only once. If an order has billing and shipping addresses, give the address table a separate alias for each role. This lets PQL distinguish the two links. Prokrust builds links in both directions, so define each relation once.
+
+### Decide what to do with missing keys
+
+If a line has `product_id = 149` but the product table has no row with `id = 149`, the snapshot builder follows `spec.relations[].missingDestination`.
+
+- Choose `Error` to stop the build. Use it here because every line should identify a product.
+- Choose `Warning` to continue without the unmatched link and report the missing match. Use it when incomplete links are expected.
+
+A null source key creates no link under either policy. Check for nulls in the source if a relationship is required.
+
+## Save the definition
+
+Choose an unused graph name. The example uses `uci-retail`. If the graph already exists, read its definition and compare the four links before proceeding.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+The graph editor assigns aliases automatically. For the S3 tables in this example, it uses the table names. To work entirely in the Web app, [register the invoice lines](/user/create-a-table/) as `lines`. Keep the same source file and columns. Use `lines` wherever the example says `invoice_lines`, including `lines.product_id` in PQL.
+
+If you already have `invoice-lines` and want the alias `invoice_lines`, create the graph with Kubernetes or an SDK. You can then open it in the Web app.
+
+1. Open **Graphs → Create Graph**. Enter `uci-retail` under **Graph name**.
+2. Under **Tables in this graph**, select `customers`, `products`, `invoices` and `lines`. Select **Continue to relationships**.
+3. Select **Add relationship**. Choose `lines` and `customer_id` as the source. Choose `customers` as the destination and check that the primary key is `id`.
+4. Select **Add link**. Enter `line-customer` under **Relationship name**. Choose **Fail snapshot** for unmatched keys.
+5. Repeat for the [other three relations](#match-the-keys). Check all four under **Review graph** and select **Create graph**.
+6. Open the saved graph and expand **Status details**. Use **Reload graph** to refresh it.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+Save this file as `uci-retail.yaml`.
+
+<CodeBlock language="yaml" title="uci-retail.yaml">{graph.trim()}</CodeBlock>
+
+`apiVersion` and `kind` select the [Graph API](/reference/kubernetes/data.prokrust.ai/v1beta1/graph/#spec). `metadata.name` identifies this graph in your workspace. Each [table entry](#choose-the-tables-and-aliases) pairs an alias with a table. The [relations](#match-the-keys) use those aliases in `source.table` and `destination.table`. Use the column names from the saved table definitions in `source.column` and `destination.column`.
+
+Set `NS` to your workspace namespace. Here `analytics` is an example. Create the graph once.
+
+```bash
+export NS=analytics
+kubectl -n "$NS" create -f uci-retail.yaml
+```
+
+Read the saved definition and its status. Repeat this command to check progress.
+
+```bash
+kubectl -n "$NS" get -f uci-retail.yaml -o yaml
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="uci-retail">
+
+In `GraphSpec`, set the [table aliases](#choose-the-tables-and-aliases) and [relations](#match-the-keys). Use the same graph name in both programs. Run **Create Graph** once. Run **Read Graph** to check the result.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+## Check the graph
+
+Look for `Ready=True` at the current generation. Compare the [condition](/reference/kubernetes/data.prokrust.ai/v1beta1/graph/#conditions) field `observedGeneration` with the graph's generation. If the condition is missing or older, check again.
+
+- If `DependenciesReady=False`, read its message. Check each `tableRef.name` and the [table's status](/reference/kubernetes/data.prokrust.ai/v1beta1/table/#conditions). A graph can report `Accepted=True` while a table is missing.
+- If `Accepted=False`, read `GRAPH_INVALID` in `status.diagnostics`. Check that the destination is the exact primary key and that the key types match.
+
+A ready definition confirms that Prokrust can resolve the tables and their columns. To check the actual keys in the rows, [build a graph snapshot](/user/how-to/build-a-snapshot/).

@@ -1,0 +1,19 @@
+---
+title: TypeScript SDK reference
+sidebar_label: Reference
+description: Find Prokrust TypeScript client methods, parameters, return types, resource specs and enum values.
+hide_table_of_contents: true
+---
+
+import SdkReference from '@site/src/components/SdkReference';
+import data from '@site/contracts/sdk/typescript.json';
+
+[Set up the TypeScript SDK](../typescript.mdx) or see how to [create a training study](/user/how-to/tune-a-model/#start-and-inspect-the-study).
+
+Import `* as prokrust` from `@prokrust-ai/sdk`. Create `new prokrust.Client(options)` and use `await` for a `Promise` or `for await...of` for an async iterator. Timeouts are in milliseconds.
+
+Use `prokrust.connectors` to select a connection type. A `?` marks an optional field. To read a saved study, call `prokrust.readSpec("TrainingStudySpec", resource)`.
+
+On a failed request, compare `ConnectError.code` with a member of `Code`. If a wait throws `RunError`, inspect `error.resource` for the run's status.
+
+<SdkReference language="typescript" data={data} />

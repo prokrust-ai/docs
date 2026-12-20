@@ -1,0 +1,12 @@
+apiVersion: ml.prokrust.ai/v1beta1
+kind: PredictionRun
+metadata:
+  name: next-products-batch
+spec:
+  modelSource: {kind: TrainingRun, name: next-products-final}
+  graphSnapshotSource: {kind: GraphSnapshot, name: purchase-history}
+  anchorTime: "2025-01-08T00:00:00Z"
+  output: {format: Parquet, partitionCount: 1}
+  resources:
+    requests: {cpu: "2", memory: 4Gi}
+    limits: {cpu: "2", memory: 8Gi}

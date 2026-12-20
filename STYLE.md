@@ -13,6 +13,7 @@
 Use ASD-STE100 as the model for about 80% of authored prose. This is an editorial target. Preserve exact field names, commands, control labels, and terms that carry technical meaning. [ASD-STE100, issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf)
 
 - Give one instruction per sentence. Start with a verb. Put a condition first when it changes the action. Aim for 20 words or fewer in instructions.
+- Label example namespaces and other operator choices. Keep product release numbers and checksums out of guides. Use public OCI chart references and one values file per chart. For configuration changes, read the installed chart version from Helm. Preserve required API identifiers and links to the applicable reference.
 - Use one term for one thing. Explain a new term where the reader first needs it. Use “table” for the concept, `Table` for the Kubernetes kind, and **Create Table** for the button.
 - Remove words that add no decision or fact. “Choose an unused table name in this workspace” states the constraint.
 - Prefer a precise sentence over an arbitrary word count. Keep complete articles and units. Avoid unexplained shorthand.
@@ -35,9 +36,11 @@ For every configuration key in a published example, put an explanation directly 
 
 ## Show equivalent ways to perform an action
 
-- Use **Web**, **Kubernetes**, and **curl**, in that order. Put shared decisions before the tabs and one observable result after them. Keep the selected method across actions and pages.
-- Use controls in the installed Prokrust app for Web procedures. Name any external console used for cluster administration. Show only supported methods. Explain an unavailable method at the point of choice. Add SDK tabs when that SDK supports the action.
-- Make each tab usable on its own. Show connection and authentication inputs where the method needs them. Keep the resource, inputs, and expected result consistent across tabs.
+- Use `ActionTabs` for **Web**, **Kubernetes**, **Python**, **TypeScript**, **Go**, **Java**, and **Rust**, in that order. Put shared decisions before the tabs and one observable result after them. Keep the selected method across actions and pages.
+- A single `<TabItem value="sdk">` inside `ActionTabs` supplies the five language tabs. Each language tab links to its setup page under **User guide → SDK**. Keep installation, workspace access and run commands on those pages. Use `SdkResource` for each resource. Match its name and typed spec to the YAML in `static/examples/guides/` or `static/examples/synthetic/`. Keep creation separate from progress checks.
+- Put native specs and calls in `src/components/sdk/`. For a resource named `event-model`, define `spec_event_model` in each language. The create example inserts that code at `SPEC`. Use `"RESOURCE_NAME"` for the name in create and read calls. Test each full program against the released package and compare its request with the YAML.
+- Use controls in the installed Prokrust app for Web procedures. Name any external console used for cluster administration. Show only supported methods. Explain an unavailable method at the point of choice. Keep direct HTTP examples for operations outside the SDKs.
+- Make each tab usable on its own. Keep task-specific inputs with the action that uses them. Keep the resource, inputs, and expected result consistent across tabs.
 - Give manifests and requests a copy button and the correct language tag. Mark template values clearly. Use separate blocks for input and output. Omit download links that duplicate a snippet.
 - End each procedure with a check that tests its stated result. Reading back a table definition verifies the configuration. A separate operation reads the source rows.
 

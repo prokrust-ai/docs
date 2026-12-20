@@ -1,7 +1,170 @@
 ---
 title: Install a workspace
 sidebar_label: Workspace
-description: The workspace Helm release, its compatible system version, and namespace enrollment.
+description: Enroll a team namespace with the third Helm chart.
 ---
 
-*Planned guide.* The workspace Helm release, its compatible system version, and namespace enrollment.
+Install `prokrust-workspace` after the [CRDs and System](./installation/system.md). Each team gets a separate namespace, workload policy, artifact store and on-demand Ballista cluster.
+
+Use the [namespace names](./installation/system.md#choose-your-namespaces-and-data-source) you chose for System. This example uses `ml-system` for System and `analytics` for the team.
+
+Helm creates the workspace namespace during installation if it is missing. [Create it earlier](./installation/system.md#when-to-create-a-namespace-in-advance) if System needs to grant a connector access or you need to create Secrets first.
+
+## Prepare storage
+
+**Required.** Choose the bucket, the team's path within it and the credentials that workloads will use. You cannot change these settings on an existing artifact store. The example uses a versioned S3 bucket and [IAM roles for service accounts (IRSA)](./configuration/storage.md#amazon-s3-with-iam-roles). For other options, see [Artifact storage](./configuration/storage.md#choose-the-backend).
+
+Use **two IAM roles per workspace** for the S3 artifact store. A source connector needs a separate staging role. Limit each pair to that workspace's bucket and prefix. The [trusted System](../architecture.md#the-trusted-system) can assume the writer role of every workspace you enroll. A separate writer role for each team limits what its jobs can access.
+
+| Role in this example | When you need it | What it does |
+| --- | --- | --- |
+| `team-writer` | Required for this S3 setup | Lets workspace jobs and the application controller read and publish artifacts. The Web API uses this role to read results. |
+| `team-ballista` | Required for this S3 setup | Lets the scheduler and executors read inputs and write intermediate results. Keep permission to publish final results with the writer. |
+| `team-connector-stage` | Only for a connector | Lets the connector read scan plans and stage data. Reserve permission to publish final snapshots for the writer. |
+
+After you prepare `workspace.yaml`, [configure IAM trust](./configuration/storage.md#configure-iam-trust) before enrollment. The writer role must trust the application controller and Web API in the System namespace as well as the workspace accounts.
+
+## Configure the Workspace chart
+
+Save the following as `workspace.yaml`.
+
+- **Installation.** Set `installation.namespace` to the namespace where the Operator runs. Use the team's namespace in the Helm command.
+- **Network.** Jobs need to reach the Kubernetes API and the bucket. With IRSA, they also need AWS STS to obtain credentials. Use the [network addresses](./configuration/networking.md#choose-the-allowed-routes) that Pods see from this namespace.
+- **Storage.** Replace the bucket, prefix and role ARNs. Set `workspace.storage.region` to the S3 bucket's Region. It can differ from the EKS cluster's Region. `workspace.storage.auth` selects the writer. `ballistaAuth` selects the compute role.
+
+```yaml
+installation:
+  namespace: ml-system  # The System namespace that manages this team.
+global:
+  # imagePullSecrets:
+  #   - name: registry-credentials  # Optional workspace pull Secret.
+  networkPolicy:
+    apiServerEndpoints:  # Kubernetes API as seen from this workspace.
+      - cidr: 192.0.2.10/32
+        port: 443
+    artifactStore:
+      cidrs: [198.51.100.0/24]  # Regional S3 endpoints.
+    awsAuth:
+      enabled: true
+      stsCIDRs: [192.0.2.40/32]  # AWS STS for IRSA.
+
+workspace:
+  storage:
+    backend: S3
+    bucket: example-team-artifacts
+    prefix: team/artifacts/  # Reserve a separate path for each team.
+    region: us-east-1  # Region of the S3 bucket.
+    auth:  # Workspace writers and the trusted System.
+      provider: IRSA
+      roleArn: arn:aws:iam::123456789012:role/team-writer
+    ballistaAuth:  # Separate role for query processing.
+      provider: IRSA
+      roleArn: arn:aws:iam::123456789012:role/team-ballista
+```
+
+If the cluster needs an [image pull Secret](./installation/system.md#image-pull-secrets), uncomment `global.imagePullSecrets` and use the Secret name in this workspace. See [storage settings](./configuration/storage.md#amazon-s3-with-iam-roles) for the bucket, region and role requirements.
+
+### Optional connector access
+
+Skip this section if the team does not need a source yet. Otherwise, append the following to `workspace.yaml`. Use the Kubernetes account listed in the [System connector settings](./installation/connector-providers.md#configure-workspace-access) to install this workspace.
+
+Uncomment `connectors`, `enabled`, `connectionResources` and one line per source the team can use. Under `artifactAccess`, add a [staging account](./configuration/storage.md#grant-connector-access) for each selected connector. Use the account name configured in System. The `connector-synthetic` example creates a ServiceAccount and assigns it the staging role.
+
+```yaml
+# connectors:
+#   enabled: true
+#   connectionResources:
+#     - {apiGroup: sources.prokrust.ai, resource: syntheticconnections}
+#     - {apiGroup: google.sources.prokrust.ai, resource: bigqueryconnections}
+#     - {apiGroup: google.sources.prokrust.ai, resource: gcsconnections}
+#     - {apiGroup: aws.sources.prokrust.ai, resource: s3connections}
+#     - {apiGroup: apache.sources.prokrust.ai, resource: icebergconnections}
+#     - {apiGroup: apache.sources.prokrust.ai, resource: paimonconnections}
+#   artifactAccess:
+#     connector-synthetic:
+#       serviceAccount:
+#         name: prokrust-connector-runtime-synthetic
+#         create: true  # Set to false if you manage this account separately.
+#       auth:
+#         provider: IRSA
+#         roleArn: arn:aws:iam::123456789012:role/team-connector-stage
+```
+
+Check that each [connection type](./installation/connector-providers.md#choose-a-provider) has its own staging account before you install.
+
+## Enroll the namespace
+
+**Only trusted administrators should manage the Workspace release and namespace labels.** These settings determine which storage the System can use for this team.
+
+Use the same `CHART_VERSION` you [chose for System](./installation/system.md#choose-a-chart-release). If you opened a new shell or are adding a workspace later, [read the installed System version](./operations/upgrade.md#keep-the-installed-chart) first.
+
+```bash
+helm install prokrust-workspace oci://ar.prokrust.io/charts/prokrust-workspace \
+  --version "$CHART_VERSION" \
+  --namespace "$WORKSPACE_NAMESPACE" --create-namespace -f workspace.yaml --timeout 10m
+```
+
+The enrollment Job checks compatibility with System and assigns the workspace to it. Prokrust manages the [namespace labels and annotations](#namespace-labels-and-annotations) automatically, even if you created the namespace yourself.
+
+Check the assignment and wait for the Operator to start watching the workspace.
+
+```bash
+kubectl get namespace "$WORKSPACE_NAMESPACE" -L prokrust.ai/installation
+kubectl wait namespace/"$WORKSPACE_NAMESPACE" \
+  --for='jsonpath={.metadata.annotations.prokrust\.ai/enrollment-phase}=Ready' --timeout=5m
+```
+
+The installation label must match `SYSTEM_NAMESPACE`. If the wait times out, [check enrollment](./operations/troubleshoot.md#check-enrollment).
+
+## Check the workspace defaults
+
+```bash
+kubectl -n "$WORKSPACE_NAMESPACE" wait prokrustpolicy/default artifactstore/default \
+  --for=condition=Ready --timeout=5m
+kubectl -n "$WORKSPACE_NAMESPACE" wait ballistacluster/default \
+  --for=condition=Configured --timeout=5m
+```
+
+If a check times out, inspect the conditions. Compare each condition’s `observedGeneration` with the resource’s `metadata.generation`. Wait for the controller to process the current generation before using the result.
+
+```bash
+kubectl -n "$WORKSPACE_NAMESPACE" get prokrustpolicy/default artifactstore/default \
+  ballistacluster/default -o json |
+  jq '.items[] | {kind, generation: .metadata.generation, conditions: .status.conditions}'
+```
+
+- [`ProkrustPolicy`](/reference/kubernetes/platform.prokrust.ai/v1beta1/prokrustpolicy/#status) reports `Ready=True` when the controller resolves the policy. If the reason is `Blocked`, read `DependenciesReady`. Check the [policy dependencies](./configuration/policy.md#verify-the-policy) named in the message.
+- [`ArtifactStore`](/reference/kubernetes/platform.prokrust.ai/v1beta1/artifactstore/#status) reports `Ready=True` when the storage probe succeeds. If `ProbeHealth` reports a failure, inspect the Job in `status.probeRef`, the writer credentials, and S3 egress.
+- [`BallistaCluster`](/reference/kubernetes/platform.prokrust.ai/v1beta1/ballistacluster/#status) reports `Configured=True` when its configuration and dependencies pass validation. An idle on-demand cluster can report `Ready=False` until a workload starts the workers.
+
+## Check connector access after installation
+
+Skip this check if you did not enable a connector. For Synthetic, create a [Synthetic connection](../user/synthetic-table.mdx#create-the-connection) in the workspace. Grant the runtime access to the [connection’s storage paths](./configuration/storage.md#grant-connector-access).
+
+For the Synthetic quickstart, use the name `fixture`, seed `42`, two partitions and 64 rows per partition. Both example tables refer to this exact connection name. For other workloads, substitute your own connection name and resource type.
+
+Inspect the connection UID, current generation and conditions.
+
+```bash
+kubectl -n "$WORKSPACE_NAMESPACE" get syntheticconnections.sources.prokrust.ai fixture -o json |
+  jq '{uid: .metadata.uid, generation: .metadata.generation, conditions: .status.conditions}'
+```
+
+Look for `RuntimeReady=True`, `ArtifactAccessReady=True`, and `AcceptingNewScans=True`. A connection can browse a source while staging still fails. If `ArtifactAccessReady` reports `ArtifactControlReadDenied`, check versioned reads on the control prefix. For `ArtifactStagingWriteDenied`, check write access to the staging prefix.
+
+If you created the example connection, give the team its UID and the workspace namespace. They can [continue the Synthetic quickstart](../user/synthetic-table.mdx#build-the-graph-and-run-the-model) with the existing connection.
+
+## Namespace labels and annotations
+
+With the settings in this guide, the Workspace chart and application controller manage enrollment on the team's namespace. You do not need to set any of these keys during installation. The System namespace needs no enrollment labels or annotations.
+
+| Key | Type | Who sets it and why |
+| --- | --- | --- |
+| `prokrust.ai/installation` | Label | The enrollment Job sets this to `installation.namespace` so System can find its workspaces. |
+| `prokrust.ai/artifact-irsa` | Label | For chart-managed IRSA storage, the Job records a hash of both namespace names, the writer role, region, bucket and prefix. System checks it before accessing storage. |
+| `prokrust.ai/enrollment-installation` | Annotation | The application controller records the System namespace that accepted the workspace. It must match the installation label. |
+| `prokrust.ai/enrollment-uid` | Annotation | The controller records the namespace's Kubernetes UID. A new namespace with the same name cannot inherit the old enrollment. |
+| `prokrust.ai/enrollment-phase` | Annotation | The controller reports `Pending`, `Ready`, `Draining` or `Released`. Wait for `Ready` before submitting work. |
+| `prokrust.ai/drain` | Annotation | An administrator sets this to `true` to stop new submissions and [release the workspace](./operations/uninstall.md#drain-the-workspace). Leave it unset during installation. |
+
+To inspect these values, [check enrollment](./operations/troubleshoot.md#check-enrollment).

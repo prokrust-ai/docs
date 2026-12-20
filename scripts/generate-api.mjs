@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {sdkIndex} from './sdk/reference.mjs';
 import {byName, checkPublicBundle} from './rpc-reference.mjs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -84,12 +85,18 @@ for (const s of input.services) {
     if (streaming) sections.push('This RPC uses '+(m.serverStreaming?'a response stream':'a request stream')+'. The example shows one message. Use a streaming Connect client for the sequence.');
     sections.push('## Request fields',typeLink(m.input),fields(m.input),'## Example request');
     if (headers) {
-      sections.push('Set '+code('PROKRUST_URL')+' to the installation’s HTTPS origin and '+code('PROKRUST_TOKEN')+' to your caller token. Replace the sample values with values from your installation.',
+      if (['CreateTable', 'CreatePredictionQuery', 'CreatePredictionRun'].includes(m.name)) {
+        sections.push('This request illustrates one API call. For matching inputs from source to predictions, follow the [Synthetic quickstart](/user/synthetic-table/).');
+      }
+      sections.push('Use Bash with shell tracing off and curl with [`--fail-with-body` support](https://curl.se/docs/manpage.html#--fail-with-body). Set '+code('PROKRUST_URL')+' to the installation’s HTTPS origin and '+code('PROKRUST_TOKEN')+' to your caller token. Replace the sample values with values from your installation.',
         block('bash',["curl --fail-with-body --silent --show-error \\",
-          '  -H "Authorization: Bearer $PROKRUST_TOKEN" \\',
+          "  -H @<(printf 'Authorization: Bearer %s\\n' \"$PROKRUST_TOKEN\") \\",
           "  -H 'Content-Type: application/json' \\","  -H 'Connect-Protocol-Version: 1' \\",
           '  "$PROKRUST_URL'+rpc+'" \\',"  --data-binary @- <<'JSON'",pretty(m.examples.request),'JSON'].join('\n')));
     } else sections.push(block('json',pretty(m.examples.request)));
+    if (m.name === 'CreatePredictionRun') {
+      sections.push('For static node prediction, omitting ' + code('population') + ' selects rows with missing labels. Set ' + code('spec.population') + ' to ' + code('AllEligible') + ' to score labeled rows too.');
+    }
     if (m.unimplemented) sections.push('## Returned error',block('json',pretty(m.examples.error)));
     else {
       sections.push('## Response fields',typeLink(m.output),fields(m.output),
@@ -110,6 +117,7 @@ for (const s of input.services) {
     page(dir+'/'+kebab(m.name)+'.md',last(s.name)+'.'+m.name,methodUrl(s,m),sections,m.name);
   }
 }
+files.set('sdk.json', pretty(sdkIndex(input, crds, methodUrl, typeUrl, summary)) + '\n');
 for (const t of input.types) {
   const sections = [t.description,code(t.name)];
   if (t.kind === 'message') sections.push('## Fields',fields(t.name));

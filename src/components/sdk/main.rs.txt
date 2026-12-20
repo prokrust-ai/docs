@@ -1,0 +1,776 @@
+// --- setup
+use prokrust::{Client, TokenSource};
+use std::env;
+
+#[tokio::main(flavor = "current_thread")]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = Client::new(
+        &env::var("PROKRUST_URL")?,
+        &env::var("PROKRUST_NAMESPACE")?,
+        TokenSource::file(env::var("PROKRUST_TOKEN_FILE")?),
+    )?;
+    // ACTION
+    Ok(())
+}
+
+// --- createSourceConnection
+// SPEC
+let created = client
+    .create_source_connection(&kind, "RESOURCE_NAME", spec)
+    .await?;
+println!("{} {}", created.name, created.uid);
+
+// --- getSourceConnection
+// CONNECTION
+let current = client.get_source_connection(&kind, "RESOURCE_NAME").await?;
+println!("{}", serde_json::to_string_pretty(&current)?);
+
+// --- createTable
+// SPEC
+let created = client.create_table("RESOURCE_NAME", spec).await?;
+println!("{} {}", created.name, created.uid);
+
+// --- getTable
+let current = client.get_table("RESOURCE_NAME").await?;
+println!("{}", serde_json::to_string_pretty(&current)?);
+
+// --- createGraph
+// SPEC
+let created = client.create_graph("RESOURCE_NAME", spec).await?;
+println!("{} {}", created.name, created.uid);
+
+// --- getGraph
+let current = client.get_graph("RESOURCE_NAME").await?;
+println!("{}", serde_json::to_string_pretty(&current)?);
+
+// --- createPredictionQuery
+// SPEC
+let created = client
+    .create_prediction_query("RESOURCE_NAME", spec)
+    .await?;
+println!("{} {}", created.name, created.uid);
+
+// --- getPredictionQuery
+let name = "RESOURCE_NAME";
+let current = client.get_prediction_query(name).await?;
+println!("{}", serde_json::to_string_pretty(&current)?);
+
+// --- createSnapshotPreparation
+// SPEC
+let created = client
+    .create_snapshot_preparation("RESOURCE_NAME", spec)
+    .await?;
+println!("{} {}", created.name, created.uid);
+
+// --- getSnapshotPreparation
+let current = client.get_snapshot_preparation("RESOURCE_NAME").await?;
+println!("{}", serde_json::to_string_pretty(&current)?);
+
+// --- createTrainingRun
+// SPEC
+let name = "RESOURCE_NAME";
+let created = client.create_training_run(name, spec).await?;
+println!("{} {}", created.name, created.uid);
+
+// --- getTrainingRun
+let current = client.get_training_run("RESOURCE_NAME").await?;
+println!("{}", serde_json::to_string_pretty(&current)?);
+
+// --- createPredictionRun
+// SPEC
+let created = client.create_prediction_run("RESOURCE_NAME", spec).await?;
+println!("{} {}", created.name, created.uid);
+
+// --- getPredictionRun
+let current = client.get_prediction_run("RESOURCE_NAME").await?;
+println!("{}", serde_json::to_string_pretty(&current)?);
+
+// --- createTrainingStudy
+// SPEC
+let created = client.create_training_study("RESOURCE_NAME", spec).await?;
+println!("{} {}", created.name, created.uid);
+
+// --- getTrainingStudy
+let current = client.get_training_study("RESOURCE_NAME").await?;
+println!("{}", serde_json::to_string_pretty(&current)?);
+
+// --- createInferenceEndpoint
+// SPEC
+let created = client.create_inference_endpoint("RESOURCE_NAME", spec).await?;
+println!("{} {}", created.name, created.uid);
+
+// --- getInferenceEndpoint
+let current = client.get_inference_endpoint("RESOURCE_NAME").await?;
+println!("{}", serde_json::to_string_pretty(&current)?);
+
+// --- report
+let run = client.get_training_run("RESOURCE_NAME").await?;
+let observed = run
+    .status
+    .get("observedGeneration")
+    .and_then(|v| v.as_number());
+if run.uid != env::var("RUN_UID")?
+    || run.generation < 1
+    || run.status.get("phase").and_then(|v| v.as_str()) != Some("Succeeded")
+    || observed != Some(run.generation as f64)
+{
+    return Err("check the run UID, phase and generation".into());
+}
+let report = client.get_training_run_report(&run).await?;
+println!("{}", report.report_json);
+
+// --- preview
+let run = client.get_prediction_run("RESOURCE_NAME").await?;
+let observed = run
+    .status
+    .get("observedGeneration")
+    .and_then(|v| v.as_number());
+if run.uid != env::var("RUN_UID")?
+    || run.generation < 1
+    || run.status.get("phase").and_then(|v| v.as_str()) != Some("Succeeded")
+    || observed != Some(run.generation as f64)
+{
+    return Err("check the run UID, phase and generation".into());
+}
+let files = client.list_prediction_run_files(&run, 0, 1).await?;
+let file = files.files.first().ok_or("no prediction files")?;
+let page = client
+    .preview_prediction_run(&run, &files.manifest_digest, file.index, 0, 5)
+    .await?;
+println!("{}", serde_json::to_string_pretty(&page)?);
+
+// --- cleanup
+for resource in [
+    client.get_snapshot_preparation("event-data").await?,
+    client.get_training_run("event-model").await?,
+    client.get_prediction_run("event-scores").await?,
+] {
+    println!("{}", serde_json::to_string_pretty(&resource)?);
+}
+
+// --- connection_fixture
+let kind = prokrust::ConnectionType {
+    api_version: "sources.prokrust.ai/v1beta1".into(),
+    kind: "SyntheticConnection".into(),
+    ..Default::default()
+};
+
+// --- connection_uci_retail_s3
+let kind = prokrust::ConnectionType {
+    api_version: "aws.sources.prokrust.ai/v1beta1".into(),
+    kind: "S3Connection".into(),
+    ..Default::default()
+};
+
+// --- spec_fixture
+use prokrust::models::{ConnectionSpec, SyntheticConnectionSpec};
+
+let spec = ConnectionSpec::Synthetic(SyntheticConnectionSpec {
+    seed: 42,
+    partitions: 2,
+    rows_per_partition: 64,
+    placement_template_ref: None,
+});
+let kind = spec.connection_type();
+
+// --- spec_events
+use prokrust::models::*;
+
+let selector = SyntheticSelector::new(SyntheticDataset::Events);
+let columns = vec![
+    TableColumn::new("event_id", PhysicalType::Utf8, SemanticType::Id, false),
+    TableColumn::new(
+        "reading",
+        PhysicalType::Float64,
+        SemanticType::Numerical,
+        false,
+    ),
+];
+let mut spec = TableSpec::new(
+    TableSource::new("fixture", selector),
+    columns,
+    "event_id",
+    FeatureTimePolicy::Static,
+);
+let input = IngestionSource {
+    name: Some("value".into()),
+    ..Default::default()
+};
+spec.ingestion = Some(TableIngestion {
+    columns: Some(vec![IngestionColumn::new("reading", input)]),
+    ..Default::default()
+});
+
+// --- spec_reference
+use prokrust::models::*;
+
+let selector = SyntheticSelector::new(SyntheticDataset::Events);
+let columns = vec![
+    TableColumn::new("event_id", PhysicalType::Utf8, SemanticType::Id, false),
+    TableColumn::new("day", PhysicalType::Utf8, SemanticType::Categorical, true),
+];
+let mut spec = TableSpec::new(
+    TableSource::new("fixture", selector),
+    columns,
+    "event_id",
+    FeatureTimePolicy::Static,
+);
+let input = IngestionSource {
+    name: Some("event_time".into()),
+    ..Default::default()
+};
+spec.ingestion = Some(TableIngestion {
+    columns: Some(vec![IngestionColumn::new("day", input)]),
+    ..Default::default()
+});
+
+// --- spec_event_graph
+use prokrust::models::*;
+
+let tables = ["events", "reference"]
+    .into_iter()
+    .map(|name| (name.into(), GraphTable::new(NameRef::new(name))))
+    .collect();
+let relation = GraphRelation::new(
+    "events-reference",
+    RelationEnd::new("events", "event_id"),
+    RelationEnd::new("reference", "event_id"),
+    MissingDestination::Error,
+);
+let spec = GraphSpec::new(tables, vec![relation]);
+
+// --- spec_predict_reading
+use prokrust::models::{NameRef, PredictionQuerySpec};
+
+let spec = PredictionQuerySpec::new(
+    NameRef::new("event-graph"),
+    "PREDICT events.reading FOR EACH events.event_id",
+);
+
+// --- spec_event_data
+use prokrust::models::*;
+use std::collections::BTreeMap;
+
+let resources = ResourceRequirements {
+    requests: BTreeMap::from([
+        ("cpu".into(), "250m".into()),
+        ("memory".into(), "512Mi".into()),
+        ("ephemeral-storage".into(), "512Mi".into()),
+    ]),
+    limits: Some(BTreeMap::from([
+        ("cpu".into(), "1".into()),
+        ("memory".into(), "2Gi".into()),
+        ("ephemeral-storage".into(), "2Gi".into()),
+    ])),
+};
+let table = PreparationTable {
+    snapshot_template: Some(SnapshotTemplate::default()),
+    ..Default::default()
+};
+let mut spec = SnapshotPreparationSpec::new(
+    SnapshotCoverage::new("2026-02-01T00:00:00Z"),
+    SnapshotPreparationGraphRef::new("event-graph"),
+    BTreeMap::from([
+        ("events".into(), table.clone()),
+        ("reference".into(), table),
+    ]),
+);
+spec.execution = Some(PreparationExecution {
+    max_concurrent_table_builds: Some(1),
+    table_resources: Some(resources.clone()),
+    graph_resources: Some(resources),
+    ..Default::default()
+});
+
+// --- spec_event_model
+use prokrust::models::*;
+use std::collections::BTreeMap;
+
+let resources = ResourceRequirements {
+    requests: BTreeMap::from([
+        ("cpu".into(), "250m".into()),
+        ("memory".into(), "512Mi".into()),
+        ("ephemeral-storage".into(), "512Mi".into()),
+    ]),
+    limits: Some(BTreeMap::from([
+        ("cpu".into(), "500m".into()),
+        ("memory".into(), "2Gi".into()),
+        ("ephemeral-storage".into(), "2Gi".into()),
+    ])),
+};
+let model = TrainingModel {
+    family: Some(ModelFamily::HeteroCountTimeV2),
+    hidden_dimension: 4,
+    layers: 1,
+    fanout: vec![2],
+    temporal_strategy: TemporalStrategy::Last,
+    validation_metric: Some(ValidationMetric::Mae),
+    dropout: 0.0,
+    learning_rate: 0.01,
+    batch_size: 16,
+    max_epochs: 2,
+    early_stopping_patience: 1,
+    relation_visibility: None,
+    early_stopping_min_delta: None,
+    fanout_by_edge: None,
+    link_training: None,
+    report_ranking_metrics: None,
+    validation_interval_steps: None,
+};
+let mut spec = TrainingRunSpec::new(
+    NameRef::new("predict-reading"),
+    GraphSnapshotSource::new(GraphSnapshotKind::SnapshotPreparation, "event-data"),
+    model,
+    TrainingSplit::new(SplitType::HashRatio, 0.7, 0.15, 0.15),
+    "42",
+    resources,
+);
+spec.evaluation_mode = Some(EvaluationMode::Full);
+spec.cpu_workers = Some(1);
+
+// --- spec_event_scores
+use prokrust::models::*;
+use std::collections::BTreeMap;
+
+let resources = ResourceRequirements {
+    requests: BTreeMap::from([
+        ("cpu".into(), "250m".into()),
+        ("memory".into(), "512Mi".into()),
+        ("ephemeral-storage".into(), "512Mi".into()),
+    ]),
+    limits: Some(BTreeMap::from([
+        ("cpu".into(), "500m".into()),
+        ("memory".into(), "2Gi".into()),
+        ("ephemeral-storage".into(), "2Gi".into()),
+    ])),
+};
+let mut spec = PredictionRunSpec::new(
+    ModelSource::new(ModelSourceKind::TrainingRun, "event-model"),
+    GraphSnapshotSource::new(GraphSnapshotKind::SnapshotPreparation, "event-data"),
+    PredictionOutput::new(PredictionFormat::Parquet, 1),
+    resources,
+);
+spec.population = Some(PredictionPopulation::AllEligible);
+
+// --- spec_compare_width
+use prokrust::models::*;
+use std::collections::BTreeMap;
+
+let resources = ResourceRequirements {
+    requests: BTreeMap::from([("cpu".into(), "2".into()), ("memory".into(), "4Gi".into())]),
+    limits: Some(BTreeMap::from([
+        ("cpu".into(), "2".into()),
+        ("memory".into(), "8Gi".into()),
+    ])),
+};
+let model = TrainingModel {
+    family: Some(ModelFamily::HeteroCountTimeV2),
+    hidden_dimension: 32,
+    layers: 2,
+    fanout: vec![16, 4],
+    temporal_strategy: TemporalStrategy::Last,
+    validation_metric: Some(ValidationMetric::NdcgAtK),
+    dropout: 0.1,
+    learning_rate: 0.001,
+    batch_size: 256,
+    max_epochs: 10,
+    early_stopping_patience: 3,
+    relation_visibility: None,
+    early_stopping_min_delta: None,
+    fanout_by_edge: None,
+    link_training: None,
+    report_ranking_metrics: None,
+    validation_interval_steps: None,
+};
+let mut template = StudyTemplate::new(
+    GraphSnapshotSource::new(GraphSnapshotKind::GraphSnapshot, "purchase-history"),
+    model,
+    NameRef::new("next-products"),
+    resources,
+    TrainingSplit::new(SplitType::TemporalRatio, 0.7, 0.15, 0.15),
+);
+template.anchors = Some(TrainingAnchors {
+    start: "2024-01-01T00:00:00Z".into(),
+    end: "2025-01-01T00:00:00Z".into(),
+    step: Some("7d".into()),
+    event: None,
+});
+template.cpu_workers = Some(2);
+
+let grid = StudyGrid {
+    hidden_dimensions: Some(vec![64]),
+    ..Default::default()
+};
+let mut spec = TrainingStudySpec::new(
+    grid,
+    4,
+    StudyObjective::ValidationNdcgAtK,
+    vec!["42".into(), "43".into()],
+    template,
+);
+spec.max_concurrent_trials = Some(1);
+
+// --- spec_next_products_14d
+use prokrust::models::{NameRef, PredictionQuerySpec};
+
+let spec = PredictionQuerySpec::new(
+    NameRef::new("uci-retail"),
+    "PREDICT LIST_DISTINCT(invoice_lines.product_id, 0, 14, days) \
+     RANK TOP 5 FOR EACH customers.id",
+);
+
+// --- spec_next_products_final
+use prokrust::models::*;
+use std::collections::BTreeMap;
+
+let resources = ResourceRequirements {
+    requests: BTreeMap::from([("cpu".into(), "2".into()), ("memory".into(), "4Gi".into())]),
+    limits: Some(BTreeMap::from([
+        ("cpu".into(), "2".into()),
+        ("memory".into(), "8Gi".into()),
+    ])),
+};
+let model = TrainingModel {
+    family: Some(ModelFamily::HeteroCountTimeV2),
+    hidden_dimension: 32,
+    layers: 2,
+    fanout: vec![16, 4],
+    temporal_strategy: TemporalStrategy::Last,
+    validation_metric: Some(ValidationMetric::NdcgAtK),
+    dropout: 0.1,
+    learning_rate: 0.001,
+    batch_size: 256,
+    max_epochs: 10,
+    early_stopping_patience: 3,
+    relation_visibility: None,
+    early_stopping_min_delta: None,
+    fanout_by_edge: None,
+    link_training: None,
+    report_ranking_metrics: None,
+    validation_interval_steps: None,
+};
+let mut spec = TrainingRunSpec::new(
+    NameRef::new("next-products"),
+    GraphSnapshotSource::new(GraphSnapshotKind::GraphSnapshot, "purchase-history"),
+    model,
+    TrainingSplit::new(SplitType::TemporalRatio, 0.7, 0.15, 0.15),
+    "42",
+    resources,
+);
+spec.anchors = Some(TrainingAnchors {
+    start: "2024-01-01T00:00:00Z".into(),
+    end: "2025-01-01T00:00:00Z".into(),
+    step: Some("7d".into()),
+    event: None,
+});
+spec.evaluation_mode = Some(EvaluationMode::Full);
+spec.cpu_workers = Some(2);
+
+// --- spec_post_order_recommendations_14d
+use prokrust::models::{NameRef, PredictionQuerySpec};
+
+let spec = PredictionQuerySpec::new(
+    NameRef::new("thelook-main"),
+    "PREDICT LIST_DISTINCT(order_items.product_id, 0, 14, days)\n\
+     RANK TOP 10\n\
+     FOR EACH users.id",
+);
+
+// --- spec_post_order_run
+use prokrust::models::*;
+use std::collections::BTreeMap;
+
+let resources = ResourceRequirements {
+    requests: BTreeMap::from([("cpu".into(), "2".into()), ("memory".into(), "4Gi".into())]),
+    limits: Some(BTreeMap::from([
+        ("cpu".into(), "2".into()),
+        ("memory".into(), "8Gi".into()),
+    ])),
+};
+let model = TrainingModel {
+    family: None,
+    hidden_dimension: 32,
+    layers: 2,
+    fanout: vec![16, 4],
+    temporal_strategy: TemporalStrategy::Last,
+    validation_metric: Some(ValidationMetric::NdcgAtK),
+    dropout: 0.1,
+    learning_rate: 0.001,
+    batch_size: 256,
+    max_epochs: 10,
+    early_stopping_patience: 3,
+    relation_visibility: Some(TrainingRunModelRelationVisibility::new(
+        TrainingRunModelRelationVisibilityTargetRelation::HistoricalOnly,
+    )),
+    early_stopping_min_delta: None,
+    fanout_by_edge: None,
+    link_training: None,
+    report_ranking_metrics: None,
+    validation_interval_steps: None,
+};
+let mut spec = TrainingRunSpec::new(
+    NameRef::new("post-order-recommendations-14d"),
+    GraphSnapshotSource::new(GraphSnapshotKind::GraphSnapshot, "purchase-history"),
+    model,
+    TrainingSplit::new(SplitType::TemporalRatio, 0.7, 0.15, 0.15),
+    "42",
+    resources,
+);
+spec.anchors = Some(TrainingAnchors {
+    start: "2025-01-01T00:00:00Z".into(),
+    end: "2026-01-01T00:00:00Z".into(),
+    step: None,
+    event: Some(TrainingRunAnchorsEvent {
+        table: "orders".into(),
+        entity_relation: "orders-user_id-users".into(),
+    }),
+});
+spec.cpu_workers = Some(2);
+
+// --- spec_post_order
+use prokrust::models::*;
+use std::collections::BTreeMap;
+
+let resources = ResourceRequirements {
+    requests: BTreeMap::from([("cpu".into(), "2".into()), ("memory".into(), "4Gi".into())]),
+    limits: Some(BTreeMap::from([
+        ("cpu".into(), "2".into()),
+        ("memory".into(), "8Gi".into()),
+    ])),
+};
+let spec = InferenceEndpointSpec {
+    model_source: ModelSource::new(ModelSourceKind::TrainingRun, "post-order-run"),
+    graph_snapshot_source: GraphSnapshotSource::new(
+        GraphSnapshotKind::GraphSnapshot,
+        "purchase-history",
+    ),
+    deployment_mode: InferenceEndpointDeploymentMode::Standard,
+    replicas: InferenceEndpointReplicas::new(1, 1),
+    timeout_seconds: 10,
+    max_batch_size: 1,
+    resources,
+    request_context: Some(InferenceEndpointRequestContext {
+        tables: vec![
+            InferenceEndpointRequestContextTables::new("orders", 1),
+            InferenceEndpointRequestContextTables::new("order_items", 32),
+        ],
+        max_bytes: 65_536,
+        max_staleness_seconds: Some(0),
+        exclude_context_candidates: Some(true),
+    }),
+    placement_template_ref: None,
+};
+
+// --- spec_uci_retail_s3
+use prokrust::models::{ConnectionSpec, NameRef, S3ConnectionSpec};
+
+let source = S3ConnectionSpec::new(
+    "example-retail-data",
+    "us-west-2",
+    "retail/",
+    "123456789012",
+    "arn:aws:iam::123456789012:role/retail-reader",
+    NameRef::new("retail-source"),
+);
+let spec = ConnectionSpec::S3(source);
+let kind = spec.connection_type();
+
+// --- spec_customers
+use prokrust::models::*;
+
+let selector = S3Selector::new(ObjectSelectorKind::Object, "retail/customers.parquet");
+let columns = vec![
+    TableColumn::new("id", PhysicalType::Int64, SemanticType::Id, false),
+    TableColumn::new("created_at", PhysicalType::TimestampNanosecondUtc, SemanticType::Timestamp, false),
+    TableColumn::new("country", PhysicalType::Utf8, SemanticType::Categorical, true),
+];
+let mut spec = TableSpec::new(
+    TableSource::new("uci-retail-s3", selector),
+    columns,
+    "id",
+    FeatureTimePolicy::RowEventTime,
+);
+spec.event_time = Some("created_at".into());
+
+// --- spec_products
+use prokrust::models::*;
+
+let selector = S3Selector::new(ObjectSelectorKind::Object, "retail/products.parquet");
+let columns = vec![
+    TableColumn::new("id", PhysicalType::Int64, SemanticType::Id, false),
+    TableColumn::new("created_at", PhysicalType::TimestampNanosecondUtc, SemanticType::Timestamp, false),
+    TableColumn::new("stock_code", PhysicalType::Utf8, SemanticType::Categorical, true),
+    TableColumn::new("stock_family", PhysicalType::Utf8, SemanticType::Categorical, true),
+    TableColumn::new("first_price", PhysicalType::Float64, SemanticType::Numerical, true),
+];
+let mut spec = TableSpec::new(
+    TableSource::new("uci-retail-s3", selector),
+    columns,
+    "id",
+    FeatureTimePolicy::RowEventTime,
+);
+spec.event_time = Some("created_at".into());
+
+// --- spec_invoices
+use prokrust::models::*;
+
+let selector = S3Selector::new(ObjectSelectorKind::Object, "retail/invoices.parquet");
+let columns = vec![
+    TableColumn::new("id", PhysicalType::Int64, SemanticType::Id, false),
+    TableColumn::new("customer_id", PhysicalType::Int64, SemanticType::Id, false),
+    TableColumn::new("created_at", PhysicalType::TimestampNanosecondUtc, SemanticType::Timestamp, false),
+    TableColumn::new("line_count", PhysicalType::Int64, SemanticType::Numerical, true),
+];
+let mut spec = TableSpec::new(
+    TableSource::new("uci-retail-s3", selector),
+    columns,
+    "id",
+    FeatureTimePolicy::RowEventTime,
+);
+spec.event_time = Some("created_at".into());
+
+// --- spec_invoice_lines
+use prokrust::models::*;
+
+let selector = S3Selector::new(ObjectSelectorKind::Object, "retail/invoice_lines.parquet");
+let columns = vec![
+    TableColumn::new("id", PhysicalType::Int64, SemanticType::Id, false),
+    TableColumn::new("invoice_id", PhysicalType::Int64, SemanticType::Id, false),
+    TableColumn::new("customer_id", PhysicalType::Int64, SemanticType::Id, false),
+    TableColumn::new("product_id", PhysicalType::Int64, SemanticType::Id, false),
+    TableColumn::new("created_at", PhysicalType::TimestampNanosecondUtc, SemanticType::Timestamp, false),
+    TableColumn::new("quantity", PhysicalType::Int64, SemanticType::Numerical, true),
+    TableColumn::new("unit_price", PhysicalType::Float64, SemanticType::Numerical, true),
+];
+let mut spec = TableSpec::new(
+    TableSource::new("uci-retail-s3", selector),
+    columns,
+    "id",
+    FeatureTimePolicy::RowEventTime,
+);
+spec.event_time = Some("created_at".into());
+
+// --- spec_uci_retail
+use prokrust::models::*;
+
+let tables = [
+    ("customers", "customers"),
+    ("products", "products"),
+    ("invoices", "invoices"),
+    ("invoice_lines", "invoice-lines"),
+]
+.into_iter()
+.map(|(alias, name)| (alias.into(), GraphTable::new(NameRef::new(name))))
+.collect();
+let relations = vec![
+    GraphRelation::new(
+        "line-customer",
+        RelationEnd::new("invoice_lines", "customer_id"),
+        RelationEnd::new("customers", "id"),
+        MissingDestination::Error,
+    ),
+    GraphRelation::new(
+        "line-product",
+        RelationEnd::new("invoice_lines", "product_id"),
+        RelationEnd::new("products", "id"),
+        MissingDestination::Error,
+    ),
+    GraphRelation::new(
+        "line-invoice",
+        RelationEnd::new("invoice_lines", "invoice_id"),
+        RelationEnd::new("invoices", "id"),
+        MissingDestination::Error,
+    ),
+    GraphRelation::new(
+        "invoice-customer",
+        RelationEnd::new("invoices", "customer_id"),
+        RelationEnd::new("customers", "id"),
+        MissingDestination::Error,
+    ),
+];
+let spec = GraphSpec::new(tables, relations);
+
+// --- spec_retail_history
+use prokrust::models::*;
+use std::collections::BTreeMap;
+
+let resources = |cpu: &str, memory: &str| {
+    BTreeMap::from([
+        ("cpu".into(), cpu.into()),
+        ("memory".into(), memory.into()),
+        ("ephemeral-storage".into(), memory.into()),
+    ])
+};
+let table = PreparationTable {
+    snapshot_template: Some(SnapshotTemplate::default()),
+    ..Default::default()
+};
+let mut coverage = SnapshotCoverage::new("2011-12-09T12:50:00Z");
+coverage.complete_from = Some("2009-12-01T07:45:00Z".into());
+let mut spec = SnapshotPreparationSpec::new(
+    coverage,
+    SnapshotPreparationGraphRef::new("uci-retail"),
+    BTreeMap::from([
+        ("customers".into(), table.clone()),
+        ("products".into(), table.clone()),
+        ("invoices".into(), table.clone()),
+        ("invoice_lines".into(), table),
+    ]),
+);
+spec.execution = Some(PreparationExecution {
+    max_concurrent_table_builds: Some(2),
+    table_resources: Some(ResourceRequirements {
+        requests: resources("1", "2Gi"),
+        limits: Some(resources("2", "4Gi")),
+    }),
+    graph_resources: Some(ResourceRequirements {
+        requests: resources("2", "4Gi"),
+        limits: Some(resources("4", "8Gi")),
+    }),
+    ..Default::default()
+});
+
+// --- spec_next_products_batch
+use prokrust::models::*;
+use std::collections::BTreeMap;
+
+let resources = ResourceRequirements {
+    requests: BTreeMap::from([("cpu".into(), "2".into()), ("memory".into(), "4Gi".into())]),
+    limits: Some(BTreeMap::from([
+        ("cpu".into(), "2".into()),
+        ("memory".into(), "8Gi".into()),
+    ])),
+};
+let mut spec = PredictionRunSpec::new(
+    ModelSource::new(ModelSourceKind::TrainingRun, "next-products-final"),
+    GraphSnapshotSource::new(GraphSnapshotKind::GraphSnapshot, "purchase-history"),
+    PredictionOutput::new(PredictionFormat::Parquet, 1),
+    resources,
+);
+spec.anchor_time = Some("2025-01-08T00:00:00Z".into());
+
+// --- spec_next_products_live
+use prokrust::models::*;
+use std::collections::BTreeMap;
+
+let resources = ResourceRequirements {
+    requests: BTreeMap::from([("cpu".into(), "2".into()), ("memory".into(), "4Gi".into())]),
+    limits: Some(BTreeMap::from([
+        ("cpu".into(), "2".into()),
+        ("memory".into(), "8Gi".into()),
+    ])),
+};
+let spec = InferenceEndpointSpec {
+    model_source: ModelSource::new(ModelSourceKind::TrainingRun, "next-products-final"),
+    graph_snapshot_source: GraphSnapshotSource::new(
+        GraphSnapshotKind::GraphSnapshot,
+        "purchase-history",
+    ),
+    deployment_mode: InferenceEndpointDeploymentMode::Standard,
+    replicas: InferenceEndpointReplicas::new(1, 1),
+    timeout_seconds: 10,
+    max_batch_size: 1,
+    resources,
+    request_context: None,
+    placement_template_ref: None,
+};

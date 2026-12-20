@@ -1,0 +1,275 @@
+---
+title: Predict after an event
+description: Train on event-based anchors and send request-time graph context to a KServe endpoint for one entity.
+---
+
+import ActionTabs, {SdkResource} from '@site/src/components/ActionTabs';
+import CodeBlock from '@theme/CodeBlock';
+import post_order_recommendations_14d from '!!raw-loader!@site/static/examples/guides/post-order-recommendations-14d.yaml';
+import post_order_run from '!!raw-loader!@site/static/examples/guides/post-order-run.yaml';
+import post_order from '!!raw-loader!@site/static/examples/guides/post-order.yaml';
+import TabItem from '@theme/TabItem';
+
+After a customer places an order, ask which products they might buy in the next 14 days. Send the customer ID, the order time, and the new rows that the graph snapshot lacks. The endpoint returns ranked product IDs and scores.
+
+If you already have a compatible model, [configure the endpoint](#allow-request-time-graph-context) or [send a request](#send-one-order-to-kserve).
+
+| Question | Where to set it | Example |
+| --- | --- | --- |
+| What counts as a future outcome? | PQL in the prediction query | Products bought in the next 14 days |
+| When should the model learn to predict? | Event-based anchors in the training run | Once per customer and order time |
+| Which facts does the snapshot lack? | Request-time graph context in the inference call | The new order and its line items |
+
+**Your application triggers the call.** An anchor is the time when the model observes an entity. Event anchors select those times from past events. If the snapshot already contains the order, the model can see it without the context tensor. However, `excludeContextCandidates` filters only products in submitted facts. Without context, products from that order can appear in the ranking.
+
+## Check your workspace
+
+You need a ready graph, a published graph snapshot and access to a KServe V2 route. Use an existing `Ready` query that matches the example or get permission to create one. You also need permission to [train a model](../../operator/configuration/rbac.md#allow-training-and-batch-predictions) and create and read inference endpoints. The Kubernetes watches require `watch` on prediction queries, training runs and inference endpoints. If you only have `get` for monitoring, omit `-w` and repeat the reads. Training consumes workspace quota. The endpoint keeps serving replicas running.
+
+Check that your installation supports `anchors.event`, `model.relationVisibility`, and `requestContext`. The snapshot builder, trainer, and model server must support these features too.
+
+Use your graph's aliases, columns, and relation names. This walkthrough uses the [TheLook graph and table definitions](https://github.com/prokrust-ai/demo-cd/tree/78d28d32964acd0e7b4493613253741eb4eeb233/apps/thelook-ecommerce/definitions).
+
+| Graph input | Role |
+| --- | --- |
+| `users.id` | Identifies the customer to score. |
+| `orders.order_id` and `orders.created_at` | Identify an order and give its event time. The forward relation `orders-user_id-users` connects `orders.user_id` to `users.id`. |
+| `order_items.id` and `order_items.created_at` | Identify a line and determine when the model can see it. Each line links to its order, user, product, and inventory item. |
+| `order_items.product_id` → `products.id` | Defines the target relation. Its destination keys are the candidates to rank. |
+
+Use a snapshot that records primary keys, event times, and source columns for foreign keys. Rebuild it if those details are missing. Use `RowEventTime` on the event and target fact tables. The example assumes the order and all lines are available at creation. If the lines arrive later, use a completion event for both training and serving. Otherwise, a late line from this order could become a future label.
+
+## Define the 14-day target
+
+For Kubernetes, save this as `query.yaml`. If the same query is already ready in your workspace, reuse it.
+
+<CodeBlock language="yaml" title="query.yaml">{post_order_recommendations_14d.trim()}</CodeBlock>
+
+- `apiVersion` and `kind` select the query API. `metadata.name` gives the name to use in the run. Set `graphRef.name` to the graph that defines these aliases.
+- `pql` selects distinct product IDs for each user. `RANK TOP 10` sets the maximum list length. `FOR EACH users.id` identifies the entity. A caller can score one user.
+- For an order at noon on May 1, the window starts **after** noon on May 1 and includes noon on May 15. The line's event time decides whether it counts. The cutoff is the observation time. A line at the cutoff can inform the prediction. It cannot label its own outcome.
+
+## Train at order times
+
+For Kubernetes, save this as `run.yaml`. Replace `purchase-history` with your published snapshot name. Adjust the dates so the snapshot includes history before the first order and 14 full days of outcomes after the last observation.
+
+<CodeBlock language="yaml" title="run.yaml">{post_order_run.trim()}</CodeBlock>
+
+### Select the observations
+
+Choose an unused `metadata.name` for the `TrainingRun`. Select the query with `queryRef.name` and its data with `graphSnapshotSource.kind` and `name`. For a [training study](./tune-a-model.mdx), put `anchors` and `model` under `spec.template`.
+
+- Choose exactly one of `anchors.event` and `anchors.step`. A step such as `7d` selects regular times, including weeks without orders. With `event`, a user who places no orders contributes no observations. An order with no later purchase still gives an example with an empty target.
+- `start` is inclusive and `end` is exclusive. `event.table` is the graph alias. `entityRelation` is the named forward relation from that table to the query entity. A reverse relation or a column name will not work.
+- Two orders for the same user at the same instant produce **one** observation. Two different times produce two, even when the 14-day windows overlap. Narrow the range if it exceeds one million distinct entity and time pairs.
+- `split.type: TemporalRatio` orders observations by time. The fractions reserve 70% for training, 15% for validation, and 15% for testing. Equal timestamps stay together. Prokrust drops examples whose label windows extend past the next split's start. Allow enough dates in each partition.
+
+### Decide which links are visible
+
+By default, `model.relationVisibility.targetRelation` is `Masked`. This hides the target relation in both directions, including old purchases. Set it to `HistoricalOnly` to use links known at or before the cutoff. Later purchases remain labels. Use this setting for a temporal link query with a strictly future target window.
+
+For example, a shampoo purchase at noon can influence a recommendation at noon. The customer can still buy shampoo again. Use the endpoint's exclusion setting below to omit the submitted product from the results.
+
+This run uses the default `HeteroCountTimeV2` graph model. Use scheduled anchors for the [independent temporal model](./tune-link-ranking.md#choose-a-model-family), which needs the full eligible population at each cutoff. Retrain a masked link model before serving it with context.
+
+### Set the training budget
+
+- [Graph settings](./set-model-parameters.md#graph-settings) explain `hiddenDimension`, `layers`, `fanout`, and `temporalStrategy`. Here the model samples up to 16 recent neighbors, then four per expansion. Check that the sampled paths can reach the submitted lines.
+- [Optimization and checkpoints](./set-model-parameters.md#optimization-and-checkpoints) cover `dropout`, `learningRate`, `batchSize`, `maxEpochs`, `earlyStoppingPatience`, and `validationMetric`. This run selects by NDCG@10 and stops after three checks without enough improvement.
+- [Evaluation and compute](./set-model-parameters.md#evaluation-and-compute) cover the repeatable `seed`, `cpuWorkers`, and CPU and memory `requests` and `limits` under `resources`. Adjust the budget to fit your quota.
+
+## Allow request-time graph context
+
+For Kubernetes, save this as `endpoint.yaml`. Each example gets a private view of the graph with its new rows and links. The server discards that view after scoring. The snapshot and other requests stay unchanged.
+
+<CodeBlock language="yaml" title="endpoint.yaml">{post_order.trim()}</CodeBlock>
+
+- `InferenceEndpoint` serves the model published by the named `TrainingRun`. Set `modelSource.kind` and `name` to that producer. Link models require the **exact training snapshot** in `graphSnapshotSource`. Use `metadata.name` in the KServe URL.
+- `deploymentMode: Standard` selects the supported KServe mode. `replicas.min` and `max` keep one replica running. Size the CPU and memory requests and limits per replica. `timeoutSeconds` bounds the request time. `maxBatchSize: 1` accepts one entity per call.
+- Omit `requestContext` to disable the extra input. Context is available for temporal tasks other than forecasts. Link tasks require `HistoricalOnly`.
+- `tables` lists allowed fact tables by graph `alias`. Choose `RowEventTime` tables. The root user and candidate products must already exist in the graph. `maxRows` limits rows per table per example. This policy accepts one order with up to 32 lines. `maxBytes` caps the combined UTF-8 context across all examples at 65,536 bytes. The complete HTTP body, including escaping, must also fit in 1 MiB.
+- `excludeContextCandidates: true` removes products referenced by submitted order lines **before** selecting the top ten. Include the source table of the target relation in `tables`. Omit this setting to keep repeat purchases eligible under the model's ranking policy. It applies only to link prediction.
+
+### Choose a freshness limit
+
+With `maxStalenessSeconds: 0` or the field omitted, the observation must fall within snapshot coverage. Use this setting for the replay below.
+
+For a live call at 12:02 with coverage through 12:00, a limit of `300` seconds permits the two-minute gap. Supply at least one new fact after 12:00 and no later than 12:02. A call without context cannot bridge that gap. The maximum limit is 2,592,000 seconds (30 days).
+
+Send all recent facts the prediction needs on every call. The endpoint cannot recover other activity in the gap. Test quality with the same lag you expect in production. To move a link endpoint to a newer snapshot, train on that snapshot and deploy the resulting model with it.
+
+## Create the resources
+
+Use one workspace throughout. Stop if a resource fails. Check its conditions and failure details before continuing.
+
+Set the run’s `queryRef.name` to the query name and the endpoint’s `modelSource.name` to the run name. For Kubernetes, set the names in the YAML files. For an SDK, use the same name in the create and read calls for each resource.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+1. Sign in to your workspace. In **Queries**, use the matching **Ready** query if it exists. Otherwise, select **New query**. Enter the query name, select the graph, and paste the PQL from `query.yaml`. Select **Review query** and create it. Wait for **Ready**.
+2. Open **Training** and select **New training** → **Single run**. Enter the run name, query, training graph input, seed, dates, and split percentages from `run.yaml`.
+3. Set **Anchor source** to **Event**. Enter `orders` for **Event table alias** and `orders-user_id-users` for **Entity relation**. Select **Include historical links on the target relation**.
+4. Match the model settings and compute budget to `run.yaml`. Select **Review training** and create the run. Wait for **Succeeded** and check the published model.
+5. Open **Predictions** and select **New prediction** → **Online endpoint**. Enter the endpoint name. Choose the run for **Model input** and its snapshot for **Scoring graph input**.
+6. Under **Serving**, match the replica, timeout, and batch settings to `endpoint.yaml`. Select **Allow request context**. Use **Add context table** to enter both aliases and row limits. Set the byte and staleness limits. Select **Exclude candidates in submitted facts**.
+7. Set the replica resources. Select **Review endpoint**, create the endpoint, and wait for **Ready**.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+Select the Kubernetes context for your installation. Set `NS` to the workspace namespace. Run each group separately. If the query exists, skip its create command.
+
+```bash
+export NS=analytics
+kubectl -n "$NS" create -f query.yaml
+kubectl -n "$NS" get -f query.yaml -w
+```
+
+Stop each watch with Ctrl+C. When the query is `Ready`, check the run on the server and submit it.
+
+```bash
+kubectl -n "$NS" create --dry-run=server -f run.yaml
+kubectl -n "$NS" create -f run.yaml
+kubectl -n "$NS" get -f run.yaml -w
+```
+
+When the run is `Succeeded`, check `status.outputs.model.name` and deploy the endpoint.
+
+```bash
+kubectl -n "$NS" get -f run.yaml -o jsonpath='{.status.outputs.model.name}{"\n"}'
+kubectl -n "$NS" create --dry-run=server -f endpoint.yaml
+kubectl -n "$NS" create -f endpoint.yaml
+kubectl -n "$NS" get -f endpoint.yaml -w
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="post-order-recommendations-14d">
+
+Match the graph and PQL to [your target](#define-the-14-day-target). If the query exists, skip creation and check the saved definition.
+
+</SdkResource>
+
+Wait for the query to reach `Ready` before training.
+
+<SdkResource name="post-order-run">
+
+Set the query and snapshot in `TrainingRunSpec`. Choose an unused run name. Adjust the [order times, history and training budget](#train-at-order-times).
+
+</SdkResource>
+
+Wait for `Succeeded`. Verify `status.outputs.model.name` before deploying the endpoint.
+
+<SdkResource name="post-order">
+
+In `InferenceEndpointSpec`, select the training run as the model source. Use the same snapshot and the [request limits and aliases](#allow-request-time-graph-context) for your data.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+Check that the endpoint is `Ready` for its current generation. Use an authorized client that can reach its serving route. A cluster-local route requires access from inside the cluster.
+
+## Send one order to KServe
+
+The SDK creates the endpoint resource. Send prediction requests directly to the endpoint’s KServe route. Ask your operator for the [serving URL and client access](../../operator/configuration/model-serving.md#find-the-serving-url). Set `KSERVE_URL` to that base URL without a trailing slash. Set `ENDPOINT_NAME` to the name of your ready endpoint (`post-order` in this example). The examples use Bash, `curl` and `jq`. If the route requires authentication, add the headers your operator specifies to each `curl` command. Keep the Prokrust control-plane token separate.
+
+```bash
+MODEL_URL="${KSERVE_URL:?Set KSERVE_URL}/v2/models/${ENDPOINT_NAME:?Set ENDPOINT_NAME}"
+curl --fail-with-body -sS "$MODEL_URL" | jq '{inputs, parameters}'
+```
+
+Check `inputs` for `context` with datatype `BYTES`. Look for `parameters.context_contract` equal to `prokrust.request-context/v1`. Read `parameters.complete_through_ns` to find the coverage end in UTC nanoseconds.
+
+### Prepare the new rows
+
+Save the following as `order.json`. Replace the sample keys and values with a test order that is absent from your snapshot. The example replays November 1, 2026 at 00:00 UTC. Choose a time inside your snapshot's coverage so you can also test without context.
+
+```json
+{
+  "orders": [
+    {
+      "order_id": 900000001,
+      "user_id": 42,
+      "created_at": "1793491200000000000",
+      "num_of_item": 1
+    }
+  ],
+  "order_items": [
+    {
+      "id": 900000002,
+      "order_id": 900000001,
+      "user_id": 42,
+      "product_id": 123,
+      "inventory_item_id": 456,
+      "created_at": "1793491200000000000",
+      "sale_price": 14.95
+    }
+  ]
+}
+```
+
+Use the graph projection for each alias. Send exactly the primary key, event time, outgoing foreign keys, and enabled feature columns.
+
+- `orders.order_id` and `order_items.id` are new row keys. Each line's `order_id` links to the submitted order. The two `user_id` values identify the same existing user.
+- `product_id` and `inventory_item_id` reference a known product and its inventory record. A list of product IDs alone cannot supply this graph's required rows.
+- `created_at` gives each row's event time. This example uses the order time as the cutoff. Use decimal strings for UTC nanoseconds and for integer keys outside the safe JSON integer range.
+- `num_of_item` and `sale_price` are enabled features. Use the actual item count and line price. Add one row per line with a distinct `id`.
+
+Every row must connect to the requested entity. Identical rows with the same key collapse into one fact. They still count toward input limits. Conflicting keys, unresolved references, extra columns, or future facts cause the request to fail.
+
+### Encode the request and inspect the ranking
+
+Build the tensors and define the scoring function. Wait to send the order until you have captured the baseline below. `jq` serializes the context once, so you do not need to escape the nested JSON by hand.
+
+```bash
+jq '{
+  id: "post-order-test",
+  inputs: [
+    {name: "entity_id", datatype: "INT64", shape: [1], data: [(.orders[0].user_id | tostring)]},
+    {name: "timestamp_ns", datatype: "INT64", shape: [1], data: [.orders[0].created_at]},
+    {name: "context", datatype: "BYTES", shape: [1], data: [tojson]}
+  ]
+}' order.json > request.json
+
+score() (
+  set -o pipefail
+  curl --fail-with-body -sS "$MODEL_URL/infer" \
+    -H 'Content-Type: application/json' --data-binary "@$1" |
+    jq -e '.outputs[] | select(.name == "predictions") | .data[0] | fromjson |
+      select(.prediction.kind == "links" and (.prediction.value | type) == "array")'
+)
+```
+
+- `id` identifies the call. Each entry in `inputs` has a tensor `name`, `datatype`, `shape`, and `data`. Shape `[1]` means one example. Match the entity type to the model's metadata. This graph uses `INT64`.
+- `entity_id` and `timestamp_ns` select the user and cutoff. `context` holds **one JSON string per example**, in the same order as the entities. For a larger batch, raise `maxBatchSize` and keep the tensor lengths equal. Use `"{}"` for an example without new rows. One invalid example fails the batch.
+- The `predictions` output also contains JSON strings. Check `entityKey` and `observationTimeNs` against your input. For `prediction.kind` equal to `links`, read `prediction.value` in rank order. Each item gives a product `key`, `rank`, and `score`. Look up product names in your catalog.
+
+## Verify the result
+
+Use a fresh test order and keep the same model revision for all three calls. First score the customer without the context tensor. Then submit the order once and repeat the original observation without it.
+
+```bash
+jq '.id = "baseline" | .inputs = .inputs[:2]' request.json > baseline.json &&
+  score baseline.json > before.json &&
+  score request.json > with-order.json &&
+  score baseline.json > after.json &&
+  jq . with-order.json &&
+  diff -u before.json after.json &&
+  echo "Baseline rankings match"
+```
+
+Check the contextual ranking printed from `with-order.json`. With `excludeContextCandidates` enabled, it must omit product `123` or the product you submitted. Fewer than ten candidates can remain. This exclusion does not apply to either baseline.
+
+Expect `Baseline rankings match` only after all three calls return valid link predictions and the two baselines agree. If the message is missing, check for a failed request, an invalid response or a difference in the rankings. The contextual ranking can also be identical. To measure the value of the new facts, compare rankings against later purchases on held-out orders. Keep the cutoff, candidate rules, and history gap fixed.
+
+## Troubleshoot a rejected request
+
+| Response | What to check |
+| --- | --- |
+| `INVALID_REQUEST_CONTEXT` | Check that each context entry is a JSON string. Compare aliases, keys, feature types, and timestamps with the graph. Check that every row connects to the requested user. |
+| `CUTOFF_OUT_OF_RANGE` | Compare the cutoff with `complete_through_ns`. For a permitted gap, include a new row after coverage ends. Retry a baseline only within coverage. |
+| `INFERENCE_LIMIT_EXCEEDED` | Check row counts per table and the combined byte size. Reduce the batch size before dropping any facts the model needs. |

@@ -1,0 +1,234 @@
+---
+title: Tune a model with a training study
+sidebar_label: Tune a model
+description: Compare settings on validation data, control the trial budget, inspect the winner, and decide when to stop.
+---
+
+import ActionTabs, {SdkResource} from '@site/src/components/ActionTabs';
+import CodeBlock from '@theme/CodeBlock';
+import compare_width from '!!raw-loader!@site/static/examples/guides/compare-width.yaml';
+import TabItem from '@theme/TabItem';
+
+A `TrainingStudy` runs several configurations on the same inputs. It compares their validation scores and publishes a model if a candidate qualifies. You can then evaluate the chosen settings on held-out data.
+
+You need a ready query, a compatible snapshot, permission to create and read studies, and capacity for their child runs. The example uses the [seven-day ranking query](./train-a-model.mdx#configure-one-run). For another task, change the objective, checkpoint metric, and time settings together.
+
+## Choose an objective
+
+Pick the decision first. If a customer sees five items, train and compare with `RANK TOP 5`. If a planner needs seven forecast steps, inspect errors over those seven steps.
+
+| Study `spec.objective` | Eligible tasks | Winning direction |
+| --- | --- | --- |
+| `ValidationLoss` | All tasks, using the reported validation loss | Lower |
+| `ValidationMae` | Regression and forecast | Lower mean absolute error |
+| `ValidationMse` | Regression and forecast | Lower mean squared error, with a larger penalty for large errors |
+| `ValidationAccuracy` | Binary and multiclass classification | Higher share of correct predictions |
+| `ValidationNdcgAtK` | Category ranking and link prediction | Higher score for placing relevant results early |
+| `ValidationRecallAtK` | Category ranking and link prediction | Higher fraction of relevant results retrieved |
+| `ValidationRepeatRecallAtK`, `ValidationDiscoveryRecallAtK` | Temporal links with visible history | Higher fraction of relevant items retrieved in the chosen group |
+| `ValidationRepeatPrecisionAtK`, `ValidationDiscoveryPrecisionAtK` | Temporal links with visible history | Higher fraction of correct recommendations in the chosen group |
+| `ValidationRepeatShareAtK`, `ValidationDiscoveryShareAtK` | Temporal links with visible history | Higher fraction of all recommendations from the chosen group |
+
+Use [repeat and discovery metrics](./tune-link-ranking.md#read-the-ranking-report) when the two groups serve different needs. Share measures how often you recommend a group. Use precision or recall to measure how often you get it right.
+
+`model.validationMetric` selects a checkpoint inside each trial. `objective` compares the final validation scores across trials. For example, you can select checkpoints by `TaskLoss` and choose the winning classifier by `ValidationAccuracy`. Use [supported checkpoint metrics](./set-model-parameters.md#select-the-metric).
+
+## Set a stopping rule before training
+
+Record your baseline, smallest worthwhile gain, unacceptable losses, and compute budget. Choose a later time period or separate test set that you will use only once.
+
+For example, a team serving five recommendations could decide to do the following.
+
+1. Compare at most four configurations with two matched seeds each.
+2. Require a relative NDCG@5 improvement of at least 0.5%. A baseline of 0.400 requires at least 0.402.
+3. Retain at least 98% of the baseline's repeat hits and first-time hits separately. Reject any configuration that exceeds the serving latency budget.
+4. Check whether the gain holds across seeds and later dates. If uncertainty includes a material loss, keep the baseline.
+5. Stop after the budget is spent or a candidate meets the criteria. Evaluate the chosen configuration once on the reserved test data. If it fails, keep the baseline and reserve new data before another search.
+
+Prokrust ranks eligible candidates by one objective. Use [optional constraints](#set-optional-constraints) to enforce limits on other validation metrics. Check latency and stability separately. `maxTrials` limits the study size. It does not stop a running study when a quality threshold is met.
+
+## Compare two model widths
+
+Start with one question. Does increasing `hiddenDimension` from 32 to 64 help on the same data? Save this example as `study.yaml` for Kubernetes. For an SDK, edit the typed spec in your language tab. Replace the names, dates, and resource budget. Use a fresh study name for each experiment.
+
+<CodeBlock language="yaml" title="study.yaml">{compare_width.trim()}</CodeBlock>
+
+- `apiVersion` and `kind` select the study API. `metadata.name` identifies this comparison.
+- `spec.template` supplies [inputs and splits](./set-model-parameters.md#inputs-and-time-ranges), [graph settings](./set-model-parameters.md#graph-settings), [optimization](./set-model-parameters.md#optimization-and-checkpoints), and [compute per trial](./set-model-parameters.md#evaluation-and-compute). Omit `seed` and `evaluationMode` inside it. Each child runs in `ValidationOnly` mode. Keep `split.test` positive.
+- `objective` uses the query's ranking depth. `seeds` supplies unique decimal strings. Each candidate gets the same seeds, so one lucky initialization has less influence.
+- `grid.hiddenDimensions` adds 64 to the template's 32. Two widths times two seeds give four trials.
+- `maxTrials` must cover the entire grid, from 1 to 16 trials including seeds. A larger grid is rejected. `maxConcurrentTrials` defaults to 1 and cannot exceed `maxTrials`. Check workspace quota and the number of training jobs your installation can run at once. Two concurrent trials can require twice the per-trial resources.
+
+## Set optional constraints
+
+Suppose you want customers to find new products while keeping most of the correct repeat recommendations. **The objective decides which qualifying candidate wins. Each constraint sets a requirement for qualifying.** Omit `spec.constraints` if the objective alone is enough.
+
+Use an installation whose `TrainingStudy` CRD exposes `spec.constraints` and whose Trainer reports the required metrics. The original width example works without this extension.
+
+For constraints or a repeat or discovery objective, use a temporal link query with anchors. First, add these lines under `spec.template.model` in the width example.
+
+```yaml
+relationVisibility:
+  targetRelation: HistoricalOnly
+```
+
+`relationVisibility.targetRelation` lets each observation use [links visible at its cutoff](./tune-link-ranking.md#choose-what-the-model-can-see). For repeat, discovery or personal frequency, use `RANK TOP K` with an unfiltered target such as `LIST_DISTINCT(events.product, 0, 7)`. You can still filter the source population with `WHERE`.
+
+### Keep repeat recall while improving discovery
+
+Replace `objective` under `spec` in the width example and add `constraints` at the same level.
+
+```yaml
+objective: ValidationDiscoveryRecallAtK
+constraints:
+  - metric: ValidationRepeatRecallAtK
+    baseline: PersonalFrequency
+    minRatio: 0.90
+```
+
+- `objective` maximizes recall for first-time links. `constraints[].metric` protects recall for previously seen links.
+- `baseline: PersonalFrequency` uses the [frequency ranking](./tune-link-ranking.md#read-the-ranking-report) on the same validation rows at the same K.
+- `minRatio` sets the minimum fraction of the baseline mean. Use 0.90 to retain at least 90%, 1 to match it, or 1.05 to require a 5% gain. Use a nonnegative ratio.
+
+Suppose the baseline repeat recall is 0.40 on one seed and 0.40 on the other. The required mean is 0.90 × 0.40 = 0.36.
+
+| Candidate | Repeat recall by seed | Mean repeat recall | Mean discovery recall | Outcome |
+| --- | --- | ---: | ---: | --- |
+| A | 0.34, 0.36 | 0.35 | 0.18 | Below 0.36 |
+| B | 0.35, 0.37 | 0.36 | 0.16 | Wins |
+| C | 0.38, 0.40 | 0.39 | 0.14 | Qualifies |
+
+B meets the threshold exactly. One seed falls below 0.36, but the study compares the **mean across all declared seeds**. B wins because it has the highest discovery recall among the qualifying candidates.
+
+### Require a minimum share of new items
+
+Use this alternative when you want to maximize overall NDCG and reserve part of the recommendation mix for discovery.
+
+```yaml
+objective: ValidationNdcgAtK
+constraints:
+  - metric: ValidationDiscoveryShareAtK
+    min: 0.20
+```
+
+`objective` rewards relevant items near the top. `metric` measures the fraction of recommendations that are new to their recipient. `min: 0.20` requires at least 20% on average. Individual lists can contain no new items. This rule sets no quota on a prediction request.
+
+Use `min`, `max`, or both for inclusive bounds from 0 to 1. Keep `min` at or below `max`. For a relative comparison, supply only `baseline` and `minRatio` alongside `metric`. You can set up to eight constraints on `ValidationNdcgAtK` or the [six repeat and discovery metrics](#choose-an-objective).
+
+All planned trials still run. Constraints leave checkpoint selection, training, and prediction settings unchanged. Each candidate must meet every constraint using validation data only. A missing or undefined required score disqualifies that candidate. A zero mean baseline makes a relative comparison undefined.
+
+## Start and inspect the study
+
+Use the same study name for creation and all status checks.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+1. Sign in to your workspace. Open **Training** → **New training** → **Validation study**.
+2. Enter the study name. Select the query and training graph input. Set **Selection objective** to **NDCG@K**.
+3. Enter `42, 43` for **Matched seeds**, `32, 64` for **Candidate hidden dimensions**, and `1` for **Concurrent trials**.
+4. Set the split to 70, 15, and 15 percent. Enter the UTC anchor range and step from the example.
+5. Expand **Model settings and compute budget**. Set **Hidden dimension** to 32 and the checkpoint metric to **NDCG@K**. Match the remaining settings to the template.
+6. For the optional repeat recall example, select **Include historical links on the target relation**. Set **Selection objective** to **Discovery recall@K**. Under **Study constraints**, select **Add constraint**. Choose **Repeat recall@K** and **Personal frequency ratio**. Enter `0.90` for **Minimum ratio**.
+7. Select **Review training**. Confirm four trials. Select **Create TrainingStudy**.
+8. Open the study. Compare the **Validation score** for each seed. Check the selected candidate and its mean validation score.
+
+The form supports width and expert-profile comparisons. Use Kubernetes or an SDK for the other grid fields below.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+Set `NS` to your workspace namespace. Use your installation's Kubernetes context.
+
+```bash
+export NS=analytics
+kubectl -n "$NS" create --dry-run=server -f study.yaml
+kubectl -n "$NS" create -f study.yaml
+kubectl -n "$NS" get -f study.yaml -w
+```
+
+Stop the watch after the study finishes. Read its plan, scores, and winner with `jq`.
+
+```bash
+kubectl -n "$NS" get -f study.yaml -o json \
+  | jq '.status | {phase, plannedTrials, trials, candidateExclusions, winner, failure}'
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="compare-width">
+
+In `TrainingStudySpec`, adapt the [two-width comparison](#compare-two-model-widths) to your query and snapshot. Include any [constraints](#set-optional-constraints) you chose.
+
+</SdkResource>
+
+Check `status.phase`. If the study fails, inspect `status.failure`.
+
+</TabItem>
+</ActionTabs>
+
+## Read the winner
+
+Check `status.plannedTrials` for the expected candidate and seed combinations. In `status.trials`, compare `validationScore` by `candidateIndex` and `seed`. For an unsuccessful trial, inspect `phase`, `failureCode`, and the child named by `trainingRun.name`.
+
+A candidate needs a successful run with a finite score and a model for every seed. After trials finish, the best qualifying mean wins. Equal means favor the lower candidate index. In the original width study, check for `StudyNoCompleteCandidate` if every candidate has an incomplete set.
+
+For a constrained study, read `status.trials[].constraintScores` in the order of `spec.constraints`. Each entry gives the seed's `value` and, for relative comparisons, its `baseline`. Check `status.candidateExclusions[].candidateIndex` and `reasons` to see why a candidate could not win.
+
+If no candidate qualifies under constraints or a repeat or discovery objective, the study reports `StudyNoQualifyingCandidate` in `status.failure.code` and publishes no winner. Inspect missing scores and the validation population before changing a threshold. Use a new study to change the rules.
+
+For example, suppose the two seeds in the original width study give the following scores without constraints.
+
+| Width | Seed 42 | Seed 43 | Mean NDCG@5 |
+| --- | ---: | ---: | ---: |
+| 32 | 0.401 | 0.399 | 0.400 |
+| 64 | 0.410 | 0.396 | 0.403 |
+
+The study selects 64. Only one seed improved, so check stability before changing production settings. Two seeds alone provide little evidence about the likely range of results.
+
+**The published model comes from the first listed seed of the winning candidate.** `status.winner.meanValidationScore` describes the candidate across seeds. `status.winner.trainingRun.name` and `status.winner.modelRef.name` identify one run and its model. The study does not ensemble the models or refit them.
+
+## Choose the next comparison
+
+Each grid field adds choices to the corresponding template setting. The controller combines the axes and removes duplicate configurations. Count the distinct configurations and multiply by the number of seeds before submitting.
+
+| `spec.grid` field | What to compare |
+| --- | --- |
+| `learningRates` | Try a smaller or larger optimizer step first if the loss curve is unstable or flat. |
+| `batchSizes` | Compare throughput and memory at two sizes. Keep the learning rate fixed for the initial comparison. |
+| `hiddenDimensions` | Test whether a wider representation helps enough to justify its cost. |
+| `samplingPlans` | Each entry replaces `layers`, `fanout`, and optional `fanoutByEdge` together. Compare one hop with two. Omit the per-edge list in a plan to use common counts for that plan. |
+| `temporalStrategies` | Compare `Last` and `Uniform` with the same sampling budget. |
+| `dropouts` | Compare regularization when validation falls behind training. |
+| `maxEpochs` | Increase the budget if the best checkpoint repeatedly occurs at the limit. |
+| `earlyStoppingPatiences` | Test whether additional checks recover from temporary declines. |
+| `validationMetrics` | Change how a trial selects its checkpoint. Keep the study objective fixed. Independent experts require `NdcgAtK`. |
+| `expertPlans` | Compare [complete expert profiles](./tune-link-ranking.md#compare-expert-profiles). Keep the same eligible groups across trials. |
+
+For example, replacing the grid above with this fragment creates four configurations and eight trials with the same two seeds. Raise `spec.maxTrials` to 8.
+
+```yaml
+grid:
+  learningRates: [0.0003]
+  samplingPlans:
+    - {layers: 1, fanout: [16]}
+```
+
+The two rates are `0.001` and `0.0003`. The template's two-layer plan and the new one-layer plan each run at both rates. The template width remains 32.
+
+To change a setting outside the grid, such as the model family, visibility, forecast length, or loss, create a separate study. Keep other settings fixed where the tasks are comparable. Leave `spec.control` unset during tuning so you keep the child runs for review.
+
+## Evaluate the chosen configuration
+
+1. Inspect the winning child run. Copy its training settings into a [new single run](./train-a-model.mdx#configure-one-run). Give it a new name. Keep the reviewed snapshot, query, split, and seed.
+2. Set `spec.evaluationMode` to `Full`. Do not copy study ownership, status, or controller metadata.
+3. Confirm the run succeeded. Compare its held-out score with your baseline using the same metric and target population. Record time, memory, and any secondary quality checks.
+
+If test scores influenced your next change, treat that period as development data. Reserve a new period before claiming an improvement.
+
+### Keep the trial records
+
+Keep the study and its child runs while you need to inspect or reproduce the result. The optional `spec.control.deleteChildren` requests deletion of child runs when retiring a study. It does not tune or stop trials.
+
+If you review a deletion request, verify `studyUid` and `reviewedResourceVersion` against the study's `metadata.uid` and `metadata.resourceVersion`. The `children` list must match every recorded trial's `trainingRun.name` and `trainingRun.uid`. Each entry uses `name` and `uid`. The `requestId` identifies that one decision. Reuse it only for a retry of the same request.

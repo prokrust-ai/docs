@@ -1,0 +1,22 @@
+apiVersion: data.prokrust.ai/v1beta1
+kind: SnapshotPreparation
+metadata:
+  name: retail-history
+spec:
+  graphRef: {name: uci-retail}
+  coverage:
+    completeFrom: "2009-12-01T07:45:00Z"
+    completeThrough: "2011-12-09T12:50:00Z"
+  tables:
+    customers: {snapshotTemplate: {}}
+    products: {snapshotTemplate: {}}
+    invoices: {snapshotTemplate: {}}
+    invoice_lines: {snapshotTemplate: {}}
+  execution:
+    maxConcurrentTableBuilds: 2
+    tableResources:
+      requests: {cpu: "1", memory: 2Gi, ephemeral-storage: 2Gi}
+      limits: {cpu: "2", memory: 4Gi, ephemeral-storage: 4Gi}
+    graphResources:
+      requests: {cpu: "2", memory: 4Gi, ephemeral-storage: 4Gi}
+      limits: {cpu: "4", memory: 8Gi, ephemeral-storage: 8Gi}

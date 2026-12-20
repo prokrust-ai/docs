@@ -1,6 +1,7 @@
 import {mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {parseAllDocuments, stringify} from 'yaml';
+import {stringify} from 'yaml';
+import {syntheticResources} from './synthetic-example.mjs';
 import {bundlePath, chartInventory, hydrateReference, readBundle} from './resource-reference.mjs';
 
 const input = 'contracts/kubernetes';
@@ -11,8 +12,8 @@ const chart = releases.crds;
 const resources = chartInventory(input);
 const references = readBundle(bundlePath, resources);
 const syntheticRef = '/reference/connectors/synthetic/' + releases.synthetic.version + '/';
-const exampleDocs = parseAllDocuments(readFileSync('static/examples/synthetic-table.yaml', 'utf8'));
-const examples = new Map(exampleDocs.map(doc => [doc.get('kind'), doc.toJS()]));
+const [connection, table] = syntheticResources;
+const examples = new Map([connection, table].map(doc => [doc.kind, doc]));
 const tick = String.fromCharCode(96);
 const code = (value) => tick + String(value).replaceAll('|', '\\|') + tick;
 const cell = (value) => String(value ?? '').replaceAll('|', '\\|').replace(/\s+/g, ' ').trim();
@@ -191,20 +192,28 @@ function pageFor({crd, version, filename, provider, dependency}, schema, control
     }
   }
 
+  if (group === 'ml.prokrust.ai' && names.kind === 'PredictionQuery') {
+    lines.push('', 'Use the [PQL reference](/reference/pql/) to write ' + code('spec.pql') +
+      ' and [interpret query diagnostics](/reference/pql/diagnostics/).');
+  }
+  if (group === 'ml.prokrust.ai' && names.kind === 'InferenceEndpoint') {
+    lines.push('', 'See [when to use the exact training snapshot](/operator/configuration/model-serving/#choose-the-endpoint-snapshot) and [how to find the serving URL](/operator/configuration/model-serving/#find-the-serving-url).');
+  }
   const example = examples.get(names.kind);
   if (example && example.apiVersion === group + '/' + version.name) {
     lines.push('', '## Example', '');
     if (names.kind === 'Table') {
-      lines.push('This part of a table definition selects a dataset through a connection in the same workspace.', '',
-        '```yaml', stringify({spec: {source: example.spec.source}}).trimEnd(), '```', '',
-        'Copy the API version, kind, and name from the connection into ' + code('connectionRef') + '. The selector version identifies the schema for ' + code('config') + '. Here the synthetic connector accepts one dataset, ' + code('events') + '. To select a different object or table with another provider, use its selector keys. [Source selector examples](/user/create-a-table/#source-selector) · [Synthetic selector](' + syntheticRef + '#table-selector)');
+      lines.push('This table reads the ' + code('events') + ' dataset through the [Synthetic connection](/reference/kubernetes/sources.prokrust.ai/v1beta1/syntheticconnection/#example) in the same workspace.', '',
+        '```yaml', stringify(example).trimEnd(), '```', '',
+        'Copy the API version, kind, and name from the connection into ' + code('connectionRef') + '. The selector version identifies the schema for ' + code('config') + '. Use the [Synthetic selector](' + syntheticRef + '#table-selector) for this dataset.', '',
+        'The primary key ' + code('event_id') + ' identifies each row. The ingestion mapping reads ' + code('reading') + ' from the source column ' + code('value') + '. The [Synthetic quickstart](/user/synthetic-table/) predicts this number, so it excludes the column from the input features. The ' + code('Static') + ' policy makes the rows independent of event time.');
     } else {
-      lines.push('This connection supplies the generated data for the [quickstart](/user/synthetic-table/).', '',
+      lines.push('This connection generates the data for the [example table](/reference/kubernetes/data.prokrust.ai/v1beta1/table/#example).', '',
         '```yaml', stringify(example).trimEnd(), '```', '',
         code('apiVersion') + ' and ' + code('kind') + ' identify the resource type. A table uses ' + code('metadata.name') + ' to find this connection. The seed fixes the generated values. The partition count sets the number of files. Rows per partition sets the size of each file in rows. [Connection fields and ranges](' + syntheticRef + '#connection-fields)');
     }
   } else if (provider) {
-    lines.push('', 'To select data through this connection, see [Create a table](/user/create-a-table/#source-selector).');
+    lines.push('', 'To select data through this connection, see [Source selector](/user/create-a-table/#source-selector).');
   }
 
   if (schema.properties.status) lines.push(...statusSection(schema, controller));

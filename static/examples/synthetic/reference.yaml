@@ -1,16 +1,7 @@
-apiVersion: sources.prokrust.ai/v1beta1
-kind: SyntheticConnection
-metadata:
-  name: fixture
-spec:
-  seed: 42
-  partitions: 2
-  rowsPerPartition: 64
----
 apiVersion: data.prokrust.ai/v1beta1
 kind: Table
 metadata:
-  name: events
+  name: reference
 spec:
   source:
     connectionRef:
@@ -26,14 +17,14 @@ spec:
       physicalType: Utf8
       semanticType: Id
       feature: false
-    - name: reading
-      physicalType: Float64
-      semanticType: Numerical
+    - name: day
+      physicalType: Utf8
+      semanticType: Categorical
       feature: true
   primaryKey: event_id
   featureTimePolicy: Static
   ingestion:
     columns:
-      - name: reading
+      - name: day
         source:
-          name: value
+          name: event_time

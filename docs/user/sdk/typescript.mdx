@@ -1,0 +1,47 @@
+---
+title: Set up the TypeScript SDK
+sidebar_label: Setup
+description: Install the Prokrust TypeScript SDK, connect to a workspace and run the TypeScript examples in the user guide.
+---
+
+import Spec from './_spec.mdx';
+import Workspace from './_workspace.mdx';
+import Example from './_example.mdx';
+
+Run the [TypeScript SDK](https://github.com/prokrust-ai/prokrust-typescript) on the server with Node.js and npm. Keep the ServiceAccount token file out of browser applications.
+
+For method signatures, return types and model fields, see the [TypeScript SDK reference](./typescript/reference.mdx).
+
+## Install the SDK
+
+Start in an empty project directory. Install `tsx` to run the TypeScript examples directly.
+
+```bash
+npm init -y
+npm install @prokrust-ai/sdk
+npm install --save-dev tsx
+```
+
+## Build a typed spec
+
+<Spec language="TypeScript">
+
+The examples use `import * as prokrust from "@prokrust-ai/sdk"`. Give each spec its SDK type so your editor can check the fields. For a connection, use the matching connector constant, such as `prokrust.connectors.synthetic`.
+
+</Spec>
+
+To read a saved definition, call `prokrust.readSpec("PredictionQuerySpec", resource)` with the returned resource.
+
+## Configure workspace access
+
+<Workspace />
+
+## Run a guide example
+
+<Example language="TypeScript" file="example.mts">
+
+```bash
+npx tsx example.mts
+```
+
+</Example>

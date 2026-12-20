@@ -1,0 +1,19 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>example</groupId>
+  <artifactId>quickstart</artifactId>
+  <version>local</version>
+  <repositories>
+    <repository>
+      <id>prokrust</id>
+      <url>https://raw.githubusercontent.com/prokrust-ai/prokrust-java/maven</url>
+    </repository>
+  </repositories>
+  <dependencies>
+    <dependency>
+      <groupId>ai.prokrust</groupId>
+      <artifactId>prokrust-sdk</artifactId>
+      <version>SDK_VERSION</version>
+    </dependency>
+  </dependencies>
+</project>

@@ -1,0 +1,2214 @@
+{
+  "methods": [
+    {
+      "name": "Client",
+      "signature": "Client(origin: str, namespace: str, *, ksa_token_file: str | Path | None=None, ksa_token: Callable[[], str] | None=None, timeout: float=30, ca_cert: bytes | None=None)",
+      "asyncSignature": "AsyncClient(origin: str, namespace: str, *, ksa_token_file: str | Path | None=None, ksa_token: Callable[[], str] | None=None, timeout: float=30, ca_cert: bytes | None=None)",
+      "description": "Connect to one workspace. Set either ksa_token_file or a token callback. Use ca_cert for a private PEM trust bundle."
+    },
+    {
+      "name": "client.close",
+      "signature": "client.close() -> None",
+      "asyncSignature": "await client.close() -> None",
+      "description": "Close the transport. The context manager does this on exit."
+    },
+    {
+      "name": "client.get_namespace_setup",
+      "signature": "client.get_namespace_setup() -> GetNamespaceSetupResponse",
+      "asyncSignature": "await client.get_namespace_setup() -> GetNamespaceSetupResponse",
+      "rpc": "GetNamespaceSetup"
+    },
+    {
+      "name": "client.list_connector_providers",
+      "signature": "client.list_connector_providers() -> ListConnectorProvidersResponse",
+      "asyncSignature": "await client.list_connector_providers() -> ListConnectorProvidersResponse",
+      "rpc": "ListConnectorProviders"
+    },
+    {
+      "name": "client.get_prediction_query",
+      "signature": "client.get_prediction_query(name: str) -> Resource",
+      "asyncSignature": "await client.get_prediction_query(name: str) -> Resource",
+      "rpc": "GetPredictionQuery"
+    },
+    {
+      "name": "client.get_snapshot_preparation",
+      "signature": "client.get_snapshot_preparation(name: str) -> Resource",
+      "asyncSignature": "await client.get_snapshot_preparation(name: str) -> Resource",
+      "rpc": "GetSnapshotPreparation"
+    },
+    {
+      "name": "client.create_table",
+      "signature": "client.create_table(name: str, spec: models.TableSpec) -> Resource",
+      "asyncSignature": "await client.create_table(name: str, spec: models.TableSpec) -> Resource",
+      "rpc": "CreateTable"
+    },
+    {
+      "name": "client.create_graph",
+      "signature": "client.create_graph(name: str, spec: models.GraphSpec) -> Resource",
+      "asyncSignature": "await client.create_graph(name: str, spec: models.GraphSpec) -> Resource",
+      "rpc": "CreateGraph"
+    },
+    {
+      "name": "client.get_graph",
+      "signature": "client.get_graph(name: str) -> Resource",
+      "asyncSignature": "await client.get_graph(name: str) -> Resource",
+      "rpc": "GetGraph"
+    },
+    {
+      "name": "client.create_prediction_query",
+      "signature": "client.create_prediction_query(name: str, spec: models.PredictionQuerySpec) -> Resource",
+      "asyncSignature": "await client.create_prediction_query(name: str, spec: models.PredictionQuerySpec) -> Resource",
+      "rpc": "CreatePredictionQuery"
+    },
+    {
+      "name": "client.preview_snapshot_preparation",
+      "signature": "client.preview_snapshot_preparation(name: str, spec: models.SnapshotPreparationSpec) -> Resource",
+      "asyncSignature": "await client.preview_snapshot_preparation(name: str, spec: models.SnapshotPreparationSpec) -> Resource",
+      "rpc": "PreviewSnapshotPreparation",
+      "description": "Return an advisory preview without persisting a resource or reserving capacity."
+    },
+    {
+      "name": "client.create_snapshot_preparation",
+      "signature": "client.create_snapshot_preparation(name: str, spec: models.SnapshotPreparationSpec) -> Resource",
+      "asyncSignature": "await client.create_snapshot_preparation(name: str, spec: models.SnapshotPreparationSpec) -> Resource",
+      "rpc": "CreateSnapshotPreparation"
+    },
+    {
+      "name": "client.create_source_connection",
+      "signature": "client.create_source_connection(kind: ConnectionType, name: str, spec: models.ConnectionSpec) -> Resource",
+      "asyncSignature": "await client.create_source_connection(kind: ConnectionType, name: str, spec: models.ConnectionSpec) -> Resource",
+      "rpc": "CreateSourceConnection",
+      "description": "Create a connection using the discovered type and its matching spec."
+    },
+    {
+      "name": "client.get_source_connection",
+      "signature": "client.get_source_connection(kind: ConnectionType, name: str) -> Resource",
+      "asyncSignature": "await client.get_source_connection(kind: ConnectionType, name: str) -> Resource",
+      "rpc": "GetSourceConnection"
+    },
+    {
+      "name": "client.list_source_connections",
+      "signature": "client.list_source_connections(kind: ConnectionType, *, page_size: int=0) -> Iterator[Resource]",
+      "asyncSignature": "client.list_source_connections(kind: ConnectionType, *, page_size: int=0) -> AsyncIterator[Resource]",
+      "rpc": "ListSourceConnections",
+      "description": "List one registered type lazily. Page size zero uses the server default."
+    },
+    {
+      "name": "client.probe_source_connection",
+      "signature": "client.probe_source_connection(kind: ConnectionType, connection: Resource) -> bytes",
+      "asyncSignature": "await client.probe_source_connection(kind: ConnectionType, connection: Resource) -> bytes",
+      "rpc": "ProbeSourceConnection",
+      "description": "Return connector ProtoJSON. Check usable even when the RPC succeeds."
+    },
+    {
+      "name": "client.browse_connector_sources",
+      "signature": "client.browse_connector_sources(kind: ConnectionType, connection: Resource, *, parent: SourceSelector | None=None, page_size: int=0, page_token: bytes=b'') -> SourcePage",
+      "asyncSignature": "await client.browse_connector_sources(kind: ConnectionType, connection: Resource, *, parent: SourceSelector | None=None, page_size: int=0, page_token: bytes=b'') -> SourcePage",
+      "rpc": "BrowseConnectorSources",
+      "description": "Browse the root or a selected parent. Pass next_page_token unchanged."
+    },
+    {
+      "name": "client.inspect_connector_source",
+      "signature": "client.inspect_connector_source(kind: ConnectionType, connection: Resource, selector: SourceSelector) -> bytes",
+      "asyncSignature": "await client.inspect_connector_source(kind: ConnectionType, connection: Resource, selector: SourceSelector) -> bytes",
+      "rpc": "InspectConnectorSource",
+      "description": "Inspect an advertised selector and return the connector's original ProtoJSON."
+    },
+    {
+      "name": "client.list_table_snapshot_files",
+      "signature": "client.list_table_snapshot_files(snapshot: Resource, *, page_size: int=0) -> Iterator[PublishedFile]",
+      "asyncSignature": "client.list_table_snapshot_files(snapshot: Resource, *, page_size: int=0) -> AsyncIterator[PublishedFile]",
+      "rpc": "ListTableSnapshotFiles",
+      "description": "Iterate over a single table snapshot manifest, fetching pages as needed."
+    },
+    {
+      "name": "client.download_table_snapshot_file",
+      "signature": "client.download_table_snapshot_file(snapshot: Resource, entry: PublishedFile, *, timeout: float=300) -> bytes",
+      "asyncSignature": "await client.download_table_snapshot_file(snapshot: Resource, entry: PublishedFile, *, timeout: float=300) -> bytes",
+      "rpc": "DownloadTableSnapshotFile",
+      "description": "Return verified bytes for an entry from list_table_snapshot_files."
+    },
+    {
+      "name": "client.download_prediction_run_file",
+      "signature": "client.download_prediction_run_file(run: Resource, entry: PublishedFile, *, timeout: float=300) -> bytes",
+      "asyncSignature": "await client.download_prediction_run_file(run: Resource, entry: PublishedFile, *, timeout: float=300) -> bytes",
+      "rpc": "DownloadPredictionRunFile",
+      "description": "Return verified bytes for an entry from predictions.files."
+    },
+    {
+      "name": "client.watch_table_snapshot",
+      "signature": "client.watch_table_snapshot(resource: Resource | str, *, timeout: float=900) -> Generator[WatchResourceResponse, None, None]",
+      "asyncSignature": "client.watch_table_snapshot(resource: Resource | str, *, timeout: float=900) -> AsyncGenerator[WatchResourceResponse, None]",
+      "rpc": "WatchTableSnapshot",
+      "description": "Watch one TableSnapshot by resource or pin its initial UID by name."
+    },
+    {
+      "name": "client.list_table_snapshot_log_targets",
+      "signature": "client.list_table_snapshot_log_targets(resource: Resource) -> list[LogTarget]",
+      "asyncSignature": "await client.list_table_snapshot_log_targets(resource: Resource) -> list[LogTarget]",
+      "rpc": "ListTableSnapshotLogTargets",
+      "description": "Discover the available TableSnapshot containers for this UID."
+    },
+    {
+      "name": "client.stream_table_snapshot_logs",
+      "signature": "client.stream_table_snapshot_logs(resource: Resource, target: LogTarget, *, tail_lines: int=0, follow: bool=False, timeout: float=900) -> Generator[StreamLogsResponse, None, None]",
+      "asyncSignature": "client.stream_table_snapshot_logs(resource: Resource, target: LogTarget, *, tail_lines: int=0, follow: bool=False, timeout: float=900) -> AsyncGenerator[StreamLogsResponse, None]",
+      "rpc": "StreamTableSnapshotLogs",
+      "description": "Stream this TableSnapshot target once. Zero tail_lines starts at the beginning."
+    },
+    {
+      "name": "client.watch_graph_snapshot",
+      "signature": "client.watch_graph_snapshot(resource: Resource | str, *, timeout: float=900) -> Generator[WatchResourceResponse, None, None]",
+      "asyncSignature": "client.watch_graph_snapshot(resource: Resource | str, *, timeout: float=900) -> AsyncGenerator[WatchResourceResponse, None]",
+      "rpc": "WatchGraphSnapshot",
+      "description": "Watch one GraphSnapshot by resource or pin its initial UID by name."
+    },
+    {
+      "name": "client.list_graph_snapshot_log_targets",
+      "signature": "client.list_graph_snapshot_log_targets(resource: Resource) -> list[LogTarget]",
+      "asyncSignature": "await client.list_graph_snapshot_log_targets(resource: Resource) -> list[LogTarget]",
+      "rpc": "ListGraphSnapshotLogTargets",
+      "description": "Discover the available GraphSnapshot containers for this UID."
+    },
+    {
+      "name": "client.stream_graph_snapshot_logs",
+      "signature": "client.stream_graph_snapshot_logs(resource: Resource, target: LogTarget, *, tail_lines: int=0, follow: bool=False, timeout: float=900) -> Generator[StreamLogsResponse, None, None]",
+      "asyncSignature": "client.stream_graph_snapshot_logs(resource: Resource, target: LogTarget, *, tail_lines: int=0, follow: bool=False, timeout: float=900) -> AsyncGenerator[StreamLogsResponse, None]",
+      "rpc": "StreamGraphSnapshotLogs",
+      "description": "Stream this GraphSnapshot target once. Zero tail_lines starts at the beginning."
+    },
+    {
+      "name": "client.watch_snapshot_build",
+      "signature": "client.watch_snapshot_build(resource: Resource | str, *, timeout: float=900) -> Generator[WatchResourceResponse, None, None]",
+      "asyncSignature": "client.watch_snapshot_build(resource: Resource | str, *, timeout: float=900) -> AsyncGenerator[WatchResourceResponse, None]",
+      "rpc": "WatchSnapshotBuild",
+      "description": "Watch one SnapshotBuild by resource or pin its initial UID by name."
+    },
+    {
+      "name": "client.list_snapshot_build_log_targets",
+      "signature": "client.list_snapshot_build_log_targets(resource: Resource) -> list[LogTarget]",
+      "asyncSignature": "await client.list_snapshot_build_log_targets(resource: Resource) -> list[LogTarget]",
+      "rpc": "ListSnapshotBuildLogTargets",
+      "description": "Discover the available SnapshotBuild containers for this UID."
+    },
+    {
+      "name": "client.stream_snapshot_build_logs",
+      "signature": "client.stream_snapshot_build_logs(resource: Resource, target: LogTarget, *, tail_lines: int=0, follow: bool=False, timeout: float=900) -> Generator[StreamLogsResponse, None, None]",
+      "asyncSignature": "client.stream_snapshot_build_logs(resource: Resource, target: LogTarget, *, tail_lines: int=0, follow: bool=False, timeout: float=900) -> AsyncGenerator[StreamLogsResponse, None]",
+      "rpc": "StreamSnapshotBuildLogs",
+      "description": "Stream this SnapshotBuild target once. Zero tail_lines starts at the beginning."
+    },
+    {
+      "name": "client.watch_training_run",
+      "signature": "client.watch_training_run(resource: Resource | str, *, timeout: float=900) -> Generator[WatchResourceResponse, None, None]",
+      "asyncSignature": "client.watch_training_run(resource: Resource | str, *, timeout: float=900) -> AsyncGenerator[WatchResourceResponse, None]",
+      "rpc": "WatchTrainingRun",
+      "description": "Watch one TrainingRun by resource or pin its initial UID by name."
+    },
+    {
+      "name": "client.list_training_run_log_targets",
+      "signature": "client.list_training_run_log_targets(resource: Resource) -> list[LogTarget]",
+      "asyncSignature": "await client.list_training_run_log_targets(resource: Resource) -> list[LogTarget]",
+      "rpc": "ListTrainingRunLogTargets",
+      "description": "Discover the available TrainingRun containers for this UID."
+    },
+    {
+      "name": "client.stream_training_run_logs",
+      "signature": "client.stream_training_run_logs(resource: Resource, target: LogTarget, *, tail_lines: int=0, follow: bool=False, timeout: float=900) -> Generator[StreamLogsResponse, None, None]",
+      "asyncSignature": "client.stream_training_run_logs(resource: Resource, target: LogTarget, *, tail_lines: int=0, follow: bool=False, timeout: float=900) -> AsyncGenerator[StreamLogsResponse, None]",
+      "rpc": "StreamTrainingRunLogs",
+      "description": "Stream this TrainingRun target once. Zero tail_lines starts at the beginning."
+    },
+    {
+      "name": "client.watch_prediction_run",
+      "signature": "client.watch_prediction_run(resource: Resource | str, *, timeout: float=900) -> Generator[WatchResourceResponse, None, None]",
+      "asyncSignature": "client.watch_prediction_run(resource: Resource | str, *, timeout: float=900) -> AsyncGenerator[WatchResourceResponse, None]",
+      "rpc": "WatchPredictionRun",
+      "description": "Watch one PredictionRun by resource or pin its initial UID by name."
+    },
+    {
+      "name": "client.list_prediction_run_log_targets",
+      "signature": "client.list_prediction_run_log_targets(resource: Resource) -> list[LogTarget]",
+      "asyncSignature": "await client.list_prediction_run_log_targets(resource: Resource) -> list[LogTarget]",
+      "rpc": "ListPredictionRunLogTargets",
+      "description": "Discover the available PredictionRun containers for this UID."
+    },
+    {
+      "name": "client.stream_prediction_run_logs",
+      "signature": "client.stream_prediction_run_logs(resource: Resource, target: LogTarget, *, tail_lines: int=0, follow: bool=False, timeout: float=900) -> Generator[StreamLogsResponse, None, None]",
+      "asyncSignature": "client.stream_prediction_run_logs(resource: Resource, target: LogTarget, *, tail_lines: int=0, follow: bool=False, timeout: float=900) -> AsyncGenerator[StreamLogsResponse, None]",
+      "rpc": "StreamPredictionRunLogs",
+      "description": "Stream this PredictionRun target once. Zero tail_lines starts at the beginning."
+    },
+    {
+      "name": "client.watch_training_study",
+      "signature": "client.watch_training_study(resource: Resource | str, *, timeout: float=900) -> Generator[WatchResourceResponse, None, None]",
+      "asyncSignature": "client.watch_training_study(resource: Resource | str, *, timeout: float=900) -> AsyncGenerator[WatchResourceResponse, None]",
+      "rpc": "WatchTrainingStudy",
+      "description": "Watch one TrainingStudy by resource or pin its initial UID by name."
+    },
+    {
+      "name": "client.watch_inference_endpoint",
+      "signature": "client.watch_inference_endpoint(resource: Resource | str, *, timeout: float=900) -> Generator[WatchResourceResponse, None, None]",
+      "asyncSignature": "client.watch_inference_endpoint(resource: Resource | str, *, timeout: float=900) -> AsyncGenerator[WatchResourceResponse, None]",
+      "rpc": "WatchInferenceEndpoint",
+      "description": "Watch one InferenceEndpoint by resource or pin its initial UID by name."
+    },
+    {
+      "name": "client.set_resource_title",
+      "signature": "client.set_resource_title(kind: str, resource: Resource, title: str) -> Resource",
+      "asyncSignature": "await client.set_resource_title(kind: str, resource: Resource, title: str) -> Resource",
+      "rpc": "SetResourceTitle",
+      "description": "Set the title annotation. Pass an explicit empty string to clear it."
+    },
+    {
+      "name": "client.cancel_snapshot_build",
+      "signature": "client.cancel_snapshot_build(resource: Resource) -> CancelBuildResponse",
+      "asyncSignature": "await client.cancel_snapshot_build(resource: Resource) -> CancelBuildResponse",
+      "rpc": "CancelSnapshotBuild",
+      "description": "Request cancellation once. Inspect disposition before following the build."
+    },
+    {
+      "name": "client.retry_snapshot",
+      "signature": "client.retry_snapshot(kind: str, resource: Resource, request_id: str, *, resources: models.RetryResources | None=None, placement_template: str | None=None) -> Resource",
+      "asyncSignature": "await client.retry_snapshot(kind: str, resource: Resource, request_id: str, *, resources: models.RetryResources | None=None, placement_template: str | None=None) -> Resource",
+      "rpc": "RetrySnapshot",
+      "description": "Start or recover one SnapshotBuild. Reuse the ID only for an identical intent."
+    },
+    {
+      "name": "client.retry_snapshot_preparation",
+      "signature": "client.retry_snapshot_preparation(resource: Resource, *, command_id: str, sequence: int, failed_build_refs: list[BuildAttemptReference], resource_overrides: dict[str, models.RetryResources] | None=None) -> Resource",
+      "asyncSignature": "await client.retry_snapshot_preparation(resource: Resource, *, command_id: str, sequence: int, failed_build_refs: list[BuildAttemptReference], resource_overrides: dict[str, models.RetryResources] | None=None) -> Resource",
+      "rpc": "RetrySnapshotPreparation",
+      "description": "Submit one explicit retry command for failed preparation steps."
+    },
+    {
+      "name": "client.review_deletion",
+      "signature": "client.review_deletion(kind: str, resource: Resource) -> DeletionReview",
+      "asyncSignature": "await client.review_deletion(kind: str, resource: Resource) -> DeletionReview",
+      "rpc": "ReviewDeletion",
+      "description": "Fetch permission, dependency, retention and child information for this UID."
+    },
+    {
+      "name": "client.delete_source_connection",
+      "signature": "client.delete_source_connection(kind: ConnectionType, resource: Resource) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_source_connection(kind: ConnectionType, resource: Resource) -> DeleteResourceResponse",
+      "rpc": "DeleteSourceConnection",
+      "description": "Request deletion of the exact registered connection type and UID."
+    },
+    {
+      "name": "client.delete_prediction_query_cascade",
+      "signature": "client.delete_prediction_query_cascade(review: DeletionReview, request_id: str) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_prediction_query_cascade(review: DeletionReview, request_id: str) -> DeleteResourceResponse",
+      "rpc": "DeletePredictionQuery",
+      "description": "Explicitly request removal of the query and all reviewed children."
+    },
+    {
+      "name": "client.delete_training_study_with_children",
+      "signature": "client.delete_training_study_with_children(review: DeletionReview, request_id: str) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_training_study_with_children(review: DeletionReview, request_id: str) -> DeleteResourceResponse",
+      "rpc": "DeleteTrainingStudy",
+      "description": "Explicitly request removal of the study and all reviewed training runs."
+    },
+    {
+      "name": "client.update_table",
+      "signature": "client.update_table(resource: Resource, spec: models.TableSpec) -> Resource",
+      "asyncSignature": "await client.update_table(resource: Resource, spec: models.TableSpec) -> Resource",
+      "rpc": "UpdateTable"
+    },
+    {
+      "name": "client.update_graph",
+      "signature": "client.update_graph(resource: Resource, spec: models.GraphSpec) -> Resource",
+      "asyncSignature": "await client.update_graph(resource: Resource, spec: models.GraphSpec) -> Resource",
+      "rpc": "UpdateGraph"
+    },
+    {
+      "name": "client.update_prediction_query",
+      "signature": "client.update_prediction_query(resource: Resource, spec: models.PredictionQuerySpec) -> Resource",
+      "asyncSignature": "await client.update_prediction_query(resource: Resource, spec: models.PredictionQuerySpec) -> Resource",
+      "rpc": "UpdatePredictionQuery"
+    },
+    {
+      "name": "client.update_ballista_cluster",
+      "signature": "client.update_ballista_cluster(resource: Resource, spec: models.BallistaClusterSpec) -> Resource",
+      "asyncSignature": "await client.update_ballista_cluster(resource: Resource, spec: models.BallistaClusterSpec) -> Resource",
+      "rpc": "UpdateBallistaCluster"
+    },
+    {
+      "name": "client.update_prokrust_policy",
+      "signature": "client.update_prokrust_policy(resource: Resource, spec: models.ProkrustPolicySpec) -> Resource",
+      "asyncSignature": "await client.update_prokrust_policy(resource: Resource, spec: models.ProkrustPolicySpec) -> Resource",
+      "rpc": "UpdateProkrustPolicy"
+    },
+    {
+      "name": "client.update_inference_endpoint",
+      "signature": "client.update_inference_endpoint(resource: Resource, spec: models.InferenceEndpointSpec) -> Resource",
+      "asyncSignature": "await client.update_inference_endpoint(resource: Resource, spec: models.InferenceEndpointSpec) -> Resource",
+      "rpc": "UpdateInferenceEndpoint"
+    },
+    {
+      "name": "client.cancel_table_snapshot",
+      "signature": "client.cancel_table_snapshot(resource: Resource) -> Resource",
+      "asyncSignature": "await client.cancel_table_snapshot(resource: Resource) -> Resource",
+      "rpc": "CancelTableSnapshot"
+    },
+    {
+      "name": "client.cancel_graph_snapshot",
+      "signature": "client.cancel_graph_snapshot(resource: Resource) -> Resource",
+      "asyncSignature": "await client.cancel_graph_snapshot(resource: Resource) -> Resource",
+      "rpc": "CancelGraphSnapshot"
+    },
+    {
+      "name": "client.cancel_snapshot_preparation",
+      "signature": "client.cancel_snapshot_preparation(resource: Resource) -> Resource",
+      "asyncSignature": "await client.cancel_snapshot_preparation(resource: Resource) -> Resource",
+      "rpc": "CancelSnapshotPreparation"
+    },
+    {
+      "name": "client.cancel_training_run",
+      "signature": "client.cancel_training_run(resource: Resource) -> Resource",
+      "asyncSignature": "await client.cancel_training_run(resource: Resource) -> Resource",
+      "rpc": "CancelTrainingRun"
+    },
+    {
+      "name": "client.cancel_training_study",
+      "signature": "client.cancel_training_study(resource: Resource) -> Resource",
+      "asyncSignature": "await client.cancel_training_study(resource: Resource) -> Resource",
+      "rpc": "CancelTrainingStudy"
+    },
+    {
+      "name": "client.cancel_prediction_run",
+      "signature": "client.cancel_prediction_run(resource: Resource) -> Resource",
+      "asyncSignature": "await client.cancel_prediction_run(resource: Resource) -> Resource",
+      "rpc": "CancelPredictionRun"
+    },
+    {
+      "name": "client.delete_table",
+      "signature": "client.delete_table(resource: Resource) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_table(resource: Resource) -> DeleteResourceResponse",
+      "rpc": "DeleteTable"
+    },
+    {
+      "name": "client.delete_graph",
+      "signature": "client.delete_graph(resource: Resource) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_graph(resource: Resource) -> DeleteResourceResponse",
+      "rpc": "DeleteGraph"
+    },
+    {
+      "name": "client.delete_table_snapshot",
+      "signature": "client.delete_table_snapshot(resource: Resource) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_table_snapshot(resource: Resource) -> DeleteResourceResponse",
+      "rpc": "DeleteTableSnapshot"
+    },
+    {
+      "name": "client.delete_graph_snapshot",
+      "signature": "client.delete_graph_snapshot(resource: Resource) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_graph_snapshot(resource: Resource) -> DeleteResourceResponse",
+      "rpc": "DeleteGraphSnapshot"
+    },
+    {
+      "name": "client.delete_snapshot_build",
+      "signature": "client.delete_snapshot_build(resource: Resource) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_snapshot_build(resource: Resource) -> DeleteResourceResponse",
+      "rpc": "DeleteSnapshotBuild"
+    },
+    {
+      "name": "client.delete_snapshot_preparation",
+      "signature": "client.delete_snapshot_preparation(resource: Resource) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_snapshot_preparation(resource: Resource) -> DeleteResourceResponse",
+      "rpc": "DeleteSnapshotPreparation"
+    },
+    {
+      "name": "client.delete_prediction_query",
+      "signature": "client.delete_prediction_query(resource: Resource) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_prediction_query(resource: Resource) -> DeleteResourceResponse",
+      "rpc": "DeletePredictionQuery"
+    },
+    {
+      "name": "client.delete_ballista_cluster",
+      "signature": "client.delete_ballista_cluster(resource: Resource) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_ballista_cluster(resource: Resource) -> DeleteResourceResponse",
+      "rpc": "DeleteBallistaCluster"
+    },
+    {
+      "name": "client.delete_prokrust_policy",
+      "signature": "client.delete_prokrust_policy(resource: Resource) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_prokrust_policy(resource: Resource) -> DeleteResourceResponse",
+      "rpc": "DeleteProkrustPolicy"
+    },
+    {
+      "name": "client.delete_artifact_store",
+      "signature": "client.delete_artifact_store(resource: Resource) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_artifact_store(resource: Resource) -> DeleteResourceResponse",
+      "rpc": "DeleteArtifactStore"
+    },
+    {
+      "name": "client.delete_training_run",
+      "signature": "client.delete_training_run(resource: Resource) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_training_run(resource: Resource) -> DeleteResourceResponse",
+      "rpc": "DeleteTrainingRun"
+    },
+    {
+      "name": "client.delete_training_study",
+      "signature": "client.delete_training_study(resource: Resource) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_training_study(resource: Resource) -> DeleteResourceResponse",
+      "rpc": "DeleteTrainingStudy"
+    },
+    {
+      "name": "client.delete_model",
+      "signature": "client.delete_model(resource: Resource) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_model(resource: Resource) -> DeleteResourceResponse",
+      "rpc": "DeleteModel"
+    },
+    {
+      "name": "client.delete_prediction_run",
+      "signature": "client.delete_prediction_run(resource: Resource) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_prediction_run(resource: Resource) -> DeleteResourceResponse",
+      "rpc": "DeletePredictionRun"
+    },
+    {
+      "name": "client.delete_inference_endpoint",
+      "signature": "client.delete_inference_endpoint(resource: Resource) -> DeleteResourceResponse",
+      "asyncSignature": "await client.delete_inference_endpoint(resource: Resource) -> DeleteResourceResponse",
+      "rpc": "DeleteInferenceEndpoint"
+    },
+    {
+      "name": "client.create_artifact_store",
+      "signature": "client.create_artifact_store(spec: models.ArtifactStoreSpec) -> Resource",
+      "asyncSignature": "await client.create_artifact_store(spec: models.ArtifactStoreSpec) -> Resource",
+      "rpc": "CreateArtifactStore"
+    },
+    {
+      "name": "client.create_ballista_cluster",
+      "signature": "client.create_ballista_cluster(spec: models.BallistaClusterSpec) -> Resource",
+      "asyncSignature": "await client.create_ballista_cluster(spec: models.BallistaClusterSpec) -> Resource",
+      "rpc": "CreateBallistaCluster"
+    },
+    {
+      "name": "client.create_prokrust_policy",
+      "signature": "client.create_prokrust_policy(spec: models.ProkrustPolicySpec) -> Resource",
+      "asyncSignature": "await client.create_prokrust_policy(spec: models.ProkrustPolicySpec) -> Resource",
+      "rpc": "CreateProkrustPolicy"
+    },
+    {
+      "name": "client.create_table_snapshot",
+      "signature": "client.create_table_snapshot(name: str, spec: models.TableSnapshotSpec) -> Resource",
+      "asyncSignature": "await client.create_table_snapshot(name: str, spec: models.TableSnapshotSpec) -> Resource",
+      "rpc": "CreateTableSnapshot"
+    },
+    {
+      "name": "client.create_graph_snapshot",
+      "signature": "client.create_graph_snapshot(name: str, spec: models.GraphSnapshotSpec) -> Resource",
+      "asyncSignature": "await client.create_graph_snapshot(name: str, spec: models.GraphSnapshotSpec) -> Resource",
+      "rpc": "CreateGraphSnapshot"
+    },
+    {
+      "name": "client.create_snapshot_build",
+      "signature": "client.create_snapshot_build(name: str, spec: models.SnapshotBuildSpec) -> Resource",
+      "asyncSignature": "await client.create_snapshot_build(name: str, spec: models.SnapshotBuildSpec) -> Resource",
+      "rpc": "CreateSnapshotBuild"
+    },
+    {
+      "name": "client.create_training_study",
+      "signature": "client.create_training_study(name: str, spec: models.TrainingStudySpec) -> Resource",
+      "asyncSignature": "await client.create_training_study(name: str, spec: models.TrainingStudySpec) -> Resource",
+      "rpc": "CreateTrainingStudy"
+    },
+    {
+      "name": "client.create_inference_endpoint",
+      "signature": "client.create_inference_endpoint(name: str, spec: models.InferenceEndpointSpec) -> Resource",
+      "asyncSignature": "await client.create_inference_endpoint(name: str, spec: models.InferenceEndpointSpec) -> Resource",
+      "rpc": "CreateInferenceEndpoint"
+    },
+    {
+      "name": "client.get_artifact_store",
+      "signature": "client.get_artifact_store() -> Resource",
+      "asyncSignature": "await client.get_artifact_store() -> Resource",
+      "rpc": "GetArtifactStore"
+    },
+    {
+      "name": "client.get_ballista_cluster",
+      "signature": "client.get_ballista_cluster() -> Resource",
+      "asyncSignature": "await client.get_ballista_cluster() -> Resource",
+      "rpc": "GetBallistaCluster"
+    },
+    {
+      "name": "client.get_prokrust_policy",
+      "signature": "client.get_prokrust_policy() -> Resource",
+      "asyncSignature": "await client.get_prokrust_policy() -> Resource",
+      "rpc": "GetProkrustPolicy"
+    },
+    {
+      "name": "client.get_table_snapshot",
+      "signature": "client.get_table_snapshot(name: str) -> Resource",
+      "asyncSignature": "await client.get_table_snapshot(name: str) -> Resource",
+      "rpc": "GetTableSnapshot"
+    },
+    {
+      "name": "client.get_graph_snapshot",
+      "signature": "client.get_graph_snapshot(name: str) -> Resource",
+      "asyncSignature": "await client.get_graph_snapshot(name: str) -> Resource",
+      "rpc": "GetGraphSnapshot"
+    },
+    {
+      "name": "client.get_snapshot_build",
+      "signature": "client.get_snapshot_build(name: str) -> Resource",
+      "asyncSignature": "await client.get_snapshot_build(name: str) -> Resource",
+      "rpc": "GetSnapshotBuild"
+    },
+    {
+      "name": "client.get_training_study",
+      "signature": "client.get_training_study(name: str) -> Resource",
+      "asyncSignature": "await client.get_training_study(name: str) -> Resource",
+      "rpc": "GetTrainingStudy"
+    },
+    {
+      "name": "client.get_inference_endpoint",
+      "signature": "client.get_inference_endpoint(name: str) -> Resource",
+      "asyncSignature": "await client.get_inference_endpoint(name: str) -> Resource",
+      "rpc": "GetInferenceEndpoint"
+    },
+    {
+      "name": "client.get_model",
+      "signature": "client.get_model(name: str) -> Resource",
+      "asyncSignature": "await client.get_model(name: str) -> Resource",
+      "rpc": "GetModel"
+    },
+    {
+      "name": "client.list_table_snapshots",
+      "signature": "client.list_table_snapshots(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "asyncSignature": "await client.list_table_snapshots(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "rpc": "ListTableSnapshots"
+    },
+    {
+      "name": "client.list_graph_snapshots",
+      "signature": "client.list_graph_snapshots(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "asyncSignature": "await client.list_graph_snapshots(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "rpc": "ListGraphSnapshots"
+    },
+    {
+      "name": "client.list_snapshot_builds",
+      "signature": "client.list_snapshot_builds(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "asyncSignature": "await client.list_snapshot_builds(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "rpc": "ListSnapshotBuilds"
+    },
+    {
+      "name": "client.list_training_studies",
+      "signature": "client.list_training_studies(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "asyncSignature": "await client.list_training_studies(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "rpc": "ListTrainingStudies"
+    },
+    {
+      "name": "client.list_inference_endpoints",
+      "signature": "client.list_inference_endpoints(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "asyncSignature": "await client.list_inference_endpoints(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "rpc": "ListInferenceEndpoints"
+    },
+    {
+      "name": "client.list_graphs",
+      "signature": "client.list_graphs(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "asyncSignature": "await client.list_graphs(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "rpc": "ListGraphs"
+    },
+    {
+      "name": "client.list_prediction_queries",
+      "signature": "client.list_prediction_queries(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "asyncSignature": "await client.list_prediction_queries(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "rpc": "ListPredictionQueries"
+    },
+    {
+      "name": "client.list_snapshot_preparations",
+      "signature": "client.list_snapshot_preparations(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "asyncSignature": "await client.list_snapshot_preparations(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "rpc": "ListSnapshotPreparations"
+    },
+    {
+      "name": "client.list_models",
+      "signature": "client.list_models(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "asyncSignature": "await client.list_models(*, page_size: int=0, page_token: str='') -> ListResourcesResponse",
+      "rpc": "ListModels"
+    },
+    {
+      "name": "client.list_snapshot_history",
+      "signature": "client.list_snapshot_history(kind: str, *, parent_name: str='', orphaned_only: bool=False, page_size: int=0, page_token: str='') -> ListSnapshotHistoryResponse",
+      "asyncSignature": "await client.list_snapshot_history(kind: str, *, parent_name: str='', orphaned_only: bool=False, page_size: int=0, page_token: str='') -> ListSnapshotHistoryResponse",
+      "rpc": "ListSnapshotHistory",
+      "description": "Select a parent or orphaned snapshots. Zero page size gives counts only."
+    },
+    {
+      "name": "client.get_table_snapshot_profile",
+      "signature": "client.get_table_snapshot_profile(resource: Resource) -> GetTableSnapshotProfileResponse",
+      "asyncSignature": "await client.get_table_snapshot_profile(resource: Resource) -> GetTableSnapshotProfileResponse",
+      "rpc": "GetTableSnapshotProfile",
+      "description": "Read full-snapshot statistics. Use HasField to distinguish absent counts."
+    },
+    {
+      "name": "client.get_table_snapshot_conversion_report",
+      "signature": "client.get_table_snapshot_conversion_report(resource: Resource, manifest_digest: str, *, report_index: int=0) -> ConversionReportResponse",
+      "asyncSignature": "await client.get_table_snapshot_conversion_report(resource: Resource, manifest_digest: str, *, report_index: int=0) -> ConversionReportResponse",
+      "rpc": "GetTableSnapshotConversionReport",
+      "description": "Use the published manifest or an explicit empty digest for a failed conversion."
+    },
+    {
+      "name": "client.preview_table_snapshot",
+      "signature": "client.preview_table_snapshot(resource: Resource, entry: PublishedFile, *, row_offset: int=0, row_limit: int=5, max_bytes: int=0) -> PreviewArtifactResponse",
+      "asyncSignature": "await client.preview_table_snapshot(resource: Resource, entry: PublishedFile, *, row_offset: int=0, row_limit: int=5, max_bytes: int=0) -> PreviewArtifactResponse",
+      "rpc": "PreviewTableSnapshot",
+      "description": "Read typed rows from one listed snapshot file."
+    },
+    {
+      "name": "client.list_activities",
+      "signature": "client.list_activities(*, kinds: list[str] | None=None, states: list[str] | None=None, page_size: int=0, page_token: str='') -> ListActivitiesResponse",
+      "asyncSignature": "await client.list_activities(*, kinds: list[str] | None=None, states: list[str] | None=None, page_size: int=0, page_token: str='') -> ListActivitiesResponse",
+      "rpc": "ListActivities",
+      "description": "Return one inventory page including unavailable roots."
+    },
+    {
+      "name": "client.get_activity",
+      "signature": "client.get_activity(root: ActivityReference, *, page_size: int=0, page_token: str='') -> GetActivityResponse",
+      "asyncSignature": "await client.get_activity(root: ActivityReference, *, page_size: int=0, page_token: str='') -> GetActivityResponse",
+      "rpc": "GetActivity",
+      "description": "Inspect related nodes, planned steps and edges for a pinned root."
+    },
+    {
+      "name": "client.get_activity_execution",
+      "signature": "client.get_activity_execution(owner: ActivityReference, *, workflow: ActivityReference | None=None, page_size: int=0, page_token: str='') -> GetActivityExecutionResponse",
+      "asyncSignature": "await client.get_activity_execution(owner: ActivityReference, *, workflow: ActivityReference | None=None, page_size: int=0, page_token: str='') -> GetActivityExecutionResponse",
+      "rpc": "GetActivityExecution",
+      "description": "Pass the returned workflow_ref on later reads to pin one execution."
+    },
+    {
+      "name": "client.get_license_status",
+      "signature": "client.get_license_status(scope: LicenseScope) -> LicenseStatus",
+      "asyncSignature": "await client.get_license_status(scope: LicenseScope) -> LicenseStatus",
+      "rpc": "GetLicenseStatus",
+      "description": "Read one published license report. Keep snapshot_id for the workload listing."
+    },
+    {
+      "name": "client.list_license_workloads",
+      "signature": "client.list_license_workloads(scope: LicenseScope, *, expected_snapshot_id: str='', page_size: int=0, page_token: str='') -> ListLicenseWorkloadsResponse",
+      "asyncSignature": "await client.list_license_workloads(scope: LicenseScope, *, expected_snapshot_id: str='', page_size: int=0, page_token: str='') -> ListLicenseWorkloadsResponse",
+      "rpc": "ListLicenseWorkloads",
+      "description": "Read one page with the same scope and expected snapshot throughout."
+    },
+    {
+      "name": "client.get_license_activation",
+      "signature": "client.get_license_activation(scope: LicenseScope) -> GetLicenseActivationResponse",
+      "asyncSignature": "await client.get_license_activation(scope: LicenseScope) -> GetLicenseActivationResponse",
+      "rpc": "GetLicenseActivation",
+      "description": "Read installation activation status. Keep the DNS challenge out of logs."
+    },
+    {
+      "name": "client.get_model_report",
+      "signature": "client.get_model_report(model: Resource) -> TrainingReportResponse",
+      "asyncSignature": "await client.get_model_report(model: Resource) -> TrainingReportResponse",
+      "rpc": "GetModelReport",
+      "description": "Read the producer's verified report using the Model UID."
+    },
+    {
+      "name": "client.get_training_diagnostics_summary",
+      "signature": "client.get_training_diagnostics_summary(kind: str, resource: Resource, *, attempt_uid: str='', if_revision: int | None=None, if_state_token: str='') -> TrainingDiagnosticsSummaryResponse",
+      "asyncSignature": "await client.get_training_diagnostics_summary(kind: str, resource: Resource, *, attempt_uid: str='', if_revision: int | None=None, if_state_token: str='') -> TrainingDiagnosticsSummaryResponse",
+      "rpc": "GetTrainingDiagnosticsSummary",
+      "description": "Choose an attempt, or supply a revision and token for a known attempt."
+    },
+    {
+      "name": "client.get_training_metric_series",
+      "signature": "client.get_training_metric_series(kind: str, resource: Resource, *, attempt_uid: str, metric_keys: list[str], axis: str, from_value: int | None=None, to_value: int | None=None, max_points: int=0, cursor: str='') -> TrainingMetricSeriesResponse",
+      "asyncSignature": "await client.get_training_metric_series(kind: str, resource: Resource, *, attempt_uid: str, metric_keys: list[str], axis: str, from_value: int | None=None, to_value: int | None=None, max_points: int=0, cursor: str='') -> TrainingMetricSeriesResponse",
+      "rpc": "GetTrainingMetricSeries",
+      "description": "Read one metric delta, preserving gaps, downsampling and resync."
+    },
+    {
+      "name": "client.get_training_diagnostic_events",
+      "signature": "client.get_training_diagnostic_events(kind: str, resource: Resource, *, attempt_uid: str, limit: int=0, cursor: str='') -> TrainingDiagnosticEventsResponse",
+      "asyncSignature": "await client.get_training_diagnostic_events(kind: str, resource: Resource, *, attempt_uid: str, limit: int=0, cursor: str='') -> TrainingDiagnosticEventsResponse",
+      "rpc": "GetTrainingDiagnosticEvents",
+      "description": "Read the latest events or a delta after cursor."
+    },
+    {
+      "name": "client.export_training_diagnostics",
+      "signature": "client.export_training_diagnostics(kind: str, resource: Resource, *, attempt_uid: str, cursor: str='') -> TrainingDiagnosticsExportResponse",
+      "asyncSignature": "await client.export_training_diagnostics(kind: str, resource: Resource, *, attempt_uid: str, cursor: str='') -> TrainingDiagnosticsExportResponse",
+      "rpc": "ExportTrainingDiagnostics",
+      "description": "Read a JSON Lines page. Discard partial output on resync or a changed revision."
+    },
+    {
+      "name": "client.tables.get",
+      "signature": "client.tables.get(name: str) -> Resource",
+      "asyncSignature": "await client.tables.get(name: str) -> Resource",
+      "rpc": "GetTable"
+    },
+    {
+      "name": "client.training.get",
+      "signature": "client.training.get(name: str) -> Resource",
+      "asyncSignature": "await client.training.get(name: str) -> Resource",
+      "rpc": "GetTrainingRun"
+    },
+    {
+      "name": "client.predictions.get",
+      "signature": "client.predictions.get(name: str) -> Resource",
+      "asyncSignature": "await client.predictions.get(name: str) -> Resource",
+      "rpc": "GetPredictionRun"
+    },
+    {
+      "name": "client.tables.list",
+      "signature": "client.tables.list(*, page_size: int=0) -> Iterator[Resource]",
+      "asyncSignature": "client.tables.list(*, page_size: int=0) -> AsyncIterator[Resource]",
+      "rpc": "ListTables"
+    },
+    {
+      "name": "client.training.list",
+      "signature": "client.training.list(*, page_size: int=0) -> Iterator[Resource]",
+      "asyncSignature": "client.training.list(*, page_size: int=0) -> AsyncIterator[Resource]",
+      "rpc": "ListTrainingRuns"
+    },
+    {
+      "name": "client.predictions.list",
+      "signature": "client.predictions.list(*, page_size: int=0) -> Iterator[Resource]",
+      "asyncSignature": "client.predictions.list(*, page_size: int=0) -> AsyncIterator[Resource]",
+      "rpc": "ListPredictionRuns"
+    },
+    {
+      "name": "client.training.wait",
+      "signature": "client.training.wait(run: Resource, *, timeout: float=1800, interval: float=2) -> Resource",
+      "asyncSignature": "await client.training.wait(run: Resource, *, timeout: float=1800, interval: float=2) -> Resource",
+      "description": "Poll the recorded run UID until success. A timeout stops polling and leaves the run active."
+    },
+    {
+      "name": "client.predictions.wait",
+      "signature": "client.predictions.wait(run: Resource, *, timeout: float=1800, interval: float=2) -> Resource",
+      "asyncSignature": "await client.predictions.wait(run: Resource, *, timeout: float=1800, interval: float=2) -> Resource",
+      "description": "Poll the recorded run UID until success. A timeout stops polling and leaves the run active."
+    },
+    {
+      "name": "client.training.create",
+      "signature": "client.training.create(name: str, spec: models.TrainingRunSpec) -> Resource",
+      "asyncSignature": "await client.training.create(name: str, spec: models.TrainingRunSpec) -> Resource",
+      "rpc": "CreateTrainingRun"
+    },
+    {
+      "name": "client.training.report",
+      "signature": "client.training.report(run: Resource) -> TrainingReportResponse",
+      "asyncSignature": "await client.training.report(run: Resource) -> TrainingReportResponse",
+      "rpc": "GetTrainingRunReport"
+    },
+    {
+      "name": "client.predictions.create",
+      "signature": "client.predictions.create(name: str, spec: models.PredictionRunSpec) -> Resource",
+      "asyncSignature": "await client.predictions.create(name: str, spec: models.PredictionRunSpec) -> Resource",
+      "rpc": "CreatePredictionRun"
+    },
+    {
+      "name": "client.predictions.files",
+      "signature": "client.predictions.files(run: Resource, *, page_size: int=0) -> Iterator[PublishedFile]",
+      "asyncSignature": "client.predictions.files(run: Resource, *, page_size: int=0) -> AsyncIterator[PublishedFile]",
+      "rpc": "ListPredictionRunFiles"
+    },
+    {
+      "name": "client.predictions.preview",
+      "signature": "client.predictions.preview(run: Resource, entry: PublishedFile, *, row_limit: int=5, row_offset: int=0, max_bytes: int=0) -> PreviewArtifactResponse",
+      "asyncSignature": "await client.predictions.preview(run: Resource, entry: PublishedFile, *, row_limit: int=5, row_offset: int=0, max_bytes: int=0) -> PreviewArtifactResponse",
+      "rpc": "PreviewPredictionRun"
+    }
+  ],
+  "types": [
+    {
+      "name": "BigQueryConnectionAuthMode",
+      "definition": "class BigQueryConnectionAuthMode(StrEnum):\n    SERVICE_ACCOUNT_KEY = 'serviceAccountKey'\n    IMPERSONATION = 'impersonation'\n    FEDERATION = 'federation'"
+    },
+    {
+      "name": "SecretRef",
+      "definition": "class SecretRef:\n    name: str"
+    },
+    {
+      "name": "PlacementTemplateRef",
+      "definition": "class PlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "BigQueryConnectionSpec",
+      "definition": "class BigQueryConnectionSpec:\n    auth_mode: BigQueryConnectionAuthMode = ...\n    billing_project: str\n    credentials_secret_ref: SecretRef = ...\n    datasets: list[str]\n    expected_service_account_email: str\n    federation_audience: str = ...\n    location: str\n    placement_template_ref: PlacementTemplateRef = ...\n    project: str\n    @classmethod\n    def from_resource(cls, resource: Resource) -> BigQueryConnectionSpec: ..."
+    },
+    {
+      "name": "BigQuerySelectorKind",
+      "definition": "class BigQuerySelectorKind(StrEnum):\n    DATASET = 'dataset'\n    TABLE = 'table'"
+    },
+    {
+      "name": "BigQuerySelector",
+      "definition": "class BigQuerySelector:\n    dataset: str\n    kind: BigQuerySelectorKind\n    table: str = ..."
+    },
+    {
+      "name": "GCSConnectionAuthMode",
+      "definition": "class GCSConnectionAuthMode(StrEnum):\n    SERVICE_ACCOUNT_KEY = 'serviceAccountKey'\n    IMPERSONATION = 'impersonation'"
+    },
+    {
+      "name": "GCSConnectionSpec",
+      "definition": "class GCSConnectionSpec:\n    auth_mode: GCSConnectionAuthMode = ...\n    bucket: str\n    bucket_project_number: str\n    credentials_secret_ref: SecretRef = ...\n    expected_service_account_email: str\n    placement_template_ref: PlacementTemplateRef = ...\n    prefix: str\n    @classmethod\n    def from_resource(cls, resource: Resource) -> GCSConnectionSpec: ..."
+    },
+    {
+      "name": "GCSSelectorKind",
+      "definition": "class GCSSelectorKind(StrEnum):\n    PREFIX = 'prefix'\n    OBJECT = 'object'"
+    },
+    {
+      "name": "GCSSelector",
+      "definition": "class GCSSelector:\n    kind: GCSSelectorKind\n    path: str"
+    },
+    {
+      "name": "IcebergConnectionCatalogAuth",
+      "definition": "class IcebergConnectionCatalogAuth(StrEnum):\n    ANONYMOUS = 'anonymous'\n    BEARER = 'bearer'"
+    },
+    {
+      "name": "IcebergConnectionCatalog",
+      "definition": "class IcebergConnectionCatalog:\n    allowed_namespaces: list[list[str]]\n    auth: IcebergConnectionCatalogAuth\n    endpoint: str\n    policy_ref: str"
+    },
+    {
+      "name": "IcebergConnectionStorageBackend",
+      "definition": "class IcebergConnectionStorageBackend(StrEnum):\n    S3 = 's3'\n    GCS = 'gcs'"
+    },
+    {
+      "name": "IcebergConnectionStorage",
+      "definition": "class IcebergConnectionStorage:\n    backend: IcebergConnectionStorageBackend\n    bucket: str\n    expected_principal: str\n    prefix: str\n    region: str = ..."
+    },
+    {
+      "name": "IcebergConnectionSpec",
+      "definition": "class IcebergConnectionSpec:\n    catalog: IcebergConnectionCatalog = ...\n    credentials_secret_ref: SecretRef\n    metadata_path: str = ...\n    placement_template_ref: PlacementTemplateRef = ...\n    storage: IcebergConnectionStorage\n    @classmethod\n    def from_resource(cls, resource: Resource) -> IcebergConnectionSpec: ..."
+    },
+    {
+      "name": "IcebergSelector",
+      "definition": "class IcebergSelector:\n    namespace: list[str] = ...\n    snapshot_id: str = ...\n    table: str = ...\n    tag: str = ..."
+    },
+    {
+      "name": "PaimonConnectionCatalogAuth",
+      "definition": "class PaimonConnectionCatalogAuth(StrEnum):\n    ANONYMOUS = 'anonymous'\n    BEARER = 'bearer'"
+    },
+    {
+      "name": "PaimonConnectionCatalog",
+      "definition": "class PaimonConnectionCatalog:\n    allowed_namespaces: list[list[str]]\n    auth: PaimonConnectionCatalogAuth\n    endpoint: str\n    policy_ref: str"
+    },
+    {
+      "name": "PaimonConnectionStorageBackend",
+      "definition": "class PaimonConnectionStorageBackend(StrEnum):\n    S3 = 's3'\n    GCS = 'gcs'"
+    },
+    {
+      "name": "PaimonConnectionStorage",
+      "definition": "class PaimonConnectionStorage:\n    backend: PaimonConnectionStorageBackend\n    bucket: str\n    expected_principal: str\n    prefix: str\n    region: str = ..."
+    },
+    {
+      "name": "PaimonConnectionSpec",
+      "definition": "class PaimonConnectionSpec:\n    catalog: PaimonConnectionCatalog = ...\n    credentials_secret_ref: SecretRef\n    placement_template_ref: PlacementTemplateRef = ...\n    storage: PaimonConnectionStorage\n    warehouse_path: str = ...\n    @classmethod\n    def from_resource(cls, resource: Resource) -> PaimonConnectionSpec: ..."
+    },
+    {
+      "name": "PaimonSelector",
+      "definition": "class PaimonSelector:\n    database: str\n    snapshot_id: str = ...\n    table: str = ...\n    tag: str = ..."
+    },
+    {
+      "name": "S3ConnectionSpec",
+      "definition": "class S3ConnectionSpec:\n    bucket: str\n    bucket_owner: str\n    credentials_secret_ref: SecretRef\n    expected_principal_arn: str\n    placement_template_ref: PlacementTemplateRef = ...\n    prefix: str\n    region: str\n    @classmethod\n    def from_resource(cls, resource: Resource) -> S3ConnectionSpec: ..."
+    },
+    {
+      "name": "S3SelectorKind",
+      "definition": "class S3SelectorKind(StrEnum):\n    PREFIX = 'prefix'\n    OBJECT = 'object'"
+    },
+    {
+      "name": "S3Selector",
+      "definition": "class S3Selector:\n    kind: S3SelectorKind\n    path: str"
+    },
+    {
+      "name": "SyntheticConnectionSpec",
+      "definition": "class SyntheticConnectionSpec:\n    partitions: int\n    placement_template_ref: PlacementTemplateRef = ...\n    rows_per_partition: int\n    seed: int\n    @classmethod\n    def from_resource(cls, resource: Resource) -> SyntheticConnectionSpec: ..."
+    },
+    {
+      "name": "SyntheticSelectorDataset",
+      "definition": "class SyntheticSelectorDataset(StrEnum):\n    EVENTS = 'events'"
+    },
+    {
+      "name": "SyntheticSelector",
+      "definition": "class SyntheticSelector:\n    dataset: SyntheticSelectorDataset"
+    },
+    {
+      "name": "ConnectionSpec",
+      "definition": "ConnectionSpec = BigQueryConnectionSpec | GCSConnectionSpec | IcebergConnectionSpec | PaimonConnectionSpec | S3ConnectionSpec | SyntheticConnectionSpec"
+    },
+    {
+      "name": "SelectorConfig",
+      "definition": "SelectorConfig = BigQuerySelector | GCSSelector | IcebergSelector | PaimonSelector | S3Selector | SyntheticSelector"
+    },
+    {
+      "name": "SourceSelector",
+      "definition": "class SourceSelector:\n    schema_version: Literal['v1']\n    config: SelectorConfig"
+    },
+    {
+      "name": "RetryResources",
+      "definition": "class RetryResources:\n    limits: dict[str, str] | None = ...\n    requests: dict[str, str] = ..."
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthBackend",
+      "definition": "class ArtifactStoreBallistaAuthBackend(StrEnum):\n    S3 = 'S3'\n    GCS = 'GCS'"
+    },
+    {
+      "name": "ResourceRef",
+      "definition": "class ResourceRef:\n    name: str"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthGcsFederation",
+      "definition": "class ArtifactStoreBallistaAuthGcsFederation:\n    audience: str\n    config_key: str\n    config_map_ref: ResourceRef"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthGcs",
+      "definition": "class ArtifactStoreBallistaAuthGcs:\n    federation: ArtifactStoreBallistaAuthGcsFederation | None = ..."
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthS3SecretRef",
+      "definition": "class ArtifactStoreBallistaAuthS3SecretRef:\n    access_key_id_key: str\n    name: str\n    secret_access_key_key: str\n    session_token_key: str | None = ..."
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthS3Type",
+      "definition": "class ArtifactStoreBallistaAuthS3Type(StrEnum):\n    SECRET = 'Secret'\n    WORKLOAD_IDENTITY = 'WorkloadIdentity'"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthS3WorkloadIdentityProvider",
+      "definition": "class ArtifactStoreBallistaAuthS3WorkloadIdentityProvider(StrEnum):\n    IRSA = 'IRSA'\n    EKS_POD_IDENTITY = 'EKSPodIdentity'"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthS3WorkloadIdentity",
+      "definition": "class ArtifactStoreBallistaAuthS3WorkloadIdentity:\n    provider: ArtifactStoreBallistaAuthS3WorkloadIdentityProvider\n    role_arn: str"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthS3",
+      "definition": "class ArtifactStoreBallistaAuthS3:\n    secret_ref: ArtifactStoreBallistaAuthS3SecretRef | None = ...\n    type: ArtifactStoreBallistaAuthS3Type\n    workload_identity: ArtifactStoreBallistaAuthS3WorkloadIdentity | None = ..."
+    },
+    {
+      "name": "ArtifactStoreBallistaAuth",
+      "definition": "class ArtifactStoreBallistaAuth:\n    backend: ArtifactStoreBallistaAuthBackend\n    gcs: ArtifactStoreBallistaAuthGcs | None = ...\n    s3: ArtifactStoreBallistaAuthS3 | None = ..."
+    },
+    {
+      "name": "ArtifactStoreProbePlacementTemplateRef",
+      "definition": "class ArtifactStoreProbePlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "ResourceRequirements",
+      "definition": "class ResourceRequirements:\n    limits: dict[str, str] | None = ...\n    requests: dict[str, str]"
+    },
+    {
+      "name": "ArtifactStorePublication",
+      "definition": "class ArtifactStorePublication(StrEnum):\n    MANIFEST_LAST = 'ManifestLast'"
+    },
+    {
+      "name": "ArtifactStoreRetentionPolicy",
+      "definition": "class ArtifactStoreRetentionPolicy(StrEnum):\n    RETAIN = 'Retain'"
+    },
+    {
+      "name": "ArtifactStoreStorageBackend",
+      "definition": "class ArtifactStoreStorageBackend(StrEnum):\n    S3 = 'S3'\n    GCS = 'GCS'"
+    },
+    {
+      "name": "ArtifactStoreStorageGcsAuthFederation",
+      "definition": "class ArtifactStoreStorageGcsAuthFederation:\n    audience: str\n    config_key: str\n    config_map_ref: ResourceRef"
+    },
+    {
+      "name": "ArtifactStoreStorageGcsAuth",
+      "definition": "class ArtifactStoreStorageGcsAuth:\n    federation: ArtifactStoreStorageGcsAuthFederation | None = ..."
+    },
+    {
+      "name": "ArtifactStoreStorageGcs",
+      "definition": "class ArtifactStoreStorageGcs:\n    auth: ArtifactStoreStorageGcsAuth = ...\n    bucket: str\n    prefix: str\n    probe_resources: ResourceRequirements | None = ...\n    service_account_name: str | None = ..."
+    },
+    {
+      "name": "ArtifactStoreStorageS3AuthSecretRef",
+      "definition": "class ArtifactStoreStorageS3AuthSecretRef:\n    access_key_id_key: str\n    name: str\n    secret_access_key_key: str\n    session_token_key: str | None = ..."
+    },
+    {
+      "name": "ArtifactStoreStorageS3AuthType",
+      "definition": "class ArtifactStoreStorageS3AuthType(StrEnum):\n    SECRET = 'Secret'\n    WORKLOAD_IDENTITY = 'WorkloadIdentity'"
+    },
+    {
+      "name": "ArtifactStoreStorageS3AuthWorkloadIdentityProvider",
+      "definition": "class ArtifactStoreStorageS3AuthWorkloadIdentityProvider(StrEnum):\n    IRSA = 'IRSA'\n    EKS_POD_IDENTITY = 'EKSPodIdentity'"
+    },
+    {
+      "name": "ArtifactStoreStorageS3AuthWorkloadIdentity",
+      "definition": "class ArtifactStoreStorageS3AuthWorkloadIdentity:\n    provider: ArtifactStoreStorageS3AuthWorkloadIdentityProvider\n    role_arn: str"
+    },
+    {
+      "name": "ArtifactStoreStorageS3Auth",
+      "definition": "class ArtifactStoreStorageS3Auth:\n    secret_ref: ArtifactStoreStorageS3AuthSecretRef | None = ...\n    type: ArtifactStoreStorageS3AuthType\n    workload_identity: ArtifactStoreStorageS3AuthWorkloadIdentity | None = ..."
+    },
+    {
+      "name": "ArtifactStoreStorageS3Tls",
+      "definition": "class ArtifactStoreStorageS3Tls:\n    ca_bundle_secret_ref: ResourceRef | None = ...\n    verify: bool"
+    },
+    {
+      "name": "ArtifactStoreStorageS3",
+      "definition": "class ArtifactStoreStorageS3:\n    auth: ArtifactStoreStorageS3Auth\n    bucket: str\n    endpoint: str | None = ...\n    force_path_style: bool\n    prefix: str\n    probe_resources: ResourceRequirements | None = ...\n    region: str\n    service_account_name: str | None = ...\n    tls: ArtifactStoreStorageS3Tls"
+    },
+    {
+      "name": "ArtifactStoreStorage",
+      "definition": "class ArtifactStoreStorage:\n    backend: ArtifactStoreStorageBackend\n    gcs: ArtifactStoreStorageGcs | None = ...\n    s3: ArtifactStoreStorageS3 | None = ..."
+    },
+    {
+      "name": "ArtifactStoreSpec",
+      "definition": "class ArtifactStoreSpec:\n    ballista_auth: ArtifactStoreBallistaAuth | None = ...\n    probe_placement_template_ref: ArtifactStoreProbePlacementTemplateRef | None = ...\n    probe_resources: ResourceRequirements | None = ...\n    publication: ArtifactStorePublication\n    retention_policy: ArtifactStoreRetentionPolicy\n    storage: ArtifactStoreStorage\n    @classmethod\n    def from_resource(cls, resource: Resource) -> ArtifactStoreSpec: ..."
+    },
+    {
+      "name": "BallistaClusterCapacityMode",
+      "definition": "class BallistaClusterCapacityMode(StrEnum):\n    ALWAYS_ON = 'AlwaysOn'\n    ON_DEMAND = 'OnDemand'"
+    },
+    {
+      "name": "BallistaClusterCapacity",
+      "definition": "class BallistaClusterCapacity:\n    idle_timeout_seconds: int = ...\n    mode: BallistaClusterCapacityMode = ..."
+    },
+    {
+      "name": "BallistaClusterExecutor",
+      "definition": "class BallistaClusterExecutor:\n    memory_pool: str\n    resources: ResourceRequirements\n    vcores: int"
+    },
+    {
+      "name": "BallistaClusterExecutorPlacementTemplateRef",
+      "definition": "class BallistaClusterExecutorPlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "BallistaClusterProbePlacementTemplateRef",
+      "definition": "class BallistaClusterProbePlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "BallistaClusterSchedulerPlacementTemplateRef",
+      "definition": "class BallistaClusterSchedulerPlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "BallistaClusterSpec",
+      "definition": "class BallistaClusterSpec:\n    artifact_store_ref: ResourceRef\n    capacity: BallistaClusterCapacity | None = ...\n    executor: BallistaClusterExecutor\n    executor_image: str\n    executor_placement_template_ref: BallistaClusterExecutorPlacementTemplateRef | None = ...\n    executor_replicas: int\n    max_concurrent_producers: int\n    probe_placement_template_ref: BallistaClusterProbePlacementTemplateRef | None = ...\n    probe_resources: ResourceRequirements | None = ...\n    release: str\n    scheduler_image: str\n    scheduler_placement_template_ref: BallistaClusterSchedulerPlacementTemplateRef | None = ...\n    scheduler_resources: ResourceRequirements | None = ...\n    target_partitions: int\n    @classmethod\n    def from_resource(cls, resource: Resource) -> BallistaClusterSpec: ..."
+    },
+    {
+      "name": "GraphSnapshotDataGraphRef",
+      "definition": "class GraphSnapshotDataGraphRef:\n    generation: int\n    name: str\n    semantic_digest: str\n    uid: str"
+    },
+    {
+      "name": "GraphSnapshotDataTableSnapshot",
+      "definition": "class GraphSnapshotDataTableSnapshot:\n    artifact_digest: str\n    data_identity: str\n    name: str\n    uid: str"
+    },
+    {
+      "name": "GraphSnapshotData",
+      "definition": "class GraphSnapshotData:\n    expected_graph_digest: str\n    format_version: str\n    graph_ref: GraphSnapshotDataGraphRef\n    sampler_version: str\n    table_snapshots: dict[str, GraphSnapshotDataTableSnapshot]"
+    },
+    {
+      "name": "GraphSnapshotSpec",
+      "definition": "class GraphSnapshotSpec:\n    data: GraphSnapshotData\n    @classmethod\n    def from_resource(cls, resource: Resource) -> GraphSnapshotSpec: ..."
+    },
+    {
+      "name": "GraphRelationDestination",
+      "definition": "class GraphRelationDestination:\n    column: str\n    table: str"
+    },
+    {
+      "name": "GraphRelationMissingDestination",
+      "definition": "class GraphRelationMissingDestination(StrEnum):\n    WARNING = 'Warning'\n    ERROR = 'Error'"
+    },
+    {
+      "name": "GraphRelationSource",
+      "definition": "class GraphRelationSource:\n    column: str\n    table: str"
+    },
+    {
+      "name": "GraphRelation",
+      "definition": "class GraphRelation:\n    destination: GraphRelationDestination\n    missing_destination: GraphRelationMissingDestination\n    name: str\n    source: GraphRelationSource"
+    },
+    {
+      "name": "GraphTable",
+      "definition": "class GraphTable:\n    table_ref: ResourceRef"
+    },
+    {
+      "name": "GraphSpec",
+      "definition": "class GraphSpec:\n    relations: list[GraphRelation]\n    tables: dict[str, GraphTable]\n    @classmethod\n    def from_resource(cls, resource: Resource) -> GraphSpec: ..."
+    },
+    {
+      "name": "InferenceEndpointDeploymentMode",
+      "definition": "class InferenceEndpointDeploymentMode(StrEnum):\n    STANDARD = 'Standard'"
+    },
+    {
+      "name": "InferenceEndpointGraphSnapshotSourceExpectedOutput",
+      "definition": "class InferenceEndpointGraphSnapshotSourceExpectedOutput:\n    artifact_digest: str | None = ...\n    data_identity: str | None = ...\n    uid: str | None = ..."
+    },
+    {
+      "name": "InferenceEndpointGraphSnapshotSourceExpected",
+      "definition": "class InferenceEndpointGraphSnapshotSourceExpected:\n    output: InferenceEndpointGraphSnapshotSourceExpectedOutput | None = ...\n    producer_uid: str | None = ..."
+    },
+    {
+      "name": "InferenceEndpointGraphSnapshotSourceKind",
+      "definition": "class InferenceEndpointGraphSnapshotSourceKind(StrEnum):\n    SNAPSHOT_PREPARATION = 'SnapshotPreparation'\n    GRAPH_SNAPSHOT = 'GraphSnapshot'"
+    },
+    {
+      "name": "InferenceEndpointGraphSnapshotSource",
+      "definition": "class InferenceEndpointGraphSnapshotSource:\n    expected: InferenceEndpointGraphSnapshotSourceExpected | None = ...\n    kind: InferenceEndpointGraphSnapshotSourceKind\n    name: str"
+    },
+    {
+      "name": "InferenceEndpointModelSourceExpectedOutput",
+      "definition": "class InferenceEndpointModelSourceExpectedOutput:\n    artifact_digest: str | None = ...\n    uid: str | None = ..."
+    },
+    {
+      "name": "InferenceEndpointModelSourceExpected",
+      "definition": "class InferenceEndpointModelSourceExpected:\n    output: InferenceEndpointModelSourceExpectedOutput | None = ...\n    producer_uid: str | None = ..."
+    },
+    {
+      "name": "InferenceEndpointModelSourceKind",
+      "definition": "class InferenceEndpointModelSourceKind(StrEnum):\n    TRAINING_STUDY = 'TrainingStudy'\n    TRAINING_RUN = 'TrainingRun'\n    MODEL = 'Model'"
+    },
+    {
+      "name": "InferenceEndpointModelSource",
+      "definition": "class InferenceEndpointModelSource:\n    expected: InferenceEndpointModelSourceExpected | None = ...\n    kind: InferenceEndpointModelSourceKind\n    name: str"
+    },
+    {
+      "name": "InferenceEndpointPlacementTemplateRef",
+      "definition": "class InferenceEndpointPlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "InferenceEndpointReplicas",
+      "definition": "class InferenceEndpointReplicas:\n    max: int\n    min: int"
+    },
+    {
+      "name": "InferenceEndpointRequestContextTable",
+      "definition": "class InferenceEndpointRequestContextTable:\n    alias: str\n    max_rows: int"
+    },
+    {
+      "name": "InferenceEndpointRequestContext",
+      "definition": "class InferenceEndpointRequestContext:\n    exclude_context_candidates: bool | None = ...\n    max_bytes: int\n    max_staleness_seconds: int | None = ...\n    tables: list[InferenceEndpointRequestContextTable]"
+    },
+    {
+      "name": "InferenceEndpointSpec",
+      "definition": "class InferenceEndpointSpec:\n    deployment_mode: InferenceEndpointDeploymentMode\n    graph_snapshot_source: InferenceEndpointGraphSnapshotSource\n    max_batch_size: int\n    model_source: InferenceEndpointModelSource\n    placement_template_ref: InferenceEndpointPlacementTemplateRef | None = ...\n    replicas: InferenceEndpointReplicas\n    request_context: InferenceEndpointRequestContext | None = ...\n    resources: ResourceRequirements\n    timeout_seconds: int\n    @classmethod\n    def from_resource(cls, resource: Resource) -> InferenceEndpointSpec: ..."
+    },
+    {
+      "name": "ModelArtifact",
+      "definition": "class ModelArtifact:\n    digest: str\n    media_type: str\n    size_bytes: int\n    uri: str"
+    },
+    {
+      "name": "ModelTask",
+      "definition": "class ModelTask(StrEnum):\n    REGRESSION = 'Regression'\n    BINARY_CLASSIFICATION = 'BinaryClassification'\n    MULTICLASS_CLASSIFICATION = 'MulticlassClassification'\n    MULTILABEL_CLASSIFICATION = 'MultilabelClassification'\n    CATEGORY_RANKING = 'CategoryRanking'\n    STATIC_LINK_PREDICTION = 'StaticLinkPrediction'\n    TEMPORAL_LINK_PREDICTION = 'TemporalLinkPrediction'\n    FORECAST = 'Forecast'"
+    },
+    {
+      "name": "ModelTrainingRunRef",
+      "definition": "class ModelTrainingRunRef:\n    name: str\n    uid: str"
+    },
+    {
+      "name": "ModelSpec",
+      "definition": "class ModelSpec:\n    artifact: ModelArtifact\n    format_version: str\n    graph_snapshot_digest: str\n    query_digest: str\n    task: ModelTask\n    training_input_digest: str\n    training_result_digest: str\n    training_run_ref: ModelTrainingRunRef\n    @classmethod\n    def from_resource(cls, resource: Resource) -> ModelSpec: ..."
+    },
+    {
+      "name": "PredictionQuerySpec",
+      "definition": "class PredictionQuerySpec:\n    graph_ref: ResourceRef\n    pql: str\n    @classmethod\n    def from_resource(cls, resource: Resource) -> PredictionQuerySpec: ..."
+    },
+    {
+      "name": "PredictionRunExpertOverrides",
+      "definition": "class PredictionRunExpertOverrides:\n    discovery: float = ...\n    repeat: float = ...\n    seasonality: float = ..."
+    },
+    {
+      "name": "PredictionRunGraphSnapshotSourceExpectedOutput",
+      "definition": "class PredictionRunGraphSnapshotSourceExpectedOutput:\n    artifact_digest: str | None = ...\n    data_identity: str | None = ...\n    uid: str | None = ..."
+    },
+    {
+      "name": "PredictionRunGraphSnapshotSourceExpected",
+      "definition": "class PredictionRunGraphSnapshotSourceExpected:\n    output: PredictionRunGraphSnapshotSourceExpectedOutput | None = ...\n    producer_uid: str | None = ..."
+    },
+    {
+      "name": "PredictionRunGraphSnapshotSourceKind",
+      "definition": "class PredictionRunGraphSnapshotSourceKind(StrEnum):\n    SNAPSHOT_PREPARATION = 'SnapshotPreparation'\n    GRAPH_SNAPSHOT = 'GraphSnapshot'"
+    },
+    {
+      "name": "PredictionRunGraphSnapshotSource",
+      "definition": "class PredictionRunGraphSnapshotSource:\n    expected: PredictionRunGraphSnapshotSourceExpected | None = ...\n    kind: PredictionRunGraphSnapshotSourceKind\n    name: str"
+    },
+    {
+      "name": "PredictionRunMaterializationPlacementTemplateRef",
+      "definition": "class PredictionRunMaterializationPlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "PredictionRunModelSourceExpectedOutput",
+      "definition": "class PredictionRunModelSourceExpectedOutput:\n    artifact_digest: str | None = ...\n    uid: str | None = ..."
+    },
+    {
+      "name": "PredictionRunModelSourceExpected",
+      "definition": "class PredictionRunModelSourceExpected:\n    output: PredictionRunModelSourceExpectedOutput | None = ...\n    producer_uid: str | None = ..."
+    },
+    {
+      "name": "PredictionRunModelSourceKind",
+      "definition": "class PredictionRunModelSourceKind(StrEnum):\n    TRAINING_STUDY = 'TrainingStudy'\n    TRAINING_RUN = 'TrainingRun'\n    MODEL = 'Model'"
+    },
+    {
+      "name": "PredictionRunModelSource",
+      "definition": "class PredictionRunModelSource:\n    expected: PredictionRunModelSourceExpected | None = ...\n    kind: PredictionRunModelSourceKind\n    name: str"
+    },
+    {
+      "name": "PredictionRunOutputDestinationConnectionRef",
+      "definition": "class PredictionRunOutputDestinationConnectionRef:\n    api_version: str\n    kind: str\n    name: str"
+    },
+    {
+      "name": "PredictionRunOutputDestinationStagingConnectionRef",
+      "definition": "class PredictionRunOutputDestinationStagingConnectionRef:\n    api_version: str\n    kind: str\n    name: str"
+    },
+    {
+      "name": "PredictionRunOutputDestinationType",
+      "definition": "class PredictionRunOutputDestinationType(StrEnum):\n    S3 = 'S3'\n    GCS = 'GCS'\n    BIG_QUERY = 'BigQuery'"
+    },
+    {
+      "name": "PredictionRunOutputDestinationWriteMode",
+      "definition": "class PredictionRunOutputDestinationWriteMode(StrEnum):\n    WRITE_IF_EMPTY = 'WriteIfEmpty'\n    APPEND = 'Append'\n    OVERWRITE = 'Overwrite'"
+    },
+    {
+      "name": "PredictionRunOutputDestination",
+      "definition": "class PredictionRunOutputDestination:\n    connection_ref: PredictionRunOutputDestinationConnectionRef\n    dataset: str | None = ...\n    prefix: str | None = ...\n    staging_connection_ref: PredictionRunOutputDestinationStagingConnectionRef | None = ...\n    table: str | None = ...\n    type: PredictionRunOutputDestinationType\n    write_mode: PredictionRunOutputDestinationWriteMode | None = ..."
+    },
+    {
+      "name": "PredictionRunOutputFormat",
+      "definition": "class PredictionRunOutputFormat(StrEnum):\n    PARQUET = 'Parquet'\n    CSV = 'Csv'\n    TSV = 'Tsv'"
+    },
+    {
+      "name": "PredictionRunOutput",
+      "definition": "class PredictionRunOutput:\n    destination: PredictionRunOutputDestination | None = ...\n    format: PredictionRunOutputFormat\n    partition_count: int"
+    },
+    {
+      "name": "PredictionRunPlacementTemplateRef",
+      "definition": "class PredictionRunPlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "PredictionRunPopulation",
+      "definition": "class PredictionRunPopulation(StrEnum):\n    GENERATED_MISSING = 'GeneratedMissing'\n    ALL_ELIGIBLE = 'AllEligible'"
+    },
+    {
+      "name": "PredictionRunSpec",
+      "definition": "class PredictionRunSpec:\n    anchor_time: str | None = ...\n    expert_overrides: PredictionRunExpertOverrides = ...\n    graph_snapshot_source: PredictionRunGraphSnapshotSource\n    materialization_placement_template_ref: PredictionRunMaterializationPlacementTemplateRef | None = ...\n    model_source: PredictionRunModelSource\n    output: PredictionRunOutput\n    placement_template_ref: PredictionRunPlacementTemplateRef | None = ...\n    population: PredictionRunPopulation | None = ...\n    predictor_resources: ResourceRequirements | None = ...\n    query_ref: ResourceRef | None = ...\n    resources: ResourceRequirements\n    @classmethod\n    def from_resource(cls, resource: Resource) -> PredictionRunSpec: ..."
+    },
+    {
+      "name": "ProkrustPolicyAdmissionGraphShards",
+      "definition": "class ProkrustPolicyAdmissionGraphShards:\n    arrow_buffer_bytes_max: int\n    destination_nodes_max: int\n    edges_max: int\n    node_rows_max: int\n    object_bytes_max: int"
+    },
+    {
+      "name": "ProkrustPolicyAdmissionGraph",
+      "definition": "class ProkrustPolicyAdmissionGraph:\n    edges_max: int\n    nodes_max: int\n    shards: ProkrustPolicyAdmissionGraphShards"
+    },
+    {
+      "name": "ProkrustPolicyAdmissionPrediction",
+      "definition": "class ProkrustPolicyAdmissionPrediction:\n    output_partitions_max: int\n    output_partitions_min: int"
+    },
+    {
+      "name": "ProkrustPolicyAdmissionServing",
+      "definition": "class ProkrustPolicyAdmissionServing:\n    max_batch_size: int\n    max_replicas: int\n    max_timeout_seconds: int\n    min_replicas: int"
+    },
+    {
+      "name": "ProkrustPolicyAdmissionTrainingModel",
+      "definition": "class ProkrustPolicyAdmissionTrainingModel:\n    batch_size_max: int\n    batch_size_min: int\n    dropout_max_exclusive: float\n    dropout_min: float\n    early_stopping_patience_max: int\n    early_stopping_patience_min: int\n    fanout_per_layer_max: int\n    fanout_per_layer_min: int\n    hidden_dimension_max: int\n    hidden_dimension_min: int\n    layers_max: int\n    layers_min: int\n    learning_rate_max: float\n    learning_rate_min_exclusive: float\n    max_epochs_max: int\n    max_epochs_min: int"
+    },
+    {
+      "name": "ProkrustPolicyAdmissionTraining",
+      "definition": "class ProkrustPolicyAdmissionTraining:\n    max_null_label_ratio: float\n    model: ProkrustPolicyAdmissionTrainingModel"
+    },
+    {
+      "name": "ProkrustPolicyAdmission",
+      "definition": "class ProkrustPolicyAdmission:\n    graph: ProkrustPolicyAdmissionGraph\n    prediction: ProkrustPolicyAdmissionPrediction\n    serving: ProkrustPolicyAdmissionServing\n    training: ProkrustPolicyAdmissionTraining"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionProfile",
+      "definition": "class ProkrustPolicyAuthorizationConnectionProfile(StrEnum):\n    SEAWEEDFS = 'seaweedfs'\n    AWS = 'aws'\n    GCP_S3_COMPATIBLE = 'gcp-s3-compatible'"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsCatalogRuleBearerSecretRef",
+      "definition": "class ProkrustPolicyAuthorizationConnectionsCatalogRuleBearerSecretRef:\n    key: str\n    name: str"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsCatalogRuleEndpoint",
+      "definition": "class ProkrustPolicyAuthorizationConnectionsCatalogRuleEndpoint:\n    allow_redirects: bool\n    allowed_resolved_cidrs: list[str]\n    deny_cidrs: list[str]\n    origin: str"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsCatalogRule",
+      "definition": "class ProkrustPolicyAuthorizationConnectionsCatalogRule:\n    allowed_namespaces: list[list[str]]\n    allowed_tables: list[str] = ...\n    bearer_secret_refs: list[ProkrustPolicyAuthorizationConnectionsCatalogRuleBearerSecretRef] = ...\n    connection_name: str\n    endpoint: ProkrustPolicyAuthorizationConnectionsCatalogRuleEndpoint\n    service_accounts: list[str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsGcpRuleBigQueryWriteMode",
+      "definition": "class ProkrustPolicyAuthorizationConnectionsGcpRuleBigQueryWriteMode(StrEnum):\n    WRITE_IF_EMPTY = 'WriteIfEmpty'\n    APPEND = 'Append'\n    OVERWRITE = 'Overwrite'"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsGcpRuleConnectionKind",
+      "definition": "class ProkrustPolicyAuthorizationConnectionsGcpRuleConnectionKind(StrEnum):\n    S3_CONNECTION = 'S3Connection'\n    GCS_CONNECTION = 'GCSConnection'\n    BIG_QUERY_CONNECTION = 'BigQueryConnection'"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsGcpRulePurpose",
+      "definition": "class ProkrustPolicyAuthorizationConnectionsGcpRulePurpose(StrEnum):\n    SOURCE = 'Source'\n    ARTIFACT = 'Artifact'\n    DESTINATION = 'Destination'"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsGcpRule",
+      "definition": "class ProkrustPolicyAuthorizationConnectionsGcpRule:\n    allowed_prefixes: list[str] = ...\n    big_query_write_modes: list[ProkrustPolicyAuthorizationConnectionsGcpRuleBigQueryWriteMode] = ...\n    bucket: str | None = ...\n    connection_kind: ProkrustPolicyAuthorizationConnectionsGcpRuleConnectionKind\n    connection_name: str\n    datasets: list[str] = ...\n    federation_audiences: list[str] = ...\n    federation_config_maps: list[str] = ...\n    job_projects: list[str] = ...\n    locations: list[str] = ...\n    project: str | None = ...\n    purpose: ProkrustPolicyAuthorizationConnectionsGcpRulePurpose\n    service_accounts: list[str]"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsRuleAuthSecretRef",
+      "definition": "class ProkrustPolicyAuthorizationConnectionsRuleAuthSecretRef:\n    access_key_id_key: str\n    name: str\n    secret_access_key_key: str\n    session_token_key: str | None = ..."
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBindingProvider",
+      "definition": "class ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBindingProvider(StrEnum):\n    IRSA = 'IRSA'\n    EKS_POD_IDENTITY = 'EKSPodIdentity'"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBinding",
+      "definition": "class ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBinding:\n    namespace: str | None = ...\n    provider: ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBindingProvider\n    role_arn: str\n    service_account: str"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsRuleAuth",
+      "definition": "class ProkrustPolicyAuthorizationConnectionsRuleAuth:\n    secret_refs: list[ProkrustPolicyAuthorizationConnectionsRuleAuthSecretRef]\n    service_accounts: list[str] = ...\n    workload_identity_bindings: list[ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBinding] = ..."
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsRuleEndpoint",
+      "definition": "class ProkrustPolicyAuthorizationConnectionsRuleEndpoint:\n    allow_redirects: bool\n    allowed_resolved_cidrs: list[str]\n    deny_cidrs: list[str]\n    origin: str"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsRulePurpose",
+      "definition": "class ProkrustPolicyAuthorizationConnectionsRulePurpose(StrEnum):\n    SOURCE = 'Source'\n    ARTIFACT = 'Artifact'\n    DESTINATION = 'Destination'"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsRule",
+      "definition": "class ProkrustPolicyAuthorizationConnectionsRule:\n    allowed_prefixes: list[str]\n    auth: ProkrustPolicyAuthorizationConnectionsRuleAuth\n    bucket: str\n    connection_name: str\n    endpoint: ProkrustPolicyAuthorizationConnectionsRuleEndpoint\n    force_path_style: bool\n    purpose: ProkrustPolicyAuthorizationConnectionsRulePurpose"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnections",
+      "definition": "class ProkrustPolicyAuthorizationConnections:\n    catalog_rules: list[ProkrustPolicyAuthorizationConnectionsCatalogRule] = ...\n    gcp_rules: list[ProkrustPolicyAuthorizationConnectionsGcpRule] = ...\n    rules: list[ProkrustPolicyAuthorizationConnectionsRule]"
+    },
+    {
+      "name": "ProkrustPolicyAuthorization",
+      "definition": "class ProkrustPolicyAuthorization:\n    connection_profile: ProkrustPolicyAuthorizationConnectionProfile\n    connections: ProkrustPolicyAuthorizationConnections"
+    },
+    {
+      "name": "ProkrustPolicyExecutionBallistaCrateVersions",
+      "definition": "class ProkrustPolicyExecutionBallistaCrateVersions:\n    arrow: str\n    ballista: str\n    datafusion: str\n    object_store: str\n    parquet: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionBallistaPorts",
+      "definition": "class ProkrustPolicyExecutionBallistaPorts:\n    executor_flight: int\n    executor_shuffle: int\n    workflow_grpc: int\n    workflow_rest: int"
+    },
+    {
+      "name": "ProkrustPolicyExecutionBallistaServiceAccounts",
+      "definition": "class ProkrustPolicyExecutionBallistaServiceAccounts:\n    executor: str\n    scheduler: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionBallista",
+      "definition": "class ProkrustPolicyExecutionBallista:\n    cluster_name: str\n    configuration_digest: str\n    crate_versions: ProkrustPolicyExecutionBallistaCrateVersions\n    max_concurrent_producers: int\n    ports: ProkrustPolicyExecutionBallistaPorts\n    release: str\n    service_accounts: ProkrustPolicyExecutionBallistaServiceAccounts\n    upstream_commit: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionController",
+      "definition": "class ProkrustPolicyExecutionController:\n    artifact_store_probe_ttl_seconds: int = ...\n    cancellation_grace_seconds: int = ...\n    connection_probe_ttl_seconds: int = ...\n    conversion_parallelism: int | None = ...\n    conversion_worker_deadline_seconds: int | None = ...\n    workflow_active_deadline_seconds: int | None = ...\n    workflow_recovery_limit: int = ...\n    workflow_ttl_after_terminal_seconds: int = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionEventsProfileRequestCoverage",
+      "definition": "class ProkrustPolicyExecutionEventsProfileRequestCoverage:\n    complete_from: str | None = ...\n    complete_through: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionEventsProfileRequestTable",
+      "definition": "class ProkrustPolicyExecutionEventsProfileRequestTable:\n    expected_digest: str\n    name: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionEventsProfileRequest",
+      "definition": "class ProkrustPolicyExecutionEventsProfileRequest:\n    coverage: ProkrustPolicyExecutionEventsProfileRequestCoverage\n    table: ProkrustPolicyExecutionEventsProfileRequestTable"
+    },
+    {
+      "name": "ProkrustPolicyExecutionEventsProfileTransportAws",
+      "definition": "class ProkrustPolicyExecutionEventsProfileTransportAws:\n    queue_arn: str\n    queue_url: str\n    region: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionEventsProfileTransport",
+      "definition": "class ProkrustPolicyExecutionEventsProfileTransport:\n    aws: ProkrustPolicyExecutionEventsProfileTransportAws"
+    },
+    {
+      "name": "ProkrustPolicyExecutionEventsProfileTrigger",
+      "definition": "class ProkrustPolicyExecutionEventsProfileTrigger:\n    bucket: str\n    ready_key_prefix: str\n    ready_object_suffix: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionEventsProfile",
+      "definition": "class ProkrustPolicyExecutionEventsProfile:\n    name: str\n    request: ProkrustPolicyExecutionEventsProfileRequest\n    transport: ProkrustPolicyExecutionEventsProfileTransport\n    trigger: ProkrustPolicyExecutionEventsProfileTrigger"
+    },
+    {
+      "name": "ProkrustPolicyExecutionEvents",
+      "definition": "class ProkrustPolicyExecutionEvents:\n    event_bus_name: str\n    profiles: list[ProkrustPolicyExecutionEventsProfile]"
+    },
+    {
+      "name": "ProkrustPolicyExecutionIdentities",
+      "definition": "class ProkrustPolicyExecutionIdentities:\n    argo_event_source: str | None = ...\n    argo_sensor: str | None = ...\n    artifact_store_probe: str\n    artifact_writer: str\n    ballista_cluster_controller: str\n    ballista_health_probe: str\n    batch_predictor: str\n    connection_probe: str\n    controller_manager: str\n    graph_materializer: str\n    kserve_runtime: str\n    prediction_materializer: str\n    table_materializer: str\n    table_staging: str\n    trainer: str\n    training_materializer: str\n    workflow_executor: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionImages",
+      "definition": "class ProkrustPolicyExecutionImages:\n    ballista_executor: str\n    ballista_scheduler: str\n    batch_predictor: str\n    batch_predictor_cuda: str | None = ...\n    data_job: str\n    model_server: str\n    operator: str\n    trainer: str\n    trainer_cuda: str | None = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsArtifactStoreProbe",
+      "definition": "class ProkrustPolicyExecutionPlacementDefaultsArtifactStoreProbe:\n    name: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsBallistaExecutor",
+      "definition": "class ProkrustPolicyExecutionPlacementDefaultsBallistaExecutor:\n    name: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsBallistaProbe",
+      "definition": "class ProkrustPolicyExecutionPlacementDefaultsBallistaProbe:\n    name: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsBallistaScheduler",
+      "definition": "class ProkrustPolicyExecutionPlacementDefaultsBallistaScheduler:\n    name: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsConnectorProbe",
+      "definition": "class ProkrustPolicyExecutionPlacementDefaultsConnectorProbe:\n    name: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsConnectorRuntime",
+      "definition": "class ProkrustPolicyExecutionPlacementDefaultsConnectorRuntime:\n    name: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsMaterialization",
+      "definition": "class ProkrustPolicyExecutionPlacementDefaultsMaterialization:\n    name: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsPredictor",
+      "definition": "class ProkrustPolicyExecutionPlacementDefaultsPredictor:\n    name: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsServing",
+      "definition": "class ProkrustPolicyExecutionPlacementDefaultsServing:\n    name: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsSnapshotGraph",
+      "definition": "class ProkrustPolicyExecutionPlacementDefaultsSnapshotGraph:\n    name: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsSnapshotTable",
+      "definition": "class ProkrustPolicyExecutionPlacementDefaultsSnapshotTable:\n    name: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsTrainer",
+      "definition": "class ProkrustPolicyExecutionPlacementDefaultsTrainer:\n    name: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaults",
+      "definition": "class ProkrustPolicyExecutionPlacementDefaults:\n    artifact_store_probe: ProkrustPolicyExecutionPlacementDefaultsArtifactStoreProbe = ...\n    ballista_executor: ProkrustPolicyExecutionPlacementDefaultsBallistaExecutor = ...\n    ballista_probe: ProkrustPolicyExecutionPlacementDefaultsBallistaProbe = ...\n    ballista_scheduler: ProkrustPolicyExecutionPlacementDefaultsBallistaScheduler = ...\n    connector_probe: ProkrustPolicyExecutionPlacementDefaultsConnectorProbe = ...\n    connector_runtime: ProkrustPolicyExecutionPlacementDefaultsConnectorRuntime = ...\n    materialization: ProkrustPolicyExecutionPlacementDefaultsMaterialization = ...\n    predictor: ProkrustPolicyExecutionPlacementDefaultsPredictor = ...\n    serving: ProkrustPolicyExecutionPlacementDefaultsServing = ...\n    snapshot_graph: ProkrustPolicyExecutionPlacementDefaultsSnapshotGraph = ...\n    snapshot_table: ProkrustPolicyExecutionPlacementDefaultsSnapshotTable = ...\n    trainer: ProkrustPolicyExecutionPlacementDefaultsTrainer = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionPreferenceMatchExpression",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionPreferenceMatchExpression:\n    key: str\n    operator: str\n    values: list[str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionPreferenceMatchField",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionPreferenceMatchField:\n    key: str\n    operator: str\n    values: list[str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionPreference",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionPreference:\n    match_expressions: list[ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionPreferenceMatchExpression] = ...\n    match_fields: list[ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionPreferenceMatchField] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecution",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecution:\n    preference: ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionPreference\n    weight: int"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchExpression",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchExpression:\n    key: str\n    operator: str\n    values: list[str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchField",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchField:\n    key: str\n    operator: str\n    values: list[str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTerm",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTerm:\n    match_expressions: list[ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchExpression] = ...\n    match_fields: list[ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchField] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecution",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecution:\n    node_selector_terms: list[ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTerm]"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinity",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinity:\n    preferred_during_scheduling_ignored_during_execution: list[ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecution] = ...\n    required_during_scheduling_ignored_during_execution: ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecution = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermLabelSelectorMatchExpression",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermLabelSelectorMatchExpression:\n    key: str\n    operator: str\n    values: list[str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermLabelSelector",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermLabelSelector:\n    match_expressions: list[ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermLabelSelectorMatchExpression] = ...\n    match_labels: dict[str, str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermNamespaceSelectorMatchExpression",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermNamespaceSelectorMatchExpression:\n    key: str\n    operator: str\n    values: list[str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermNamespaceSelector",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermNamespaceSelector:\n    match_expressions: list[ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermNamespaceSelectorMatchExpression] = ...\n    match_labels: dict[str, str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTerm",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTerm:\n    label_selector: ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermLabelSelector = ...\n    match_label_keys: list[str] = ...\n    mismatch_label_keys: list[str] = ...\n    namespace_selector: ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermNamespaceSelector = ...\n    namespaces: list[str] = ...\n    topology_key: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecution",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecution:\n    pod_affinity_term: ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTerm\n    weight: int"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionLabelSelectorMatchExpression",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionLabelSelectorMatchExpression:\n    key: str\n    operator: str\n    values: list[str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionLabelSelector",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionLabelSelector:\n    match_expressions: list[ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionLabelSelectorMatchExpression] = ...\n    match_labels: dict[str, str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionNamespaceSelectorMatchExpression",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionNamespaceSelectorMatchExpression:\n    key: str\n    operator: str\n    values: list[str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionNamespaceSelector",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionNamespaceSelector:\n    match_expressions: list[ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionNamespaceSelectorMatchExpression] = ...\n    match_labels: dict[str, str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecution",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecution:\n    label_selector: ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionLabelSelector = ...\n    match_label_keys: list[str] = ...\n    mismatch_label_keys: list[str] = ...\n    namespace_selector: ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionNamespaceSelector = ...\n    namespaces: list[str] = ...\n    topology_key: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinity",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinity:\n    preferred_during_scheduling_ignored_during_execution: list[ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecution] = ...\n    required_during_scheduling_ignored_during_execution: list[ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecution] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermLabelSelectorMatchExpression",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermLabelSelectorMatchExpression:\n    key: str\n    operator: str\n    values: list[str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermLabelSelector",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermLabelSelector:\n    match_expressions: list[ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermLabelSelectorMatchExpression] = ...\n    match_labels: dict[str, str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermNamespaceSelectorMatchExpression",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermNamespaceSelectorMatchExpression:\n    key: str\n    operator: str\n    values: list[str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermNamespaceSelector",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermNamespaceSelector:\n    match_expressions: list[ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermNamespaceSelectorMatchExpression] = ...\n    match_labels: dict[str, str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTerm",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTerm:\n    label_selector: ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermLabelSelector = ...\n    match_label_keys: list[str] = ...\n    mismatch_label_keys: list[str] = ...\n    namespace_selector: ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTermNamespaceSelector = ...\n    namespaces: list[str] = ...\n    topology_key: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecution",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecution:\n    pod_affinity_term: ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionPodAffinityTerm\n    weight: int"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionLabelSelectorMatchExpression",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionLabelSelectorMatchExpression:\n    key: str\n    operator: str\n    values: list[str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionLabelSelector",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionLabelSelector:\n    match_expressions: list[ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionLabelSelectorMatchExpression] = ...\n    match_labels: dict[str, str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionNamespaceSelectorMatchExpression",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionNamespaceSelectorMatchExpression:\n    key: str\n    operator: str\n    values: list[str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionNamespaceSelector",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionNamespaceSelector:\n    match_expressions: list[ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionNamespaceSelectorMatchExpression] = ...\n    match_labels: dict[str, str] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecution",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecution:\n    label_selector: ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionLabelSelector = ...\n    match_label_keys: list[str] = ...\n    mismatch_label_keys: list[str] = ...\n    namespace_selector: ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionNamespaceSelector = ...\n    namespaces: list[str] = ...\n    topology_key: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinity",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinity:\n    preferred_during_scheduling_ignored_during_execution: list[ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecution] = ...\n    required_during_scheduling_ignored_during_execution: list[ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecution] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAffinity",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAffinity:\n    node_affinity: ProkrustPolicyExecutionPlacementTemplateAffinityNodeAffinity = ...\n    pod_affinity: ProkrustPolicyExecutionPlacementTemplateAffinityPodAffinity = ...\n    pod_anti_affinity: ProkrustPolicyExecutionPlacementTemplateAffinityPodAntiAffinity = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateAllowedRole",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateAllowedRole(StrEnum):\n    TRAINER = 'trainer'\n    MATERIALIZATION = 'materialization'\n    PREDICTOR = 'predictor'\n    SNAPSHOT_TABLE = 'snapshotTable'\n    SNAPSHOT_GRAPH = 'snapshotGraph'\n    SERVING = 'serving'\n    BALLISTA_SCHEDULER = 'ballistaScheduler'\n    BALLISTA_EXECUTOR = 'ballistaExecutor'\n    BALLISTA_PROBE = 'ballistaProbe'\n    ARTIFACT_STORE_PROBE = 'artifactStoreProbe'\n    CONNECTOR_RUNTIME = 'connectorRuntime'\n    CONNECTOR_PROBE = 'connectorProbe'"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplateToleration",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplateToleration:\n    effect: str = ...\n    key: str = ...\n    operator: str = ...\n    toleration_seconds: int = ...\n    value: str = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplate",
+      "definition": "class ProkrustPolicyExecutionPlacementTemplate:\n    affinity: ProkrustPolicyExecutionPlacementTemplateAffinity | None = ...\n    allowed_roles: list[ProkrustPolicyExecutionPlacementTemplateAllowedRole]\n    node_selector: dict[str, str] = ...\n    tolerations: list[ProkrustPolicyExecutionPlacementTemplateToleration] = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionProgramsGraphSnapshot",
+      "definition": "class ProkrustPolicyExecutionProgramsGraphSnapshot:\n    program_id: str\n    version: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionProgramsPredictionRun",
+      "definition": "class ProkrustPolicyExecutionProgramsPredictionRun:\n    program_id: str\n    version: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionProgramsTableSnapshot",
+      "definition": "class ProkrustPolicyExecutionProgramsTableSnapshot:\n    program_id: str\n    version: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionProgramsTrainingRun",
+      "definition": "class ProkrustPolicyExecutionProgramsTrainingRun:\n    program_id: str\n    version: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPrograms",
+      "definition": "class ProkrustPolicyExecutionPrograms:\n    graph_snapshot: ProkrustPolicyExecutionProgramsGraphSnapshot\n    prediction_run: ProkrustPolicyExecutionProgramsPredictionRun\n    table_snapshot: ProkrustPolicyExecutionProgramsTableSnapshot\n    training_run: ProkrustPolicyExecutionProgramsTrainingRun"
+    },
+    {
+      "name": "ProkrustPolicyExecutionReleaseLock",
+      "definition": "class ProkrustPolicyExecutionReleaseLock:\n    digest: str\n    uri: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionReleaseMode",
+      "definition": "class ProkrustPolicyExecutionReleaseMode(StrEnum):\n    QUALIFICATION = 'Qualification'\n    QUALIFIED = 'Qualified'"
+    },
+    {
+      "name": "ProkrustPolicyExecutionReleasePromotion",
+      "definition": "class ProkrustPolicyExecutionReleasePromotion:\n    digest: str\n    uri: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionRelease",
+      "definition": "class ProkrustPolicyExecutionRelease:\n    lock: ProkrustPolicyExecutionReleaseLock\n    mode: ProkrustPolicyExecutionReleaseMode\n    promotion: ProkrustPolicyExecutionReleasePromotion | None = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecutionServingAutoscalerClass",
+      "definition": "class ProkrustPolicyExecutionServingAutoscalerClass(StrEnum):\n    HPA = 'HPA'"
+    },
+    {
+      "name": "ProkrustPolicyExecutionServingDeploymentMode",
+      "definition": "class ProkrustPolicyExecutionServingDeploymentMode(StrEnum):\n    STANDARD = 'Standard'"
+    },
+    {
+      "name": "ProkrustPolicyExecutionServingRuntime",
+      "definition": "class ProkrustPolicyExecutionServingRuntime:\n    name: str\n    spec_digest: str"
+    },
+    {
+      "name": "ProkrustPolicyExecutionServing",
+      "definition": "class ProkrustPolicyExecutionServing:\n    autoscaler_class: ProkrustPolicyExecutionServingAutoscalerClass = ...\n    cluster_local: bool = ...\n    deployment_mode: ProkrustPolicyExecutionServingDeploymentMode = ...\n    runtime: ProkrustPolicyExecutionServingRuntime\n    storage_helper_disabled: bool = ..."
+    },
+    {
+      "name": "ProkrustPolicyExecution",
+      "definition": "class ProkrustPolicyExecution:\n    ballista: ProkrustPolicyExecutionBallista\n    contract_version: str = ...\n    controller: ProkrustPolicyExecutionController\n    events: ProkrustPolicyExecutionEvents | None = ...\n    identities: ProkrustPolicyExecutionIdentities\n    images: ProkrustPolicyExecutionImages\n    placement_defaults: ProkrustPolicyExecutionPlacementDefaults = ...\n    placement_templates: dict[str, ProkrustPolicyExecutionPlacementTemplate] = ...\n    programs: ProkrustPolicyExecutionPrograms\n    release: ProkrustPolicyExecutionRelease\n    serving: ProkrustPolicyExecutionServing"
+    },
+    {
+      "name": "ProkrustPolicySpec",
+      "definition": "class ProkrustPolicySpec:\n    admission: ProkrustPolicyAdmission\n    authorization: ProkrustPolicyAuthorization\n    execution: ProkrustPolicyExecution\n    @classmethod\n    def from_resource(cls, resource: Resource) -> ProkrustPolicySpec: ..."
+    },
+    {
+      "name": "SnapshotBuildControl",
+      "definition": "class SnapshotBuildControl:\n    cancel_requested: bool = ..."
+    },
+    {
+      "name": "SnapshotBuildRequestPlacementTemplateRef",
+      "definition": "class SnapshotBuildRequestPlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "SnapshotBuildRequestPreparation",
+      "definition": "class SnapshotBuildRequestPreparation:\n    command_id: str\n    name: str\n    sequence: int\n    step: str\n    uid: str"
+    },
+    {
+      "name": "SnapshotBuildRequestSnapshotRef",
+      "definition": "class SnapshotBuildRequestSnapshotRef:\n    kind: str\n    name: str\n    uid: str"
+    },
+    {
+      "name": "SnapshotBuildRequest",
+      "definition": "class SnapshotBuildRequest:\n    data_request_digest: str\n    ordinal: int\n    placement_template_ref: SnapshotBuildRequestPlacementTemplateRef | None = ...\n    preparation: SnapshotBuildRequestPreparation | None = ...\n    request_id: str\n    resources: ResourceRequirements | None = ...\n    snapshot_ref: SnapshotBuildRequestSnapshotRef\n    source_resolution_digest: str | None = ..."
+    },
+    {
+      "name": "SnapshotBuildSpec",
+      "definition": "class SnapshotBuildSpec:\n    control: SnapshotBuildControl = ...\n    request: SnapshotBuildRequest\n    @classmethod\n    def from_resource(cls, resource: Resource) -> SnapshotBuildSpec: ..."
+    },
+    {
+      "name": "SnapshotPreparationControlRetryFailedBuildRef",
+      "definition": "class SnapshotPreparationControlRetryFailedBuildRef:\n    name: str\n    ordinal: int\n    uid: str"
+    },
+    {
+      "name": "SnapshotPreparationControlRetry",
+      "definition": "class SnapshotPreparationControlRetry:\n    command_id: str\n    failed_build_refs: list[SnapshotPreparationControlRetryFailedBuildRef]\n    resource_overrides: dict[str, ResourceRequirements] = ...\n    sequence: int"
+    },
+    {
+      "name": "SnapshotPreparationControl",
+      "definition": "class SnapshotPreparationControl:\n    cancel_requested: bool = ...\n    retry: SnapshotPreparationControlRetry | None = ..."
+    },
+    {
+      "name": "SnapshotPreparationCoverage",
+      "definition": "class SnapshotPreparationCoverage:\n    complete_from: str | None = ...\n    complete_through: str"
+    },
+    {
+      "name": "SnapshotPreparationExecutionGraphPlacementTemplateRef",
+      "definition": "class SnapshotPreparationExecutionGraphPlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "SnapshotPreparationExecutionPlacementTemplateRef",
+      "definition": "class SnapshotPreparationExecutionPlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "SnapshotPreparationExecutionRetryPolicy",
+      "definition": "class SnapshotPreparationExecutionRetryPolicy:\n    max_attempts: int = ..."
+    },
+    {
+      "name": "SnapshotPreparationExecution",
+      "definition": "class SnapshotPreparationExecution:\n    graph_placement_template_ref: SnapshotPreparationExecutionGraphPlacementTemplateRef | None = ...\n    graph_resources: ResourceRequirements | None = ...\n    max_concurrent_table_builds: int = ...\n    placement_template_ref: SnapshotPreparationExecutionPlacementTemplateRef | None = ...\n    retry_policy: SnapshotPreparationExecutionRetryPolicy = ...\n    table_resources: ResourceRequirements | None = ..."
+    },
+    {
+      "name": "SnapshotPreparationGraphRefExpected",
+      "definition": "class SnapshotPreparationGraphRefExpected:\n    semantic_digest: str | None = ...\n    uid: str | None = ..."
+    },
+    {
+      "name": "SnapshotPreparationGraphRef",
+      "definition": "class SnapshotPreparationGraphRef:\n    expected: SnapshotPreparationGraphRefExpected | None = ...\n    name: str"
+    },
+    {
+      "name": "SnapshotPreparationTablePlacementTemplateRef",
+      "definition": "class SnapshotPreparationTablePlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "SnapshotPreparationTableSnapshotRefExpected",
+      "definition": "class SnapshotPreparationTableSnapshotRefExpected:\n    artifact_digest: str | None = ...\n    data_identity: str | None = ...\n    uid: str | None = ..."
+    },
+    {
+      "name": "SnapshotPreparationTableSnapshotRef",
+      "definition": "class SnapshotPreparationTableSnapshotRef:\n    expected: SnapshotPreparationTableSnapshotRefExpected | None = ...\n    name: str"
+    },
+    {
+      "name": "SnapshotPreparationTableSnapshotTemplate",
+      "definition": "class SnapshotPreparationTableSnapshotTemplate:\n    resources: ResourceRequirements | None = ..."
+    },
+    {
+      "name": "SnapshotPreparationTable",
+      "definition": "class SnapshotPreparationTable:\n    placement_template_ref: SnapshotPreparationTablePlacementTemplateRef | None = ...\n    snapshot_ref: SnapshotPreparationTableSnapshotRef | None = ...\n    snapshot_template: SnapshotPreparationTableSnapshotTemplate | None = ..."
+    },
+    {
+      "name": "SnapshotPreparationSpec",
+      "definition": "class SnapshotPreparationSpec:\n    control: SnapshotPreparationControl = ...\n    coverage: SnapshotPreparationCoverage\n    execution: SnapshotPreparationExecution = ...\n    graph_ref: SnapshotPreparationGraphRef\n    tables: dict[str, SnapshotPreparationTable]\n    @classmethod\n    def from_resource(cls, resource: Resource) -> SnapshotPreparationSpec: ..."
+    },
+    {
+      "name": "TableSnapshotDataCoverage",
+      "definition": "class TableSnapshotDataCoverage:\n    complete_from: str | None = ...\n    complete_through: str"
+    },
+    {
+      "name": "TableSnapshotDataSourceMode",
+      "definition": "class TableSnapshotDataSourceMode(StrEnum):\n    RESOLVE_CURRENT = 'ResolveCurrent'\n    MANIFEST = 'Manifest'"
+    },
+    {
+      "name": "TableSnapshotDataSource",
+      "definition": "class TableSnapshotDataSource:\n    digest: str | None = ...\n    etag: str | None = ...\n    key: str | None = ...\n    mode: TableSnapshotDataSourceMode\n    size_bytes: int | None = ...\n    version_id: str | None = ..."
+    },
+    {
+      "name": "TableSnapshotDataTableRef",
+      "definition": "class TableSnapshotDataTableRef:\n    generation: int\n    name: str\n    semantic_digest: str\n    uid: str"
+    },
+    {
+      "name": "TableSnapshotData",
+      "definition": "class TableSnapshotData:\n    coverage: TableSnapshotDataCoverage\n    expected_table_digest: str\n    source: TableSnapshotDataSource\n    table_ref: TableSnapshotDataTableRef"
+    },
+    {
+      "name": "TableSnapshotSpec",
+      "definition": "class TableSnapshotSpec:\n    data: TableSnapshotData\n    @classmethod\n    def from_resource(cls, resource: Resource) -> TableSnapshotSpec: ..."
+    },
+    {
+      "name": "TableColumnPhysicalType",
+      "definition": "class TableColumnPhysicalType(StrEnum):\n    BOOLEAN = 'Boolean'\n    INT64 = 'Int64'\n    FLOAT64 = 'Float64'\n    UTF8 = 'Utf8'\n    TIMESTAMP_NANOSECOND_UTC = 'TimestampNanosecondUtc'\n    LIST_BOOLEAN = 'ListBoolean'\n    LIST_INT64 = 'ListInt64'\n    LIST_UTF8 = 'ListUtf8'"
+    },
+    {
+      "name": "TableColumnSemanticType",
+      "definition": "class TableColumnSemanticType(StrEnum):\n    ID = 'Id'\n    TIMESTAMP = 'Timestamp'\n    NUMERICAL = 'Numerical'\n    CATEGORICAL = 'Categorical'\n    TEXT = 'Text'\n    MULTICATEGORICAL = 'Multicategorical'\n    IGNORED = 'Ignored'"
+    },
+    {
+      "name": "TableColumn",
+      "definition": "class TableColumn:\n    feature: bool\n    multicategorical_delimiter: str | None = ...\n    name: str\n    physical_type: TableColumnPhysicalType\n    semantic_type: TableColumnSemanticType"
+    },
+    {
+      "name": "TableFeatureTimePolicy",
+      "definition": "class TableFeatureTimePolicy(StrEnum):\n    ROW_EVENT_TIME = 'RowEventTime'\n    STATIC = 'Static'"
+    },
+    {
+      "name": "TableIngestionColumnBinaryEncoding",
+      "definition": "class TableIngestionColumnBinaryEncoding(StrEnum):\n    BASE64 = 'Base64'"
+    },
+    {
+      "name": "TableIngestionColumnBoolean",
+      "definition": "class TableIngestionColumnBoolean:\n    false_values: list[str]\n    true_values: list[str]"
+    },
+    {
+      "name": "TableIngestionColumnNumber",
+      "definition": "class TableIngestionColumnNumber:\n    decimal_separator: str | None = ...\n    grouping_separator: str | None = ..."
+    },
+    {
+      "name": "TableIngestionColumnSourceCompositeBinaryEncoding",
+      "definition": "class TableIngestionColumnSourceCompositeBinaryEncoding(StrEnum):\n    BASE64 = 'Base64'"
+    },
+    {
+      "name": "TableIngestionColumnSourceCompositeBoolean",
+      "definition": "class TableIngestionColumnSourceCompositeBoolean:\n    false_values: list[str]\n    true_values: list[str]"
+    },
+    {
+      "name": "TableIngestionColumnSourceCompositeNumber",
+      "definition": "class TableIngestionColumnSourceCompositeNumber:\n    decimal_separator: str | None = ...\n    grouping_separator: str | None = ..."
+    },
+    {
+      "name": "TableIngestionColumnSourceCompositePhysicalType",
+      "definition": "class TableIngestionColumnSourceCompositePhysicalType(StrEnum):\n    BOOLEAN = 'Boolean'\n    INT64 = 'Int64'\n    FLOAT64 = 'Float64'\n    UTF8 = 'Utf8'\n    TIMESTAMP_NANOSECOND_UTC = 'TimestampNanosecondUtc'\n    LIST_BOOLEAN = 'ListBoolean'\n    LIST_INT64 = 'ListInt64'\n    LIST_UTF8 = 'ListUtf8'"
+    },
+    {
+      "name": "TableIngestionColumnSourceCompositeTimestampEpochUnit",
+      "definition": "class TableIngestionColumnSourceCompositeTimestampEpochUnit(StrEnum):\n    SECOND = 'Second'\n    MILLISECOND = 'Millisecond'\n    MICROSECOND = 'Microsecond'\n    NANOSECOND = 'Nanosecond'"
+    },
+    {
+      "name": "TableIngestionColumnSourceCompositeTimestamp",
+      "definition": "class TableIngestionColumnSourceCompositeTimestamp:\n    epoch_unit: TableIngestionColumnSourceCompositeTimestampEpochUnit | None = ...\n    format: str | None = ...\n    naive_timezone: str | None = ..."
+    },
+    {
+      "name": "TableIngestionColumnSourceComposite",
+      "definition": "class TableIngestionColumnSourceComposite:\n    allow_float_approximation: bool = ...\n    binary_encoding: TableIngestionColumnSourceCompositeBinaryEncoding | None = ...\n    boolean: TableIngestionColumnSourceCompositeBoolean | None = ...\n    empty_is_null: bool | None = ...\n    name: str | None = ...\n    null_tokens: list[str] = ...\n    number: TableIngestionColumnSourceCompositeNumber | None = ...\n    partition: str | None = ...\n    physical_type: TableIngestionColumnSourceCompositePhysicalType\n    position: int | None = ...\n    timestamp: TableIngestionColumnSourceCompositeTimestamp | None = ..."
+    },
+    {
+      "name": "TableIngestionColumnSource",
+      "definition": "class TableIngestionColumnSource:\n    composite: list[TableIngestionColumnSourceComposite] | None = ...\n    generated_row_id: bool | None = ...\n    name: str | None = ...\n    partition: str | None = ...\n    position: int | None = ..."
+    },
+    {
+      "name": "TableIngestionColumnTimestampEpochUnit",
+      "definition": "class TableIngestionColumnTimestampEpochUnit(StrEnum):\n    SECOND = 'Second'\n    MILLISECOND = 'Millisecond'\n    MICROSECOND = 'Microsecond'\n    NANOSECOND = 'Nanosecond'"
+    },
+    {
+      "name": "TableIngestionColumnTimestamp",
+      "definition": "class TableIngestionColumnTimestamp:\n    epoch_unit: TableIngestionColumnTimestampEpochUnit | None = ...\n    format: str | None = ...\n    naive_timezone: str | None = ..."
+    },
+    {
+      "name": "TableIngestionColumn",
+      "definition": "class TableIngestionColumn:\n    allow_float_approximation: bool = ...\n    binary_encoding: TableIngestionColumnBinaryEncoding | None = ...\n    boolean: TableIngestionColumnBoolean | None = ...\n    empty_is_null: bool | None = ...\n    name: str\n    null_tokens: list[str] = ...\n    number: TableIngestionColumnNumber | None = ...\n    source: TableIngestionColumnSource\n    timestamp: TableIngestionColumnTimestamp | None = ..."
+    },
+    {
+      "name": "TableIngestionLimits",
+      "definition": "class TableIngestionLimits:\n    batch_rows: int\n    max_batch_bytes: int\n    max_columns: int\n    max_decompressed_bytes: int\n    max_field_bytes: int\n    max_parquet_footer_bytes: int\n    max_parquet_row_group_bytes: int\n    max_record_bytes: int"
+    },
+    {
+      "name": "TableIngestionReadOptionsCompression",
+      "definition": "class TableIngestionReadOptionsCompression(StrEnum):\n    AUTO = 'Auto'\n    UNCOMPRESSED = 'Uncompressed'\n    GZIP = 'Gzip'"
+    },
+    {
+      "name": "TableIngestionReadOptions",
+      "definition": "class TableIngestionReadOptions:\n    compression: TableIngestionReadOptionsCompression = ...\n    delimiter: str | None = ...\n    double_quote: bool = ...\n    escape: str | None = ...\n    header: bool = ...\n    quote: str = ..."
+    },
+    {
+      "name": "TableIngestion",
+      "definition": "class TableIngestion:\n    columns: list[TableIngestionColumn] = ...\n    contract_version: str = ...\n    limits: TableIngestionLimits = ...\n    max_parallel_workers: int = ...\n    naive_timezone: str | None = ...\n    partition_root: str | None = ...\n    percent_decode_partition_values: bool = ...\n    read_options: TableIngestionReadOptions = ..."
+    },
+    {
+      "name": "TableSourceConnectionRef",
+      "definition": "class TableSourceConnectionRef:\n    api_version: str\n    kind: str\n    name: str"
+    },
+    {
+      "name": "TableSource",
+      "definition": "class TableSource:\n    connection_ref: TableSourceConnectionRef\n    selector: SourceSelector"
+    },
+    {
+      "name": "TableSpec",
+      "definition": "class TableSpec:\n    candidate_end_time: str | None = ...\n    columns: list[TableColumn]\n    event_time: str | None = ...\n    feature_time_policy: TableFeatureTimePolicy\n    ingestion: TableIngestion | None = ...\n    primary_key: str\n    source: TableSource\n    @classmethod\n    def from_resource(cls, resource: Resource) -> TableSpec: ..."
+    },
+    {
+      "name": "TrainingRunAnchorsEvent",
+      "definition": "class TrainingRunAnchorsEvent:\n    entity_relation: str\n    table: str"
+    },
+    {
+      "name": "TrainingRunAnchors",
+      "definition": "class TrainingRunAnchors:\n    end: str\n    event: TrainingRunAnchorsEvent | None = ...\n    start: str\n    step: str | None = ..."
+    },
+    {
+      "name": "TrainingRunEvaluationMode",
+      "definition": "class TrainingRunEvaluationMode(StrEnum):\n    FULL = 'Full'\n    VALIDATION_ONLY = 'ValidationOnly'"
+    },
+    {
+      "name": "TrainingRunForecast",
+      "definition": "class TrainingRunForecast:\n    forecast_length: int | None = ...\n    lag_timesteps: int | None = ...\n    year_over_year: bool | None = ..."
+    },
+    {
+      "name": "TrainingRunGraphSnapshotSourceExpectedOutput",
+      "definition": "class TrainingRunGraphSnapshotSourceExpectedOutput:\n    artifact_digest: str | None = ...\n    data_identity: str | None = ...\n    uid: str | None = ..."
+    },
+    {
+      "name": "TrainingRunGraphSnapshotSourceExpected",
+      "definition": "class TrainingRunGraphSnapshotSourceExpected:\n    output: TrainingRunGraphSnapshotSourceExpectedOutput | None = ...\n    producer_uid: str | None = ..."
+    },
+    {
+      "name": "TrainingRunGraphSnapshotSourceKind",
+      "definition": "class TrainingRunGraphSnapshotSourceKind(StrEnum):\n    SNAPSHOT_PREPARATION = 'SnapshotPreparation'\n    GRAPH_SNAPSHOT = 'GraphSnapshot'"
+    },
+    {
+      "name": "TrainingRunGraphSnapshotSource",
+      "definition": "class TrainingRunGraphSnapshotSource:\n    expected: TrainingRunGraphSnapshotSourceExpected | None = ...\n    kind: TrainingRunGraphSnapshotSourceKind\n    name: str"
+    },
+    {
+      "name": "TrainingRunMaterializationPlacementTemplateRef",
+      "definition": "class TrainingRunMaterializationPlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "TrainingRunModelFamily",
+      "definition": "class TrainingRunModelFamily(StrEnum):\n    HETERO_COUNT_TIME_V2 = 'HeteroCountTimeV2'\n    INDEPENDENT_TEMPORAL_V1 = 'IndependentTemporalV1'"
+    },
+    {
+      "name": "TrainingRunModelFanoutByEdge",
+      "definition": "class TrainingRunModelFanoutByEdge:\n    edge_type_id: int\n    fanout: list[int]"
+    },
+    {
+      "name": "TrainingRunModelLinkTrainingExperts",
+      "definition": "class TrainingRunModelLinkTrainingExperts:\n    context_weight: int = ...\n    discovery: float = ...\n    discovery_weight: int = ...\n    peer_weight: int = ...\n    recency_scale: int = ...\n    repeat: float = ...\n    repeat_weight: int = ...\n    seasonality: float = ..."
+    },
+    {
+      "name": "TrainingRunModelLinkTrainingLoss",
+      "definition": "class TrainingRunModelLinkTrainingLoss(StrEnum):\n    BINARY_CROSS_ENTROPY_WITH_LOGITS = 'BinaryCrossEntropyWithLogits'\n    BPR_WITH_BCE = 'BprWithBce'"
+    },
+    {
+      "name": "TrainingRunModelLinkTrainingNegativeSampling",
+      "definition": "class TrainingRunModelLinkTrainingNegativeSampling(StrEnum):\n    UNIFORM = 'Uniform'\n    MIXED_HARD = 'MixedHard'\n    UNIFORM_ELIGIBLE = 'UniformEligible'\n    STRATIFIED = 'Stratified'"
+    },
+    {
+      "name": "TrainingRunModelLinkTrainingPairFeatures",
+      "definition": "class TrainingRunModelLinkTrainingPairFeatures(StrEnum):\n    HISTORY_V1 = 'HistoryV1'"
+    },
+    {
+      "name": "TrainingRunModelLinkTraining",
+      "definition": "class TrainingRunModelLinkTraining:\n    exclude_seen: bool = ...\n    experts: TrainingRunModelLinkTrainingExperts | None = ...\n    hard_pool_size: int | None = ...\n    loss: TrainingRunModelLinkTrainingLoss | None = ...\n    negative_sampling: TrainingRunModelLinkTrainingNegativeSampling | None = ...\n    pair_features: TrainingRunModelLinkTrainingPairFeatures | None = ..."
+    },
+    {
+      "name": "TrainingRunModelRelationVisibilityTargetRelation",
+      "definition": "class TrainingRunModelRelationVisibilityTargetRelation(StrEnum):\n    MASKED = 'Masked'\n    HISTORICAL_ONLY = 'HistoricalOnly'"
+    },
+    {
+      "name": "TrainingRunModelRelationVisibility",
+      "definition": "class TrainingRunModelRelationVisibility:\n    target_relation: TrainingRunModelRelationVisibilityTargetRelation"
+    },
+    {
+      "name": "TrainingRunModelTemporalStrategy",
+      "definition": "class TrainingRunModelTemporalStrategy(StrEnum):\n    UNIFORM = 'Uniform'\n    LAST = 'Last'"
+    },
+    {
+      "name": "TrainingRunModelValidationMetric",
+      "definition": "class TrainingRunModelValidationMetric(StrEnum):\n    TASK_LOSS = 'TaskLoss'\n    MAE = 'Mae'\n    NDCG_AT_K = 'NdcgAtK'\n    RECALL_AT_K = 'RecallAtK'"
+    },
+    {
+      "name": "TrainingRunModel",
+      "definition": "class TrainingRunModel:\n    batch_size: int\n    dropout: float\n    early_stopping_min_delta: float | None = ...\n    early_stopping_patience: int\n    family: TrainingRunModelFamily = ...\n    fanout: list[int]\n    fanout_by_edge: list[TrainingRunModelFanoutByEdge] | None = ...\n    hidden_dimension: int\n    layers: int\n    learning_rate: float\n    link_training: TrainingRunModelLinkTraining | None = ...\n    max_epochs: int\n    relation_visibility: TrainingRunModelRelationVisibility | None = ...\n    report_ranking_metrics: bool | None = ...\n    temporal_strategy: TrainingRunModelTemporalStrategy\n    validation_interval_steps: int | None = ...\n    validation_metric: TrainingRunModelValidationMetric | None = ..."
+    },
+    {
+      "name": "TrainingRunPlacementTemplateRef",
+      "definition": "class TrainingRunPlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "TrainingRunSplitType",
+      "definition": "class TrainingRunSplitType(StrEnum):\n    TEMPORAL_RATIO = 'TemporalRatio'\n    HASH_RATIO = 'HashRatio'"
+    },
+    {
+      "name": "TrainingRunSplit",
+      "definition": "class TrainingRunSplit:\n    test: float\n    train: float\n    type: TrainingRunSplitType\n    validation: float"
+    },
+    {
+      "name": "TrainingRunSpec",
+      "definition": "class TrainingRunSpec:\n    anchors: TrainingRunAnchors | None = ...\n    cpu_workers: int | None = ...\n    evaluation_mode: TrainingRunEvaluationMode | None = ...\n    forecast: TrainingRunForecast | None = ...\n    graph_snapshot_source: TrainingRunGraphSnapshotSource\n    materialization_placement_template_ref: TrainingRunMaterializationPlacementTemplateRef | None = ...\n    model: TrainingRunModel\n    placement_template_ref: TrainingRunPlacementTemplateRef | None = ...\n    query_ref: ResourceRef\n    resources: ResourceRequirements\n    seed: str\n    split: TrainingRunSplit\n    @classmethod\n    def from_resource(cls, resource: Resource) -> TrainingRunSpec: ..."
+    },
+    {
+      "name": "TrainingStudyConstraintBaseline",
+      "definition": "class TrainingStudyConstraintBaseline(StrEnum):\n    PERSONAL_FREQUENCY = 'PersonalFrequency'"
+    },
+    {
+      "name": "TrainingStudyConstraintMetric",
+      "definition": "class TrainingStudyConstraintMetric(StrEnum):\n    VALIDATION_NDCG_AT_K = 'ValidationNdcgAtK'\n    VALIDATION_REPEAT_RECALL_AT_K = 'ValidationRepeatRecallAtK'\n    VALIDATION_DISCOVERY_RECALL_AT_K = 'ValidationDiscoveryRecallAtK'\n    VALIDATION_REPEAT_PRECISION_AT_K = 'ValidationRepeatPrecisionAtK'\n    VALIDATION_DISCOVERY_PRECISION_AT_K = 'ValidationDiscoveryPrecisionAtK'\n    VALIDATION_REPEAT_SHARE_AT_K = 'ValidationRepeatShareAtK'\n    VALIDATION_DISCOVERY_SHARE_AT_K = 'ValidationDiscoveryShareAtK'"
+    },
+    {
+      "name": "TrainingStudyConstraint",
+      "definition": "class TrainingStudyConstraint:\n    baseline: TrainingStudyConstraintBaseline | None = ...\n    max: float | None = ...\n    metric: TrainingStudyConstraintMetric\n    min: float | None = ...\n    min_ratio: float | None = ..."
+    },
+    {
+      "name": "TrainingStudyControlDeleteChildrenChildren",
+      "definition": "class TrainingStudyControlDeleteChildrenChildren:\n    name: str\n    uid: str"
+    },
+    {
+      "name": "TrainingStudyControlDeleteChildren",
+      "definition": "class TrainingStudyControlDeleteChildren:\n    children: list[TrainingStudyControlDeleteChildrenChildren]\n    request_id: str\n    reviewed_resource_version: str\n    study_uid: str"
+    },
+    {
+      "name": "TrainingStudyControl",
+      "definition": "class TrainingStudyControl:\n    delete_children: TrainingStudyControlDeleteChildren"
+    },
+    {
+      "name": "TrainingStudyGridExpertPlan",
+      "definition": "class TrainingStudyGridExpertPlan:\n    context_weight: int = ...\n    discovery: float = ...\n    discovery_weight: int = ...\n    peer_weight: int = ...\n    recency_scale: int = ...\n    repeat: float = ...\n    repeat_weight: int = ...\n    seasonality: float = ..."
+    },
+    {
+      "name": "TrainingStudyGridSamplingPlanFanoutByEdge",
+      "definition": "class TrainingStudyGridSamplingPlanFanoutByEdge:\n    edge_type_id: int\n    fanout: list[int]"
+    },
+    {
+      "name": "TrainingStudyGridSamplingPlan",
+      "definition": "class TrainingStudyGridSamplingPlan:\n    fanout: list[int]\n    fanout_by_edge: list[TrainingStudyGridSamplingPlanFanoutByEdge] | None = ...\n    layers: int"
+    },
+    {
+      "name": "TrainingStudyGridTemporalStrategie",
+      "definition": "class TrainingStudyGridTemporalStrategie(StrEnum):\n    UNIFORM = 'Uniform'\n    LAST = 'Last'"
+    },
+    {
+      "name": "TrainingStudyGridValidationMetric",
+      "definition": "class TrainingStudyGridValidationMetric(StrEnum):\n    TASK_LOSS = 'TaskLoss'\n    MAE = 'Mae'\n    NDCG_AT_K = 'NdcgAtK'\n    RECALL_AT_K = 'RecallAtK'"
+    },
+    {
+      "name": "TrainingStudyGrid",
+      "definition": "class TrainingStudyGrid:\n    batch_sizes: list[int] = ...\n    dropouts: list[float] = ...\n    early_stopping_patiences: list[int] = ...\n    expert_plans: list[TrainingStudyGridExpertPlan] = ...\n    hidden_dimensions: list[int] = ...\n    learning_rates: list[float] = ...\n    max_epochs: list[int] = ...\n    sampling_plans: list[TrainingStudyGridSamplingPlan] = ...\n    temporal_strategies: list[TrainingStudyGridTemporalStrategie] = ...\n    validation_metrics: list[TrainingStudyGridValidationMetric] = ..."
+    },
+    {
+      "name": "TrainingStudyObjective",
+      "definition": "class TrainingStudyObjective(StrEnum):\n    VALIDATION_MAE = 'ValidationMae'\n    VALIDATION_MSE = 'ValidationMse'\n    VALIDATION_LOSS = 'ValidationLoss'\n    VALIDATION_ACCURACY = 'ValidationAccuracy'\n    VALIDATION_NDCG_AT_K = 'ValidationNdcgAtK'\n    VALIDATION_RECALL_AT_K = 'ValidationRecallAtK'\n    VALIDATION_REPEAT_RECALL_AT_K = 'ValidationRepeatRecallAtK'\n    VALIDATION_DISCOVERY_RECALL_AT_K = 'ValidationDiscoveryRecallAtK'\n    VALIDATION_REPEAT_PRECISION_AT_K = 'ValidationRepeatPrecisionAtK'\n    VALIDATION_DISCOVERY_PRECISION_AT_K = 'ValidationDiscoveryPrecisionAtK'\n    VALIDATION_REPEAT_SHARE_AT_K = 'ValidationRepeatShareAtK'\n    VALIDATION_DISCOVERY_SHARE_AT_K = 'ValidationDiscoveryShareAtK'"
+    },
+    {
+      "name": "TrainingStudyTemplateAnchorsEvent",
+      "definition": "class TrainingStudyTemplateAnchorsEvent:\n    entity_relation: str\n    table: str"
+    },
+    {
+      "name": "TrainingStudyTemplateAnchors",
+      "definition": "class TrainingStudyTemplateAnchors:\n    end: str\n    event: TrainingStudyTemplateAnchorsEvent | None = ...\n    start: str\n    step: str | None = ..."
+    },
+    {
+      "name": "TrainingStudyTemplateForecast",
+      "definition": "class TrainingStudyTemplateForecast:\n    forecast_length: int | None = ...\n    lag_timesteps: int | None = ...\n    year_over_year: bool | None = ..."
+    },
+    {
+      "name": "TrainingStudyTemplateGraphSnapshotSourceExpectedOutput",
+      "definition": "class TrainingStudyTemplateGraphSnapshotSourceExpectedOutput:\n    artifact_digest: str | None = ...\n    data_identity: str | None = ...\n    uid: str | None = ..."
+    },
+    {
+      "name": "TrainingStudyTemplateGraphSnapshotSourceExpected",
+      "definition": "class TrainingStudyTemplateGraphSnapshotSourceExpected:\n    output: TrainingStudyTemplateGraphSnapshotSourceExpectedOutput | None = ...\n    producer_uid: str | None = ..."
+    },
+    {
+      "name": "TrainingStudyTemplateGraphSnapshotSourceKind",
+      "definition": "class TrainingStudyTemplateGraphSnapshotSourceKind(StrEnum):\n    SNAPSHOT_PREPARATION = 'SnapshotPreparation'\n    GRAPH_SNAPSHOT = 'GraphSnapshot'"
+    },
+    {
+      "name": "TrainingStudyTemplateGraphSnapshotSource",
+      "definition": "class TrainingStudyTemplateGraphSnapshotSource:\n    expected: TrainingStudyTemplateGraphSnapshotSourceExpected | None = ...\n    kind: TrainingStudyTemplateGraphSnapshotSourceKind\n    name: str"
+    },
+    {
+      "name": "TrainingStudyTemplateMaterializationPlacementTemplateRef",
+      "definition": "class TrainingStudyTemplateMaterializationPlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "TrainingStudyTemplateModelFamily",
+      "definition": "class TrainingStudyTemplateModelFamily(StrEnum):\n    HETERO_COUNT_TIME_V2 = 'HeteroCountTimeV2'\n    INDEPENDENT_TEMPORAL_V1 = 'IndependentTemporalV1'"
+    },
+    {
+      "name": "TrainingStudyTemplateModelFanoutByEdge",
+      "definition": "class TrainingStudyTemplateModelFanoutByEdge:\n    edge_type_id: int\n    fanout: list[int]"
+    },
+    {
+      "name": "TrainingStudyTemplateModelLinkTrainingExperts",
+      "definition": "class TrainingStudyTemplateModelLinkTrainingExperts:\n    context_weight: int = ...\n    discovery: float = ...\n    discovery_weight: int = ...\n    peer_weight: int = ...\n    recency_scale: int = ...\n    repeat: float = ...\n    repeat_weight: int = ...\n    seasonality: float = ..."
+    },
+    {
+      "name": "TrainingStudyTemplateModelLinkTrainingLoss",
+      "definition": "class TrainingStudyTemplateModelLinkTrainingLoss(StrEnum):\n    BINARY_CROSS_ENTROPY_WITH_LOGITS = 'BinaryCrossEntropyWithLogits'\n    BPR_WITH_BCE = 'BprWithBce'"
+    },
+    {
+      "name": "TrainingStudyTemplateModelLinkTrainingNegativeSampling",
+      "definition": "class TrainingStudyTemplateModelLinkTrainingNegativeSampling(StrEnum):\n    UNIFORM = 'Uniform'\n    MIXED_HARD = 'MixedHard'\n    UNIFORM_ELIGIBLE = 'UniformEligible'\n    STRATIFIED = 'Stratified'"
+    },
+    {
+      "name": "TrainingStudyTemplateModelLinkTrainingPairFeatures",
+      "definition": "class TrainingStudyTemplateModelLinkTrainingPairFeatures(StrEnum):\n    HISTORY_V1 = 'HistoryV1'"
+    },
+    {
+      "name": "TrainingStudyTemplateModelLinkTraining",
+      "definition": "class TrainingStudyTemplateModelLinkTraining:\n    exclude_seen: bool = ...\n    experts: TrainingStudyTemplateModelLinkTrainingExperts | None = ...\n    hard_pool_size: int | None = ...\n    loss: TrainingStudyTemplateModelLinkTrainingLoss | None = ...\n    negative_sampling: TrainingStudyTemplateModelLinkTrainingNegativeSampling | None = ...\n    pair_features: TrainingStudyTemplateModelLinkTrainingPairFeatures | None = ..."
+    },
+    {
+      "name": "TrainingStudyTemplateModelRelationVisibilityTargetRelation",
+      "definition": "class TrainingStudyTemplateModelRelationVisibilityTargetRelation(StrEnum):\n    MASKED = 'Masked'\n    HISTORICAL_ONLY = 'HistoricalOnly'"
+    },
+    {
+      "name": "TrainingStudyTemplateModelRelationVisibility",
+      "definition": "class TrainingStudyTemplateModelRelationVisibility:\n    target_relation: TrainingStudyTemplateModelRelationVisibilityTargetRelation"
+    },
+    {
+      "name": "TrainingStudyTemplateModelTemporalStrategy",
+      "definition": "class TrainingStudyTemplateModelTemporalStrategy(StrEnum):\n    UNIFORM = 'Uniform'\n    LAST = 'Last'"
+    },
+    {
+      "name": "TrainingStudyTemplateModelValidationMetric",
+      "definition": "class TrainingStudyTemplateModelValidationMetric(StrEnum):\n    TASK_LOSS = 'TaskLoss'\n    MAE = 'Mae'\n    NDCG_AT_K = 'NdcgAtK'\n    RECALL_AT_K = 'RecallAtK'"
+    },
+    {
+      "name": "TrainingStudyTemplateModel",
+      "definition": "class TrainingStudyTemplateModel:\n    batch_size: int\n    dropout: float\n    early_stopping_min_delta: float | None = ...\n    early_stopping_patience: int\n    family: TrainingStudyTemplateModelFamily = ...\n    fanout: list[int]\n    fanout_by_edge: list[TrainingStudyTemplateModelFanoutByEdge] | None = ...\n    hidden_dimension: int\n    layers: int\n    learning_rate: float\n    link_training: TrainingStudyTemplateModelLinkTraining | None = ...\n    max_epochs: int\n    relation_visibility: TrainingStudyTemplateModelRelationVisibility | None = ...\n    report_ranking_metrics: bool | None = ...\n    temporal_strategy: TrainingStudyTemplateModelTemporalStrategy\n    validation_interval_steps: int | None = ...\n    validation_metric: TrainingStudyTemplateModelValidationMetric | None = ..."
+    },
+    {
+      "name": "TrainingStudyTemplatePlacementTemplateRef",
+      "definition": "class TrainingStudyTemplatePlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "TrainingStudyTemplateSplitType",
+      "definition": "class TrainingStudyTemplateSplitType(StrEnum):\n    TEMPORAL_RATIO = 'TemporalRatio'\n    HASH_RATIO = 'HashRatio'"
+    },
+    {
+      "name": "TrainingStudyTemplateSplit",
+      "definition": "class TrainingStudyTemplateSplit:\n    test: float\n    train: float\n    type: TrainingStudyTemplateSplitType\n    validation: float"
+    },
+    {
+      "name": "TrainingStudyTemplate",
+      "definition": "class TrainingStudyTemplate:\n    anchors: TrainingStudyTemplateAnchors | None = ...\n    cpu_workers: int | None = ...\n    forecast: TrainingStudyTemplateForecast | None = ...\n    graph_snapshot_source: TrainingStudyTemplateGraphSnapshotSource\n    materialization_placement_template_ref: TrainingStudyTemplateMaterializationPlacementTemplateRef | None = ...\n    model: TrainingStudyTemplateModel\n    placement_template_ref: TrainingStudyTemplatePlacementTemplateRef | None = ...\n    query_ref: ResourceRef\n    resources: ResourceRequirements\n    split: TrainingStudyTemplateSplit"
+    },
+    {
+      "name": "TrainingStudySpec",
+      "definition": "class TrainingStudySpec:\n    constraints: list[TrainingStudyConstraint] = ...\n    control: TrainingStudyControl | None = ...\n    grid: TrainingStudyGrid\n    max_concurrent_trials: int = ...\n    max_trials: int\n    objective: TrainingStudyObjective\n    seeds: list[str]\n    template: TrainingStudyTemplate\n    @classmethod\n    def from_resource(cls, resource: Resource) -> TrainingStudySpec: ..."
+    },
+    {
+      "name": "RunError",
+      "definition": "class RunError(RuntimeError):\n    resource: Resource"
+    },
+    {
+      "name": "PublishedFile",
+      "definition": "class PublishedFile:\n    manifest_digest: str\n    file: ArtifactFile"
+    },
+    {
+      "name": "LicenseScope",
+      "definition": "class LicenseScope(Enum):\n    NAMESPACE = licensing_pb2.LICENSE_REPORT_SCOPE_NAMESPACE\n    INSTALLATION = licensing_pb2.LICENSE_REPORT_SCOPE_INSTALLATION",
+      "description": "Choose LicenseScope.NAMESPACE for the client’s workspace or LicenseScope.INSTALLATION for the entire installation."
+    },
+    {
+      "name": "LogTarget",
+      "definition": "class LogTarget:\n    pod_name: str\n    container: str\n    phase: str\n    kind: str\n    namespace: str\n    name: str\n    uid: str",
+      "description": "A pod and container listed for a particular workspace resource."
+    },
+    {
+      "name": "SourceEntry",
+      "definition": "class SourceEntry:\n    display_name: str\n    category: str\n    selector: SourceSelector | None\n    selectable: bool\n    can_browse_children: bool | None",
+      "description": "A browse result. A selectable source can also have children."
+    },
+    {
+      "name": "SourcePage",
+      "definition": "class SourcePage:\n    entries: tuple[SourceEntry, ...]\n    next_page_token: bytes\n    response_json: bytes",
+      "description": "One source page with the complete connector ProtoJSON preserved."
+    },
+    {
+      "name": "DeletionReview",
+      "definition": "class DeletionReview:\n    details: ReviewDeletionResponse",
+      "description": "Inspect details before opting in to deletion of all reviewed children. Keep this review unchanged and submit it on the same client with one request ID."
+    },
+    {
+      "name": "ConnectionType",
+      "definition": "class ConnectionType:\n    api_version: str\n    kind: str"
+    },
+    {
+      "name": "ActivityReference",
+      "definition": "class ActivityReference:\n    namespace: str\n    kind: str\n    name: str\n    uid: str"
+    },
+    {
+      "name": "BuildAttemptReference",
+      "definition": "class BuildAttemptReference:\n    name: str\n    uid: str\n    ordinal: int"
+    },
+    {
+      "name": "CancellationDisposition",
+      "definition": "class CancellationDisposition(int):\n    CANCELLATION_DISPOSITION_UNSPECIFIED: ClassVar[CancellationDisposition]\n    CANCELLATION_DISPOSITION_REQUESTED: ClassVar[CancellationDisposition]\n    CANCELLATION_DISPOSITION_ALREADY_TERMINAL: ClassVar[CancellationDisposition]\n    CANCELLATION_DISPOSITION_TOO_LATE: ClassVar[CancellationDisposition]"
+    },
+    {
+      "name": "Resource",
+      "definition": "class Resource:\n    namespace: str\n    name: str\n    uid: str\n    resource_version: str\n    generation: int\n    spec: Struct\n    status: Struct\n    labels: MutableMapping[str, str]\n    annotations: MutableMapping[str, str]\n    creation_timestamp: str\n    deletion_timestamp: str"
+    },
+    {
+      "name": "WatchEventType",
+      "definition": "class WatchEventType(int):\n    WATCH_EVENT_TYPE_UNSPECIFIED: ClassVar[WatchEventType]\n    WATCH_EVENT_TYPE_SNAPSHOT: ClassVar[WatchEventType]\n    WATCH_EVENT_TYPE_MODIFIED: ClassVar[WatchEventType]\n    WATCH_EVENT_TYPE_DELETED: ClassVar[WatchEventType]"
+    }
+  ]
+}

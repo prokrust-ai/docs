@@ -1,0 +1,12 @@
+apiVersion: ml.prokrust.ai/v1beta1
+kind: PredictionRun
+metadata:
+  name: event-scores
+spec:
+  modelSource: {kind: TrainingRun, name: event-model}
+  graphSnapshotSource: {kind: SnapshotPreparation, name: event-data}
+  population: AllEligible
+  output: {format: Parquet, partitionCount: 1}
+  resources:
+    requests: {cpu: 250m, memory: 512Mi, ephemeral-storage: 512Mi}
+    limits: {cpu: 500m, memory: 2Gi, ephemeral-storage: 2Gi}

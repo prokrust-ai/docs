@@ -1,0 +1,132 @@
+---
+title: Serve a model
+description: Deploy a trained model to KServe, verify the serving revision and request a product ranking for one customer.
+---
+
+import ActionTabs, {SdkResource} from '@site/src/components/ActionTabs';
+import CodeBlock from '@theme/CodeBlock';
+import endpoint from '!!raw-loader!@site/static/examples/guides/next-products-live.yaml';
+import TabItem from '@theme/TabItem';
+
+Use an `InferenceEndpoint` when your application needs a prediction for an individual request. This example recommends up to five products when a customer opens the shop. To prepare recommendations for all customers at once, [run batch predictions](./run-batch-predictions.mdx).
+
+## Check access and inputs
+
+- Ask your operator to [enable serving](../../operator/configuration/model-serving.md). You need permission to create and read endpoints and read their inputs in the workspace. Your application also needs network access to the serving route.
+- Start with the [seven-day recommendation model](./train-a-model.mdx#configure-one-run). Check that the training run `next-products-final` succeeded and published a model in `status.outputs.model`.
+- Use the **exact graph snapshot used for training**, `purchase-history` here. This rule applies to link prediction, forecasting and any endpoint that accepts request context. See [snapshot compatibility](../../operator/configuration/model-serving.md#choose-the-endpoint-snapshot) for other tasks.
+
+Choose a customer whose key exists at the observation time. For a reproducible test, use a customer and cutoff from a [batch result](./run-batch-predictions.mdx#read-a-customer-ranking) with the same model and snapshot. The example assumes customer `42` existed at midnight UTC on January 8, 2025 and that the snapshot covers that time. Substitute your own keys and dates.
+
+For the [retail training run](./train-a-model.mdx#train-on-the-retail-export), select `retail-final` and the exact graph snapshot published by `retail-history`. To check the same [customer as the batch example](./run-batch-predictions.mdx#choose-who-to-score-and-when), send `4472` for `entity_id` and `1322179200000000000` for `timestamp_ns`. This is November 25, 2011 at midnight UTC.
+
+## Configure the endpoint
+
+Start with one replica and one customer per request. The replica consumes resources even when no one sends requests. Check your workspace quota before deploying. For Kubernetes, save the manifest as `next-products-live.yaml`.
+
+<CodeBlock language="yaml" title="next-products-live.yaml">{endpoint.trim()}</CodeBlock>
+
+- `apiVersion` and `kind` select the endpoint API. Choose an unused `metadata.name`. Use this name in the serving URL.
+- `spec.modelSource` selects the model published by the named `TrainingRun`. To select it directly, use `kind: Model` and the published model name. `spec.graphSnapshotSource` selects the training snapshot by kind and name.
+- `spec.deploymentMode` selects the supported KServe mode, `Standard`. Setting both `spec.replicas.min` and `spec.replicas.max` to `1` keeps the target at one replica.
+- `spec.timeoutSeconds` allows ten seconds for inference. `spec.maxBatchSize` limits each request to one customer. The query's `RANK TOP 5` controls the number of products per customer.
+- `spec.resources.requests` reserves two CPUs and 4 GiB of memory per replica. `spec.resources.limits` caps each replica at two CPUs and 8 GiB. Allow enough memory for the model, graph and concurrent requests.
+
+This endpoint scores against the snapshot alone. To include an order that arrived after the snapshot, follow [Predict after an event](./predict-after-an-event.mdx#allow-request-time-graph-context). That requires a model trained for the additional context.
+
+## Deploy the model
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+1. Open **Predictions → New prediction → Online endpoint**. Set **Name** to `next-products-live`.
+2. For **Model input**, choose **TrainingRun → next-products-final**. For **Scoring graph input**, choose **GraphSnapshot → purchase-history**.
+3. Under **Serving**, set minimum and maximum replicas to `1`, **Timeout seconds** to `10` and **Maximum batch size** to `1`. Leave **Allow request context** off.
+4. Under **Compute budget**, enter the replica requests and limits. Select **Review endpoint → Create InferenceEndpoint**.
+5. Open the endpoint under **Endpoints** and check its status.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+Replace `analytics` with your workspace namespace. Check the manifest on the server. Submit it once.
+
+```bash
+export NS=analytics
+kubectl -n "$NS" create --dry-run=server -f next-products-live.yaml
+kubectl -n "$NS" create -f next-products-live.yaml
+```
+
+Repeat this read while KServe starts the replica.
+
+```bash
+kubectl -n "$NS" get -f next-products-live.yaml -o json |
+  jq '{generation: .metadata.generation, status: .status}'
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="next-products-live">
+
+Set the training run, training snapshot, replica count and request limits in `InferenceEndpointSpec`. Use the same endpoint name in both calls. Repeat **Read InferenceEndpoint** to check progress.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+Wait for the `Ready` condition to be `True` for the current generation. Check that `status.availableRevisionDigest` matches `status.desiredRevisionDigest`. During an update, `Available=True` can refer to an earlier revision.
+
+If `DependenciesReady` reports `MissingServingCapability`, ask your operator to check KServe. If `RevisionPending` persists, inspect [the endpoint conditions](/reference/kubernetes/ml.prokrust.ai/v1beta1/inferenceendpoint/#conditions) and the service named in `status.inferenceServiceRef.name`.
+
+## Check the serving route
+
+The Prokrust SDK manages the endpoint. Send inference requests to KServe. Ask the operator for the [serving base URL](../../operator/configuration/model-serving.md#find-the-serving-url) and authentication requirements. Use an authorized client that can reach the route. The default service is cluster-local.
+
+Run the following commands in Bash with `curl` and `jq`. Set `KSERVE_URL` to the base URL without a trailing slash. If a gateway requires authentication, add its headers to both requests. Keep the Prokrust control API token separate.
+
+```bash
+set -o pipefail
+ENDPOINT_NAME=next-products-live
+MODEL_URL="${KSERVE_URL:?Set KSERVE_URL}/v2/models/$ENDPOINT_NAME"
+curl --fail-with-body -sS "$MODEL_URL" |
+  jq -e '{name, inputs, outputs, parameters}'
+```
+
+Confirm the endpoint name. For this model, expect `entity_id` and `timestamp_ns` inputs and a `predictions` output of type `BYTES`. If the inputs differ, check the endpoint and model before continuing.
+
+## Request one ranking
+
+Save this body as `request.json`. Replace the customer ID and observation time with your test values.
+
+```json
+{
+  "id": "shop-test",
+  "inputs": [
+    {"name": "entity_id", "datatype": "INT64", "shape": [1], "data": ["42"]},
+    {"name": "timestamp_ns", "datatype": "INT64", "shape": [1], "data": ["1736294400000000000"]}
+  ]
+}
+```
+
+- `id` lets you match the response to this request. Each entry in `inputs` has a `name` and `datatype` from the model metadata. `shape: [1]` means one example. Supply one value in each `data` array.
+- `entity_id` is the customer key. This graph uses integer keys. For string keys, use `BYTES` when the metadata specifies it.
+- `timestamp_ns` sets the observation time in nanoseconds since the Unix epoch. Use decimal strings to preserve large integers. For a static model, omit this input if the metadata lists only the entity key.
+
+Send the request and decode the first prediction. Each element of the `predictions` output contains a JSON string.
+
+```bash
+curl --fail-with-body -sS "$MODEL_URL/infer" \
+  -H 'Content-Type: application/json' --data-binary @request.json |
+  jq -e '.outputs[] | select(.name == "predictions") | .data[0] | fromjson |
+    select(.prediction.kind == "links" and (.prediction.value | type) == "array")'
+```
+
+Check `entityKey.value` and `observationTimeNs` against the request. In `prediction.value`, look up each `key.value` in the product catalog. Use `rank` to order the products, starting at 1. The `score` orders candidates and does not give a purchase probability. Fewer than five products can qualify.
+
+| Error | What to check |
+| --- | --- |
+| `UNKNOWN_ENTITY` | Use the customer's graph key and check that it exists in the selected snapshot. |
+| `CUTOFF_OUT_OF_RANGE` | Check the timestamp units and the snapshot's coverage. The current time can be later than the last recorded data. |
+| `INVALID_INFERENCE_REQUEST` | Compare the URL, input names, order, types and lengths with the model metadata. |
+| `INFERENCE_LIMIT_EXCEEDED` | Check the request size and number of examples against the endpoint limits. |

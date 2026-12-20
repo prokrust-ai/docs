@@ -1,4 +1,10 @@
 :root {
+  --ifm-background-color: #fff;
+  --code-surface: #f5f7f9;
+  --code-muted: #56616d;
+  --code-call: #245bb7;
+  --code-field: #734399;
+  --code-constant: #805408;
   --brand-cyan: #16a4d3;
   --cyan-text: #14698a;
   --rust-text: #a53510;
@@ -20,6 +26,11 @@
 }
 html[data-theme='dark'] {
   --ifm-background-color: #0a0a0b;
+  --code-surface: #171719;
+  --code-muted: #b4bcc8;
+  --code-call: #91b6ff;
+  --code-field: #d0b4f5;
+  --code-constant: #ffda85;
   --ifm-background-surface-color: #171719;
   --ifm-navbar-background-color: var(--ifm-background-surface-color);
   --ifm-font-color-base: #f1f1f2;
@@ -33,46 +44,98 @@ html[data-theme='dark'] {
   --ifm-color-primary-lighter: #dbeeb0;
   --ifm-color-primary-lightest: #eff6da;
 }
+.navbar {
+  --ifm-navbar-search-input-placeholder-color: var(--code-muted);
+  --search-local-muted-color: var(--code-muted);
+  --search-local-hit-active-color: var(--ifm-font-color-base-inverse);
+}
 .navbar__logo {height: 56px;}
-.navbar__logo img {width: auto; height: 100%;}
-/* The lowercase wordmark baseline sits below the center of the symbol. */
+.navbar__logo img {height: 100%; width: auto;}
+
+/* Align the section names with the lowercase wordmark, leaving the controls centered. */
 .navbar__items > .navbar__link {transform: translateY(7px);}
-/* Leave room for the theme and close buttons in the slide-out menu. */
-.navbar-sidebar__brand .navbar__logo {max-width: 100%; margin-right: 0;}
-.navbar-sidebar__brand .navbar__logo img {max-width: 100%; object-fit: contain;}
+@media (min-width: 997px) and (max-width: 1150px) {
+  .navbar {--ifm-navbar-item-padding-horizontal: 0.4rem;}
+  .navbar .navbar__search-input {width: 9rem;}
+}
+/* The mobile search input expands on focus. Reserve its space and the drawer controls. */
+@media (max-width: 996px) {
+  .navbar__items--right > div:has(.navbar__search-input) {position: static;}
+  .navbar__inner .navbar__brand {margin-right: 0;}
+  .navbar__logo {max-width: 100%; margin-right: 0;}
+  .navbar__logo img {max-width: 100%; object-fit: contain;}
+}
+
 .markdown td {vertical-align: top;}
 .markdown td code {overflow-wrap: anywhere;}
-.docs-home {width: 100%; max-width: 64rem; margin: clamp(2.5rem, 8vw, 6rem) auto; padding: 0 1.5rem;}
-.docs-home h1 {font-size: clamp(2.4rem, 5vw, 4rem); letter-spacing: -.05em; line-height: 1.1; margin-bottom: 2rem;}
-.docs-home .sections {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 2rem;}
-.docs-home .sections article {border-top: 2px solid var(--section-accent); padding-top: 1.3rem;}
+.markdown a, .docs-home > p a {text-underline-offset: 0.18em;}
+.markdown :is(p, li, td) > a:not(.button, .card, .menu__link), .docs-home > p a {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+}
+.markdown :is(p, li, td) > a:hover, .docs-home > p a:hover {text-decoration-color: currentColor;}
+.language-yaml .token.plain {color: var(--ifm-color-primary);}
+
+.docs-home {width: 100%; max-width: 66rem; margin: clamp(2.5rem, 8vw, 6rem) auto; padding: 0 1.5rem;}
+.docs-home h1 {font-size: clamp(2.2rem, 5vw, 4rem); letter-spacing: -.045em; line-height: 1.1;}
+.docs-home > p {max-width: 60ch; font-size: 1.15rem; text-wrap: balance;}
+.docs-home .sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 2rem;
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
 .docs-home [data-accent="cyan"] {--section-accent: var(--brand-cyan); --section-text: var(--cyan-text);}
 .docs-home [data-accent="moss"] {--section-accent: var(--brand-moss); --section-text: var(--ifm-color-primary);}
 .docs-home [data-accent="rust"] {--section-accent: var(--brand-rust); --section-text: var(--rust-text);}
-.docs-home .sections h2 {font-size: 1.4rem;}
-.docs-home .sections a {color: var(--section-text);}
-.docs-home .sections p {max-width: 24rem;}
-
-/* Keep YAML keys, punctuation and scalar values distinguishable in either theme. */
-:root {
-  --yaml-key: #14698a;
-  --yaml-value: #536b0b;
-  --yaml-number: #a53510;
-  --yaml-punctuation: #56616d;
-}
-[data-theme='dark'] {
-  --yaml-key: #95d9f4;
-  --yaml-value: #bfd87a;
-  --yaml-number: #ffab88;
-  --yaml-punctuation: #b4bcc8;
-}
-.language-yaml .token.key {color: var(--yaml-key) !important; font-weight: 650;}
-.language-yaml :is(.token.plain, .token.string, .token.scalar) {color: var(--yaml-value) !important;}
-.language-yaml :is(.token.boolean, .token.number, .token.null) {color: var(--yaml-number) !important;}
-.language-yaml .token.punctuation {color: var(--yaml-punctuation) !important;}
+.docs-home article {border-top: 3px solid var(--section-accent); padding-top: 1.1rem;}
+.docs-home h2 {font-size: 1.4rem; margin-bottom: 0.55rem;}
+.docs-home h2 a {display: flex; justify-content: space-between; color: var(--section-text);}
+.docs-home article p {margin: 0; text-wrap: pretty;}
 
 /* Keep condition names intact while longer schema paths can still wrap. */
-.markdown .crd-status-guidance td:first-child code {overflow-wrap: normal;}
+.markdown .crd-status-guidance td:first-child code,
+.markdown .table-column-types td code {overflow-wrap: normal;}
 .crd-disclosure {margin: 1rem 0; border-top: 1px solid var(--ifm-color-emphasis-300);}
 .crd-disclosure > summary {cursor: pointer; padding: 0.65rem 0; font-weight: 600;}
 .crd-disclosure span[id] {scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);}
+
+/* Keep Operator guide choices readable on narrow cards. */
+.theme-doc-card-container[href^="/operator/"] :is(.theme-doc-card-title, .theme-doc-card-description) {
+  white-space: normal;
+}
+@media (max-width: 360px) {
+  .theme-doc-breadcrumbs + header h1 {font-size: 2rem;}
+}
+
+.docusaurus-mermaid-container > svg {
+  display: block;
+  margin: 1.5rem auto;
+}
+
+/* Mermaid scopes its own rules to generated SVG IDs. Keep the node colors theme-aware. */
+.docusaurus-mermaid-container .node.cyan {--node-accent: var(--cyan-text);}
+.docusaurus-mermaid-container .node.moss {--node-accent: var(--ifm-color-primary);}
+.docusaurus-mermaid-container .node.rust {--node-accent: var(--rust-text);}
+.docusaurus-mermaid-container .node > .label-container {
+  fill: color-mix(in srgb, var(--node-accent, var(--code-muted)) 12%, var(--ifm-background-color)) !important;
+  stroke: var(--node-accent, var(--code-muted)) !important;
+}
+/* Rounded nodes draw their fill and outline as two independent paths. */
+.docusaurus-mermaid-container .outer-path path[stroke="none"] {fill: inherit !important;}
+.docusaurus-mermaid-container .outer-path path[fill="none"] {stroke: inherit !important;}
+.docusaurus-mermaid-container :is(.labelBkg, .edgeLabel, .edgeLabel p) {
+  background-color: var(--ifm-background-color) !important;
+  color: var(--ifm-font-color-base) !important;
+}
+.docusaurus-mermaid-container .node .nodeLabel {color: var(--node-accent, var(--ifm-font-color-base)) !important;}
+.docusaurus-mermaid-container .cluster rect {
+  fill: var(--code-surface) !important;
+  stroke: var(--ifm-color-emphasis-300) !important;
+}
+.docusaurus-mermaid-container .cluster-label .nodeLabel {color: var(--ifm-font-color-base) !important;}
+
+/* Keep all seven choices visible, including on narrow screens. */
+.tabs.action-tabs {flex-wrap: wrap; overflow: visible;}
+.action-tabs .tabs__item {padding: 0.55rem 0.8rem;}
+.sdk-action {display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;}

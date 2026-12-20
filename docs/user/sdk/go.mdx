@@ -1,0 +1,46 @@
+---
+title: Set up the Go SDK
+sidebar_label: Setup
+description: Install the Prokrust Go SDK, connect to a workspace and run the Go examples in the user guide.
+---
+
+import Spec from './_spec.mdx';
+import Workspace from './_workspace.mdx';
+import Example from './_example.mdx';
+
+Use a Go toolchain that meets the [Go SDK requirements](https://github.com/prokrust-ai/prokrust-go).
+
+For method signatures, return types and model fields, see the [Go SDK reference](./go/reference.mdx).
+
+## Install the SDK
+
+In an empty project directory, create a Go module and add the SDK. The module path `example.org/quickstart` is an example. If you already have a module, skip `go mod init`.
+
+```bash
+go mod init example.org/quickstart
+go get github.com/prokrust-ai/prokrust-go@latest
+```
+
+## Build a typed spec
+
+<Spec language="Go">
+
+Import `github.com/prokrust-ai/prokrust-go/model` to build specs with Go structs. For optional pointer fields, use `model.Ptr(value)` to set a value explicitly, including zero or `false`.
+
+</Spec>
+
+To read a saved definition, call `model.Decode[model.PredictionQuerySpec](resource)` with the returned resource. Check the error before using the spec.
+
+## Configure workspace access
+
+<Workspace />
+
+## Run a guide example
+
+<Example language="Go" file="main.go">
+
+```bash
+go run main.go
+```
+
+</Example>

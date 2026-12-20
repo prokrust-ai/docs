@@ -1,0 +1,133 @@
+---
+title: Run batch predictions
+description: Score eligible customers at one point in time, check the published files and read the ranked products for each customer.
+---
+
+import ActionTabs, {SdkResource, SdkCode} from '@site/src/components/ActionTabs';
+import CodeBlock from '@theme/CodeBlock';
+import batch from '!!raw-loader!@site/static/examples/guides/next-products-batch.yaml';
+import TabItem from '@theme/TabItem';
+
+Use a `PredictionRun` to score a group of entities and save the results. For example, prepare a list of products for each customer before a weekly email campaign. To score one customer when they open the shop, [serve the model](./serve-a-model.mdx).
+
+You need [permission to submit a batch run](../../operator/configuration/rbac.md#allow-training-and-batch-predictions) and read its inputs and results in one workspace. Batch prediction uses the workspace artifact store. It does not require KServe.
+
+## Choose who to score and when
+
+The [training example](./train-a-model.mdx#configure-one-run) predicts up to five products each customer will buy in the next seven days. Check that `next-products-final` reached `Succeeded` and published a model in `status.outputs.model`.
+
+Use the published graph snapshot `purchase-history` or a newer compatible snapshot of the same graph. This example scores customers at **midnight UTC on January 8, 2025**. The snapshot must cover that instant and any history the query needs. You can score customers before the following week's orders exist.
+
+Replace the example names and time with yours. For the [retail training run](./train-a-model.mdx#train-on-the-retail-export), set `modelSource.name` to `retail-final` and use the graph snapshot published by `retail-history`. Set `anchorTime` to `2011-11-25T00:00:00Z`. Compare the ranking for customer `4472` with [the next 14 days of purchases](./write-a-prediction-query.mdx#check-a-recommendation).
+
+| Task | What to set |
+| --- | --- |
+| Temporal prediction | Set `spec.anchorTime` to the observation time in UTC. The query determines the prediction window. |
+| Static value or category | Omit `spec.anchorTime`. By default, Prokrust scores rows with missing labels. Set `spec.population: AllEligible` to include rows with known answers. |
+| Static link prediction | Omit `spec.anchorTime`. Prokrust excludes known links before ranking candidates. |
+
+Leave `spec.queryRef` unset to use the training query. To score a narrower group, select a [compatible query with a population filter](../../reference/pql/time.md#which-rows-get-predictions). Changing the target or prediction window requires a different model.
+
+## Configure the output
+
+This example writes one Parquet partition to working storage. For Kubernetes, save the manifest as `next-products-batch.yaml`. For an SDK, use the typed spec in your language tab.
+
+<CodeBlock language="yaml" title="next-products-batch.yaml">{batch.trim()}</CodeBlock>
+
+- `apiVersion` and `kind` select the batch API. Choose an unused `metadata.name`. Create a new run for each scoring date.
+- `spec.modelSource` uses the model published by the named `TrainingRun`. If you have the published model name, choose `kind: Model` and use that name instead.
+- `spec.graphSnapshotSource` names the graph data to score. Select `kind: SnapshotPreparation` and the preparation name to use its published snapshot. `spec.anchorTime` sets the cutoff within this data.
+- `spec.output.format` keeps the product rankings in a nested Parquet column. Increase `spec.output.partitionCount` for smaller files. To export to S3, GCS or BigQuery, configure an [output destination](/reference/kubernetes/ml.prokrust.ai/v1beta1/predictionrun/#output) with a connection permitted to write there.
+- `spec.resources.requests` reserves two CPUs and 4 GiB of memory. `spec.resources.limits` caps usage at two CPUs and 8 GiB. Size these for the workload and workspace quota. By default, preparation and scoring use the same budget.
+
+## Start the run
+
+Choose one method. Keep the run's UID so you can distinguish it from a later run that reuses the name.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+1. Open **Predictions → New prediction → Batch prediction**. Set **Name** to `next-products-batch`.
+2. Select **TrainingRun → next-products-final** for **Model input** and **GraphSnapshot → purchase-history** for **Scoring graph input**.
+3. Leave **Optional scoring query** empty. Enter `2025-01-08T00:00:00Z` for **Anchor time**. The static population setting does not apply here.
+4. Set **Output partitions** to `1` and **Save results to** to **Working storage**. Set **Compute budget** to match the example.
+5. Select **Review batch prediction → Create PredictionRun**. Open the run under **Batch runs**. Select **Details** if available and record the **Identity**.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+Replace `analytics` with your workspace namespace. Check the manifest, then submit it once. Keep the printed UID.
+
+```bash
+export NS=analytics
+kubectl -n "$NS" create --dry-run=server -f next-products-batch.yaml
+kubectl -n "$NS" create -f next-products-batch.yaml -o jsonpath='{.metadata.uid}{"\n"}'
+```
+
+Watch the run. Press Ctrl+C to stop watching.
+
+```bash
+kubectl -n "$NS" get -f next-products-batch.yaml -w
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="next-products-batch">
+
+Set the model, snapshot, time and output in `PredictionRunSpec`. Use the same run name in all three programs. Record the UID from **Create PredictionRun**. Repeat **Read PredictionRun** to check progress.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+Wait for `status.phase: Succeeded` and check that `status.observedGeneration` matches the current generation. If the run stalls, read [its conditions](/reference/kubernetes/ml.prokrust.ai/v1beta1/predictionrun/#conditions). Check `DependenciesReady` for unavailable inputs. If the run fails, read `status.failure` and [trace the workflow](../../operator/operations/troubleshoot.md#trace-a-run).
+
+## Open the published predictions
+
+For Kubernetes or an SDK, run `export RUN_UID=your-uid` in the same shell. Replace `your-uid` with the UID recorded at creation.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+Open your run in **Predictions**. Check its identity. Select **Results** if the page has tabs. Under **Published files**, select the file and choose **Preview rows**. Select **Full value** to expand a long list. Choose **Download file** for the entire partition.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+Read the publication reference for the run you submitted.
+
+```bash
+kubectl -n "$NS" get -f next-products-batch.yaml -o json |
+  jq -e --arg uid "$RUN_UID" '
+    select(.metadata.uid == $uid and .status.phase == "Succeeded" and
+           .metadata.generation == .status.observedGeneration) |
+    .status.result | select(.uri and .digest)'
+```
+
+Expect a URI and digest. If nothing prints, recheck the UID and status. Kubernetes stores a reference to the result. With direct storage access, open the JSON at `uri` and follow `manifest.uri`. In that manifest, check `summary.rowCount` and open the Parquet files in `objects[].uri`. Otherwise, use the Web app or an SDK to preview the rows.
+
+</TabItem>
+<TabItem value="sdk">
+
+[List the published files](/reference/api/prediction-service/list-prediction-run-files/) and [preview up to five rows](/reference/api/prediction-service/preview-prediction-run/) from the first file. The manifest digest and file index identify the partition.
+
+<SdkCode action="preview" name="next-products-batch" title="Preview recommendations" />
+
+</TabItem>
+</ActionTabs>
+
+The Web API limits previews and downloads to 16 MiB per file. A preview also has a 32 MiB limit on decoded Parquet data. For larger files, use authorized storage access or run again with more partitions.
+
+## Read a customer ranking
+
+Expect one row per eligible customer, even when the customer has several recommendations. Check each partition if you requested more than one.
+
+| Parquet column | What to check |
+| --- | --- |
+| `entity_key` | Match this value to `customers.id`. |
+| `observation_time` | Confirm the cutoff. The preview can show UTC nanoseconds, such as `1736294400000000000` for the example time. |
+| `candidates` | Each item has a `candidate_key`, `score` and `rank`, in that order. Match the key to the product ID. Rank 1 is the first recommendation. |
+
+In a raw SDK preview, the candidate list and each record use nested `items`. Read scalar values from `text`. A short list can mean that fewer than five products qualified. If a successful run has no rows, check the query's population filter and the available customers at the cutoff.

@@ -1,0 +1,21 @@
+apiVersion: data.prokrust.ai/v1beta1
+kind: Table
+metadata:
+  name: invoices
+spec:
+  source:
+    connectionRef:
+      apiVersion: aws.sources.prokrust.ai/v1beta1
+      kind: S3Connection
+      name: uci-retail-s3
+    selector:
+      schemaVersion: v1
+      config: {kind: object, path: retail/invoices.parquet}
+  primaryKey: id
+  eventTime: created_at
+  featureTimePolicy: RowEventTime
+  columns:
+    - {name: id, physicalType: Int64, semanticType: Id, feature: false}
+    - {name: customer_id, physicalType: Int64, semanticType: Id, feature: false}
+    - {name: created_at, physicalType: TimestampNanosecondUtc, semanticType: Timestamp, feature: false}
+    - {name: line_count, physicalType: Int64, semanticType: Numerical, feature: true}

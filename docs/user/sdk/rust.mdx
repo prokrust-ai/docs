@@ -1,0 +1,47 @@
+---
+title: Set up the Rust SDK
+sidebar_label: Setup
+description: Install the Prokrust Rust SDK, connect to a workspace and run the Rust examples in the user guide.
+---
+
+import Spec from './_spec.mdx';
+import Workspace from './_workspace.mdx';
+import Example from './_example.mdx';
+
+Use Rust and Cargo. Check the [Rust SDK requirements](https://github.com/prokrust-ai/prokrust-rust) before you start.
+
+For method signatures, return types and model fields, see the [Rust SDK reference](./rust/reference.mdx).
+
+## Install the SDK
+
+In an empty project directory, create a binary crate. The examples use Tokio to run asynchronous calls and `serde_json` to print the results.
+
+```bash
+cargo init --bin --name prokrust_example
+cargo add prokrust serde_json
+cargo add tokio --features macros,rt
+```
+
+## Build a typed spec
+
+<Spec language="Rust">
+
+Build specs with structs and enums from `prokrust::models`. For optional fields, use `Some(value)` to set a value explicitly or `None` to omit it.
+
+</Spec>
+
+To read a saved definition, pass the returned resource to `PredictionQuerySpec::from_resource(&resource)?`.
+
+## Configure workspace access
+
+<Workspace />
+
+## Run a guide example
+
+<Example language="Rust" file="src/main.rs">
+
+```bash
+cargo run
+```
+
+</Example>

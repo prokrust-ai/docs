@@ -1,0 +1,1819 @@
+{
+  "methods": [
+    {
+      "name": "CascadeDeletion::request",
+      "signature": "pub fn request(&self) -> &DeleteResourceRequest",
+      "description": "Inspect the frozen request without changing it."
+    },
+    {
+      "name": "CascadeDeletion::submit",
+      "signature": "pub async fn submit(&self) -> Result<DeleteResourceResponse>",
+      "description": "Submit once. If the outcome is uncertain, reuse this same intent to replay it."
+    },
+    {
+      "name": "Client::new",
+      "signature": "pub fn new(origin: &str, namespace: &str, tokens: TokenSource) -> Result<Self>",
+      "description": "Trust public WebPKI roots. Supply an HTTPS origin without a path or credentials."
+    },
+    {
+      "name": "Client::with_roots",
+      "signature": "pub fn with_roots(\n    origin: &str,\n    namespace: &str,\n    tokens: TokenSource,\n    roots: RootCertStore,\n) -> Result<Self>",
+      "description": "Use a specific trust store, for example a private installation CA."
+    },
+    {
+      "name": "DeletionReview::details",
+      "signature": "pub fn details(&self) -> &ReviewDeletionResponse",
+      "description": "Full review including permissions, dependants, retention and nested child decisions."
+    },
+    {
+      "name": "DeletionReview::into_cascade",
+      "signature": "pub fn into_cascade(self, request_id: &str) -> Result<CascadeDeletion>",
+      "description": "Explicitly authorize all reviewed children for a PredictionQuery or TrainingStudy. Consumes the review and freezes the request. This method performs no I/O."
+    },
+    {
+      "name": "DeletionReview::resource",
+      "signature": "pub fn resource(&self) -> &Resource",
+      "description": "The exact resource and version observed by the server during this review."
+    },
+    {
+      "name": "DiagnosticScope::attempt",
+      "signature": "pub fn attempt(self, uid: &'a str) -> Self",
+      "description": "Pin an attempt from the summary before reading series, events or exports."
+    },
+    {
+      "name": "DiagnosticScope::model",
+      "signature": "pub fn model(resource: &'a Resource) -> Self",
+      "description": "Read diagnostics retained by this model."
+    },
+    {
+      "name": "DiagnosticScope::training_run",
+      "signature": "pub fn training_run(resource: &'a Resource) -> Self",
+      "description": "Start with a run summary and let the server select the current attempt."
+    },
+    {
+      "name": "PreparationRetry::request",
+      "signature": "pub fn request(&self) -> &RetrySnapshotPreparationRequest",
+      "description": "The request, including the exact build references selected for retry."
+    },
+    {
+      "name": "ResourceKind::as_str",
+      "signature": "pub fn as_str(self) -> &'static str",
+      "description": "Case-sensitive Kubernetes kind."
+    },
+    {
+      "name": "TokenSource::callback",
+      "signature": "pub fn callback<F, Fut>(load: F) -> Self\nwhere\n    F: Fn() -> Fut + Send + Sync + 'static,\n    Fut: Future<Output = Option<String>> + Send + 'static,",
+      "description": "Supply a fresh ServiceAccount token or return None if unavailable."
+    },
+    {
+      "name": "TokenSource::file",
+      "signature": "pub fn file(path: impl Into<PathBuf>) -> Self",
+      "description": "Read the current projected ServiceAccount token file before every request."
+    },
+    {
+      "name": "TrainingReportResponse::parse_report",
+      "signature": "pub fn parse_report<'a, T: Deserialize<'a>>(&'a self) -> serde_json::Result<T>",
+      "description": "Parse a report into a caller-selected type without changing the verified JSON text."
+    },
+    {
+      "name": "client.browse_connector_sources",
+      "signature": "pub async fn browse_connector_sources(\n    &self,\n    kind: &ConnectionType,\n    connection: &Resource,\n    parent: Option<&Selector>,\n    size: u32,\n    token: &[u8],\n) -> Result<ConnectorDiscoveryResponse>",
+      "description": "Browse the root (None) or a parent selector on a pinned connection. Start with an empty byte slice. Zero requests 100 entries.",
+      "rpc": "BrowseConnectorSources"
+    },
+    {
+      "name": "client.cancel_graph_snapshot",
+      "signature": "pub async fn cancel_graph_snapshot(&self, resource: &Resource) -> Result<Resource>",
+      "description": "Request cancellation of the observed version once. The resource can still be running.",
+      "rpc": "CancelGraphSnapshot"
+    },
+    {
+      "name": "client.cancel_prediction_run",
+      "signature": "pub async fn cancel_prediction_run(&self, resource: &Resource) -> Result<Resource>",
+      "description": "Request cancellation of the observed version once. The resource can still be running.",
+      "rpc": "CancelPredictionRun"
+    },
+    {
+      "name": "client.cancel_snapshot_build",
+      "signature": "pub async fn cancel_snapshot_build(\n    &self,\n    resource: &Resource,\n) -> Result<CancelBuildResponse>",
+      "description": "Return the server’s disposition, including an already terminal or too-late attempt.",
+      "rpc": "CancelSnapshotBuild"
+    },
+    {
+      "name": "client.cancel_snapshot_preparation",
+      "signature": "pub async fn cancel_snapshot_preparation(\n    &self,\n    resource: &Resource,\n) -> Result<Resource>",
+      "description": "Request cancellation of the observed version once. The resource can still be running.",
+      "rpc": "CancelSnapshotPreparation"
+    },
+    {
+      "name": "client.cancel_table_snapshot",
+      "signature": "pub async fn cancel_table_snapshot(&self, resource: &Resource) -> Result<Resource>",
+      "description": "Request cancellation of the observed version once. The resource can still be running.",
+      "rpc": "CancelTableSnapshot"
+    },
+    {
+      "name": "client.cancel_training_run",
+      "signature": "pub async fn cancel_training_run(&self, resource: &Resource) -> Result<Resource>",
+      "description": "Request cancellation of the observed version once. The resource can still be running.",
+      "rpc": "CancelTrainingRun"
+    },
+    {
+      "name": "client.cancel_training_study",
+      "signature": "pub async fn cancel_training_study(&self, resource: &Resource) -> Result<Resource>",
+      "description": "Request cancellation of the observed version once. The resource can still be running.",
+      "rpc": "CancelTrainingStudy"
+    },
+    {
+      "name": "client.create_artifact_store",
+      "signature": "pub async fn create_artifact_store(\n    &self,\n    spec: ArtifactStoreSpec,\n) -> Result<Resource>",
+      "description": "Create the workspace singleton named default with the full spec.",
+      "rpc": "CreateArtifactStore"
+    },
+    {
+      "name": "client.create_ballista_cluster",
+      "signature": "pub async fn create_ballista_cluster(\n    &self,\n    spec: BallistaClusterSpec,\n) -> Result<Resource>",
+      "description": "Create the workspace singleton named default with the full spec.",
+      "rpc": "CreateBallistaCluster"
+    },
+    {
+      "name": "client.create_graph",
+      "signature": "pub async fn create_graph(&self, name: &str, spec: GraphSpec) -> Result<Resource>",
+      "description": "Submit the full spec once and verify the new resource’s name, namespace and UID.",
+      "rpc": "CreateGraph"
+    },
+    {
+      "name": "client.create_graph_snapshot",
+      "signature": "pub async fn create_graph_snapshot(\n    &self,\n    name: &str,\n    spec: GraphSnapshotSpec,\n) -> Result<Resource>",
+      "description": "Submit the full spec once and verify the new resource’s name, namespace and UID.",
+      "rpc": "CreateGraphSnapshot"
+    },
+    {
+      "name": "client.create_inference_endpoint",
+      "signature": "pub async fn create_inference_endpoint(\n    &self,\n    name: &str,\n    spec: InferenceEndpointSpec,\n) -> Result<Resource>",
+      "description": "Submit the full spec once and verify the new resource’s name, namespace and UID.",
+      "rpc": "CreateInferenceEndpoint"
+    },
+    {
+      "name": "client.create_prediction_query",
+      "signature": "pub async fn create_prediction_query(\n    &self,\n    name: &str,\n    spec: PredictionQuerySpec,\n) -> Result<Resource>",
+      "description": "Submit the full spec once and verify the new resource’s name, namespace and UID.",
+      "rpc": "CreatePredictionQuery"
+    },
+    {
+      "name": "client.create_prediction_run",
+      "signature": "pub async fn create_prediction_run(\n    &self,\n    name: &str,\n    spec: PredictionRunSpec,\n) -> Result<Resource>",
+      "description": "Submit the full spec once and verify the new resource’s name, namespace and UID.",
+      "rpc": "CreatePredictionRun"
+    },
+    {
+      "name": "client.create_prokrust_policy",
+      "signature": "pub async fn create_prokrust_policy(\n    &self,\n    spec: ProkrustPolicySpec,\n) -> Result<Resource>",
+      "description": "Create the workspace singleton named default with the full spec.",
+      "rpc": "CreateProkrustPolicy"
+    },
+    {
+      "name": "client.create_snapshot_build",
+      "signature": "pub async fn create_snapshot_build(\n    &self,\n    name: &str,\n    spec: SnapshotBuildSpec,\n) -> Result<Resource>",
+      "description": "Submit the full spec once and verify the new resource’s name, namespace and UID.",
+      "rpc": "CreateSnapshotBuild"
+    },
+    {
+      "name": "client.create_snapshot_preparation",
+      "signature": "pub async fn create_snapshot_preparation(\n    &self,\n    name: &str,\n    spec: SnapshotPreparationSpec,\n) -> Result<Resource>",
+      "description": "Submit the full spec once and verify the new resource’s name, namespace and UID.",
+      "rpc": "CreateSnapshotPreparation"
+    },
+    {
+      "name": "client.create_source_connection",
+      "signature": "pub async fn create_source_connection(\n    &self,\n    kind: &ConnectionType,\n    name: &str,\n    spec: impl Into<ConnectionSpec>,\n) -> Result<Resource>",
+      "description": "Create one connection using an advertised type and its matching typed spec.",
+      "rpc": "CreateSourceConnection"
+    },
+    {
+      "name": "client.create_table",
+      "signature": "pub async fn create_table(&self, name: &str, spec: TableSpec) -> Result<Resource>",
+      "description": "Submit the full spec once and verify the new resource’s name, namespace and UID.",
+      "rpc": "CreateTable"
+    },
+    {
+      "name": "client.create_table_snapshot",
+      "signature": "pub async fn create_table_snapshot(\n    &self,\n    name: &str,\n    spec: TableSnapshotSpec,\n) -> Result<Resource>",
+      "description": "Submit the full spec once and verify the new resource’s name, namespace and UID.",
+      "rpc": "CreateTableSnapshot"
+    },
+    {
+      "name": "client.create_training_run",
+      "signature": "pub async fn create_training_run(\n    &self,\n    name: &str,\n    spec: TrainingRunSpec,\n) -> Result<Resource>",
+      "description": "Submit the full spec once and verify the new resource’s name, namespace and UID.",
+      "rpc": "CreateTrainingRun"
+    },
+    {
+      "name": "client.create_training_study",
+      "signature": "pub async fn create_training_study(\n    &self,\n    name: &str,\n    spec: TrainingStudySpec,\n) -> Result<Resource>",
+      "description": "Submit the full spec once and verify the new resource’s name, namespace and UID.",
+      "rpc": "CreateTrainingStudy"
+    },
+    {
+      "name": "client.delete_artifact_store",
+      "signature": "pub async fn delete_artifact_store(\n    &self,\n    resource: &Resource,\n) -> Result<DeleteResourceResponse>",
+      "description": "Submit an ordinary UID- and version-bound deletion. Never requests child deletion.",
+      "rpc": "DeleteArtifactStore"
+    },
+    {
+      "name": "client.delete_ballista_cluster",
+      "signature": "pub async fn delete_ballista_cluster(\n    &self,\n    resource: &Resource,\n) -> Result<DeleteResourceResponse>",
+      "description": "Submit an ordinary UID- and version-bound deletion. Never requests child deletion.",
+      "rpc": "DeleteBallistaCluster"
+    },
+    {
+      "name": "client.delete_graph",
+      "signature": "pub async fn delete_graph(\n    &self,\n    resource: &Resource,\n) -> Result<DeleteResourceResponse>",
+      "description": "Submit an ordinary UID- and version-bound deletion. Never requests child deletion.",
+      "rpc": "DeleteGraph"
+    },
+    {
+      "name": "client.delete_graph_snapshot",
+      "signature": "pub async fn delete_graph_snapshot(\n    &self,\n    resource: &Resource,\n) -> Result<DeleteResourceResponse>",
+      "description": "Submit an ordinary UID- and version-bound deletion. Never requests child deletion.",
+      "rpc": "DeleteGraphSnapshot"
+    },
+    {
+      "name": "client.delete_inference_endpoint",
+      "signature": "pub async fn delete_inference_endpoint(\n    &self,\n    resource: &Resource,\n) -> Result<DeleteResourceResponse>",
+      "description": "Submit an ordinary UID- and version-bound deletion. Never requests child deletion.",
+      "rpc": "DeleteInferenceEndpoint"
+    },
+    {
+      "name": "client.delete_model",
+      "signature": "pub async fn delete_model(\n    &self,\n    resource: &Resource,\n) -> Result<DeleteResourceResponse>",
+      "description": "Submit an ordinary UID- and version-bound deletion. Never requests child deletion.",
+      "rpc": "DeleteModel"
+    },
+    {
+      "name": "client.delete_prediction_query",
+      "signature": "pub async fn delete_prediction_query(\n    &self,\n    resource: &Resource,\n) -> Result<DeleteResourceResponse>",
+      "description": "Submit an ordinary UID- and version-bound deletion. Never requests child deletion.",
+      "rpc": "DeletePredictionQuery"
+    },
+    {
+      "name": "client.delete_prediction_run",
+      "signature": "pub async fn delete_prediction_run(\n    &self,\n    resource: &Resource,\n) -> Result<DeleteResourceResponse>",
+      "description": "Submit an ordinary UID- and version-bound deletion. Never requests child deletion.",
+      "rpc": "DeletePredictionRun"
+    },
+    {
+      "name": "client.delete_prokrust_policy",
+      "signature": "pub async fn delete_prokrust_policy(\n    &self,\n    resource: &Resource,\n) -> Result<DeleteResourceResponse>",
+      "description": "Submit an ordinary UID- and version-bound deletion. Never requests child deletion.",
+      "rpc": "DeleteProkrustPolicy"
+    },
+    {
+      "name": "client.delete_snapshot_build",
+      "signature": "pub async fn delete_snapshot_build(\n    &self,\n    resource: &Resource,\n) -> Result<DeleteResourceResponse>",
+      "description": "Submit an ordinary UID- and version-bound deletion. Never requests child deletion.",
+      "rpc": "DeleteSnapshotBuild"
+    },
+    {
+      "name": "client.delete_snapshot_preparation",
+      "signature": "pub async fn delete_snapshot_preparation(\n    &self,\n    resource: &Resource,\n) -> Result<DeleteResourceResponse>",
+      "description": "Submit an ordinary UID- and version-bound deletion. Never requests child deletion.",
+      "rpc": "DeleteSnapshotPreparation"
+    },
+    {
+      "name": "client.delete_source_connection",
+      "signature": "pub async fn delete_source_connection(\n    &self,\n    kind: &ConnectionType,\n    resource: &Resource,\n) -> Result<DeleteResourceResponse>",
+      "description": "Delete a registered connection using its exact type, UID and version. The provider service normally returns only deletion_requested.",
+      "rpc": "DeleteSourceConnection"
+    },
+    {
+      "name": "client.delete_table",
+      "signature": "pub async fn delete_table(\n    &self,\n    resource: &Resource,\n) -> Result<DeleteResourceResponse>",
+      "description": "Submit an ordinary UID- and version-bound deletion. Never requests child deletion.",
+      "rpc": "DeleteTable"
+    },
+    {
+      "name": "client.delete_table_snapshot",
+      "signature": "pub async fn delete_table_snapshot(\n    &self,\n    resource: &Resource,\n) -> Result<DeleteResourceResponse>",
+      "description": "Submit an ordinary UID- and version-bound deletion. Never requests child deletion.",
+      "rpc": "DeleteTableSnapshot"
+    },
+    {
+      "name": "client.delete_training_run",
+      "signature": "pub async fn delete_training_run(\n    &self,\n    resource: &Resource,\n) -> Result<DeleteResourceResponse>",
+      "description": "Submit an ordinary UID- and version-bound deletion. Never requests child deletion.",
+      "rpc": "DeleteTrainingRun"
+    },
+    {
+      "name": "client.delete_training_study",
+      "signature": "pub async fn delete_training_study(\n    &self,\n    resource: &Resource,\n) -> Result<DeleteResourceResponse>",
+      "description": "Submit an ordinary UID- and version-bound deletion. Never requests child deletion.",
+      "rpc": "DeleteTrainingStudy"
+    },
+    {
+      "name": "client.download_prediction_run_file",
+      "signature": "pub async fn download_prediction_run_file(\n    &self,\n    resource: &Resource,\n    manifest: &str,\n    file: &ArtifactFile,\n    deadline: Instant,\n) -> Result<Vec<u8>>",
+      "description": "Download a listed file of at most 16 MiB. Returns bytes only after verifying all descriptors, offsets, a clean stream end, total size and SHA-256.",
+      "rpc": "DownloadPredictionRunFile"
+    },
+    {
+      "name": "client.download_table_snapshot_file",
+      "signature": "pub async fn download_table_snapshot_file(\n    &self,\n    resource: &Resource,\n    manifest: &str,\n    file: &ArtifactFile,\n    deadline: Instant,\n) -> Result<Vec<u8>>",
+      "description": "Download a listed file of at most 16 MiB. Returns bytes only after verifying all descriptors, offsets, a clean stream end, total size and SHA-256.",
+      "rpc": "DownloadTableSnapshotFile"
+    },
+    {
+      "name": "client.export_training_diagnostics",
+      "signature": "pub async fn export_training_diagnostics(\n    &self,\n    scope: DiagnosticScope<'_>,\n    cursor: &str,\n) -> Result<TrainingDiagnosticsExportResponse>",
+      "description": "Read one page of JSON Lines. Keep pages private until has_more is false, and discard the partial export if the service requests resynchronization.",
+      "rpc": "ExportTrainingDiagnostics"
+    },
+    {
+      "name": "client.get_activity",
+      "signature": "pub async fn get_activity(\n    &self,\n    root: &ActivityReference,\n    size: i32,\n    token: &str,\n) -> Result<GetActivityResponse>",
+      "description": "Read the graph for a listed root. A page may contain only dependencies.",
+      "rpc": "GetActivity"
+    },
+    {
+      "name": "client.get_activity_execution",
+      "signature": "pub async fn get_activity_execution(\n    &self,\n    owner: &ActivityReference,\n    workflow: Option<&ActivityReference>,\n    size: i32,\n    token: &str,\n) -> Result<GetActivityExecutionResponse>",
+      "description": "Read execution for a build, training run or prediction run. Use the workflow reference returned on the first page for subsequent pages.",
+      "rpc": "GetActivityExecution"
+    },
+    {
+      "name": "client.get_artifact_store",
+      "signature": "pub async fn get_artifact_store(&self) -> Result<Resource>",
+      "description": "Read the workspace singleton named default.",
+      "rpc": "GetArtifactStore"
+    },
+    {
+      "name": "client.get_ballista_cluster",
+      "signature": "pub async fn get_ballista_cluster(&self) -> Result<Resource>",
+      "description": "Read the workspace singleton named default.",
+      "rpc": "GetBallistaCluster"
+    },
+    {
+      "name": "client.get_graph",
+      "signature": "pub async fn get_graph(&self, name: &str) -> Result<Resource>",
+      "description": "Read the named resource with its current UID and opaque version.",
+      "rpc": "GetGraph"
+    },
+    {
+      "name": "client.get_graph_snapshot",
+      "signature": "pub async fn get_graph_snapshot(&self, name: &str) -> Result<Resource>",
+      "description": "Read the named resource with its current UID and opaque version.",
+      "rpc": "GetGraphSnapshot"
+    },
+    {
+      "name": "client.get_inference_endpoint",
+      "signature": "pub async fn get_inference_endpoint(&self, name: &str) -> Result<Resource>",
+      "description": "Read the named resource with its current UID and opaque version.",
+      "rpc": "GetInferenceEndpoint"
+    },
+    {
+      "name": "client.get_license_activation",
+      "signature": "pub async fn get_license_activation(\n    &self,\n    scope: LicenseReportScope,\n) -> Result<GetLicenseActivationResponse>",
+      "description": "Read the fixed installation activation object. Requires explicit Installation scope and separate administrator read permission.",
+      "rpc": "GetLicenseActivation"
+    },
+    {
+      "name": "client.get_license_status",
+      "signature": "pub async fn get_license_status(\n    &self,\n    scope: LicenseReportScope,\n) -> Result<GetLicenseStatusResponse>",
+      "description": "Read license status in this namespace or explicitly across the installation.",
+      "rpc": "GetLicenseStatus"
+    },
+    {
+      "name": "client.get_model",
+      "signature": "pub async fn get_model(&self, name: &str) -> Result<Resource>",
+      "description": "Read the named resource with its current UID and opaque version.",
+      "rpc": "GetModel"
+    },
+    {
+      "name": "client.get_model_report",
+      "signature": "pub async fn get_model_report(\n    &self,\n    model: &Resource,\n) -> Result<TrainingReportResponse>",
+      "description": "Read a model’s retained report, checking the originating training UID and any artifact digests recorded in the model spec.",
+      "rpc": "GetModelReport"
+    },
+    {
+      "name": "client.get_namespace_setup",
+      "signature": "pub async fn get_namespace_setup(&self) -> Result<GetNamespaceSetupResponse>",
+      "description": "Inspect setup permissions and policy defaults.",
+      "rpc": "GetNamespaceSetup"
+    },
+    {
+      "name": "client.get_prediction_query",
+      "signature": "pub async fn get_prediction_query(&self, name: &str) -> Result<Resource>",
+      "description": "Read the named resource with its current UID and opaque version.",
+      "rpc": "GetPredictionQuery"
+    },
+    {
+      "name": "client.get_prediction_run",
+      "signature": "pub async fn get_prediction_run(&self, name: &str) -> Result<Resource>",
+      "description": "Read the named resource with its current UID and opaque version.",
+      "rpc": "GetPredictionRun"
+    },
+    {
+      "name": "client.get_prokrust_policy",
+      "signature": "pub async fn get_prokrust_policy(&self) -> Result<Resource>",
+      "description": "Read the workspace singleton named default.",
+      "rpc": "GetProkrustPolicy"
+    },
+    {
+      "name": "client.get_snapshot_build",
+      "signature": "pub async fn get_snapshot_build(&self, name: &str) -> Result<Resource>",
+      "description": "Read the named resource with its current UID and opaque version.",
+      "rpc": "GetSnapshotBuild"
+    },
+    {
+      "name": "client.get_snapshot_preparation",
+      "signature": "pub async fn get_snapshot_preparation(&self, name: &str) -> Result<Resource>",
+      "description": "Read the named resource with its current UID and opaque version.",
+      "rpc": "GetSnapshotPreparation"
+    },
+    {
+      "name": "client.get_source_connection",
+      "signature": "pub async fn get_source_connection(\n    &self,\n    kind: &ConnectionType,\n    name: &str,\n) -> Result<Resource>",
+      "description": "Read the current connection of this exact registered type.",
+      "rpc": "GetSourceConnection"
+    },
+    {
+      "name": "client.get_table",
+      "signature": "pub async fn get_table(&self, name: &str) -> Result<Resource>",
+      "description": "Read the named resource with its current UID and opaque version.",
+      "rpc": "GetTable"
+    },
+    {
+      "name": "client.get_table_snapshot",
+      "signature": "pub async fn get_table_snapshot(&self, name: &str) -> Result<Resource>",
+      "description": "Read the named resource with its current UID and opaque version.",
+      "rpc": "GetTableSnapshot"
+    },
+    {
+      "name": "client.get_table_snapshot_conversion_report",
+      "signature": "pub async fn get_table_snapshot_conversion_report(\n    &self,\n    snapshot: &Resource,\n    manifest: Option<&str>,\n    index: u32,\n) -> Result<ConversionReportResponse>",
+      "description": "Select a published conversion report by manifest, or use None for the current failed build’s owner-bound reports. The server may truncate samples.",
+      "rpc": "GetTableSnapshotConversionReport"
+    },
+    {
+      "name": "client.get_table_snapshot_profile",
+      "signature": "pub async fn get_table_snapshot_profile(\n    &self,\n    snapshot: &Resource,\n) -> Result<GetTableSnapshotProfileResponse>",
+      "description": "Read statistics for the exact table snapshot, retaining optional counters and timestamps.",
+      "rpc": "GetTableSnapshotProfile"
+    },
+    {
+      "name": "client.get_training_diagnostic_events",
+      "signature": "pub async fn get_training_diagnostic_events(\n    &self,\n    scope: DiagnosticScope<'_>,\n    limit: u32,\n    cursor: &str,\n) -> Result<TrainingDiagnosticEventsResponse>",
+      "description": "Read diagnostic events for a pinned attempt, preserving resync and the opaque cursor. An empty cursor selects the latest events. Limit zero uses the server default.",
+      "rpc": "GetTrainingDiagnosticEvents"
+    },
+    {
+      "name": "client.get_training_diagnostics_summary",
+      "signature": "pub async fn get_training_diagnostics_summary(\n    &self,\n    scope: DiagnosticScope<'_>,\n    previous: Option<&TrainingDiagnosticsSummaryResponse>,\n) -> Result<TrainingDiagnosticsSummaryResponse>",
+      "description": "Read the selected attempt’s state. A conditional read needs a summary for that same explicit attempt, including revision zero and its state token.",
+      "rpc": "GetTrainingDiagnosticsSummary"
+    },
+    {
+      "name": "client.get_training_metric_series",
+      "signature": "pub async fn get_training_metric_series(\n    &self,\n    scope: DiagnosticScope<'_>,\n    query: &MetricQuery<'_>,\n    cursor: &str,\n) -> Result<TrainingMetricSeriesResponse>",
+      "description": "Read up to eight series. Use an empty cursor for the first page. Restart the same query from scratch when resync is true.",
+      "rpc": "GetTrainingMetricSeries"
+    },
+    {
+      "name": "client.get_training_run",
+      "signature": "pub async fn get_training_run(&self, name: &str) -> Result<Resource>",
+      "description": "Read the named resource with its current UID and opaque version.",
+      "rpc": "GetTrainingRun"
+    },
+    {
+      "name": "client.get_training_run_report",
+      "signature": "pub async fn get_training_run_report(\n    &self,\n    run: &Resource,\n) -> Result<TrainingReportResponse>",
+      "description": "Retrieve the report and verify its training UID. The original report_json is preserved.",
+      "rpc": "GetTrainingRunReport"
+    },
+    {
+      "name": "client.get_training_study",
+      "signature": "pub async fn get_training_study(&self, name: &str) -> Result<Resource>",
+      "description": "Read the named resource with its current UID and opaque version.",
+      "rpc": "GetTrainingStudy"
+    },
+    {
+      "name": "client.inspect_connector_source",
+      "signature": "pub async fn inspect_connector_source(\n    &self,\n    kind: &ConnectionType,\n    connection: &Resource,\n    source: &Selector,\n) -> Result<ConnectorDiscoveryResponse>",
+      "description": "Inspect one provider-specific selector on the exact connection instance.",
+      "rpc": "InspectConnectorSource"
+    },
+    {
+      "name": "client.list_activities",
+      "signature": "pub async fn list_activities(\n    &self,\n    kinds: &[ResourceKind],\n    states: &[&str],\n    size: i32,\n    token: &str,\n) -> Result<ListActivitiesResponse>",
+      "description": "List activity roots and their inventory revision. Empty filters include all kinds and display states. Keep the filters unchanged across pages.",
+      "rpc": "ListActivities"
+    },
+    {
+      "name": "client.list_connector_providers",
+      "signature": "pub async fn list_connector_providers(\n    &self,\n) -> Result<ListConnectorProvidersResponse>",
+      "description": "Discover registered providers, capabilities and schemas for this workspace.",
+      "rpc": "ListConnectorProviders"
+    },
+    {
+      "name": "client.list_graph_snapshot_log_targets",
+      "signature": "pub async fn list_graph_snapshot_log_targets(\n    &self,\n    resource: &Resource,\n) -> Result<ListLogTargetsResponse>",
+      "description": "List pod and container pairs owned by this exact resource instance.",
+      "rpc": "ListGraphSnapshotLogTargets"
+    },
+    {
+      "name": "client.list_graph_snapshots",
+      "signature": "pub async fn list_graph_snapshots(\n    &self,\n    size: i32,\n    token: &str,\n) -> Result<ListResourcesResponse>",
+      "description": "Read one page. Use zero for the server default and pass the next token unchanged.",
+      "rpc": "ListGraphSnapshots"
+    },
+    {
+      "name": "client.list_graphs",
+      "signature": "pub async fn list_graphs(\n    &self,\n    size: i32,\n    token: &str,\n) -> Result<ListResourcesResponse>",
+      "description": "Read one page. Use zero for the server default and pass the next token unchanged.",
+      "rpc": "ListGraphs"
+    },
+    {
+      "name": "client.list_inference_endpoints",
+      "signature": "pub async fn list_inference_endpoints(\n    &self,\n    size: i32,\n    token: &str,\n) -> Result<ListResourcesResponse>",
+      "description": "Read one page. Use zero for the server default and pass the next token unchanged.",
+      "rpc": "ListInferenceEndpoints"
+    },
+    {
+      "name": "client.list_license_workloads",
+      "signature": "pub async fn list_license_workloads(\n    &self,\n    scope: LicenseReportScope,\n    size: u32,\n    token: &str,\n    expected_snapshot_id: &str,\n) -> Result<ListLicenseWorkloadsResponse>",
+      "description": "List workloads for a license report. Pass the status snapshot ID to pin that report, or an empty string to start from the current report.",
+      "rpc": "ListLicenseWorkloads"
+    },
+    {
+      "name": "client.list_models",
+      "signature": "pub async fn list_models(\n    &self,\n    size: i32,\n    token: &str,\n) -> Result<ListResourcesResponse>",
+      "description": "Read one page. Use zero for the server default and pass the next token unchanged.",
+      "rpc": "ListModels"
+    },
+    {
+      "name": "client.list_prediction_queries",
+      "signature": "pub async fn list_prediction_queries(\n    &self,\n    size: i32,\n    token: &str,\n) -> Result<ListResourcesResponse>",
+      "description": "Read one page. Use zero for the server default and pass the next token unchanged.",
+      "rpc": "ListPredictionQueries"
+    },
+    {
+      "name": "client.list_prediction_run_files",
+      "signature": "pub async fn list_prediction_run_files(\n    &self,\n    resource: &Resource,\n    offset: u32,\n    size: u32,\n) -> Result<ListArtifactFilesResponse>",
+      "description": "List one page of files. Use next_offset while has_more is true.",
+      "rpc": "ListPredictionRunFiles"
+    },
+    {
+      "name": "client.list_prediction_run_log_targets",
+      "signature": "pub async fn list_prediction_run_log_targets(\n    &self,\n    resource: &Resource,\n) -> Result<ListLogTargetsResponse>",
+      "description": "List pod and container pairs owned by this exact resource instance.",
+      "rpc": "ListPredictionRunLogTargets"
+    },
+    {
+      "name": "client.list_prediction_runs",
+      "signature": "pub async fn list_prediction_runs(\n    &self,\n    size: i32,\n    token: &str,\n) -> Result<ListResourcesResponse>",
+      "description": "Read one page. Use zero for the server default and pass the next token unchanged.",
+      "rpc": "ListPredictionRuns"
+    },
+    {
+      "name": "client.list_snapshot_build_log_targets",
+      "signature": "pub async fn list_snapshot_build_log_targets(\n    &self,\n    resource: &Resource,\n) -> Result<ListLogTargetsResponse>",
+      "description": "List pod and container pairs owned by this exact resource instance.",
+      "rpc": "ListSnapshotBuildLogTargets"
+    },
+    {
+      "name": "client.list_snapshot_builds",
+      "signature": "pub async fn list_snapshot_builds(\n    &self,\n    size: i32,\n    token: &str,\n) -> Result<ListResourcesResponse>",
+      "description": "Read one page. Use zero for the server default and pass the next token unchanged.",
+      "rpc": "ListSnapshotBuilds"
+    },
+    {
+      "name": "client.list_snapshot_history",
+      "signature": "pub async fn list_snapshot_history(\n    &self,\n    kind: ResourceKind,\n    filter: SnapshotHistory<'_>,\n    size: i32,\n    token: &str,\n) -> Result<ListSnapshotHistoryResponse>",
+      "description": "List TableSnapshot or GraphSnapshot history. Size zero returns counts only.",
+      "rpc": "ListSnapshotHistory"
+    },
+    {
+      "name": "client.list_snapshot_preparations",
+      "signature": "pub async fn list_snapshot_preparations(\n    &self,\n    size: i32,\n    token: &str,\n) -> Result<ListResourcesResponse>",
+      "description": "Read one page. Use zero for the server default and pass the next token unchanged.",
+      "rpc": "ListSnapshotPreparations"
+    },
+    {
+      "name": "client.list_source_connections",
+      "signature": "pub async fn list_source_connections(\n    &self,\n    kind: &ConnectionType,\n    size: u32,\n    token: &str,\n) -> Result<ListSourceConnectionsResponse>",
+      "description": "List connections of one registered type. Pass the opaque continue_token unchanged. Zero requests the server default of 12 entries.",
+      "rpc": "ListSourceConnections"
+    },
+    {
+      "name": "client.list_table_snapshot_files",
+      "signature": "pub async fn list_table_snapshot_files(\n    &self,\n    resource: &Resource,\n    offset: u32,\n    size: u32,\n) -> Result<ListArtifactFilesResponse>",
+      "description": "List one page of files. Use next_offset while has_more is true.",
+      "rpc": "ListTableSnapshotFiles"
+    },
+    {
+      "name": "client.list_table_snapshot_log_targets",
+      "signature": "pub async fn list_table_snapshot_log_targets(\n    &self,\n    resource: &Resource,\n) -> Result<ListLogTargetsResponse>",
+      "description": "List pod and container pairs owned by this exact resource instance.",
+      "rpc": "ListTableSnapshotLogTargets"
+    },
+    {
+      "name": "client.list_table_snapshots",
+      "signature": "pub async fn list_table_snapshots(\n    &self,\n    size: i32,\n    token: &str,\n) -> Result<ListResourcesResponse>",
+      "description": "Read one page. Use zero for the server default and pass the next token unchanged.",
+      "rpc": "ListTableSnapshots"
+    },
+    {
+      "name": "client.list_tables",
+      "signature": "pub async fn list_tables(\n    &self,\n    size: i32,\n    token: &str,\n) -> Result<ListResourcesResponse>",
+      "description": "Read one page. Use zero for the server default and pass the next token unchanged.",
+      "rpc": "ListTables"
+    },
+    {
+      "name": "client.list_training_run_log_targets",
+      "signature": "pub async fn list_training_run_log_targets(\n    &self,\n    resource: &Resource,\n) -> Result<ListLogTargetsResponse>",
+      "description": "List pod and container pairs owned by this exact resource instance.",
+      "rpc": "ListTrainingRunLogTargets"
+    },
+    {
+      "name": "client.list_training_runs",
+      "signature": "pub async fn list_training_runs(\n    &self,\n    size: i32,\n    token: &str,\n) -> Result<ListResourcesResponse>",
+      "description": "Read one page. Use zero for the server default and pass the next token unchanged.",
+      "rpc": "ListTrainingRuns"
+    },
+    {
+      "name": "client.list_training_studies",
+      "signature": "pub async fn list_training_studies(\n    &self,\n    size: i32,\n    token: &str,\n) -> Result<ListResourcesResponse>",
+      "description": "Read one page. Use zero for the server default and pass the next token unchanged.",
+      "rpc": "ListTrainingStudies"
+    },
+    {
+      "name": "client.preparation_retry",
+      "signature": "pub fn preparation_retry(\n    &self,\n    preparation: &Resource,\n    command_id: &str,\n    steps: &[&str],\n    overrides: BTreeMap<String, RetryResources>,\n) -> Result<PreparationRetry>",
+      "description": "Freeze one retry intent from observed failed steps. Select table aliases or “$graph”. Each optional resource override must address a selected step. Preparation is local and submits no work."
+    },
+    {
+      "name": "client.preview_prediction_run",
+      "signature": "pub async fn preview_prediction_run(\n    &self,\n    run: &Resource,\n    digest: &str,\n    index: u32,\n    offset: u64,\n    limit: u32,\n) -> Result<PreviewArtifactResponse>",
+      "description": "Preview up to 100 rows using the exact manifest digest and file index from a listing.",
+      "rpc": "PreviewPredictionRun"
+    },
+    {
+      "name": "client.preview_snapshot_preparation",
+      "signature": "pub async fn preview_snapshot_preparation(\n    &self,\n    name: &str,\n    spec: SnapshotPreparationSpec,\n) -> Result<Resource>",
+      "description": "Preview dependencies and placement without submitting work. This advisory result has no persisted UID and cannot be passed to a wait.",
+      "rpc": "PreviewSnapshotPreparation"
+    },
+    {
+      "name": "client.preview_table_snapshot",
+      "signature": "pub async fn preview_table_snapshot(\n    &self,\n    run: &Resource,\n    digest: &str,\n    index: u32,\n    offset: u64,\n    limit: u32,\n) -> Result<PreviewArtifactResponse>",
+      "description": "Preview up to 100 rows using the exact manifest digest and file index from a listing.",
+      "rpc": "PreviewTableSnapshot"
+    },
+    {
+      "name": "client.probe_source_connection",
+      "signature": "pub async fn probe_source_connection(\n    &self,\n    kind: &ConnectionType,\n    connection: &Resource,\n) -> Result<ConnectorDiscoveryResponse>",
+      "description": "Probe a connection by UID. The response_json bytes contain connector ProtoJSON.",
+      "rpc": "ProbeSourceConnection"
+    },
+    {
+      "name": "client.retry_snapshot",
+      "signature": "pub async fn retry_snapshot(\n    &self,\n    kind: ResourceKind,\n    snapshot: &Resource,\n    request_id: &str,\n    resources: Option<RetryResources>,\n    placement_template: Option<&str>,\n) -> Result<Resource>",
+      "description": "Retry a TableSnapshot or GraphSnapshot. The RPC identifies the snapshot by UID and request ID and returns a separate SnapshotBuild.",
+      "rpc": "RetrySnapshot"
+    },
+    {
+      "name": "client.retry_snapshot_preparation",
+      "signature": "pub async fn retry_snapshot_preparation(\n    &self,\n    command: &PreparationRetry,\n) -> Result<Resource>",
+      "description": "Submit a previously prepared command once. The server checks cleanup and whether the selected build identities are still eligible.",
+      "rpc": "RetrySnapshotPreparation"
+    },
+    {
+      "name": "client.review_deletion",
+      "signature": "pub async fn review_deletion(\n    &self,\n    kind: ResourceKind,\n    resource: &Resource,\n) -> Result<DeletionReview>",
+      "description": "Review dependencies using the current name and UID. The server supplies a fresh version.",
+      "rpc": "ReviewDeletion"
+    },
+    {
+      "name": "client.set_resource_title",
+      "signature": "pub async fn set_resource_title(\n    &self,\n    kind: ResourceKind,\n    resource: &Resource,\n    title: &str,\n) -> Result<Resource>",
+      "description": "Set a single-line title or pass an explicit empty string to remove it. The required argument preserves the distinction between clearing and omitting a title.",
+      "rpc": "SetResourceTitle"
+    },
+    {
+      "name": "client.stream_graph_snapshot_logs",
+      "signature": "pub fn stream_graph_snapshot_logs(\n    &self,\n    resource: &Resource,\n    target: &LogTarget,\n    tail_lines: u32,\n    follow: bool,\n    deadline: Instant,\n) -> ResponseStream<StreamLogsResponse>",
+      "description": "Read a listed pod and container. Zero tail lines reads from the beginning. Following a target never reconnects automatically. Drop the stream to stop.",
+      "rpc": "StreamGraphSnapshotLogs"
+    },
+    {
+      "name": "client.stream_prediction_run_logs",
+      "signature": "pub fn stream_prediction_run_logs(\n    &self,\n    resource: &Resource,\n    target: &LogTarget,\n    tail_lines: u32,\n    follow: bool,\n    deadline: Instant,\n) -> ResponseStream<StreamLogsResponse>",
+      "description": "Read a listed pod and container. Zero tail lines reads from the beginning. Following a target never reconnects automatically. Drop the stream to stop.",
+      "rpc": "StreamPredictionRunLogs"
+    },
+    {
+      "name": "client.stream_snapshot_build_logs",
+      "signature": "pub fn stream_snapshot_build_logs(\n    &self,\n    resource: &Resource,\n    target: &LogTarget,\n    tail_lines: u32,\n    follow: bool,\n    deadline: Instant,\n) -> ResponseStream<StreamLogsResponse>",
+      "description": "Read a listed pod and container. Zero tail lines reads from the beginning. Following a target never reconnects automatically. Drop the stream to stop.",
+      "rpc": "StreamSnapshotBuildLogs"
+    },
+    {
+      "name": "client.stream_table_snapshot_logs",
+      "signature": "pub fn stream_table_snapshot_logs(\n    &self,\n    resource: &Resource,\n    target: &LogTarget,\n    tail_lines: u32,\n    follow: bool,\n    deadline: Instant,\n) -> ResponseStream<StreamLogsResponse>",
+      "description": "Read a listed pod and container. Zero tail lines reads from the beginning. Following a target never reconnects automatically. Drop the stream to stop.",
+      "rpc": "StreamTableSnapshotLogs"
+    },
+    {
+      "name": "client.stream_training_run_logs",
+      "signature": "pub fn stream_training_run_logs(\n    &self,\n    resource: &Resource,\n    target: &LogTarget,\n    tail_lines: u32,\n    follow: bool,\n    deadline: Instant,\n) -> ResponseStream<StreamLogsResponse>",
+      "description": "Read a listed pod and container. Zero tail lines reads from the beginning. Following a target never reconnects automatically. Drop the stream to stop.",
+      "rpc": "StreamTrainingRunLogs"
+    },
+    {
+      "name": "client.update_ballista_cluster",
+      "signature": "pub async fn update_ballista_cluster(\n    &self,\n    resource: &Resource,\n    spec: BallistaClusterSpec,\n) -> Result<Resource>",
+      "description": "Replace the entire spec using the current UID and opaque resource version. On conflict, refresh the resource and reconsider the change.",
+      "rpc": "UpdateBallistaCluster"
+    },
+    {
+      "name": "client.update_graph",
+      "signature": "pub async fn update_graph(\n    &self,\n    resource: &Resource,\n    spec: GraphSpec,\n) -> Result<Resource>",
+      "description": "Replace the entire spec using the current UID and opaque resource version. On conflict, refresh the resource and reconsider the change.",
+      "rpc": "UpdateGraph"
+    },
+    {
+      "name": "client.update_inference_endpoint",
+      "signature": "pub async fn update_inference_endpoint(\n    &self,\n    resource: &Resource,\n    spec: InferenceEndpointSpec,\n) -> Result<Resource>",
+      "description": "Replace the entire spec using the current UID and opaque resource version. On conflict, refresh the resource and reconsider the change.",
+      "rpc": "UpdateInferenceEndpoint"
+    },
+    {
+      "name": "client.update_prediction_query",
+      "signature": "pub async fn update_prediction_query(\n    &self,\n    resource: &Resource,\n    spec: PredictionQuerySpec,\n) -> Result<Resource>",
+      "description": "Replace the entire spec using the current UID and opaque resource version. On conflict, refresh the resource and reconsider the change.",
+      "rpc": "UpdatePredictionQuery"
+    },
+    {
+      "name": "client.update_prokrust_policy",
+      "signature": "pub async fn update_prokrust_policy(\n    &self,\n    resource: &Resource,\n    spec: ProkrustPolicySpec,\n) -> Result<Resource>",
+      "description": "Replace the entire spec using the current UID and opaque resource version. On conflict, refresh the resource and reconsider the change.",
+      "rpc": "UpdateProkrustPolicy"
+    },
+    {
+      "name": "client.update_table",
+      "signature": "pub async fn update_table(\n    &self,\n    resource: &Resource,\n    spec: TableSpec,\n) -> Result<Resource>",
+      "description": "Replace the entire spec using the current UID and opaque resource version. On conflict, refresh the resource and reconsider the change.",
+      "rpc": "UpdateTable"
+    },
+    {
+      "name": "client.wait_graph",
+      "signature": "pub async fn wait_graph(\n    &self,\n    graph: &Resource,\n    deadline: Instant,\n) -> Result<Resource>",
+      "description": "Wait for this graph to become Ready at its current generation."
+    },
+    {
+      "name": "client.wait_prediction_query",
+      "signature": "pub async fn wait_prediction_query(\n    &self,\n    query: &Resource,\n    deadline: Instant,\n) -> Result<Resource>",
+      "description": "Wait for this prediction query to become Ready at its current generation."
+    },
+    {
+      "name": "client.wait_prediction_run",
+      "signature": "pub async fn wait_prediction_run(\n    &self,\n    run: &Resource,\n    deadline: Instant,\n) -> Result<Resource>",
+      "description": "Wait for the same prediction run to succeed. Timeout does not cancel remote work."
+    },
+    {
+      "name": "client.wait_snapshot_preparation",
+      "signature": "pub async fn wait_snapshot_preparation(\n    &self,\n    preparation: &Resource,\n    deadline: Instant,\n) -> Result<Resource>",
+      "description": "Wait for this preparation to become Ready at its current generation."
+    },
+    {
+      "name": "client.wait_source_connection",
+      "signature": "pub async fn wait_source_connection(\n    &self,\n    kind: &ConnectionType,\n    connection: &Resource,\n    deadline: Instant,\n) -> Result<Resource>",
+      "description": "Wait for the same connection to report RuntimeReady, ArtifactAccessReady and AcceptingNewScans at its current generation."
+    },
+    {
+      "name": "client.wait_table",
+      "signature": "pub async fn wait_table(\n    &self,\n    table: &Resource,\n    deadline: Instant,\n) -> Result<Resource>",
+      "description": "Wait for this table to become Ready at its current generation."
+    },
+    {
+      "name": "client.wait_training_run",
+      "signature": "pub async fn wait_training_run(\n    &self,\n    run: &Resource,\n    deadline: Instant,\n) -> Result<Resource>",
+      "description": "Wait for the same training run to succeed. Dropping the future stops local polling."
+    },
+    {
+      "name": "client.watch_graph_snapshot",
+      "signature": "pub fn watch_graph_snapshot<'a>(\n    &self,\n    target: impl Into<WatchTarget<'a>>,\n    deadline: Instant,\n) -> ResponseStream<WatchResourceResponse>",
+      "description": "Pass a name to learn the UID from the initial snapshot, or a resource to require a known UID. Each new call starts with a fresh snapshot.",
+      "rpc": "WatchGraphSnapshot"
+    },
+    {
+      "name": "client.watch_inference_endpoint",
+      "signature": "pub fn watch_inference_endpoint<'a>(\n    &self,\n    target: impl Into<WatchTarget<'a>>,\n    deadline: Instant,\n) -> ResponseStream<WatchResourceResponse>",
+      "description": "Pass a name to learn the UID from the initial snapshot, or a resource to require a known UID. Each new call starts with a fresh snapshot.",
+      "rpc": "WatchInferenceEndpoint"
+    },
+    {
+      "name": "client.watch_prediction_run",
+      "signature": "pub fn watch_prediction_run<'a>(\n    &self,\n    target: impl Into<WatchTarget<'a>>,\n    deadline: Instant,\n) -> ResponseStream<WatchResourceResponse>",
+      "description": "Pass a name to learn the UID from the initial snapshot, or a resource to require a known UID. Each new call starts with a fresh snapshot.",
+      "rpc": "WatchPredictionRun"
+    },
+    {
+      "name": "client.watch_snapshot_build",
+      "signature": "pub fn watch_snapshot_build<'a>(\n    &self,\n    target: impl Into<WatchTarget<'a>>,\n    deadline: Instant,\n) -> ResponseStream<WatchResourceResponse>",
+      "description": "Pass a name to learn the UID from the initial snapshot, or a resource to require a known UID. Each new call starts with a fresh snapshot.",
+      "rpc": "WatchSnapshotBuild"
+    },
+    {
+      "name": "client.watch_table_snapshot",
+      "signature": "pub fn watch_table_snapshot<'a>(\n    &self,\n    target: impl Into<WatchTarget<'a>>,\n    deadline: Instant,\n) -> ResponseStream<WatchResourceResponse>",
+      "description": "Pass a name to learn the UID from the initial snapshot, or a resource to require a known UID. Each new call starts with a fresh snapshot.",
+      "rpc": "WatchTableSnapshot"
+    },
+    {
+      "name": "client.watch_training_run",
+      "signature": "pub fn watch_training_run<'a>(\n    &self,\n    target: impl Into<WatchTarget<'a>>,\n    deadline: Instant,\n) -> ResponseStream<WatchResourceResponse>",
+      "description": "Pass a name to learn the UID from the initial snapshot, or a resource to require a known UID. Each new call starts with a fresh snapshot.",
+      "rpc": "WatchTrainingRun"
+    },
+    {
+      "name": "client.watch_training_study",
+      "signature": "pub fn watch_training_study<'a>(\n    &self,\n    target: impl Into<WatchTarget<'a>>,\n    deadline: Instant,\n) -> ResponseStream<WatchResourceResponse>",
+      "description": "Pass a name to learn the UID from the initial snapshot, or a resource to require a known UID. Each new call starts with a fresh snapshot.",
+      "rpc": "WatchTrainingStudy"
+    },
+    {
+      "name": "client.with_poll_interval",
+      "signature": "pub fn with_poll_interval(self, duration: Duration) -> Result<Self>",
+      "description": "Set the delay between job reads. Default is two seconds."
+    },
+    {
+      "name": "client.with_timeout",
+      "signature": "pub fn with_timeout(self, duration: Duration) -> Result<Self>",
+      "description": "Bound unary calls and stream setup, including token retrieval. Default is 30 seconds. Stream reads use the caller’s absolute deadline."
+    }
+  ],
+  "types": [
+    {
+      "name": "ActivityReference",
+      "definition": "pub struct ActivityReference {\n    pub namespace: String,\n    pub kind: String,\n    pub name: String,\n    pub uid: String,\n    …\n}",
+      "description": "Fully qualified identity of one activity resource in its workspace."
+    },
+    {
+      "name": "Admission",
+      "definition": "pub struct Admission {\n    pub graph: AdmissionGraph,\n    pub prediction: AdmissionPrediction,\n    pub serving: AdmissionServing,\n    pub training: AdmissionTraining,\n}\n\nimpl Admission {\n    pub fn new(\n        graph: AdmissionGraph,\n        prediction: AdmissionPrediction,\n        serving: AdmissionServing,\n        training: AdmissionTraining,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "AdmissionGraph",
+      "definition": "pub struct AdmissionGraph {\n    pub edges_max: i64,\n    pub nodes_max: i64,\n    pub shards: AdmissionGraphShards,\n}\n\nimpl AdmissionGraph {\n    pub fn new(edges_max: i64, nodes_max: i64, shards: AdmissionGraphShards) -> Self;\n}"
+    },
+    {
+      "name": "AdmissionGraphShards",
+      "definition": "pub struct AdmissionGraphShards {\n    pub arrow_buffer_bytes_max: i64,\n    pub destination_nodes_max: i64,\n    pub edges_max: i64,\n    pub node_rows_max: i64,\n    pub object_bytes_max: i64,\n}\n\nimpl AdmissionGraphShards {\n    pub fn new(\n        arrow_buffer_bytes_max: i64,\n        destination_nodes_max: i64,\n        edges_max: i64,\n        node_rows_max: i64,\n        object_bytes_max: i64,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "AdmissionPrediction",
+      "definition": "pub struct AdmissionPrediction {\n    pub output_partitions_max: i32,\n    pub output_partitions_min: i32,\n}\n\nimpl AdmissionPrediction {\n    pub fn new(output_partitions_max: i32, output_partitions_min: i32) -> Self;\n}"
+    },
+    {
+      "name": "AdmissionServing",
+      "definition": "pub struct AdmissionServing {\n    pub max_batch_size: i32,\n    pub max_replicas: i32,\n    pub max_timeout_seconds: i32,\n    pub min_replicas: i32,\n}\n\nimpl AdmissionServing {\n    pub fn new(\n        max_batch_size: i32,\n        max_replicas: i32,\n        max_timeout_seconds: i32,\n        min_replicas: i32,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "AdmissionTraining",
+      "definition": "pub struct AdmissionTraining {\n    pub max_null_label_ratio: f64,\n    pub model: AdmissionTrainingModel,\n}\n\nimpl AdmissionTraining {\n    pub fn new(max_null_label_ratio: f64, model: AdmissionTrainingModel) -> Self;\n}"
+    },
+    {
+      "name": "AdmissionTrainingModel",
+      "definition": "pub struct AdmissionTrainingModel {\n    pub batch_size_max: i32,\n    pub batch_size_min: i32,\n    pub dropout_max_exclusive: f64,\n    pub dropout_min: f64,\n    pub early_stopping_patience_max: i32,\n    pub early_stopping_patience_min: i32,\n    pub fanout_per_layer_max: i32,\n    pub fanout_per_layer_min: i32,\n    pub hidden_dimension_max: i32,\n    pub hidden_dimension_min: i32,\n    pub layers_max: i32,\n    pub layers_min: i32,\n    pub learning_rate_max: f64,\n    pub learning_rate_min_exclusive: f64,\n    pub max_epochs_max: i32,\n    pub max_epochs_min: i32,\n}\n\nimpl AdmissionTrainingModel {\n    pub fn new(\n        batch_size_max: i32,\n        batch_size_min: i32,\n        dropout_max_exclusive: f64,\n        dropout_min: f64,\n        early_stopping_patience_max: i32,\n        early_stopping_patience_min: i32,\n        fanout_per_layer_max: i32,\n        fanout_per_layer_min: i32,\n        hidden_dimension_max: i32,\n        hidden_dimension_min: i32,\n        layers_max: i32,\n        layers_min: i32,\n        learning_rate_max: f64,\n        learning_rate_min_exclusive: f64,\n        max_epochs_max: i32,\n        max_epochs_min: i32,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "Affinity",
+      "definition": "pub struct Affinity {\n    pub node_affinity: Option<NodeAffinity>,\n    pub pod_affinity: Option<PodAffinity>,\n    pub pod_anti_affinity: Option<PodAffinity>,\n}"
+    },
+    {
+      "name": "ArtifactFile",
+      "definition": "pub struct ArtifactFile {\n    pub index: u32,\n    pub filename: String,\n    pub media_type: String,\n    pub size_bytes: u64,\n    pub digest: String,\n    …\n}",
+      "description": "One file entry in a verified artifact manifest."
+    },
+    {
+      "name": "ArtifactStoreBallistaAuth",
+      "definition": "pub struct ArtifactStoreBallistaAuth {\n    pub backend: ArtifactStoreBallistaAuthBackend,\n    pub gcs: Option<ArtifactStoreBallistaAuthGcs>,\n    pub s3: Option<ArtifactStoreBallistaAuthS3>,\n}\n\nimpl ArtifactStoreBallistaAuth {\n    pub fn new(backend: ArtifactStoreBallistaAuthBackend) -> Self;\n}"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthBackend",
+      "definition": "pub enum ArtifactStoreBallistaAuthBackend {\n    S3,\n    GCS,\n}"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthGcs",
+      "definition": "pub struct ArtifactStoreBallistaAuthGcs {\n    pub federation: Option<ArtifactStoreBallistaAuthGcsFederation>,\n}"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthGcsFederation",
+      "definition": "pub struct ArtifactStoreBallistaAuthGcsFederation {\n    pub audience: String,\n    pub config_key: String,\n    pub config_map_ref: NameRef,\n}\n\nimpl ArtifactStoreBallistaAuthGcsFederation {\n    pub fn new(\n        audience: impl Into<String>,\n        config_key: impl Into<String>,\n        config_map_ref: NameRef,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthS3",
+      "definition": "pub struct ArtifactStoreBallistaAuthS3 {\n    pub secret_ref: Option<ArtifactStoreBallistaAuthS3SecretRef>,\n    pub type: ArtifactStoreBallistaAuthS3Type,\n    pub workload_identity: Option<ArtifactStoreBallistaAuthS3WorkloadIdentity>,\n}\n\nimpl ArtifactStoreBallistaAuthS3 {\n    pub fn new(type: ArtifactStoreBallistaAuthS3Type) -> Self;\n}"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthS3SecretRef",
+      "definition": "pub struct ArtifactStoreBallistaAuthS3SecretRef {\n    pub access_key_id_key: String,\n    pub name: String,\n    pub secret_access_key_key: String,\n    pub session_token_key: Option<String>,\n}\n\nimpl ArtifactStoreBallistaAuthS3SecretRef {\n    pub fn new(\n        access_key_id_key: impl Into<String>,\n        name: impl Into<String>,\n        secret_access_key_key: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthS3Type",
+      "definition": "pub enum ArtifactStoreBallistaAuthS3Type {\n    Secret,\n    WorkloadIdentity,\n}"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthS3WorkloadIdentity",
+      "definition": "pub struct ArtifactStoreBallistaAuthS3WorkloadIdentity {\n    pub provider: ArtifactStoreBallistaAuthS3WorkloadIdentityProvider,\n    pub role_arn: String,\n}\n\nimpl ArtifactStoreBallistaAuthS3WorkloadIdentity {\n    pub fn new(\n        provider: ArtifactStoreBallistaAuthS3WorkloadIdentityProvider,\n        role_arn: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthS3WorkloadIdentityProvider",
+      "definition": "pub enum ArtifactStoreBallistaAuthS3WorkloadIdentityProvider {\n    IRSA,\n    EKSPodIdentity,\n}"
+    },
+    {
+      "name": "ArtifactStorePublication",
+      "definition": "pub enum ArtifactStorePublication {\n    ManifestLast,\n}"
+    },
+    {
+      "name": "ArtifactStoreRetentionPolicy",
+      "definition": "pub enum ArtifactStoreRetentionPolicy {\n    Retain,\n}"
+    },
+    {
+      "name": "ArtifactStoreSpec",
+      "definition": "pub struct ArtifactStoreSpec {\n    pub ballista_auth: Option<ArtifactStoreBallistaAuth>,\n    pub probe_placement_template_ref: Option<NameRef>,\n    pub probe_resources: Option<ResourceRequirements>,\n    pub publication: ArtifactStorePublication,\n    pub retention_policy: ArtifactStoreRetentionPolicy,\n    pub storage: ArtifactStoreStorage,\n}\n\nimpl ArtifactStoreSpec {\n    pub fn new(\n        publication: ArtifactStorePublication,\n        retention_policy: ArtifactStoreRetentionPolicy,\n        storage: ArtifactStoreStorage,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}",
+      "description": "Configure the workspace artifact storage and publication settings. Choose credentials for the storage backend and compute workers."
+    },
+    {
+      "name": "ArtifactStoreStorage",
+      "definition": "pub struct ArtifactStoreStorage {\n    pub backend: ArtifactStoreBallistaAuthBackend,\n    pub gcs: Option<ArtifactStoreStorageGcs>,\n    pub s3: Option<ArtifactStoreStorageS3>,\n}\n\nimpl ArtifactStoreStorage {\n    pub fn new(backend: ArtifactStoreBallistaAuthBackend) -> Self;\n}"
+    },
+    {
+      "name": "ArtifactStoreStorageGcs",
+      "definition": "pub struct ArtifactStoreStorageGcs {\n    pub auth: Option<ArtifactStoreBallistaAuthGcs>,\n    pub bucket: String,\n    pub prefix: String,\n    pub probe_resources: Option<ResourceRequirements>,\n    pub service_account_name: Option<String>,\n}\n\nimpl ArtifactStoreStorageGcs {\n    pub fn new(bucket: impl Into<String>, prefix: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "ArtifactStoreStorageS3",
+      "definition": "pub struct ArtifactStoreStorageS3 {\n    pub auth: ArtifactStoreBallistaAuthS3,\n    pub bucket: String,\n    pub endpoint: Option<String>,\n    pub force_path_style: bool,\n    pub prefix: String,\n    pub probe_resources: Option<ResourceRequirements>,\n    pub region: String,\n    pub service_account_name: Option<String>,\n    pub tls: ArtifactStoreStorageS3Tls,\n}\n\nimpl ArtifactStoreStorageS3 {\n    pub fn new(\n        auth: ArtifactStoreBallistaAuthS3,\n        bucket: impl Into<String>,\n        force_path_style: bool,\n        prefix: impl Into<String>,\n        region: impl Into<String>,\n        tls: ArtifactStoreStorageS3Tls,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "ArtifactStoreStorageS3Tls",
+      "definition": "pub struct ArtifactStoreStorageS3Tls {\n    pub ca_bundle_secret_ref: Option<NameRef>,\n    pub verify: bool,\n}\n\nimpl ArtifactStoreStorageS3Tls {\n    pub fn new(verify: bool) -> Self;\n}"
+    },
+    {
+      "name": "Ballista",
+      "definition": "pub struct Ballista {\n    pub cluster_name: String,\n    pub configuration_digest: String,\n    pub crate_versions: BallistaCrateVersions,\n    pub max_concurrent_producers: i32,\n    pub ports: BallistaPorts,\n    pub release: String,\n    pub service_accounts: BallistaServiceAccounts,\n    pub upstream_commit: String,\n}\n\nimpl Ballista {\n    pub fn new(\n        cluster_name: impl Into<String>,\n        configuration_digest: impl Into<String>,\n        crate_versions: BallistaCrateVersions,\n        max_concurrent_producers: i32,\n        ports: BallistaPorts,\n        release: impl Into<String>,\n        service_accounts: BallistaServiceAccounts,\n        upstream_commit: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "BallistaClusterCapacity",
+      "definition": "pub struct BallistaClusterCapacity {\n    pub idle_timeout_seconds: Option<u32>,\n    pub mode: Option<BallistaClusterCapacityMode>,\n}"
+    },
+    {
+      "name": "BallistaClusterCapacityMode",
+      "definition": "pub enum BallistaClusterCapacityMode {\n    AlwaysOn,\n    OnDemand,\n}"
+    },
+    {
+      "name": "BallistaClusterExecutor",
+      "definition": "pub struct BallistaClusterExecutor {\n    pub memory_pool: String,\n    pub resources: ResourceRequirements,\n    pub vcores: i32,\n}\n\nimpl BallistaClusterExecutor {\n    pub fn new(\n        memory_pool: impl Into<String>,\n        resources: ResourceRequirements,\n        vcores: i32,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "BallistaClusterSpec",
+      "definition": "pub struct BallistaClusterSpec {\n    pub artifact_store_ref: NameRef,\n    pub capacity: Option<BallistaClusterCapacity>,\n    pub executor: BallistaClusterExecutor,\n    pub executor_image: String,\n    pub executor_placement_template_ref: Option<NameRef>,\n    pub executor_replicas: i32,\n    pub max_concurrent_producers: i32,\n    pub probe_placement_template_ref: Option<NameRef>,\n    pub probe_resources: Option<ResourceRequirements>,\n    pub release: String,\n    pub scheduler_image: String,\n    pub scheduler_placement_template_ref: Option<NameRef>,\n    pub scheduler_resources: Option<ResourceRequirements>,\n    pub target_partitions: i32,\n}\n\nimpl BallistaClusterSpec {\n    pub fn new(\n        artifact_store_ref: NameRef,\n        executor: BallistaClusterExecutor,\n        executor_image: impl Into<String>,\n        executor_replicas: i32,\n        max_concurrent_producers: i32,\n        release: impl Into<String>,\n        scheduler_image: impl Into<String>,\n        target_partitions: i32,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}",
+      "description": "Configure the scheduler and executor capacity that distributed jobs can use."
+    },
+    {
+      "name": "BallistaCrateVersions",
+      "definition": "pub struct BallistaCrateVersions {\n    pub arrow: String,\n    pub ballista: String,\n    pub datafusion: String,\n    pub object_store: String,\n    pub parquet: String,\n}\n\nimpl BallistaCrateVersions {\n    pub fn new(\n        arrow: impl Into<String>,\n        ballista: impl Into<String>,\n        datafusion: impl Into<String>,\n        object_store: impl Into<String>,\n        parquet: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "BallistaPorts",
+      "definition": "pub struct BallistaPorts {\n    pub executor_flight: i32,\n    pub executor_shuffle: i32,\n    pub workflow_grpc: i32,\n    pub workflow_rest: i32,\n}\n\nimpl BallistaPorts {\n    pub fn new(\n        executor_flight: i32,\n        executor_shuffle: i32,\n        workflow_grpc: i32,\n        workflow_rest: i32,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "BallistaServiceAccounts",
+      "definition": "pub struct BallistaServiceAccounts {\n    pub executor: String,\n    pub scheduler: String,\n}\n\nimpl BallistaServiceAccounts {\n    pub fn new(executor: impl Into<String>, scheduler: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "BigQueryConnectionAuthMode",
+      "definition": "pub enum BigQueryConnectionAuthMode {\n    ServiceAccountKey,\n    Impersonation,\n    Federation,\n}"
+    },
+    {
+      "name": "BigQueryConnectionSpec",
+      "definition": "pub struct BigQueryConnectionSpec {\n    pub auth_mode: Option<BigQueryConnectionAuthMode>,\n    pub billing_project: String,\n    pub credentials_secret_ref: Option<NameRef>,\n    pub datasets: Vec<String>,\n    pub expected_service_account_email: String,\n    pub federation_audience: Option<String>,\n    pub location: String,\n    pub placement_template_ref: Option<NameRef>,\n    pub project: String,\n}\n\nimpl BigQueryConnectionSpec {\n    pub fn new(\n        project: impl Into<String>,\n        billing_project: impl Into<String>,\n        location: impl Into<String>,\n        datasets: Vec<String>,\n        expected_service_account_email: impl Into<String>,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}"
+    },
+    {
+      "name": "BigQuerySelector",
+      "definition": "pub struct BigQuerySelector {\n    pub dataset: String,\n    pub kind: BigQuerySelectorKind,\n    pub table: Option<String>,\n}\n\nimpl BigQuerySelector {\n    pub fn new(kind: BigQuerySelectorKind, dataset: impl Into<String>) -> Self;\n    pub fn validate(&self) -> Result<()>;\n}"
+    },
+    {
+      "name": "BigQuerySelectorKind",
+      "definition": "pub enum BigQuerySelectorKind {\n    Dataset,\n    Table,\n}"
+    },
+    {
+      "name": "CascadeDeletion",
+      "definition": "pub struct CascadeDeletion { … }",
+      "description": "Exact reviewed child set, parent version and stable request ID for one deletion intent."
+    },
+    {
+      "name": "Client",
+      "definition": "pub struct Client { … }",
+      "description": "A reusable asynchronous client for one installation and workspace."
+    },
+    {
+      "name": "ConnectError",
+      "definition": "pub struct ConnectError {\n    pub code: ErrorCode,\n    pub message: Option<String>,\n    pub details: Vec<ErrorDetail>,\n    …\n}",
+      "description": "A ConnectRPC error."
+    },
+    {
+      "name": "ConnectionProfile",
+      "definition": "pub enum ConnectionProfile {\n    Seaweedfs,\n    Aws,\n    GcpS3Compatible,\n}"
+    },
+    {
+      "name": "ConnectionSpec",
+      "definition": "pub enum ConnectionSpec {\n    BigQuery(BigQueryConnectionSpec),\n    GCS(GCSConnectionSpec),\n    Iceberg(IcebergConnectionSpec),\n    Paimon(PaimonConnectionSpec),\n    S3(S3ConnectionSpec),\n    Synthetic(SyntheticConnectionSpec),\n}\n\nimpl ConnectionSpec {\n    pub fn connection_type(&self) -> ConnectionType;\n}",
+      "description": "Typed input for a registered connection. Each concrete spec implements conversion into this enum, so it can also be passed directly."
+    },
+    {
+      "name": "ConnectionType",
+      "definition": "pub struct ConnectionType {\n    pub api_version: String,\n    pub kind: String,\n    …\n}",
+      "description": "An exact, descriptor-registered namespaced Kubernetes resource type."
+    },
+    {
+      "name": "Connections",
+      "definition": "pub struct Connections {\n    pub catalog_rules: Option<Vec<ConnectionsCatalogRules>>,\n    pub gcp_rules: Option<Vec<ConnectionsGcpRules>>,\n    pub rules: Vec<ConnectionsRules>,\n}\n\nimpl Connections {\n    pub fn new(rules: Vec<ConnectionsRules>) -> Self;\n}"
+    },
+    {
+      "name": "ConnectionsCatalogRules",
+      "definition": "pub struct ConnectionsCatalogRules {\n    pub allowed_namespaces: Vec<Vec<String>>,\n    pub allowed_tables: Option<Vec<String>>,\n    pub bearer_secret_refs: Option<Vec<ConnectionsCatalogRulesBearerSecretRefs>>,\n    pub connection_name: String,\n    pub endpoint: ConnectionsCatalogRulesEndpoint,\n    pub service_accounts: Option<Vec<String>>,\n}\n\nimpl ConnectionsCatalogRules {\n    pub fn new(\n        allowed_namespaces: Vec<Vec<String>>,\n        connection_name: impl Into<String>,\n        endpoint: ConnectionsCatalogRulesEndpoint,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "ConnectionsCatalogRulesBearerSecretRefs",
+      "definition": "pub struct ConnectionsCatalogRulesBearerSecretRefs {\n    pub key: String,\n    pub name: String,\n}\n\nimpl ConnectionsCatalogRulesBearerSecretRefs {\n    pub fn new(key: impl Into<String>, name: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "ConnectionsCatalogRulesEndpoint",
+      "definition": "pub struct ConnectionsCatalogRulesEndpoint {\n    pub allow_redirects: bool,\n    pub allowed_resolved_cidrs: Vec<String>,\n    pub deny_cidrs: Vec<String>,\n    pub origin: String,\n}\n\nimpl ConnectionsCatalogRulesEndpoint {\n    pub fn new(\n        allow_redirects: bool,\n        allowed_resolved_cidrs: Vec<String>,\n        deny_cidrs: Vec<String>,\n        origin: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "ConnectionsGcpRules",
+      "definition": "pub struct ConnectionsGcpRules {\n    pub allowed_prefixes: Option<Vec<String>>,\n    pub big_query_write_modes: Option<Vec<PredictionRunOutputDestinationWriteMode>>,\n    pub bucket: Option<String>,\n    pub connection_kind: ConnectionsGcpRulesConnectionKind,\n    pub connection_name: String,\n    pub datasets: Option<Vec<String>>,\n    pub federation_audiences: Option<Vec<String>>,\n    pub federation_config_maps: Option<Vec<String>>,\n    pub job_projects: Option<Vec<String>>,\n    pub locations: Option<Vec<String>>,\n    pub project: Option<String>,\n    pub purpose: ConnectionsGcpRulesPurpose,\n    pub service_accounts: Vec<String>,\n}\n\nimpl ConnectionsGcpRules {\n    pub fn new(\n        connection_kind: ConnectionsGcpRulesConnectionKind,\n        connection_name: impl Into<String>,\n        purpose: ConnectionsGcpRulesPurpose,\n        service_accounts: Vec<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "ConnectionsGcpRulesConnectionKind",
+      "definition": "pub enum ConnectionsGcpRulesConnectionKind {\n    S3Connection,\n    GCSConnection,\n    BigQueryConnection,\n}"
+    },
+    {
+      "name": "ConnectionsGcpRulesPurpose",
+      "definition": "pub enum ConnectionsGcpRulesPurpose {\n    Source,\n    Artifact,\n    Destination,\n}"
+    },
+    {
+      "name": "ConnectionsRules",
+      "definition": "pub struct ConnectionsRules {\n    pub allowed_prefixes: Vec<String>,\n    pub auth: ConnectionsRulesAuth,\n    pub bucket: String,\n    pub connection_name: String,\n    pub endpoint: ConnectionsCatalogRulesEndpoint,\n    pub force_path_style: bool,\n    pub purpose: ConnectionsGcpRulesPurpose,\n}\n\nimpl ConnectionsRules {\n    pub fn new(\n        allowed_prefixes: Vec<String>,\n        auth: ConnectionsRulesAuth,\n        bucket: impl Into<String>,\n        connection_name: impl Into<String>,\n        endpoint: ConnectionsCatalogRulesEndpoint,\n        force_path_style: bool,\n        purpose: ConnectionsGcpRulesPurpose,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "ConnectionsRulesAuth",
+      "definition": "pub struct ConnectionsRulesAuth {\n    pub secret_refs: Vec<ArtifactStoreBallistaAuthS3SecretRef>,\n    pub service_accounts: Option<Vec<String>>,\n    pub workload_identity_bindings: Option<Vec<ConnectionsRulesAuthWorkloadIdentityBindings>>,\n}\n\nimpl ConnectionsRulesAuth {\n    pub fn new(secret_refs: Vec<ArtifactStoreBallistaAuthS3SecretRef>) -> Self;\n}"
+    },
+    {
+      "name": "ConnectionsRulesAuthWorkloadIdentityBindings",
+      "definition": "pub struct ConnectionsRulesAuthWorkloadIdentityBindings {\n    pub namespace: Option<String>,\n    pub provider: ArtifactStoreBallistaAuthS3WorkloadIdentityProvider,\n    pub role_arn: String,\n    pub service_account: String,\n}\n\nimpl ConnectionsRulesAuthWorkloadIdentityBindings {\n    pub fn new(\n        provider: ArtifactStoreBallistaAuthS3WorkloadIdentityProvider,\n        role_arn: impl Into<String>,\n        service_account: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "Controller",
+      "definition": "pub struct Controller {\n    pub artifact_store_probe_ttl_seconds: Option<i32>,\n    pub cancellation_grace_seconds: Option<i32>,\n    pub connection_probe_ttl_seconds: Option<i32>,\n    pub conversion_parallelism: Option<u32>,\n    pub conversion_worker_deadline_seconds: Option<u32>,\n    pub workflow_active_deadline_seconds: Option<u32>,\n    pub workflow_recovery_limit: Option<i32>,\n    pub workflow_ttl_after_terminal_seconds: Option<i32>,\n}"
+    },
+    {
+      "name": "DeletionReview",
+      "definition": "pub struct DeletionReview { … }",
+      "description": "A server review tied to its issuing client, resource kind and immutable response. Inspect the full response before deciding whether to remove any children."
+    },
+    {
+      "name": "DiagnosticScope",
+      "definition": "pub struct DiagnosticScope<'a> { … }",
+      "description": "Scope a diagnostic request to an exact TrainingRun or Model resource."
+    },
+    {
+      "name": "Error",
+      "definition": "pub enum Error {\n    Invalid(&'static str),\n    Model {\n        model: &'static str,\n        field: String,\n        rule: String,\n    },\n    TokenUnavailable,\n    Deadline,\n    Rpc(Box<ConnectError>),\n    RestartListing(Box<ConnectError>),\n    Identity,\n    Deleting,\n    Terminal(&'static str),\n    StalledCursor,\n    InvalidResponse(&'static str),\n    InvalidStream(&'static str),\n    ArtifactMismatch,\n}",
+      "description": "Client-side failures and the server’s Connect error."
+    },
+    {
+      "name": "ErrorCode",
+      "definition": "#[non_exhaustive]\npub enum ErrorCode {\n    Canceled,\n    Unknown,\n    InvalidArgument,\n    DeadlineExceeded,\n    NotFound,\n    AlreadyExists,\n    PermissionDenied,\n    ResourceExhausted,\n    FailedPrecondition,\n    Aborted,\n    OutOfRange,\n    Unimplemented,\n    Internal,\n    Unavailable,\n    DataLoss,\n    Unauthenticated,\n}",
+      "description": "ConnectRPC error codes."
+    },
+    {
+      "name": "EvaluationMode",
+      "definition": "pub enum EvaluationMode {\n    Full,\n    ValidationOnly,\n}"
+    },
+    {
+      "name": "Events",
+      "definition": "pub struct Events {\n    pub event_bus_name: String,\n    pub profiles: Vec<EventsProfiles>,\n}\n\nimpl Events {\n    pub fn new(event_bus_name: impl Into<String>, profiles: Vec<EventsProfiles>) -> Self;\n}"
+    },
+    {
+      "name": "EventsProfiles",
+      "definition": "pub struct EventsProfiles {\n    pub name: String,\n    pub request: EventsProfilesRequest,\n    pub transport: EventsProfilesTransport,\n    pub trigger: EventsProfilesTrigger,\n}\n\nimpl EventsProfiles {\n    pub fn new(\n        name: impl Into<String>,\n        request: EventsProfilesRequest,\n        transport: EventsProfilesTransport,\n        trigger: EventsProfilesTrigger,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "EventsProfilesRequest",
+      "definition": "pub struct EventsProfilesRequest {\n    pub coverage: SnapshotCoverage,\n    pub table: EventsProfilesRequestTable,\n}\n\nimpl EventsProfilesRequest {\n    pub fn new(coverage: SnapshotCoverage, table: EventsProfilesRequestTable) -> Self;\n}"
+    },
+    {
+      "name": "EventsProfilesRequestTable",
+      "definition": "pub struct EventsProfilesRequestTable {\n    pub expected_digest: String,\n    pub name: String,\n}\n\nimpl EventsProfilesRequestTable {\n    pub fn new(expected_digest: impl Into<String>, name: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "EventsProfilesTransport",
+      "definition": "pub struct EventsProfilesTransport {\n    pub aws: EventsProfilesTransportAws,\n}\n\nimpl EventsProfilesTransport {\n    pub fn new(aws: EventsProfilesTransportAws) -> Self;\n}"
+    },
+    {
+      "name": "EventsProfilesTransportAws",
+      "definition": "pub struct EventsProfilesTransportAws {\n    pub queue_arn: String,\n    pub queue_url: String,\n    pub region: String,\n}\n\nimpl EventsProfilesTransportAws {\n    pub fn new(\n        queue_arn: impl Into<String>,\n        queue_url: impl Into<String>,\n        region: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "EventsProfilesTrigger",
+      "definition": "pub struct EventsProfilesTrigger {\n    pub bucket: String,\n    pub ready_key_prefix: String,\n    pub ready_object_suffix: String,\n}\n\nimpl EventsProfilesTrigger {\n    pub fn new(\n        bucket: impl Into<String>,\n        ready_key_prefix: impl Into<String>,\n        ready_object_suffix: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "ExpectedGraphOutput",
+      "definition": "pub struct ExpectedGraphOutput {\n    pub artifact_digest: Option<String>,\n    pub data_identity: Option<String>,\n    pub uid: Option<String>,\n}"
+    },
+    {
+      "name": "ExpectedGraphSource",
+      "definition": "pub struct ExpectedGraphSource {\n    pub output: Option<ExpectedGraphOutput>,\n    pub producer_uid: Option<String>,\n}"
+    },
+    {
+      "name": "ExpectedModelOutput",
+      "definition": "pub struct ExpectedModelOutput {\n    pub artifact_digest: Option<String>,\n    pub uid: Option<String>,\n}"
+    },
+    {
+      "name": "ExpectedModelSource",
+      "definition": "pub struct ExpectedModelSource {\n    pub output: Option<ExpectedModelOutput>,\n    pub producer_uid: Option<String>,\n}"
+    },
+    {
+      "name": "FeatureTimePolicy",
+      "definition": "pub enum FeatureTimePolicy {\n    RowEventTime,\n    Static,\n}"
+    },
+    {
+      "name": "GCSConnectionAuthMode",
+      "definition": "pub enum GCSConnectionAuthMode {\n    ServiceAccountKey,\n    Impersonation,\n}"
+    },
+    {
+      "name": "GCSConnectionSpec",
+      "definition": "pub struct GCSConnectionSpec {\n    pub auth_mode: Option<GCSConnectionAuthMode>,\n    pub bucket: String,\n    pub bucket_project_number: String,\n    pub credentials_secret_ref: Option<NameRef>,\n    pub expected_service_account_email: String,\n    pub placement_template_ref: Option<NameRef>,\n    pub prefix: String,\n}\n\nimpl GCSConnectionSpec {\n    pub fn new(\n        bucket: impl Into<String>,\n        prefix: impl Into<String>,\n        bucket_project_number: impl Into<String>,\n        expected_service_account_email: impl Into<String>,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}"
+    },
+    {
+      "name": "GCSSelector",
+      "definition": "pub struct GCSSelector {\n    pub kind: ObjectSelectorKind,\n    pub path: String,\n}\n\nimpl GCSSelector {\n    pub fn new(kind: ObjectSelectorKind, path: impl Into<String>) -> Self;\n    pub fn validate(&self) -> Result<()>;\n}"
+    },
+    {
+      "name": "GraphRelation",
+      "definition": "pub struct GraphRelation {\n    pub destination: RelationEnd,\n    pub missing_destination: MissingDestination,\n    pub name: String,\n    pub source: RelationEnd,\n}\n\nimpl GraphRelation {\n    pub fn new(\n        name: impl Into<String>,\n        source: RelationEnd,\n        destination: RelationEnd,\n        missing_destination: MissingDestination,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "GraphSnapshotData",
+      "definition": "pub struct GraphSnapshotData {\n    pub expected_graph_digest: String,\n    pub format_version: String,\n    pub graph_ref: GraphSnapshotDataGraphRef,\n    pub sampler_version: String,\n    pub table_snapshots: BTreeMap<String, GraphSnapshotDataTableSnapshots>,\n}\n\nimpl GraphSnapshotData {\n    pub fn new(\n        expected_graph_digest: impl Into<String>,\n        format_version: impl Into<String>,\n        graph_ref: GraphSnapshotDataGraphRef,\n        sampler_version: impl Into<String>,\n        table_snapshots: BTreeMap<String, GraphSnapshotDataTableSnapshots>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "GraphSnapshotDataGraphRef",
+      "definition": "pub struct GraphSnapshotDataGraphRef {\n    pub generation: i64,\n    pub name: String,\n    pub semantic_digest: String,\n    pub uid: String,\n}\n\nimpl GraphSnapshotDataGraphRef {\n    pub fn new(\n        generation: i64,\n        name: impl Into<String>,\n        semantic_digest: impl Into<String>,\n        uid: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "GraphSnapshotDataTableSnapshots",
+      "definition": "pub struct GraphSnapshotDataTableSnapshots {\n    pub artifact_digest: String,\n    pub data_identity: String,\n    pub name: String,\n    pub uid: String,\n}\n\nimpl GraphSnapshotDataTableSnapshots {\n    pub fn new(\n        artifact_digest: impl Into<String>,\n        data_identity: impl Into<String>,\n        name: impl Into<String>,\n        uid: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "GraphSnapshotKind",
+      "definition": "pub enum GraphSnapshotKind {\n    SnapshotPreparation,\n    GraphSnapshot,\n}"
+    },
+    {
+      "name": "GraphSnapshotSource",
+      "definition": "pub struct GraphSnapshotSource {\n    pub expected: Option<ExpectedGraphSource>,\n    pub kind: GraphSnapshotKind,\n    pub name: String,\n}\n\nimpl GraphSnapshotSource {\n    pub fn new(kind: GraphSnapshotKind, name: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "GraphSnapshotSpec",
+      "definition": "pub struct GraphSnapshotSpec {\n    pub data: GraphSnapshotData,\n}\n\nimpl GraphSnapshotSpec {\n    pub fn new(data: GraphSnapshotData) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}",
+      "description": "Pin a Graph definition and the published table snapshots that will supply its data. Use one table snapshot per graph alias."
+    },
+    {
+      "name": "GraphSpec",
+      "definition": "pub struct GraphSpec {\n    pub relations: Vec<GraphRelation>,\n    pub tables: BTreeMap<String, GraphTable>,\n}\n\nimpl GraphSpec {\n    pub fn new(\n        tables: BTreeMap<String, GraphTable>,\n        relations: Vec<GraphRelation>,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}",
+      "description": "Selects workspace Tables by alias and defines the relations between their rows."
+    },
+    {
+      "name": "GraphTable",
+      "definition": "pub struct GraphTable {\n    pub table_ref: NameRef,\n}\n\nimpl GraphTable {\n    pub fn new(table_ref: NameRef) -> Self;\n}"
+    },
+    {
+      "name": "IcebergConnectionSpec",
+      "definition": "pub struct IcebergConnectionSpec {\n    pub catalog: Option<LakehouseCatalog>,\n    pub credentials_secret_ref: NameRef,\n    pub metadata_path: Option<String>,\n    pub placement_template_ref: Option<NameRef>,\n    pub storage: LakehouseStorage,\n}\n\nimpl IcebergConnectionSpec {\n    pub fn new(storage: LakehouseStorage, credentials_secret_ref: NameRef) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}"
+    },
+    {
+      "name": "IcebergSelector",
+      "definition": "pub struct IcebergSelector {\n    pub namespace: Option<Vec<String>>,\n    pub snapshot_id: Option<String>,\n    pub table: Option<String>,\n    pub tag: Option<String>,\n}\n\nimpl IcebergSelector {\n    pub fn validate(&self) -> Result<()>;\n}"
+    },
+    {
+      "name": "Identities",
+      "definition": "pub struct Identities {\n    pub argo_event_source: Option<String>,\n    pub argo_sensor: Option<String>,\n    pub artifact_store_probe: String,\n    pub artifact_writer: String,\n    pub ballista_cluster_controller: String,\n    pub ballista_health_probe: String,\n    pub batch_predictor: String,\n    pub connection_probe: String,\n    pub controller_manager: String,\n    pub graph_materializer: String,\n    pub kserve_runtime: String,\n    pub prediction_materializer: String,\n    pub table_materializer: String,\n    pub table_staging: String,\n    pub trainer: String,\n    pub training_materializer: String,\n    pub workflow_executor: String,\n}\n\nimpl Identities {\n    pub fn new(\n        artifact_store_probe: impl Into<String>,\n        artifact_writer: impl Into<String>,\n        ballista_cluster_controller: impl Into<String>,\n        ballista_health_probe: impl Into<String>,\n        batch_predictor: impl Into<String>,\n        connection_probe: impl Into<String>,\n        controller_manager: impl Into<String>,\n        graph_materializer: impl Into<String>,\n        kserve_runtime: impl Into<String>,\n        prediction_materializer: impl Into<String>,\n        table_materializer: impl Into<String>,\n        table_staging: impl Into<String>,\n        trainer: impl Into<String>,\n        training_materializer: impl Into<String>,\n        workflow_executor: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "Images",
+      "definition": "pub struct Images {\n    pub ballista_executor: String,\n    pub ballista_scheduler: String,\n    pub batch_predictor: String,\n    pub batch_predictor_cuda: Option<String>,\n    pub data_job: String,\n    pub model_server: String,\n    pub operator: String,\n    pub trainer: String,\n    pub trainer_cuda: Option<String>,\n}\n\nimpl Images {\n    pub fn new(\n        ballista_executor: impl Into<String>,\n        ballista_scheduler: impl Into<String>,\n        batch_predictor: impl Into<String>,\n        data_job: impl Into<String>,\n        model_server: impl Into<String>,\n        operator: impl Into<String>,\n        trainer: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "InferenceEndpointDeploymentMode",
+      "definition": "pub enum InferenceEndpointDeploymentMode {\n    Standard,\n}"
+    },
+    {
+      "name": "InferenceEndpointReplicas",
+      "definition": "pub struct InferenceEndpointReplicas {\n    pub max: i32,\n    pub min: i32,\n}\n\nimpl InferenceEndpointReplicas {\n    pub fn new(max: i32, min: i32) -> Self;\n}"
+    },
+    {
+      "name": "InferenceEndpointRequestContext",
+      "definition": "pub struct InferenceEndpointRequestContext {\n    pub exclude_context_candidates: Option<bool>,\n    pub max_bytes: u32,\n    pub max_staleness_seconds: Option<u32>,\n    pub tables: Vec<InferenceEndpointRequestContextTables>,\n}\n\nimpl InferenceEndpointRequestContext {\n    pub fn new(\n        max_bytes: u32,\n        tables: Vec<InferenceEndpointRequestContextTables>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "InferenceEndpointRequestContextTables",
+      "definition": "pub struct InferenceEndpointRequestContextTables {\n    pub alias: String,\n    pub max_rows: u32,\n}\n\nimpl InferenceEndpointRequestContextTables {\n    pub fn new(alias: impl Into<String>, max_rows: u32) -> Self;\n}"
+    },
+    {
+      "name": "InferenceEndpointSpec",
+      "definition": "pub struct InferenceEndpointSpec {\n    pub deployment_mode: InferenceEndpointDeploymentMode,\n    pub graph_snapshot_source: GraphSnapshotSource,\n    pub max_batch_size: i32,\n    pub model_source: ModelSource,\n    pub placement_template_ref: Option<NameRef>,\n    pub replicas: InferenceEndpointReplicas,\n    pub request_context: Option<InferenceEndpointRequestContext>,\n    pub resources: ResourceRequirements,\n    pub timeout_seconds: i32,\n}\n\nimpl InferenceEndpointSpec {\n    pub fn new(\n        deployment_mode: InferenceEndpointDeploymentMode,\n        graph_snapshot_source: GraphSnapshotSource,\n        max_batch_size: i32,\n        model_source: ModelSource,\n        replicas: InferenceEndpointReplicas,\n        resources: ResourceRequirements,\n        timeout_seconds: i32,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}",
+      "description": "Choose the model and graph data to serve. Size the deployment for the expected inference traffic."
+    },
+    {
+      "name": "IngestionColumn",
+      "definition": "pub struct IngestionColumn {\n    pub allow_float_approximation: Option<bool>,\n    pub binary_encoding: Option<TableIngestionColumnsBinaryEncoding>,\n    pub boolean: Option<TableIngestionColumnsBoolean>,\n    pub empty_is_null: Option<bool>,\n    pub name: String,\n    pub null_tokens: Option<Vec<String>>,\n    pub number: Option<TableIngestionColumnsNumber>,\n    pub source: IngestionSource,\n    pub timestamp: Option<TableIngestionColumnsSourceCompositeTimestamp>,\n}\n\nimpl IngestionColumn {\n    pub fn new(name: impl Into<String>, source: IngestionSource) -> Self;\n}"
+    },
+    {
+      "name": "IngestionSource",
+      "definition": "pub struct IngestionSource {\n    pub composite: Option<Vec<TableIngestionColumnsSourceComposite>>,\n    pub generated_row_id: Option<bool>,\n    pub name: Option<String>,\n    pub partition: Option<String>,\n    pub position: Option<u32>,\n}"
+    },
+    {
+      "name": "LabelSelector",
+      "definition": "pub struct LabelSelector {\n    pub match_expressions: Option<Vec<NodeSelectorRequirement>>,\n    pub match_labels: Option<BTreeMap<String, String>>,\n}"
+    },
+    {
+      "name": "LakehouseAuth",
+      "definition": "pub enum LakehouseAuth {\n    Anonymous,\n    Bearer,\n}"
+    },
+    {
+      "name": "LakehouseBackend",
+      "definition": "pub enum LakehouseBackend {\n    S3,\n    Gcs,\n}"
+    },
+    {
+      "name": "LakehouseCatalog",
+      "definition": "pub struct LakehouseCatalog {\n    pub allowed_namespaces: Vec<Vec<String>>,\n    pub auth: LakehouseAuth,\n    pub endpoint: String,\n    pub policy_ref: String,\n}\n\nimpl LakehouseCatalog {\n    pub fn new(\n        endpoint: impl Into<String>,\n        policy_ref: impl Into<String>,\n        allowed_namespaces: Vec<Vec<String>>,\n        auth: LakehouseAuth,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "LakehouseStorage",
+      "definition": "pub struct LakehouseStorage {\n    pub backend: LakehouseBackend,\n    pub bucket: String,\n    pub expected_principal: String,\n    pub prefix: String,\n    pub region: Option<String>,\n}\n\nimpl LakehouseStorage {\n    pub fn new(\n        backend: LakehouseBackend,\n        bucket: impl Into<String>,\n        prefix: impl Into<String>,\n        expected_principal: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "LicenseReportScope",
+      "definition": "#[repr(i32)]\npub enum LicenseReportScope {\n    LICENSE_REPORT_SCOPE_UNSPECIFIED = 0,\n    LICENSE_REPORT_SCOPE_NAMESPACE = 1,\n    LICENSE_REPORT_SCOPE_INSTALLATION = 2,\n}",
+      "description": "Visibility boundary of a published license report."
+    },
+    {
+      "name": "LogTarget",
+      "definition": "pub struct LogTarget {\n    pub pod_name: String,\n    pub container: String,\n    pub phase: String,\n    …\n}",
+      "description": "One pod and container pair verified against the selected workflow."
+    },
+    {
+      "name": "MetricQuery",
+      "definition": "pub struct MetricQuery<'a> {\n    pub keys: &'a [&'a str],\n    pub axis: &'a str,\n    pub from: Option<u64>,\n    pub to: Option<u64>,\n    pub max_points: u32,\n}",
+      "description": "A metric selection for one attempt. Use an epoch, step or elapsed axis. Omit limits with Default::default(). An explicit zero bound is preserved."
+    },
+    {
+      "name": "MissingDestination",
+      "definition": "pub enum MissingDestination {\n    Warning,\n    Error,\n}"
+    },
+    {
+      "name": "ModelArtifact",
+      "definition": "pub struct ModelArtifact {\n    pub digest: String,\n    pub media_type: String,\n    pub size_bytes: i64,\n    pub uri: String,\n}\n\nimpl ModelArtifact {\n    pub fn new(\n        digest: impl Into<String>,\n        media_type: impl Into<String>,\n        size_bytes: i64,\n        uri: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "ModelFamily",
+      "definition": "pub enum ModelFamily {\n    HeteroCountTimeV2,\n    IndependentTemporalV1,\n}"
+    },
+    {
+      "name": "ModelSource",
+      "definition": "pub struct ModelSource {\n    pub expected: Option<ExpectedModelSource>,\n    pub kind: ModelSourceKind,\n    pub name: String,\n}\n\nimpl ModelSource {\n    pub fn new(kind: ModelSourceKind, name: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "ModelSourceKind",
+      "definition": "pub enum ModelSourceKind {\n    TrainingStudy,\n    TrainingRun,\n    Model,\n}"
+    },
+    {
+      "name": "ModelSpec",
+      "definition": "pub struct ModelSpec {\n    pub artifact: ModelArtifact,\n    pub format_version: String,\n    pub graph_snapshot_digest: String,\n    pub query_digest: String,\n    pub task: ModelTask,\n    pub training_input_digest: String,\n    pub training_result_digest: String,\n    pub training_run_ref: ModelTrainingRunRef,\n}\n\nimpl ModelSpec {\n    pub fn new(\n        artifact: ModelArtifact,\n        format_version: impl Into<String>,\n        graph_snapshot_digest: impl Into<String>,\n        query_digest: impl Into<String>,\n        task: ModelTask,\n        training_input_digest: impl Into<String>,\n        training_result_digest: impl Into<String>,\n        training_run_ref: ModelTrainingRunRef,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}",
+      "description": "Identify the trained model artifact, the task it implements, and the exact training inputs associated with it."
+    },
+    {
+      "name": "ModelTask",
+      "definition": "pub enum ModelTask {\n    Regression,\n    BinaryClassification,\n    MulticlassClassification,\n    MultilabelClassification,\n    CategoryRanking,\n    StaticLinkPrediction,\n    TemporalLinkPrediction,\n    Forecast,\n}"
+    },
+    {
+      "name": "ModelTrainingRunRef",
+      "definition": "pub struct ModelTrainingRunRef {\n    pub name: String,\n    pub uid: String,\n}\n\nimpl ModelTrainingRunRef {\n    pub fn new(name: impl Into<String>, uid: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "NameRef",
+      "definition": "pub struct NameRef {\n    pub name: String,\n}\n\nimpl NameRef {\n    pub fn new(name: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "NodeAffinity",
+      "definition": "pub struct NodeAffinity {\n    pub preferred_during_scheduling_ignored_during_execution: Option<Vec<PreferredSchedulingTerm>>,\n    pub required_during_scheduling_ignored_during_execution: Option<NodeSelector>,\n}"
+    },
+    {
+      "name": "NodeSelector",
+      "definition": "pub struct NodeSelector {\n    pub node_selector_terms: Vec<NodeSelectorTerm>,\n}\n\nimpl NodeSelector {\n    pub fn new(node_selector_terms: Vec<NodeSelectorTerm>) -> Self;\n}"
+    },
+    {
+      "name": "NodeSelectorRequirement",
+      "definition": "pub struct NodeSelectorRequirement {\n    pub key: String,\n    pub operator: String,\n    pub values: Option<Vec<String>>,\n}\n\nimpl NodeSelectorRequirement {\n    pub fn new(key: impl Into<String>, operator: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "NodeSelectorTerm",
+      "definition": "pub struct NodeSelectorTerm {\n    pub match_expressions: Option<Vec<NodeSelectorRequirement>>,\n    pub match_fields: Option<Vec<NodeSelectorRequirement>>,\n}"
+    },
+    {
+      "name": "ObjectSelectorKind",
+      "definition": "pub enum ObjectSelectorKind {\n    Prefix,\n    Object,\n}"
+    },
+    {
+      "name": "PaimonConnectionSpec",
+      "definition": "pub struct PaimonConnectionSpec {\n    pub catalog: Option<LakehouseCatalog>,\n    pub credentials_secret_ref: NameRef,\n    pub placement_template_ref: Option<NameRef>,\n    pub storage: LakehouseStorage,\n    pub warehouse_path: Option<String>,\n}\n\nimpl PaimonConnectionSpec {\n    pub fn new(storage: LakehouseStorage, credentials_secret_ref: NameRef) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}"
+    },
+    {
+      "name": "PaimonSelector",
+      "definition": "pub struct PaimonSelector {\n    pub database: String,\n    pub snapshot_id: Option<String>,\n    pub table: Option<String>,\n    pub tag: Option<String>,\n}\n\nimpl PaimonSelector {\n    pub fn new(database: impl Into<String>) -> Self;\n    pub fn validate(&self) -> Result<()>;\n}"
+    },
+    {
+      "name": "PhysicalType",
+      "definition": "pub enum PhysicalType {\n    Boolean,\n    Int64,\n    Float64,\n    Utf8,\n    TimestampNanosecondUtc,\n    ListBoolean,\n    ListInt64,\n    ListUtf8,\n}"
+    },
+    {
+      "name": "PlacementDefaults",
+      "definition": "pub struct PlacementDefaults {\n    pub artifact_store_probe: Option<NameRef>,\n    pub ballista_executor: Option<NameRef>,\n    pub ballista_probe: Option<NameRef>,\n    pub ballista_scheduler: Option<NameRef>,\n    pub connector_probe: Option<NameRef>,\n    pub connector_runtime: Option<NameRef>,\n    pub materialization: Option<NameRef>,\n    pub predictor: Option<NameRef>,\n    pub serving: Option<NameRef>,\n    pub snapshot_graph: Option<NameRef>,\n    pub snapshot_table: Option<NameRef>,\n    pub trainer: Option<NameRef>,\n}"
+    },
+    {
+      "name": "PlacementTemplate",
+      "definition": "pub struct PlacementTemplate {\n    pub affinity: Option<Affinity>,\n    pub allowed_roles: Vec<PlacementTemplatesAllowedRoles>,\n    pub node_selector: Option<BTreeMap<String, String>>,\n    pub tolerations: Option<Vec<Toleration>>,\n}\n\nimpl PlacementTemplate {\n    pub fn new(allowed_roles: Vec<PlacementTemplatesAllowedRoles>) -> Self;\n}"
+    },
+    {
+      "name": "PlacementTemplatesAllowedRoles",
+      "definition": "pub enum PlacementTemplatesAllowedRoles {\n    Trainer,\n    Materialization,\n    Predictor,\n    SnapshotTable,\n    SnapshotGraph,\n    Serving,\n    BallistaScheduler,\n    BallistaExecutor,\n    BallistaProbe,\n    ArtifactStoreProbe,\n    ConnectorRuntime,\n    ConnectorProbe,\n}"
+    },
+    {
+      "name": "PodAffinity",
+      "definition": "pub struct PodAffinity {\n    pub preferred_during_scheduling_ignored_during_execution: Option<Vec<WeightedPodAffinityTerm>>,\n    pub required_during_scheduling_ignored_during_execution: Option<Vec<PodAffinityTerm>>,\n}"
+    },
+    {
+      "name": "PodAffinityTerm",
+      "definition": "pub struct PodAffinityTerm {\n    pub label_selector: Option<LabelSelector>,\n    pub match_label_keys: Option<Vec<String>>,\n    pub mismatch_label_keys: Option<Vec<String>>,\n    pub namespace_selector: Option<LabelSelector>,\n    pub namespaces: Option<Vec<String>>,\n    pub topology_key: String,\n}\n\nimpl PodAffinityTerm {\n    pub fn new(topology_key: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "PolicyAuthorization",
+      "definition": "pub struct PolicyAuthorization {\n    pub connection_profile: ConnectionProfile,\n    pub connections: Connections,\n}\n\nimpl PolicyAuthorization {\n    pub fn new(connection_profile: ConnectionProfile, connections: Connections) -> Self;\n}"
+    },
+    {
+      "name": "PolicyExecution",
+      "definition": "pub struct PolicyExecution {\n    pub ballista: Ballista,\n    pub contract_version: Option<String>,\n    pub controller: Controller,\n    pub events: Option<Events>,\n    pub identities: Identities,\n    pub images: Images,\n    pub placement_defaults: Option<PlacementDefaults>,\n    pub placement_templates: Option<BTreeMap<String, PlacementTemplate>>,\n    pub programs: Programs,\n    pub release: Release,\n    pub serving: Serving,\n}\n\nimpl PolicyExecution {\n    pub fn new(\n        ballista: Ballista,\n        controller: Controller,\n        identities: Identities,\n        images: Images,\n        programs: Programs,\n        release: Release,\n        serving: Serving,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "PredictionFormat",
+      "definition": "pub enum PredictionFormat {\n    Parquet,\n    Csv,\n    Tsv,\n}"
+    },
+    {
+      "name": "PredictionOutput",
+      "definition": "pub struct PredictionOutput {\n    pub destination: Option<PredictionRunOutputDestination>,\n    pub format: PredictionFormat,\n    pub partition_count: i32,\n}\n\nimpl PredictionOutput {\n    pub fn new(format: PredictionFormat, partition_count: i32) -> Self;\n}"
+    },
+    {
+      "name": "PredictionPopulation",
+      "definition": "pub enum PredictionPopulation {\n    GeneratedMissing,\n    AllEligible,\n}"
+    },
+    {
+      "name": "PredictionQuerySpec",
+      "definition": "pub struct PredictionQuerySpec {\n    pub graph_ref: NameRef,\n    pub pql: String,\n}\n\nimpl PredictionQuerySpec {\n    pub fn new(graph_ref: NameRef, pql: impl Into<String>) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}",
+      "description": "Bind a PQL query to the workspace graph whose aliases the query uses."
+    },
+    {
+      "name": "PredictionRunExpertOverrides",
+      "definition": "pub struct PredictionRunExpertOverrides {\n    pub discovery: Option<f64>,\n    pub repeat: Option<f64>,\n    pub seasonality: Option<f64>,\n}"
+    },
+    {
+      "name": "PredictionRunOutputDestination",
+      "definition": "pub struct PredictionRunOutputDestination {\n    pub connection_ref: PredictionRunOutputDestinationConnectionRef,\n    pub dataset: Option<String>,\n    pub prefix: Option<String>,\n    pub staging_connection_ref: Option<PredictionRunOutputDestinationConnectionRef>,\n    pub table: Option<String>,\n    pub type: PredictionRunOutputDestinationType,\n    pub write_mode: Option<PredictionRunOutputDestinationWriteMode>,\n}\n\nimpl PredictionRunOutputDestination {\n    pub fn new(\n        connection_ref: PredictionRunOutputDestinationConnectionRef,\n        type: PredictionRunOutputDestinationType,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "PredictionRunOutputDestinationConnectionRef",
+      "definition": "pub struct PredictionRunOutputDestinationConnectionRef {\n    pub api_version: String,\n    pub kind: String,\n    pub name: String,\n}\n\nimpl PredictionRunOutputDestinationConnectionRef {\n    pub fn new(\n        api_version: impl Into<String>,\n        kind: impl Into<String>,\n        name: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "PredictionRunOutputDestinationType",
+      "definition": "pub enum PredictionRunOutputDestinationType {\n    S3,\n    GCS,\n    BigQuery,\n}"
+    },
+    {
+      "name": "PredictionRunOutputDestinationWriteMode",
+      "definition": "pub enum PredictionRunOutputDestinationWriteMode {\n    WriteIfEmpty,\n    Append,\n    Overwrite,\n}"
+    },
+    {
+      "name": "PredictionRunSpec",
+      "definition": "pub struct PredictionRunSpec {\n    pub anchor_time: Option<String>,\n    pub expert_overrides: Option<PredictionRunExpertOverrides>,\n    pub graph_snapshot_source: GraphSnapshotSource,\n    pub materialization_placement_template_ref: Option<NameRef>,\n    pub model_source: ModelSource,\n    pub output: PredictionOutput,\n    pub placement_template_ref: Option<NameRef>,\n    pub population: Option<PredictionPopulation>,\n    pub predictor_resources: Option<ResourceRequirements>,\n    pub query_ref: Option<NameRef>,\n    pub resources: ResourceRequirements,\n}\n\nimpl PredictionRunSpec {\n    pub fn new(\n        model_source: ModelSource,\n        graph_snapshot_source: GraphSnapshotSource,\n        output: PredictionOutput,\n        resources: ResourceRequirements,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}",
+      "description": "Select a model, graph snapshot, and query. Set the population and destination for this batch of predictions."
+    },
+    {
+      "name": "PreferredSchedulingTerm",
+      "definition": "pub struct PreferredSchedulingTerm {\n    pub preference: NodeSelectorTerm,\n    pub weight: i32,\n}\n\nimpl PreferredSchedulingTerm {\n    pub fn new(preference: NodeSelectorTerm, weight: i32) -> Self;\n}"
+    },
+    {
+      "name": "PreparationExecution",
+      "definition": "pub struct PreparationExecution {\n    pub graph_placement_template_ref: Option<NameRef>,\n    pub graph_resources: Option<ResourceRequirements>,\n    pub max_concurrent_table_builds: Option<u32>,\n    pub placement_template_ref: Option<NameRef>,\n    pub retry_policy: Option<SnapshotPreparationExecutionRetryPolicy>,\n    pub table_resources: Option<ResourceRequirements>,\n}"
+    },
+    {
+      "name": "PreparationRetry",
+      "definition": "pub struct PreparationRetry { … }",
+      "description": "A preparation command built from one observed preparation. Reuse the same command, including its sequence and selected builds, on an explicit replay."
+    },
+    {
+      "name": "PreparationTable",
+      "definition": "pub struct PreparationTable {\n    pub placement_template_ref: Option<NameRef>,\n    pub snapshot_ref: Option<SnapshotPreparationTablesSnapshotRef>,\n    pub snapshot_template: Option<SnapshotTemplate>,\n}"
+    },
+    {
+      "name": "Programs",
+      "definition": "pub struct Programs {\n    pub graph_snapshot: ProgramsGraphSnapshot,\n    pub prediction_run: ProgramsGraphSnapshot,\n    pub table_snapshot: ProgramsGraphSnapshot,\n    pub training_run: ProgramsGraphSnapshot,\n}\n\nimpl Programs {\n    pub fn new(\n        graph_snapshot: ProgramsGraphSnapshot,\n        prediction_run: ProgramsGraphSnapshot,\n        table_snapshot: ProgramsGraphSnapshot,\n        training_run: ProgramsGraphSnapshot,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "ProgramsGraphSnapshot",
+      "definition": "pub struct ProgramsGraphSnapshot {\n    pub program_id: String,\n    pub version: String,\n}\n\nimpl ProgramsGraphSnapshot {\n    pub fn new(program_id: impl Into<String>, version: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "ProkrustPolicySpec",
+      "definition": "pub struct ProkrustPolicySpec {\n    pub admission: Admission,\n    pub authorization: PolicyAuthorization,\n    pub execution: PolicyExecution,\n}\n\nimpl ProkrustPolicySpec {\n    pub fn new(\n        admission: Admission,\n        authorization: PolicyAuthorization,\n        execution: PolicyExecution,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}",
+      "description": "Set the workspace rules for accepting resources, authorizing access, and executing workloads."
+    },
+    {
+      "name": "RelationEnd",
+      "definition": "pub struct RelationEnd {\n    pub column: String,\n    pub table: String,\n}\n\nimpl RelationEnd {\n    pub fn new(table: impl Into<String>, column: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "Release",
+      "definition": "pub struct Release {\n    pub lock: ReleaseLock,\n    pub mode: ReleaseMode,\n    pub promotion: Option<ReleaseLock>,\n}\n\nimpl Release {\n    pub fn new(lock: ReleaseLock, mode: ReleaseMode) -> Self;\n}"
+    },
+    {
+      "name": "ReleaseLock",
+      "definition": "pub struct ReleaseLock {\n    pub digest: String,\n    pub uri: String,\n}\n\nimpl ReleaseLock {\n    pub fn new(digest: impl Into<String>, uri: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "ReleaseMode",
+      "definition": "pub enum ReleaseMode {\n    Qualification,\n    Qualified,\n}"
+    },
+    {
+      "name": "Resource",
+      "definition": "pub struct Resource {\n    pub namespace: String,\n    pub name: String,\n    pub uid: String,\n    pub resource_version: String,\n    pub generation: i64,\n    pub spec: MessageField<Struct, Inline<Struct>>,\n    pub status: MessageField<Struct, Inline<Struct>>,\n    pub labels: HashMap<String, String>,\n    pub annotations: HashMap<String, String>,\n    pub creation_timestamp: String,\n    pub deletion_timestamp: String,\n    …\n}",
+      "description": "Projection of a Kubernetes resource. Spec and status use the JSON field names from its CRD. Compare metadata generation with status.observedGeneration before using a controller result."
+    },
+    {
+      "name": "ResourceKind",
+      "definition": "pub enum ResourceKind {\n    ArtifactStore,\n    BallistaCluster,\n    Graph,\n    GraphSnapshot,\n    InferenceEndpoint,\n    Model,\n    PredictionQuery,\n    PredictionRun,\n    ProkrustPolicy,\n    SnapshotBuild,\n    SnapshotPreparation,\n    Table,\n    TableSnapshot,\n    TrainingRun,\n    TrainingStudy,\n}",
+      "description": "Core kinds accepted by deletion review. Connection types come from provider discovery."
+    },
+    {
+      "name": "ResourceRequirements",
+      "definition": "pub struct ResourceRequirements {\n    pub limits: Option<BTreeMap<String, String>>,\n    pub requests: BTreeMap<String, String>,\n}\n\nimpl ResourceRequirements {\n    pub fn new(requests: BTreeMap<String, String>) -> Self;\n}"
+    },
+    {
+      "name": "ResponseStream",
+      "definition": "pub type ResponseStream<T> = BoxStream<'static, Result<T>>;",
+      "description": "An owned, lazy stream. Poll through the end to receive a possible final RPC error. Use futures_util::TryStreamExt::try_next, or drop the stream to cancel it."
+    },
+    {
+      "name": "Result",
+      "definition": "pub type Result<T> = std::result::Result<T, Error>;",
+      "description": "Result returned by SDK operations."
+    },
+    {
+      "name": "RetryResources",
+      "definition": "pub struct RetryResources {\n    pub requests: Option<BTreeMap<String, String>>,\n    pub limits: Option<BTreeMap<String, String>>,\n}\n\nimpl RetryResources {\n    pub fn validate(&self) -> Result<()>;\n}",
+      "description": "Retry overrides may replace only limits or only requests. Resource names map to Kubernetes quantity strings such as \"500m\" and \"2Gi\"."
+    },
+    {
+      "name": "S3ConnectionSpec",
+      "definition": "pub struct S3ConnectionSpec {\n    pub bucket: String,\n    pub bucket_owner: String,\n    pub credentials_secret_ref: NameRef,\n    pub expected_principal_arn: String,\n    pub placement_template_ref: Option<NameRef>,\n    pub prefix: String,\n    pub region: String,\n}\n\nimpl S3ConnectionSpec {\n    pub fn new(\n        bucket: impl Into<String>,\n        region: impl Into<String>,\n        prefix: impl Into<String>,\n        bucket_owner: impl Into<String>,\n        expected_principal_arn: impl Into<String>,\n        credentials_secret_ref: NameRef,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}"
+    },
+    {
+      "name": "S3Selector",
+      "definition": "pub struct S3Selector {\n    pub kind: ObjectSelectorKind,\n    pub path: String,\n}\n\nimpl S3Selector {\n    pub fn new(kind: ObjectSelectorKind, path: impl Into<String>) -> Self;\n    pub fn validate(&self) -> Result<()>;\n}"
+    },
+    {
+      "name": "Selector",
+      "definition": "pub enum Selector {\n    BigQuery(BigQuerySelector),\n    GCS(GCSSelector),\n    Iceberg(IcebergSelector),\n    Paimon(PaimonSelector),\n    S3(S3Selector),\n    Synthetic(SyntheticSelector),\n}\n\nimpl Selector {\n    pub fn connection_type(&self) -> ConnectionType;\n    pub fn schema_version(&self) -> &'static str;\n    pub fn validate(&self) -> Result<()>;\n}",
+      "description": "A typed selector paired with its connector and schema version."
+    },
+    {
+      "name": "SemanticType",
+      "definition": "pub enum SemanticType {\n    Id,\n    Timestamp,\n    Numerical,\n    Categorical,\n    Text,\n    Multicategorical,\n    Ignored,\n}"
+    },
+    {
+      "name": "Serving",
+      "definition": "pub struct Serving {\n    pub autoscaler_class: Option<ServingAutoscalerClass>,\n    pub cluster_local: Option<bool>,\n    pub deployment_mode: Option<InferenceEndpointDeploymentMode>,\n    pub runtime: ServingRuntime,\n    pub storage_helper_disabled: Option<bool>,\n}\n\nimpl Serving {\n    pub fn new(runtime: ServingRuntime) -> Self;\n}"
+    },
+    {
+      "name": "ServingAutoscalerClass",
+      "definition": "pub enum ServingAutoscalerClass {\n    HPA,\n}"
+    },
+    {
+      "name": "ServingRuntime",
+      "definition": "pub struct ServingRuntime {\n    pub name: String,\n    pub spec_digest: String,\n}\n\nimpl ServingRuntime {\n    pub fn new(name: impl Into<String>, spec_digest: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "SnapshotBuildControl",
+      "definition": "pub struct SnapshotBuildControl {\n    pub cancel_requested: Option<bool>,\n}"
+    },
+    {
+      "name": "SnapshotBuildRequest",
+      "definition": "pub struct SnapshotBuildRequest {\n    pub data_request_digest: String,\n    pub ordinal: u32,\n    pub placement_template_ref: Option<NameRef>,\n    pub preparation: Option<SnapshotBuildRequestPreparation>,\n    pub request_id: String,\n    pub resources: Option<ResourceRequirements>,\n    pub snapshot_ref: SnapshotBuildRequestSnapshotRef,\n    pub source_resolution_digest: Option<String>,\n}\n\nimpl SnapshotBuildRequest {\n    pub fn new(\n        data_request_digest: impl Into<String>,\n        ordinal: u32,\n        request_id: impl Into<String>,\n        snapshot_ref: SnapshotBuildRequestSnapshotRef,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "SnapshotBuildRequestPreparation",
+      "definition": "pub struct SnapshotBuildRequestPreparation {\n    pub command_id: String,\n    pub name: String,\n    pub sequence: u64,\n    pub step: String,\n    pub uid: String,\n}\n\nimpl SnapshotBuildRequestPreparation {\n    pub fn new(\n        command_id: impl Into<String>,\n        name: impl Into<String>,\n        sequence: u64,\n        step: impl Into<String>,\n        uid: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "SnapshotBuildRequestSnapshotRef",
+      "definition": "pub struct SnapshotBuildRequestSnapshotRef {\n    pub kind: String,\n    pub name: String,\n    pub uid: String,\n}\n\nimpl SnapshotBuildRequestSnapshotRef {\n    pub fn new(\n        kind: impl Into<String>,\n        name: impl Into<String>,\n        uid: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "SnapshotBuildSpec",
+      "definition": "pub struct SnapshotBuildSpec {\n    pub control: Option<SnapshotBuildControl>,\n    pub request: SnapshotBuildRequest,\n}\n\nimpl SnapshotBuildSpec {\n    pub fn new(request: SnapshotBuildRequest) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}",
+      "description": "Identify the exact snapshot and build attempt. Use the control field to request cancellation."
+    },
+    {
+      "name": "SnapshotCoverage",
+      "definition": "pub struct SnapshotCoverage {\n    pub complete_from: Option<String>,\n    pub complete_through: String,\n}\n\nimpl SnapshotCoverage {\n    pub fn new(complete_through: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "SnapshotHistory",
+      "definition": "pub enum SnapshotHistory<'a> {\n    Parent(&'a str),\n    Orphaned,\n}",
+      "description": "Exactly one parent or the set of snapshots whose parents no longer exist."
+    },
+    {
+      "name": "SnapshotPreparationControl",
+      "definition": "pub struct SnapshotPreparationControl {\n    pub cancel_requested: Option<bool>,\n    pub retry: Option<SnapshotPreparationControlRetry>,\n}"
+    },
+    {
+      "name": "SnapshotPreparationControlRetry",
+      "definition": "pub struct SnapshotPreparationControlRetry {\n    pub command_id: String,\n    pub failed_build_refs: Vec<SnapshotPreparationControlRetryFailedBuildRefs>,\n    pub resource_overrides: Option<BTreeMap<String, ResourceRequirements>>,\n    pub sequence: u64,\n}\n\nimpl SnapshotPreparationControlRetry {\n    pub fn new(\n        command_id: impl Into<String>,\n        failed_build_refs: Vec<SnapshotPreparationControlRetryFailedBuildRefs>,\n        sequence: u64,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "SnapshotPreparationControlRetryFailedBuildRefs",
+      "definition": "pub struct SnapshotPreparationControlRetryFailedBuildRefs {\n    pub name: String,\n    pub ordinal: u32,\n    pub uid: String,\n}\n\nimpl SnapshotPreparationControlRetryFailedBuildRefs {\n    pub fn new(name: impl Into<String>, ordinal: u32, uid: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "SnapshotPreparationExecutionRetryPolicy",
+      "definition": "pub struct SnapshotPreparationExecutionRetryPolicy {\n    pub max_attempts: Option<u32>,\n}"
+    },
+    {
+      "name": "SnapshotPreparationGraphRef",
+      "definition": "pub struct SnapshotPreparationGraphRef {\n    pub expected: Option<SnapshotPreparationGraphRefExpected>,\n    pub name: String,\n}\n\nimpl SnapshotPreparationGraphRef {\n    pub fn new(name: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "SnapshotPreparationGraphRefExpected",
+      "definition": "pub struct SnapshotPreparationGraphRefExpected {\n    pub semantic_digest: Option<String>,\n    pub uid: Option<String>,\n}"
+    },
+    {
+      "name": "SnapshotPreparationSpec",
+      "definition": "pub struct SnapshotPreparationSpec {\n    pub control: Option<SnapshotPreparationControl>,\n    pub coverage: SnapshotCoverage,\n    pub execution: Option<PreparationExecution>,\n    pub graph_ref: SnapshotPreparationGraphRef,\n    pub tables: BTreeMap<String, PreparationTable>,\n}\n\nimpl SnapshotPreparationSpec {\n    pub fn new(\n        coverage: SnapshotCoverage,\n        graph_ref: SnapshotPreparationGraphRef,\n        tables: BTreeMap<String, PreparationTable>,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}",
+      "description": "Choose a graph and coverage interval. For each table alias, select a published snapshot or configure a new build."
+    },
+    {
+      "name": "SnapshotPreparationTablesSnapshotRef",
+      "definition": "pub struct SnapshotPreparationTablesSnapshotRef {\n    pub expected: Option<ExpectedGraphOutput>,\n    pub name: String,\n}\n\nimpl SnapshotPreparationTablesSnapshotRef {\n    pub fn new(name: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "SnapshotTemplate",
+      "definition": "pub struct SnapshotTemplate {\n    pub resources: Option<ResourceRequirements>,\n}"
+    },
+    {
+      "name": "SplitType",
+      "definition": "pub enum SplitType {\n    TemporalRatio,\n    HashRatio,\n}"
+    },
+    {
+      "name": "StudyGrid",
+      "definition": "pub struct StudyGrid {\n    pub batch_sizes: Option<Vec<i32>>,\n    pub dropouts: Option<Vec<f64>>,\n    pub early_stopping_patiences: Option<Vec<i32>>,\n    pub expert_plans: Option<Vec<TrainingRunModelLinkTrainingExperts>>,\n    pub hidden_dimensions: Option<Vec<i32>>,\n    pub learning_rates: Option<Vec<f64>>,\n    pub max_epochs: Option<Vec<i32>>,\n    pub sampling_plans: Option<Vec<TrainingStudyGridSamplingPlans>>,\n    pub temporal_strategies: Option<Vec<TemporalStrategy>>,\n    pub validation_metrics: Option<Vec<ValidationMetric>>,\n}"
+    },
+    {
+      "name": "StudyObjective",
+      "definition": "pub enum StudyObjective {\n    ValidationMae,\n    ValidationMse,\n    ValidationLoss,\n    ValidationAccuracy,\n    ValidationNdcgAtK,\n    ValidationRecallAtK,\n    ValidationRepeatRecallAtK,\n    ValidationDiscoveryRecallAtK,\n    ValidationRepeatPrecisionAtK,\n    ValidationDiscoveryPrecisionAtK,\n    ValidationRepeatShareAtK,\n    ValidationDiscoveryShareAtK,\n}"
+    },
+    {
+      "name": "StudyTemplate",
+      "definition": "pub struct StudyTemplate {\n    pub anchors: Option<TrainingAnchors>,\n    pub cpu_workers: Option<u32>,\n    pub forecast: Option<TrainingForecast>,\n    pub graph_snapshot_source: GraphSnapshotSource,\n    pub materialization_placement_template_ref: Option<NameRef>,\n    pub model: TrainingModel,\n    pub placement_template_ref: Option<NameRef>,\n    pub query_ref: NameRef,\n    pub resources: ResourceRequirements,\n    pub split: TrainingSplit,\n}\n\nimpl StudyTemplate {\n    pub fn new(\n        graph_snapshot_source: GraphSnapshotSource,\n        model: TrainingModel,\n        query_ref: NameRef,\n        resources: ResourceRequirements,\n        split: TrainingSplit,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "SyntheticConnectionSpec",
+      "definition": "pub struct SyntheticConnectionSpec {\n    pub partitions: u32,\n    pub placement_template_ref: Option<NameRef>,\n    pub rows_per_partition: u32,\n    pub seed: u32,\n}\n\nimpl SyntheticConnectionSpec {\n    pub fn new(seed: u32, partitions: u32, rows_per_partition: u32) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}"
+    },
+    {
+      "name": "SyntheticDataset",
+      "definition": "pub enum SyntheticDataset {\n    Events,\n}"
+    },
+    {
+      "name": "SyntheticSelector",
+      "definition": "pub struct SyntheticSelector {\n    pub dataset: SyntheticDataset,\n}\n\nimpl SyntheticSelector {\n    pub fn new(dataset: SyntheticDataset) -> Self;\n    pub fn validate(&self) -> Result<()>;\n}"
+    },
+    {
+      "name": "TableColumn",
+      "definition": "pub struct TableColumn {\n    pub feature: bool,\n    pub multicategorical_delimiter: Option<String>,\n    pub name: String,\n    pub physical_type: PhysicalType,\n    pub semantic_type: SemanticType,\n}\n\nimpl TableColumn {\n    pub fn new(\n        name: impl Into<String>,\n        physical_type: PhysicalType,\n        semantic_type: SemanticType,\n        feature: bool,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "TableIngestion",
+      "definition": "pub struct TableIngestion {\n    pub columns: Option<Vec<IngestionColumn>>,\n    pub contract_version: Option<String>,\n    pub limits: Option<TableIngestionLimits>,\n    pub max_parallel_workers: Option<u16>,\n    pub naive_timezone: Option<String>,\n    pub partition_root: Option<String>,\n    pub percent_decode_partition_values: Option<bool>,\n    pub read_options: Option<TableIngestionReadOptions>,\n}"
+    },
+    {
+      "name": "TableIngestionColumnsBinaryEncoding",
+      "definition": "pub enum TableIngestionColumnsBinaryEncoding {\n    Base64,\n}"
+    },
+    {
+      "name": "TableIngestionColumnsBoolean",
+      "definition": "pub struct TableIngestionColumnsBoolean {\n    pub false_values: Vec<String>,\n    pub true_values: Vec<String>,\n}\n\nimpl TableIngestionColumnsBoolean {\n    pub fn new(false_values: Vec<String>, true_values: Vec<String>) -> Self;\n}"
+    },
+    {
+      "name": "TableIngestionColumnsNumber",
+      "definition": "pub struct TableIngestionColumnsNumber {\n    pub decimal_separator: Option<String>,\n    pub grouping_separator: Option<String>,\n}"
+    },
+    {
+      "name": "TableIngestionColumnsSourceComposite",
+      "definition": "pub struct TableIngestionColumnsSourceComposite {\n    pub allow_float_approximation: Option<bool>,\n    pub binary_encoding: Option<TableIngestionColumnsBinaryEncoding>,\n    pub boolean: Option<TableIngestionColumnsBoolean>,\n    pub empty_is_null: Option<bool>,\n    pub name: Option<String>,\n    pub null_tokens: Option<Vec<String>>,\n    pub number: Option<TableIngestionColumnsNumber>,\n    pub partition: Option<String>,\n    pub physical_type: PhysicalType,\n    pub position: Option<u32>,\n    pub timestamp: Option<TableIngestionColumnsSourceCompositeTimestamp>,\n}\n\nimpl TableIngestionColumnsSourceComposite {\n    pub fn new(physical_type: PhysicalType) -> Self;\n}"
+    },
+    {
+      "name": "TableIngestionColumnsSourceCompositeTimestamp",
+      "definition": "pub struct TableIngestionColumnsSourceCompositeTimestamp {\n    pub epoch_unit: Option<TableIngestionColumnsSourceCompositeTimestampEpochUnit>,\n    pub format: Option<String>,\n    pub naive_timezone: Option<String>,\n}"
+    },
+    {
+      "name": "TableIngestionColumnsSourceCompositeTimestampEpochUnit",
+      "definition": "pub enum TableIngestionColumnsSourceCompositeTimestampEpochUnit {\n    Second,\n    Millisecond,\n    Microsecond,\n    Nanosecond,\n}"
+    },
+    {
+      "name": "TableIngestionLimits",
+      "definition": "pub struct TableIngestionLimits {\n    pub batch_rows: u32,\n    pub max_batch_bytes: u32,\n    pub max_columns: u32,\n    pub max_decompressed_bytes: u64,\n    pub max_field_bytes: u32,\n    pub max_parquet_footer_bytes: u32,\n    pub max_parquet_row_group_bytes: u64,\n    pub max_record_bytes: u32,\n}\n\nimpl TableIngestionLimits {\n    pub fn new(\n        batch_rows: u32,\n        max_batch_bytes: u32,\n        max_columns: u32,\n        max_decompressed_bytes: u64,\n        max_field_bytes: u32,\n        max_parquet_footer_bytes: u32,\n        max_parquet_row_group_bytes: u64,\n        max_record_bytes: u32,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "TableIngestionReadOptions",
+      "definition": "pub struct TableIngestionReadOptions {\n    pub compression: Option<TableIngestionReadOptionsCompression>,\n    pub delimiter: Option<String>,\n    pub double_quote: Option<bool>,\n    pub escape: Option<String>,\n    pub header: Option<bool>,\n    pub quote: Option<String>,\n}"
+    },
+    {
+      "name": "TableIngestionReadOptionsCompression",
+      "definition": "pub enum TableIngestionReadOptionsCompression {\n    Auto,\n    Uncompressed,\n    Gzip,\n}"
+    },
+    {
+      "name": "TableSnapshotData",
+      "definition": "pub struct TableSnapshotData {\n    pub coverage: SnapshotCoverage,\n    pub expected_table_digest: String,\n    pub source: TableSnapshotDataSource,\n    pub table_ref: GraphSnapshotDataGraphRef,\n}\n\nimpl TableSnapshotData {\n    pub fn new(\n        coverage: SnapshotCoverage,\n        expected_table_digest: impl Into<String>,\n        source: TableSnapshotDataSource,\n        table_ref: GraphSnapshotDataGraphRef,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "TableSnapshotDataSource",
+      "definition": "pub struct TableSnapshotDataSource {\n    pub digest: Option<String>,\n    pub etag: Option<String>,\n    pub key: Option<String>,\n    pub mode: TableSnapshotDataSourceMode,\n    pub size_bytes: Option<i64>,\n    pub version_id: Option<String>,\n}\n\nimpl TableSnapshotDataSource {\n    pub fn new(mode: TableSnapshotDataSourceMode) -> Self;\n}"
+    },
+    {
+      "name": "TableSnapshotDataSourceMode",
+      "definition": "pub enum TableSnapshotDataSourceMode {\n    ResolveCurrent,\n    Manifest,\n}"
+    },
+    {
+      "name": "TableSnapshotSpec",
+      "definition": "pub struct TableSnapshotSpec {\n    pub data: TableSnapshotData,\n}\n\nimpl TableSnapshotSpec {\n    pub fn new(data: TableSnapshotData) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}",
+      "description": "Pin the Table definition and specify the time range for which the source is complete."
+    },
+    {
+      "name": "TableSource",
+      "definition": "pub struct TableSource {\n    pub connection_name: String,\n    pub selector: Selector,\n}\n\nimpl TableSource {\n    pub fn new(name: impl Into<String>, selector: impl Into<Selector>) -> Self;\n}",
+      "description": "A table source pairs a connection name with a typed selector. The selector determines the exact API group, connection kind and selector version."
+    },
+    {
+      "name": "TableSpec",
+      "definition": "pub struct TableSpec {\n    pub candidate_end_time: Option<String>,\n    pub columns: Vec<TableColumn>,\n    pub event_time: Option<String>,\n    pub feature_time_policy: FeatureTimePolicy,\n    pub ingestion: Option<TableIngestion>,\n    pub primary_key: String,\n    pub source: TableSource,\n}\n\nimpl TableSpec {\n    pub fn new(\n        source: TableSource,\n        columns: Vec<TableColumn>,\n        primary_key: impl Into<String>,\n        feature_time_policy: FeatureTimePolicy,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}",
+      "description": "Choose a workspace connection, select data within it, and declare the columns and key that identify its rows."
+    },
+    {
+      "name": "TemporalStrategy",
+      "definition": "pub enum TemporalStrategy {\n    Uniform,\n    Last,\n}"
+    },
+    {
+      "name": "TokenSource",
+      "definition": "pub struct TokenSource(…);",
+      "description": "Explicit Kubernetes ServiceAccount token supplier. No credentials are cached."
+    },
+    {
+      "name": "Toleration",
+      "definition": "pub struct Toleration {\n    pub effect: Option<String>,\n    pub key: Option<String>,\n    pub operator: Option<String>,\n    pub toleration_seconds: Option<i64>,\n    pub value: Option<String>,\n}"
+    },
+    {
+      "name": "TrainingAnchors",
+      "definition": "pub struct TrainingAnchors {\n    pub end: String,\n    pub event: Option<TrainingRunAnchorsEvent>,\n    pub start: String,\n    pub step: Option<String>,\n}\n\nimpl TrainingAnchors {\n    pub fn new(end: impl Into<String>, start: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "TrainingForecast",
+      "definition": "pub struct TrainingForecast {\n    pub forecast_length: Option<u32>,\n    pub lag_timesteps: Option<u32>,\n    pub year_over_year: Option<bool>,\n}"
+    },
+    {
+      "name": "TrainingModel",
+      "definition": "pub struct TrainingModel {\n    pub batch_size: i32,\n    pub dropout: f64,\n    pub early_stopping_min_delta: Option<f64>,\n    pub early_stopping_patience: i32,\n    pub family: Option<ModelFamily>,\n    pub fanout: Vec<i32>,\n    pub fanout_by_edge: Option<Vec<TrainingRunModelFanoutByEdge>>,\n    pub hidden_dimension: i32,\n    pub layers: i32,\n    pub learning_rate: f64,\n    pub link_training: Option<TrainingRunModelLinkTraining>,\n    pub max_epochs: i32,\n    pub relation_visibility: Option<TrainingRunModelRelationVisibility>,\n    pub report_ranking_metrics: Option<bool>,\n    pub temporal_strategy: TemporalStrategy,\n    pub validation_interval_steps: Option<u64>,\n    pub validation_metric: Option<ValidationMetric>,\n}\n\nimpl TrainingModel {\n    pub fn new(\n        batch_size: i32,\n        dropout: f64,\n        early_stopping_patience: i32,\n        fanout: Vec<i32>,\n        hidden_dimension: i32,\n        layers: i32,\n        learning_rate: f64,\n        max_epochs: i32,\n        temporal_strategy: TemporalStrategy,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "TrainingReportResponse",
+      "definition": "pub struct TrainingReportResponse {\n    pub manifest_digest: String,\n    pub report_digest: String,\n    pub training_run_uid: String,\n    pub evaluation_mode: String,\n    pub contract_version: String,\n    pub report_json: String,\n    …\n}",
+      "description": "Final verified training report from a TrainingRun or its published Model."
+    },
+    {
+      "name": "TrainingRunAnchorsEvent",
+      "definition": "pub struct TrainingRunAnchorsEvent {\n    pub entity_relation: String,\n    pub table: String,\n}\n\nimpl TrainingRunAnchorsEvent {\n    pub fn new(entity_relation: impl Into<String>, table: impl Into<String>) -> Self;\n}"
+    },
+    {
+      "name": "TrainingRunModelFanoutByEdge",
+      "definition": "pub struct TrainingRunModelFanoutByEdge {\n    pub edge_type_id: u32,\n    pub fanout: Vec<i32>,\n}\n\nimpl TrainingRunModelFanoutByEdge {\n    pub fn new(edge_type_id: u32, fanout: Vec<i32>) -> Self;\n}"
+    },
+    {
+      "name": "TrainingRunModelLinkTraining",
+      "definition": "pub struct TrainingRunModelLinkTraining {\n    pub exclude_seen: Option<bool>,\n    pub experts: Option<TrainingRunModelLinkTrainingExperts>,\n    pub hard_pool_size: Option<u32>,\n    pub loss: Option<TrainingRunModelLinkTrainingLoss>,\n    pub negative_sampling: Option<TrainingRunModelLinkTrainingNegativeSampling>,\n    pub pair_features: Option<TrainingRunModelLinkTrainingPairFeatures>,\n}"
+    },
+    {
+      "name": "TrainingRunModelLinkTrainingExperts",
+      "definition": "pub struct TrainingRunModelLinkTrainingExperts {\n    pub context_weight: Option<u32>,\n    pub discovery: Option<f64>,\n    pub discovery_weight: Option<u32>,\n    pub peer_weight: Option<u32>,\n    pub recency_scale: Option<u32>,\n    pub repeat: Option<f64>,\n    pub repeat_weight: Option<u32>,\n    pub seasonality: Option<f64>,\n}"
+    },
+    {
+      "name": "TrainingRunModelLinkTrainingLoss",
+      "definition": "pub enum TrainingRunModelLinkTrainingLoss {\n    BinaryCrossEntropyWithLogits,\n    BprWithBce,\n}"
+    },
+    {
+      "name": "TrainingRunModelLinkTrainingNegativeSampling",
+      "definition": "pub enum TrainingRunModelLinkTrainingNegativeSampling {\n    Uniform,\n    MixedHard,\n    UniformEligible,\n    Stratified,\n}"
+    },
+    {
+      "name": "TrainingRunModelLinkTrainingPairFeatures",
+      "definition": "pub enum TrainingRunModelLinkTrainingPairFeatures {\n    HistoryV1,\n}"
+    },
+    {
+      "name": "TrainingRunModelRelationVisibility",
+      "definition": "pub struct TrainingRunModelRelationVisibility {\n    pub target_relation: TrainingRunModelRelationVisibilityTargetRelation,\n}\n\nimpl TrainingRunModelRelationVisibility {\n    pub fn new(\n        target_relation: TrainingRunModelRelationVisibilityTargetRelation,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "TrainingRunModelRelationVisibilityTargetRelation",
+      "definition": "pub enum TrainingRunModelRelationVisibilityTargetRelation {\n    Masked,\n    HistoricalOnly,\n}"
+    },
+    {
+      "name": "TrainingRunSpec",
+      "definition": "pub struct TrainingRunSpec {\n    pub anchors: Option<TrainingAnchors>,\n    pub cpu_workers: Option<u32>,\n    pub evaluation_mode: Option<EvaluationMode>,\n    pub forecast: Option<TrainingForecast>,\n    pub graph_snapshot_source: GraphSnapshotSource,\n    pub materialization_placement_template_ref: Option<NameRef>,\n    pub model: TrainingModel,\n    pub placement_template_ref: Option<NameRef>,\n    pub query_ref: NameRef,\n    pub resources: ResourceRequirements,\n    pub seed: String,\n    pub split: TrainingSplit,\n}\n\nimpl TrainingRunSpec {\n    pub fn new(\n        query_ref: NameRef,\n        graph_snapshot_source: GraphSnapshotSource,\n        model: TrainingModel,\n        split: TrainingSplit,\n        seed: impl Into<String>,\n        resources: ResourceRequirements,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}",
+      "description": "Choose the prediction query and graph snapshot. Set the model and evaluation parameters for one training run."
+    },
+    {
+      "name": "TrainingSplit",
+      "definition": "pub struct TrainingSplit {\n    pub test: f64,\n    pub train: f64,\n    pub type: SplitType,\n    pub validation: f64,\n}\n\nimpl TrainingSplit {\n    pub fn new(type: SplitType, train: f64, validation: f64, test: f64) -> Self;\n}"
+    },
+    {
+      "name": "TrainingStudyConstraints",
+      "definition": "pub struct TrainingStudyConstraints {\n    pub baseline: Option<TrainingStudyConstraintsBaseline>,\n    pub max: Option<f64>,\n    pub metric: TrainingStudyConstraintsMetric,\n    pub min: Option<f64>,\n    pub min_ratio: Option<f64>,\n}\n\nimpl TrainingStudyConstraints {\n    pub fn new(metric: TrainingStudyConstraintsMetric) -> Self;\n}"
+    },
+    {
+      "name": "TrainingStudyConstraintsBaseline",
+      "definition": "pub enum TrainingStudyConstraintsBaseline {\n    PersonalFrequency,\n}"
+    },
+    {
+      "name": "TrainingStudyConstraintsMetric",
+      "definition": "pub enum TrainingStudyConstraintsMetric {\n    ValidationNdcgAtK,\n    ValidationRepeatRecallAtK,\n    ValidationDiscoveryRecallAtK,\n    ValidationRepeatPrecisionAtK,\n    ValidationDiscoveryPrecisionAtK,\n    ValidationRepeatShareAtK,\n    ValidationDiscoveryShareAtK,\n}"
+    },
+    {
+      "name": "TrainingStudyControl",
+      "definition": "pub struct TrainingStudyControl {\n    pub delete_children: TrainingStudyControlDeleteChildren,\n}\n\nimpl TrainingStudyControl {\n    pub fn new(delete_children: TrainingStudyControlDeleteChildren) -> Self;\n}"
+    },
+    {
+      "name": "TrainingStudyControlDeleteChildren",
+      "definition": "pub struct TrainingStudyControlDeleteChildren {\n    pub children: Vec<ModelTrainingRunRef>,\n    pub request_id: String,\n    pub reviewed_resource_version: String,\n    pub study_uid: String,\n}\n\nimpl TrainingStudyControlDeleteChildren {\n    pub fn new(\n        children: Vec<ModelTrainingRunRef>,\n        request_id: impl Into<String>,\n        reviewed_resource_version: impl Into<String>,\n        study_uid: impl Into<String>,\n    ) -> Self;\n}"
+    },
+    {
+      "name": "TrainingStudyGridSamplingPlans",
+      "definition": "pub struct TrainingStudyGridSamplingPlans {\n    pub fanout: Vec<i32>,\n    pub fanout_by_edge: Option<Vec<TrainingRunModelFanoutByEdge>>,\n    pub layers: i32,\n}\n\nimpl TrainingStudyGridSamplingPlans {\n    pub fn new(fanout: Vec<i32>, layers: i32) -> Self;\n}"
+    },
+    {
+      "name": "TrainingStudySpec",
+      "definition": "pub struct TrainingStudySpec {\n    pub constraints: Option<Vec<TrainingStudyConstraints>>,\n    pub control: Option<TrainingStudyControl>,\n    pub grid: StudyGrid,\n    pub max_concurrent_trials: Option<i32>,\n    pub max_trials: i32,\n    pub objective: StudyObjective,\n    pub seeds: Vec<String>,\n    pub template: StudyTemplate,\n}\n\nimpl TrainingStudySpec {\n    pub fn new(\n        grid: StudyGrid,\n        max_trials: i32,\n        objective: StudyObjective,\n        seeds: Vec<String>,\n        template: StudyTemplate,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}",
+      "description": "Define the training template, candidate parameters, objective, and trial budget to compare related runs."
+    },
+    {
+      "name": "ValidationMetric",
+      "definition": "pub enum ValidationMetric {\n    TaskLoss,\n    Mae,\n    NdcgAtK,\n    RecallAtK,\n}"
+    },
+    {
+      "name": "WatchEventType",
+      "definition": "#[repr(i32)]\npub enum WatchEventType {\n    WATCH_EVENT_TYPE_UNSPECIFIED = 0,\n    WATCH_EVENT_TYPE_SNAPSHOT = 1,\n    WATCH_EVENT_TYPE_MODIFIED = 2,\n    WATCH_EVENT_TYPE_DELETED = 3,\n}",
+      "description": "Lifecycle event delivered by a resource watch."
+    },
+    {
+      "name": "WatchTarget",
+      "definition": "pub enum WatchTarget<'a> {\n    Name(&'a str),\n    Resource(&'a Resource),\n}",
+      "description": "Pass a resource to pin a known UID or a name to discover it from the first snapshot."
+    },
+    {
+      "name": "WeightedPodAffinityTerm",
+      "definition": "pub struct WeightedPodAffinityTerm {\n    pub pod_affinity_term: PodAffinityTerm,\n    pub weight: i32,\n}\n\nimpl WeightedPodAffinityTerm {\n    pub fn new(pod_affinity_term: PodAffinityTerm, weight: i32) -> Self;\n}"
+    }
+  ]
+}

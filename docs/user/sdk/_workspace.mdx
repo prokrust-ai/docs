@@ -1,0 +1,13 @@
+Ask your operator for the Prokrust HTTPS address, your workspace namespace and a Kubernetes ServiceAccount with permission to perform the task. The SDK authenticates with the ServiceAccount token. Signing in to the Web app does not authenticate the SDK.
+
+Set these variables in the shell where you run the examples. Replace the sample values with your own.
+
+```bash
+export PROKRUST_URL=https://prokrust.example.com
+export PROKRUST_NAMESPACE=analytics
+export PROKRUST_TOKEN_FILE=/var/run/secrets/kubernetes.io/serviceaccount/token
+```
+
+- `PROKRUST_URL` is the HTTPS origin of your installation. Omit the path to the page or API.
+- `PROKRUST_NAMESPACE` selects the workspace where the SDK reads or creates resources.
+- `PROKRUST_TOKEN_FILE` points to a projected ServiceAccount token valid for the cluster’s Kubernetes API. The example uses the default path inside a pod. If you run elsewhere, ask your operator where to find the token file. The SDK reads it again on each request.

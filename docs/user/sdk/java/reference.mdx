@@ -1,0 +1,19 @@
+---
+title: Java SDK reference
+sidebar_label: Reference
+description: Find Prokrust Java client methods, parameters, return types, resource specs and enum values.
+hide_table_of_contents: true
+---
+
+import SdkReference from '@site/src/components/SdkReference';
+import data from '@site/contracts/sdk/java.json';
+
+[Set up the Java SDK](../java.mdx) or see how to [create a training study](/user/how-to/tune-a-model/#start-and-inspect-the-study).
+
+Start with `ProkrustClient.builder`. Configure the token source and call `build()`. Use try-with-resources for the client and each `RpcStream`. Call `next()` until it returns `null` at the end of a successful stream.
+
+Import records from `ai.prokrust.sdk.model`. Where a builder is available, call `builder()`, set fields by name and call `build()`. To read a saved study, call `TrainingStudySpec.from(resource)`.
+
+A failed request can throw `RpcException`. A wait can throw `RunFailedException` when the run itself fails.
+
+<SdkReference language="java" data={data} />

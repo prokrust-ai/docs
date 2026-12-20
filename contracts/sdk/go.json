@@ -1,0 +1,2460 @@
+{
+  "methods": [
+    {
+      "name": "client.AllSourceConnections",
+      "signature": "client.AllSourceConnections(ctx context.Context, kind *ConnectionType, size uint32) iter.Seq2[*Resource, error]",
+      "rpc": "ListSourceConnections",
+      "description": "AllSourceConnections lazily follows opaque Kubernetes continuation tokens."
+    },
+    {
+      "name": "client.BrowseConnectorSources",
+      "signature": "client.BrowseConnectorSources(ctx context.Context, kind *ConnectionType, resource *Resource, parent model.Selector, size uint32, token []byte) (*SourcePage, error)",
+      "rpc": "BrowseConnectorSources",
+      "description": "BrowseConnectorSources reads one page. Use a nil parent to browse the root, size 0–1000 and the previous page's opaque NextPageToken, or nil initially."
+    },
+    {
+      "name": "client.CancelGraphSnapshot",
+      "signature": "client.CancelGraphSnapshot(ctx context.Context, r *Resource) (*Resource, error)",
+      "rpc": "CancelGraphSnapshot",
+      "description": "CancelGraphSnapshot requests cancellation of this GraphSnapshot at the supplied version."
+    },
+    {
+      "name": "client.CancelPredictionRun",
+      "signature": "client.CancelPredictionRun(ctx context.Context, r *Resource) (*Resource, error)",
+      "rpc": "CancelPredictionRun",
+      "description": "CancelPredictionRun requests cancellation of this PredictionRun at the supplied version."
+    },
+    {
+      "name": "client.CancelSnapshotBuild",
+      "signature": "client.CancelSnapshotBuild(ctx context.Context, r *Resource) (*CancelBuildResponse, error)",
+      "rpc": "CancelSnapshotBuild",
+      "description": "CancelSnapshotBuild requests cancellation once. Inspect Disposition before following the build."
+    },
+    {
+      "name": "client.CancelSnapshotPreparation",
+      "signature": "client.CancelSnapshotPreparation(ctx context.Context, r *Resource) (*Resource, error)",
+      "rpc": "CancelSnapshotPreparation",
+      "description": "CancelSnapshotPreparation requests cancellation of this SnapshotPreparation at the supplied version."
+    },
+    {
+      "name": "client.CancelTableSnapshot",
+      "signature": "client.CancelTableSnapshot(ctx context.Context, r *Resource) (*Resource, error)",
+      "rpc": "CancelTableSnapshot",
+      "description": "CancelTableSnapshot requests cancellation of this TableSnapshot at the supplied version."
+    },
+    {
+      "name": "client.CancelTrainingRun",
+      "signature": "client.CancelTrainingRun(ctx context.Context, r *Resource) (*Resource, error)",
+      "rpc": "CancelTrainingRun",
+      "description": "CancelTrainingRun requests cancellation of this TrainingRun at the supplied version."
+    },
+    {
+      "name": "client.CancelTrainingStudy",
+      "signature": "client.CancelTrainingStudy(ctx context.Context, r *Resource) (*Resource, error)",
+      "rpc": "CancelTrainingStudy",
+      "description": "CancelTrainingStudy requests cancellation of this TrainingStudy at the supplied version."
+    },
+    {
+      "name": "client.CreateArtifactStore",
+      "signature": "client.CreateArtifactStore(ctx context.Context, spec model.ArtifactStoreSpec) (*Resource, error)",
+      "rpc": "CreateArtifactStore",
+      "description": "CreateArtifactStore submits the complete spec for the default ArtifactStore once."
+    },
+    {
+      "name": "client.CreateBallistaCluster",
+      "signature": "client.CreateBallistaCluster(ctx context.Context, spec model.BallistaClusterSpec) (*Resource, error)",
+      "rpc": "CreateBallistaCluster",
+      "description": "CreateBallistaCluster submits the complete spec for the default BallistaCluster once."
+    },
+    {
+      "name": "client.CreateGraph",
+      "signature": "client.CreateGraph(ctx context.Context, name string, spec model.GraphSpec) (*Resource, error)",
+      "rpc": "CreateGraph",
+      "description": "CreateGraph submits a Graph spec in this workspace."
+    },
+    {
+      "name": "client.CreateGraphSnapshot",
+      "signature": "client.CreateGraphSnapshot(ctx context.Context, name string, spec model.GraphSnapshotSpec) (*Resource, error)",
+      "rpc": "CreateGraphSnapshot",
+      "description": "CreateGraphSnapshot submits the complete spec for a GraphSnapshot once."
+    },
+    {
+      "name": "client.CreateInferenceEndpoint",
+      "signature": "client.CreateInferenceEndpoint(ctx context.Context, name string, spec model.InferenceEndpointSpec) (*Resource, error)",
+      "rpc": "CreateInferenceEndpoint",
+      "description": "CreateInferenceEndpoint submits the complete spec for an InferenceEndpoint once."
+    },
+    {
+      "name": "client.CreatePredictionQuery",
+      "signature": "client.CreatePredictionQuery(ctx context.Context, name string, spec model.PredictionQuerySpec) (*Resource, error)",
+      "rpc": "CreatePredictionQuery",
+      "description": "CreatePredictionQuery submits a PredictionQuery spec for a graph."
+    },
+    {
+      "name": "client.CreateProkrustPolicy",
+      "signature": "client.CreateProkrustPolicy(ctx context.Context, spec model.ProkrustPolicySpec) (*Resource, error)",
+      "rpc": "CreateProkrustPolicy",
+      "description": "CreateProkrustPolicy submits the complete spec for the default ProkrustPolicy once."
+    },
+    {
+      "name": "client.CreateSnapshotBuild",
+      "signature": "client.CreateSnapshotBuild(ctx context.Context, name string, spec model.SnapshotBuildSpec) (*Resource, error)",
+      "rpc": "CreateSnapshotBuild",
+      "description": "CreateSnapshotBuild submits the complete spec for a SnapshotBuild once."
+    },
+    {
+      "name": "client.CreateSnapshotPreparation",
+      "signature": "client.CreateSnapshotPreparation(ctx context.Context, name string, spec model.SnapshotPreparationSpec) (*Resource, error)",
+      "rpc": "CreateSnapshotPreparation",
+      "description": "CreateSnapshotPreparation submits a preparation for asynchronous reconciliation."
+    },
+    {
+      "name": "client.CreateSourceConnection",
+      "signature": "client.CreateSourceConnection(ctx context.Context, name string, input model.ConnectionSpec) (*Resource, error)",
+      "rpc": "CreateSourceConnection",
+      "description": "CreateSourceConnection infers the registered API version and kind from the concrete spec."
+    },
+    {
+      "name": "client.CreateTable",
+      "signature": "client.CreateTable(ctx context.Context, name string, spec model.TableSpec) (*Resource, error)",
+      "rpc": "CreateTable",
+      "description": "CreateTable submits a Table spec including a connection reference and a versioned source selector."
+    },
+    {
+      "name": "client.CreateTableSnapshot",
+      "signature": "client.CreateTableSnapshot(ctx context.Context, name string, spec model.TableSnapshotSpec) (*Resource, error)",
+      "rpc": "CreateTableSnapshot",
+      "description": "CreateTableSnapshot submits the complete spec for a TableSnapshot once."
+    },
+    {
+      "name": "client.CreateTrainingStudy",
+      "signature": "client.CreateTrainingStudy(ctx context.Context, name string, spec model.TrainingStudySpec) (*Resource, error)",
+      "rpc": "CreateTrainingStudy",
+      "description": "CreateTrainingStudy submits the complete spec for a TrainingStudy once."
+    },
+    {
+      "name": "client.DeleteArtifactStore",
+      "signature": "client.DeleteArtifactStore(ctx context.Context, r *Resource) (*DeleteResourceResponse, error)",
+      "rpc": "DeleteArtifactStore",
+      "description": "DeleteArtifactStore requests deletion of this ArtifactStore without requesting child deletion."
+    },
+    {
+      "name": "client.DeleteBallistaCluster",
+      "signature": "client.DeleteBallistaCluster(ctx context.Context, r *Resource) (*DeleteResourceResponse, error)",
+      "rpc": "DeleteBallistaCluster",
+      "description": "DeleteBallistaCluster requests deletion of this BallistaCluster without requesting child deletion."
+    },
+    {
+      "name": "client.DeleteGraph",
+      "signature": "client.DeleteGraph(ctx context.Context, r *Resource) (*DeleteResourceResponse, error)",
+      "rpc": "DeleteGraph",
+      "description": "DeleteGraph requests deletion of this Graph without requesting child deletion."
+    },
+    {
+      "name": "client.DeleteGraphSnapshot",
+      "signature": "client.DeleteGraphSnapshot(ctx context.Context, r *Resource) (*DeleteResourceResponse, error)",
+      "rpc": "DeleteGraphSnapshot",
+      "description": "DeleteGraphSnapshot requests deletion of this GraphSnapshot without requesting child deletion."
+    },
+    {
+      "name": "client.DeleteInferenceEndpoint",
+      "signature": "client.DeleteInferenceEndpoint(ctx context.Context, r *Resource) (*DeleteResourceResponse, error)",
+      "rpc": "DeleteInferenceEndpoint",
+      "description": "DeleteInferenceEndpoint requests deletion of this InferenceEndpoint without requesting child deletion."
+    },
+    {
+      "name": "client.DeleteModel",
+      "signature": "client.DeleteModel(ctx context.Context, r *Resource) (*DeleteResourceResponse, error)",
+      "rpc": "DeleteModel",
+      "description": "DeleteModel requests deletion of this Model without requesting child deletion."
+    },
+    {
+      "name": "client.DeletePredictionQuery",
+      "signature": "client.DeletePredictionQuery(ctx context.Context, r *Resource) (*DeleteResourceResponse, error)",
+      "rpc": "DeletePredictionQuery",
+      "description": "DeletePredictionQuery requests deletion of this PredictionQuery without requesting child deletion."
+    },
+    {
+      "name": "client.DeletePredictionQueryCascade",
+      "signature": "client.DeletePredictionQueryCascade(ctx context.Context, review *DeletionReview, requestID string) (*DeleteResourceResponse, error)",
+      "rpc": "DeletePredictionQuery",
+      "description": "DeletePredictionQueryCascade explicitly requests removal of the query and all reviewed children."
+    },
+    {
+      "name": "client.DeletePredictionRun",
+      "signature": "client.DeletePredictionRun(ctx context.Context, r *Resource) (*DeleteResourceResponse, error)",
+      "rpc": "DeletePredictionRun",
+      "description": "DeletePredictionRun requests deletion of this PredictionRun without requesting child deletion."
+    },
+    {
+      "name": "client.DeleteProkrustPolicy",
+      "signature": "client.DeleteProkrustPolicy(ctx context.Context, r *Resource) (*DeleteResourceResponse, error)",
+      "rpc": "DeleteProkrustPolicy",
+      "description": "DeleteProkrustPolicy requests deletion of this ProkrustPolicy without requesting child deletion."
+    },
+    {
+      "name": "client.DeleteSnapshotBuild",
+      "signature": "client.DeleteSnapshotBuild(ctx context.Context, r *Resource) (*DeleteResourceResponse, error)",
+      "rpc": "DeleteSnapshotBuild",
+      "description": "DeleteSnapshotBuild requests deletion of this SnapshotBuild without requesting child deletion."
+    },
+    {
+      "name": "client.DeleteSnapshotPreparation",
+      "signature": "client.DeleteSnapshotPreparation(ctx context.Context, r *Resource) (*DeleteResourceResponse, error)",
+      "rpc": "DeleteSnapshotPreparation",
+      "description": "DeleteSnapshotPreparation requests deletion of this SnapshotPreparation without requesting child deletion."
+    },
+    {
+      "name": "client.DeleteSourceConnection",
+      "signature": "client.DeleteSourceConnection(ctx context.Context, kind *ConnectionType, r *Resource) (*DeleteResourceResponse, error)",
+      "rpc": "DeleteSourceConnection",
+      "description": "DeleteSourceConnection targets the exact registered connection type and UID. The server may return only the deletion acknowledgement for connections."
+    },
+    {
+      "name": "client.DeleteTable",
+      "signature": "client.DeleteTable(ctx context.Context, r *Resource) (*DeleteResourceResponse, error)",
+      "rpc": "DeleteTable",
+      "description": "DeleteTable requests deletion of this Table without requesting child deletion."
+    },
+    {
+      "name": "client.DeleteTableSnapshot",
+      "signature": "client.DeleteTableSnapshot(ctx context.Context, r *Resource) (*DeleteResourceResponse, error)",
+      "rpc": "DeleteTableSnapshot",
+      "description": "DeleteTableSnapshot requests deletion of this TableSnapshot without requesting child deletion."
+    },
+    {
+      "name": "client.DeleteTrainingRun",
+      "signature": "client.DeleteTrainingRun(ctx context.Context, r *Resource) (*DeleteResourceResponse, error)",
+      "rpc": "DeleteTrainingRun",
+      "description": "DeleteTrainingRun requests deletion of this TrainingRun without requesting child deletion."
+    },
+    {
+      "name": "client.DeleteTrainingStudy",
+      "signature": "client.DeleteTrainingStudy(ctx context.Context, r *Resource) (*DeleteResourceResponse, error)",
+      "rpc": "DeleteTrainingStudy",
+      "description": "DeleteTrainingStudy requests deletion of this TrainingStudy without requesting child deletion."
+    },
+    {
+      "name": "client.DeleteTrainingStudyWithChildren",
+      "signature": "client.DeleteTrainingStudyWithChildren(ctx context.Context, review *DeletionReview, requestID string) (*DeleteResourceResponse, error)",
+      "rpc": "DeleteTrainingStudy",
+      "description": "DeleteTrainingStudyWithChildren explicitly requests removal of the study and all reviewed training runs."
+    },
+    {
+      "name": "client.DownloadPredictionRunFile",
+      "signature": "client.DownloadPredictionRunFile(ctx context.Context, run *Resource, manifest string, file *ArtifactFile) ([]byte, error)",
+      "rpc": "DownloadPredictionRunFile",
+      "description": "DownloadPredictionRunFile returns verified bytes from a file listed by Prediction.Files."
+    },
+    {
+      "name": "client.DownloadTableSnapshotFile",
+      "signature": "client.DownloadTableSnapshotFile(ctx context.Context, snapshot *Resource, manifest string, file *ArtifactFile) ([]byte, error)",
+      "rpc": "DownloadTableSnapshotFile",
+      "description": "DownloadTableSnapshotFile returns verified bytes from a listed table snapshot file."
+    },
+    {
+      "name": "client.ExportTrainingDiagnostics",
+      "signature": "client.ExportTrainingDiagnostics(ctx context.Context, target DiagnosticTarget, cursor string) (*api.TrainingDiagnosticsExportResponse, error)",
+      "rpc": "ExportTrainingDiagnostics",
+      "description": "ExportTrainingDiagnostics returns one JSON Lines page at a committed revision. Continue while HasMore. Discard partial output on Resync or a changed revision."
+    },
+    {
+      "name": "client.GetActivity",
+      "signature": "client.GetActivity(ctx context.Context, root *ActivityReference, page ActivityPage) (*api.GetActivityResponse, error)",
+      "rpc": "GetActivity",
+      "description": "GetActivity reads a page of related nodes and edges for an exact root. Inspect Incomplete and each node's UnavailableReason."
+    },
+    {
+      "name": "client.GetActivityExecution",
+      "signature": "client.GetActivityExecution(ctx context.Context, owner, workflow *ActivityReference, page ActivityPage) (*api.GetActivityExecutionResponse, error)",
+      "rpc": "GetActivityExecution",
+      "description": "GetActivityExecution inspects one build or run. Pass nil for the first workflow lookup, then pin the returned WorkflowRef. An unavailable execution has no rows."
+    },
+    {
+      "name": "client.GetArtifactStore",
+      "signature": "client.GetArtifactStore(ctx context.Context) (*Resource, error)",
+      "rpc": "GetArtifactStore",
+      "description": "GetArtifactStore reads the default ArtifactStore in this workspace."
+    },
+    {
+      "name": "client.GetBallistaCluster",
+      "signature": "client.GetBallistaCluster(ctx context.Context) (*Resource, error)",
+      "rpc": "GetBallistaCluster",
+      "description": "GetBallistaCluster reads the default BallistaCluster in this workspace."
+    },
+    {
+      "name": "client.GetGraph",
+      "signature": "client.GetGraph(ctx context.Context, name string) (*Resource, error)",
+      "rpc": "GetGraph",
+      "description": "GetGraph reads a Graph by name."
+    },
+    {
+      "name": "client.GetGraphSnapshot",
+      "signature": "client.GetGraphSnapshot(ctx context.Context, name string) (*Resource, error)",
+      "rpc": "GetGraphSnapshot",
+      "description": "GetGraphSnapshot reads a GraphSnapshot in this workspace."
+    },
+    {
+      "name": "client.GetInferenceEndpoint",
+      "signature": "client.GetInferenceEndpoint(ctx context.Context, name string) (*Resource, error)",
+      "rpc": "GetInferenceEndpoint",
+      "description": "GetInferenceEndpoint reads an InferenceEndpoint in this workspace."
+    },
+    {
+      "name": "client.GetLicenseActivation",
+      "signature": "client.GetLicenseActivation(ctx context.Context, scope LicenseScope) (*api.GetLicenseActivationResponse, error)",
+      "rpc": "GetLicenseActivation",
+      "description": "GetLicenseActivation reads installation activation status. Requires InstallationScope and administrative read access. Never log the returned DNS challenge."
+    },
+    {
+      "name": "client.GetLicenseStatus",
+      "signature": "client.GetLicenseStatus(ctx context.Context, scope LicenseScope) (*api.LicenseStatus, error)",
+      "rpc": "GetLicenseStatus",
+      "description": "GetLicenseStatus reads the published report. Keep SnapshotId for the workload listing."
+    },
+    {
+      "name": "client.GetModel",
+      "signature": "client.GetModel(ctx context.Context, name string) (*Resource, error)",
+      "rpc": "GetModel",
+      "description": "GetModel reads a Model in this workspace."
+    },
+    {
+      "name": "client.GetModelReport",
+      "signature": "client.GetModelReport(ctx context.Context, r *Resource) (*Report, error)",
+      "rpc": "GetModelReport",
+      "description": "GetModelReport reads the report of the producing TrainingRun. Pin the Model UID on the request and check any producer and digest references in its spec."
+    },
+    {
+      "name": "client.GetNamespaceSetup",
+      "signature": "client.GetNamespaceSetup(ctx context.Context) (*api.GetNamespaceSetupResponse, error)",
+      "rpc": "GetNamespaceSetup",
+      "description": "GetNamespaceSetup returns the workspace setup and installed defaults."
+    },
+    {
+      "name": "client.GetPredictionQuery",
+      "signature": "client.GetPredictionQuery(ctx context.Context, name string) (*Resource, error)",
+      "rpc": "GetPredictionQuery",
+      "description": "GetPredictionQuery reads the named prediction query."
+    },
+    {
+      "name": "client.GetProkrustPolicy",
+      "signature": "client.GetProkrustPolicy(ctx context.Context) (*Resource, error)",
+      "rpc": "GetProkrustPolicy",
+      "description": "GetProkrustPolicy reads the default ProkrustPolicy in this workspace."
+    },
+    {
+      "name": "client.GetSnapshotBuild",
+      "signature": "client.GetSnapshotBuild(ctx context.Context, name string) (*Resource, error)",
+      "rpc": "GetSnapshotBuild",
+      "description": "GetSnapshotBuild reads a SnapshotBuild in this workspace."
+    },
+    {
+      "name": "client.GetSnapshotPreparation",
+      "signature": "client.GetSnapshotPreparation(ctx context.Context, name string) (*Resource, error)",
+      "rpc": "GetSnapshotPreparation",
+      "description": "GetSnapshotPreparation reads the named preparation."
+    },
+    {
+      "name": "client.GetSourceConnection",
+      "signature": "client.GetSourceConnection(ctx context.Context, kind *ConnectionType, name string) (*Resource, error)",
+      "rpc": "GetSourceConnection",
+      "description": "GetSourceConnection reads a registered type by name in the current workspace."
+    },
+    {
+      "name": "client.GetTableSnapshot",
+      "signature": "client.GetTableSnapshot(ctx context.Context, name string) (*Resource, error)",
+      "rpc": "GetTableSnapshot",
+      "description": "GetTableSnapshot reads a TableSnapshot in this workspace."
+    },
+    {
+      "name": "client.GetTableSnapshotConversionReport",
+      "signature": "client.GetTableSnapshotConversionReport(ctx context.Context, r *Resource, manifest string, index uint32) (*api.ConversionReportResponse, error)",
+      "rpc": "GetTableSnapshotConversionReport",
+      "description": "GetTableSnapshotConversionReport reads a published report by manifest and zero-based index. Use an empty manifest only for a failed conversion. ReportJson can be truncated."
+    },
+    {
+      "name": "client.GetTableSnapshotProfile",
+      "signature": "client.GetTableSnapshotProfile(ctx context.Context, r *Resource) (*api.GetTableSnapshotProfileResponse, error)",
+      "rpc": "GetTableSnapshotProfile",
+      "description": "GetTableSnapshotProfile reads verified full-snapshot statistics. Optional counts distinguish an unknown statistic from a known zero."
+    },
+    {
+      "name": "client.GetTrainingDiagnosticEvents",
+      "signature": "client.GetTrainingDiagnosticEvents(ctx context.Context, target DiagnosticTarget, limit uint32, cursor string) (*api.TrainingDiagnosticEventsResponse, error)",
+      "rpc": "GetTrainingDiagnosticEvents",
+      "description": "GetTrainingDiagnosticEvents reads the latest events or a delta after cursor."
+    },
+    {
+      "name": "client.GetTrainingDiagnosticsSummary",
+      "signature": "client.GetTrainingDiagnosticsSummary(ctx context.Context, target DiagnosticTarget, condition *SummaryCondition) (*api.TrainingDiagnosticsSummaryResponse, error)",
+      "rpc": "GetTrainingDiagnosticsSummary",
+      "description": "GetTrainingDiagnosticsSummary returns availability and attempt identity. Pass nil for the first read. On NotModified, retain the previous full summary."
+    },
+    {
+      "name": "client.GetTrainingMetricSeries",
+      "signature": "client.GetTrainingMetricSeries(ctx context.Context, target DiagnosticTarget, q MetricQuery) (*api.TrainingMetricSeriesResponse, error)",
+      "rpc": "GetTrainingMetricSeries",
+      "description": "GetTrainingMetricSeries reads one bounded delta, including telemetry gaps and Resync."
+    },
+    {
+      "name": "client.GetTrainingStudy",
+      "signature": "client.GetTrainingStudy(ctx context.Context, name string) (*Resource, error)",
+      "rpc": "GetTrainingStudy",
+      "description": "GetTrainingStudy reads a TrainingStudy in this workspace."
+    },
+    {
+      "name": "client.InspectConnectorSource",
+      "signature": "client.InspectConnectorSource(ctx context.Context, kind *ConnectionType, resource *Resource, selector model.Selector) (json.RawMessage, error)",
+      "rpc": "InspectConnectorSource",
+      "description": "InspectConnectorSource inspects an advertised selector against the pinned connection, preserving the connector's ProtoJSON and integer strings."
+    },
+    {
+      "name": "client.ListActivities",
+      "signature": "client.ListActivities(ctx context.Context, kinds, states []string, page ActivityPage) (*api.ListActivitiesResponse, error)",
+      "rpc": "ListActivities",
+      "description": "ListActivities returns one inventory page. Empty filters include all visible roots."
+    },
+    {
+      "name": "client.ListConnectorProviders",
+      "signature": "client.ListConnectorProviders(ctx context.Context) (*api.ListConnectorProvidersResponse, error)",
+      "rpc": "ListConnectorProviders",
+      "description": "ListConnectorProviders discovers providers installed for this workspace."
+    },
+    {
+      "name": "client.ListGraphSnapshotLogTargets",
+      "signature": "client.ListGraphSnapshotLogTargets(ctx context.Context, resource *Resource) ([]LogTarget, error)",
+      "rpc": "ListGraphSnapshotLogTargets",
+      "description": "ListGraphSnapshotLogTargets returns the available pods and containers for a GraphSnapshot."
+    },
+    {
+      "name": "client.ListGraphSnapshots",
+      "signature": "client.ListGraphSnapshots(ctx context.Context, size int32, token string) (*api.ListResourcesResponse, error)",
+      "rpc": "ListGraphSnapshots",
+      "description": "ListGraphSnapshots returns one page of GraphSnapshot resources. Start with an empty token."
+    },
+    {
+      "name": "client.ListGraphs",
+      "signature": "client.ListGraphs(ctx context.Context, size int32, token string) (*api.ListResourcesResponse, error)",
+      "rpc": "ListGraphs",
+      "description": "ListGraphs returns one page of Graph resources. Start with an empty token."
+    },
+    {
+      "name": "client.ListInferenceEndpoints",
+      "signature": "client.ListInferenceEndpoints(ctx context.Context, size int32, token string) (*api.ListResourcesResponse, error)",
+      "rpc": "ListInferenceEndpoints",
+      "description": "ListInferenceEndpoints returns one page of InferenceEndpoint resources. Start with an empty token."
+    },
+    {
+      "name": "client.ListLicenseWorkloads",
+      "signature": "client.ListLicenseWorkloads(ctx context.Context, scope LicenseScope, expectedSnapshotID string, size uint32, token string) (*api.ListLicenseWorkloadsResponse, error)",
+      "rpc": "ListLicenseWorkloads",
+      "description": "ListLicenseWorkloads reads one report page. Pass the same expectedSnapshotID and scope for each page. Aborted means the report changed."
+    },
+    {
+      "name": "client.ListModels",
+      "signature": "client.ListModels(ctx context.Context, size int32, token string) (*api.ListResourcesResponse, error)",
+      "rpc": "ListModels",
+      "description": "ListModels returns one page of Model resources. Start with an empty token."
+    },
+    {
+      "name": "client.ListPredictionQueries",
+      "signature": "client.ListPredictionQueries(ctx context.Context, size int32, token string) (*api.ListResourcesResponse, error)",
+      "rpc": "ListPredictionQueries",
+      "description": "ListPredictionQueries returns one page of PredictionQuery resources. Start with an empty token."
+    },
+    {
+      "name": "client.ListPredictionRunLogTargets",
+      "signature": "client.ListPredictionRunLogTargets(ctx context.Context, resource *Resource) ([]LogTarget, error)",
+      "rpc": "ListPredictionRunLogTargets",
+      "description": "ListPredictionRunLogTargets returns the available pods and containers for a PredictionRun."
+    },
+    {
+      "name": "client.ListSnapshotBuildLogTargets",
+      "signature": "client.ListSnapshotBuildLogTargets(ctx context.Context, resource *Resource) ([]LogTarget, error)",
+      "rpc": "ListSnapshotBuildLogTargets",
+      "description": "ListSnapshotBuildLogTargets returns the available pods and containers for a SnapshotBuild."
+    },
+    {
+      "name": "client.ListSnapshotBuilds",
+      "signature": "client.ListSnapshotBuilds(ctx context.Context, size int32, token string) (*api.ListResourcesResponse, error)",
+      "rpc": "ListSnapshotBuilds",
+      "description": "ListSnapshotBuilds returns one page of SnapshotBuild resources. Start with an empty token."
+    },
+    {
+      "name": "client.ListSnapshotHistory",
+      "signature": "client.ListSnapshotHistory(ctx context.Context, history SnapshotHistory) (*api.ListSnapshotHistoryResponse, error)",
+      "rpc": "ListSnapshotHistory",
+      "description": "ListSnapshotHistory reads counts and a page of TableSnapshot or GraphSnapshot resources."
+    },
+    {
+      "name": "client.ListSnapshotPreparations",
+      "signature": "client.ListSnapshotPreparations(ctx context.Context, size int32, token string) (*api.ListResourcesResponse, error)",
+      "rpc": "ListSnapshotPreparations",
+      "description": "ListSnapshotPreparations returns one page of SnapshotPreparation resources. Start with an empty token."
+    },
+    {
+      "name": "client.ListSourceConnections",
+      "signature": "client.ListSourceConnections(ctx context.Context, kind *ConnectionType, size uint32, token string) (*api.ListSourceConnectionsResponse, error)",
+      "rpc": "ListSourceConnections",
+      "description": "ListSourceConnections reads one page. Pass zero for the server default or 1–12."
+    },
+    {
+      "name": "client.ListTableSnapshotFiles",
+      "signature": "client.ListTableSnapshotFiles(ctx context.Context, snapshot *Resource, offset, size uint32) (*api.ListArtifactFilesResponse, error)",
+      "rpc": "ListTableSnapshotFiles",
+      "description": "ListTableSnapshotFiles reads one file page. Start at offset 0 and use NextOffset while HasMore. Keep each file paired with its ManifestDigest."
+    },
+    {
+      "name": "client.ListTableSnapshotLogTargets",
+      "signature": "client.ListTableSnapshotLogTargets(ctx context.Context, resource *Resource) ([]LogTarget, error)",
+      "rpc": "ListTableSnapshotLogTargets",
+      "description": "ListTableSnapshotLogTargets returns the available pods and containers for a TableSnapshot."
+    },
+    {
+      "name": "client.ListTableSnapshots",
+      "signature": "client.ListTableSnapshots(ctx context.Context, size int32, token string) (*api.ListResourcesResponse, error)",
+      "rpc": "ListTableSnapshots",
+      "description": "ListTableSnapshots returns one page of TableSnapshot resources. Start with an empty token."
+    },
+    {
+      "name": "client.ListTrainingRunLogTargets",
+      "signature": "client.ListTrainingRunLogTargets(ctx context.Context, resource *Resource) ([]LogTarget, error)",
+      "rpc": "ListTrainingRunLogTargets",
+      "description": "ListTrainingRunLogTargets returns the available pods and containers for a TrainingRun."
+    },
+    {
+      "name": "client.ListTrainingStudies",
+      "signature": "client.ListTrainingStudies(ctx context.Context, size int32, token string) (*api.ListResourcesResponse, error)",
+      "rpc": "ListTrainingStudies",
+      "description": "ListTrainingStudies returns one page of TrainingStudy resources. Start with an empty token."
+    },
+    {
+      "name": "client.Prediction.All",
+      "signature": "client.Prediction.All(ctx context.Context, size int32) iter.Seq2[*Resource, error]",
+      "rpc": "ListPredictionRuns",
+      "description": "All yields resources lazily, stopping at the first error or when the caller breaks."
+    },
+    {
+      "name": "client.Prediction.Create",
+      "signature": "client.Prediction.Create(ctx context.Context, name string, spec model.PredictionRunSpec) (*Resource, error)",
+      "rpc": "CreatePredictionRun",
+      "description": "Create submits one PredictionRun against the selected model and snapshot."
+    },
+    {
+      "name": "client.Prediction.Files",
+      "signature": "client.Prediction.Files(ctx context.Context, run *Resource, offset, size uint32) (*api.ListArtifactFilesResponse, error)",
+      "rpc": "ListPredictionRunFiles",
+      "description": "Files returns one manifest page. Start at offset zero and, while HasMore, supply NextOffset. Keep the ManifestDigest with each corresponding file index."
+    },
+    {
+      "name": "client.Prediction.Get",
+      "signature": "client.Prediction.Get(ctx context.Context, name string) (*Resource, error)",
+      "rpc": "GetPredictionRun",
+      "description": "Get reads one resource by name."
+    },
+    {
+      "name": "client.Prediction.List",
+      "signature": "client.Prediction.List(ctx context.Context, size int32, token string) (*api.ListResourcesResponse, error)",
+      "rpc": "ListPredictionRuns",
+      "description": "List fetches one page. Use size zero for the server default and an empty token to start."
+    },
+    {
+      "name": "client.Prediction.Preview",
+      "signature": "client.Prediction.Preview(ctx context.Context, run *Resource, manifest string, fileIndex uint32, rowOffset uint64, rowLimit uint32) (*api.PreviewArtifactResponse, error)",
+      "rpc": "PreviewPredictionRun",
+      "description": "Preview returns one row window of a file from Files. FileIndex and RowOffset are zero-based. For the next page pass NextRowOffset if HasMore is true."
+    },
+    {
+      "name": "client.Prediction.Wait",
+      "signature": "client.Prediction.Wait(ctx context.Context, run *Resource) (*Resource, error)",
+      "rpc": "GetPredictionRun",
+      "description": "Wait polls Get for the supplied UID. It returns the last known resource alongside any error. Without a context deadline Wait stops after 15 minutes. Canceling the context only stops the local wait."
+    },
+    {
+      "name": "client.PreviewSnapshotPreparation",
+      "signature": "client.PreviewSnapshotPreparation(ctx context.Context, name string, spec model.SnapshotPreparationSpec) (*Resource, error)",
+      "rpc": "PreviewSnapshotPreparation",
+      "description": "PreviewSnapshotPreparation returns an advisory resource without a UID. It does not persist a preparation, bind its inputs or reserve resources."
+    },
+    {
+      "name": "client.PreviewTableSnapshot",
+      "signature": "client.PreviewTableSnapshot(ctx context.Context, r *Resource, manifest string, file *ArtifactFile, opts PreviewOptions) (*api.PreviewArtifactResponse, error)",
+      "rpc": "PreviewTableSnapshot",
+      "description": "PreviewTableSnapshot reads a bounded window from a listed file and checks its publication."
+    },
+    {
+      "name": "client.ProbeSourceConnection",
+      "signature": "client.ProbeSourceConnection(ctx context.Context, kind *ConnectionType, resource *Resource) (json.RawMessage, error)",
+      "rpc": "ProbeSourceConnection",
+      "description": "ProbeSourceConnection probes the exact connection UID and returns connector ProtoJSON. Inspect the usable field even when the RPC succeeds."
+    },
+    {
+      "name": "client.RetrySnapshot",
+      "signature": "client.RetrySnapshot(ctx context.Context, kind string, r *Resource, requestID string, opts SnapshotRetryOptions) (*Resource, error)",
+      "rpc": "RetrySnapshot",
+      "description": "RetrySnapshot starts or recovers one SnapshotBuild for a TableSnapshot or GraphSnapshot. Keep the same requestID and options for an identical retry after an uncertain result."
+    },
+    {
+      "name": "client.RetrySnapshotPreparation",
+      "signature": "client.RetrySnapshotPreparation(ctx context.Context, r *Resource, cmd PreparationRetry) (*Resource, error)",
+      "rpc": "RetrySnapshotPreparation",
+      "description": "RetrySnapshotPreparation submits one explicit retry command for failed steps."
+    },
+    {
+      "name": "client.ReviewDeletion",
+      "signature": "client.ReviewDeletion(ctx context.Context, kind string, r *Resource) (*DeletionReview, error)",
+      "rpc": "ReviewDeletion",
+      "description": "ReviewDeletion fetches current permissions, blockers and the target version for this UID. For a query, inspect QueryCascade.Allowed separately from ordinary Allowed."
+    },
+    {
+      "name": "client.SetResourceTitle",
+      "signature": "client.SetResourceTitle(ctx context.Context, kind string, r *Resource, title string) (*Resource, error)",
+      "rpc": "SetResourceTitle",
+      "description": "SetResourceTitle sets the annotation for a supported kind. Pass \"\" to clear it."
+    },
+    {
+      "name": "client.StreamGraphSnapshotLogs",
+      "signature": "client.StreamGraphSnapshotLogs(ctx context.Context, resource *Resource, target LogTarget, tailLines int64, follow bool) iter.Seq2[*LogLine, error]",
+      "rpc": "StreamGraphSnapshotLogs",
+      "description": "StreamGraphSnapshotLogs reads a listed target once, without replay. Zero tail lines starts at the beginning."
+    },
+    {
+      "name": "client.StreamPredictionRunLogs",
+      "signature": "client.StreamPredictionRunLogs(ctx context.Context, resource *Resource, target LogTarget, tailLines int64, follow bool) iter.Seq2[*LogLine, error]",
+      "rpc": "StreamPredictionRunLogs",
+      "description": "StreamPredictionRunLogs reads a listed target once, without replay. Zero tail lines starts at the beginning."
+    },
+    {
+      "name": "client.StreamSnapshotBuildLogs",
+      "signature": "client.StreamSnapshotBuildLogs(ctx context.Context, resource *Resource, target LogTarget, tailLines int64, follow bool) iter.Seq2[*LogLine, error]",
+      "rpc": "StreamSnapshotBuildLogs",
+      "description": "StreamSnapshotBuildLogs reads a listed target once, without replay. Zero tail lines starts at the beginning."
+    },
+    {
+      "name": "client.StreamTableSnapshotLogs",
+      "signature": "client.StreamTableSnapshotLogs(ctx context.Context, resource *Resource, target LogTarget, tailLines int64, follow bool) iter.Seq2[*LogLine, error]",
+      "rpc": "StreamTableSnapshotLogs",
+      "description": "StreamTableSnapshotLogs reads a listed target once, without replay. Zero tail lines starts at the beginning."
+    },
+    {
+      "name": "client.StreamTrainingRunLogs",
+      "signature": "client.StreamTrainingRunLogs(ctx context.Context, resource *Resource, target LogTarget, tailLines int64, follow bool) iter.Seq2[*LogLine, error]",
+      "rpc": "StreamTrainingRunLogs",
+      "description": "StreamTrainingRunLogs reads a listed target once, without replay. Zero tail lines starts at the beginning."
+    },
+    {
+      "name": "client.Tables.All",
+      "signature": "client.Tables.All(ctx context.Context, size int32) iter.Seq2[*Resource, error]",
+      "rpc": "ListTables",
+      "description": "All yields resources lazily, stopping at the first error or when the caller breaks."
+    },
+    {
+      "name": "client.Tables.Get",
+      "signature": "client.Tables.Get(ctx context.Context, name string) (*Resource, error)",
+      "rpc": "GetTable",
+      "description": "Get reads one resource by name."
+    },
+    {
+      "name": "client.Tables.List",
+      "signature": "client.Tables.List(ctx context.Context, size int32, token string) (*api.ListResourcesResponse, error)",
+      "rpc": "ListTables",
+      "description": "List fetches one page. Use size zero for the server default and an empty token to start."
+    },
+    {
+      "name": "client.Training.All",
+      "signature": "client.Training.All(ctx context.Context, size int32) iter.Seq2[*Resource, error]",
+      "rpc": "ListTrainingRuns",
+      "description": "All yields resources lazily, stopping at the first error or when the caller breaks."
+    },
+    {
+      "name": "client.Training.Create",
+      "signature": "client.Training.Create(ctx context.Context, name string, spec model.TrainingRunSpec) (*Resource, error)",
+      "rpc": "CreateTrainingRun",
+      "description": "Create submits one TrainingRun. Read by name before retrying an uncertain write."
+    },
+    {
+      "name": "client.Training.Get",
+      "signature": "client.Training.Get(ctx context.Context, name string) (*Resource, error)",
+      "rpc": "GetTrainingRun",
+      "description": "Get reads one resource by name."
+    },
+    {
+      "name": "client.Training.List",
+      "signature": "client.Training.List(ctx context.Context, size int32, token string) (*api.ListResourcesResponse, error)",
+      "rpc": "ListTrainingRuns",
+      "description": "List fetches one page. Use size zero for the server default and an empty token to start."
+    },
+    {
+      "name": "client.Training.Report",
+      "signature": "client.Training.Report(ctx context.Context, run *Resource) (*Report, error)",
+      "rpc": "GetTrainingRunReport",
+      "description": "Report reads a verified report and checks the producing TrainingRun UID."
+    },
+    {
+      "name": "client.Training.Wait",
+      "signature": "client.Training.Wait(ctx context.Context, run *Resource) (*Resource, error)",
+      "rpc": "GetTrainingRun",
+      "description": "Wait polls Get for the supplied UID. It returns the last known resource alongside any error. Without a context deadline Wait stops after 15 minutes. Canceling the context only stops the local wait."
+    },
+    {
+      "name": "client.UpdateBallistaCluster",
+      "signature": "client.UpdateBallistaCluster(ctx context.Context, r *Resource, spec model.BallistaClusterSpec) (*Resource, error)",
+      "rpc": "UpdateBallistaCluster",
+      "description": "UpdateBallistaCluster replaces the complete BallistaCluster spec at the supplied version."
+    },
+    {
+      "name": "client.UpdateGraph",
+      "signature": "client.UpdateGraph(ctx context.Context, r *Resource, spec model.GraphSpec) (*Resource, error)",
+      "rpc": "UpdateGraph",
+      "description": "UpdateGraph replaces the complete Graph spec at the supplied version."
+    },
+    {
+      "name": "client.UpdateInferenceEndpoint",
+      "signature": "client.UpdateInferenceEndpoint(ctx context.Context, r *Resource, spec model.InferenceEndpointSpec) (*Resource, error)",
+      "rpc": "UpdateInferenceEndpoint",
+      "description": "UpdateInferenceEndpoint replaces the complete InferenceEndpoint spec at the supplied version."
+    },
+    {
+      "name": "client.UpdatePredictionQuery",
+      "signature": "client.UpdatePredictionQuery(ctx context.Context, r *Resource, spec model.PredictionQuerySpec) (*Resource, error)",
+      "rpc": "UpdatePredictionQuery",
+      "description": "UpdatePredictionQuery replaces the complete PredictionQuery spec at the supplied version."
+    },
+    {
+      "name": "client.UpdateProkrustPolicy",
+      "signature": "client.UpdateProkrustPolicy(ctx context.Context, r *Resource, spec model.ProkrustPolicySpec) (*Resource, error)",
+      "rpc": "UpdateProkrustPolicy",
+      "description": "UpdateProkrustPolicy replaces the complete ProkrustPolicy spec at the supplied version."
+    },
+    {
+      "name": "client.UpdateTable",
+      "signature": "client.UpdateTable(ctx context.Context, r *Resource, spec model.TableSpec) (*Resource, error)",
+      "rpc": "UpdateTable",
+      "description": "UpdateTable replaces the complete Table spec at the supplied version."
+    },
+    {
+      "name": "client.WatchGraphSnapshot",
+      "signature": "client.WatchGraphSnapshot(ctx context.Context, resource *Resource) iter.Seq2[*WatchEvent, error]",
+      "rpc": "WatchGraphSnapshot",
+      "description": "WatchGraphSnapshot lazily watches one GraphSnapshot UID, starting with its current snapshot."
+    },
+    {
+      "name": "client.WatchGraphSnapshotByName",
+      "signature": "client.WatchGraphSnapshotByName(ctx context.Context, name string) iter.Seq2[*WatchEvent, error]",
+      "rpc": "WatchGraphSnapshot",
+      "description": "WatchGraphSnapshotByName pins the UID from the first snapshot in this workspace."
+    },
+    {
+      "name": "client.WatchInferenceEndpoint",
+      "signature": "client.WatchInferenceEndpoint(ctx context.Context, resource *Resource) iter.Seq2[*WatchEvent, error]",
+      "rpc": "WatchInferenceEndpoint",
+      "description": "WatchInferenceEndpoint lazily watches one InferenceEndpoint UID, starting with its current snapshot."
+    },
+    {
+      "name": "client.WatchInferenceEndpointByName",
+      "signature": "client.WatchInferenceEndpointByName(ctx context.Context, name string) iter.Seq2[*WatchEvent, error]",
+      "rpc": "WatchInferenceEndpoint",
+      "description": "WatchInferenceEndpointByName pins the UID from the first snapshot in this workspace."
+    },
+    {
+      "name": "client.WatchPredictionRun",
+      "signature": "client.WatchPredictionRun(ctx context.Context, resource *Resource) iter.Seq2[*WatchEvent, error]",
+      "rpc": "WatchPredictionRun",
+      "description": "WatchPredictionRun lazily watches one PredictionRun UID, starting with its current snapshot."
+    },
+    {
+      "name": "client.WatchPredictionRunByName",
+      "signature": "client.WatchPredictionRunByName(ctx context.Context, name string) iter.Seq2[*WatchEvent, error]",
+      "rpc": "WatchPredictionRun",
+      "description": "WatchPredictionRunByName pins the UID from the first snapshot in this workspace."
+    },
+    {
+      "name": "client.WatchSnapshotBuild",
+      "signature": "client.WatchSnapshotBuild(ctx context.Context, resource *Resource) iter.Seq2[*WatchEvent, error]",
+      "rpc": "WatchSnapshotBuild",
+      "description": "WatchSnapshotBuild lazily watches one SnapshotBuild UID, starting with its current snapshot."
+    },
+    {
+      "name": "client.WatchSnapshotBuildByName",
+      "signature": "client.WatchSnapshotBuildByName(ctx context.Context, name string) iter.Seq2[*WatchEvent, error]",
+      "rpc": "WatchSnapshotBuild",
+      "description": "WatchSnapshotBuildByName pins the UID from the first snapshot in this workspace."
+    },
+    {
+      "name": "client.WatchTableSnapshot",
+      "signature": "client.WatchTableSnapshot(ctx context.Context, resource *Resource) iter.Seq2[*WatchEvent, error]",
+      "rpc": "WatchTableSnapshot",
+      "description": "WatchTableSnapshot lazily watches one TableSnapshot UID, starting with its current snapshot."
+    },
+    {
+      "name": "client.WatchTableSnapshotByName",
+      "signature": "client.WatchTableSnapshotByName(ctx context.Context, name string) iter.Seq2[*WatchEvent, error]",
+      "rpc": "WatchTableSnapshot",
+      "description": "WatchTableSnapshotByName pins the UID from the first snapshot in this workspace."
+    },
+    {
+      "name": "client.WatchTrainingRun",
+      "signature": "client.WatchTrainingRun(ctx context.Context, resource *Resource) iter.Seq2[*WatchEvent, error]",
+      "rpc": "WatchTrainingRun",
+      "description": "WatchTrainingRun lazily watches one TrainingRun UID, starting with its current snapshot."
+    },
+    {
+      "name": "client.WatchTrainingRunByName",
+      "signature": "client.WatchTrainingRunByName(ctx context.Context, name string) iter.Seq2[*WatchEvent, error]",
+      "rpc": "WatchTrainingRun",
+      "description": "WatchTrainingRunByName pins the UID from the first snapshot in this workspace."
+    },
+    {
+      "name": "client.WatchTrainingStudy",
+      "signature": "client.WatchTrainingStudy(ctx context.Context, resource *Resource) iter.Seq2[*WatchEvent, error]",
+      "rpc": "WatchTrainingStudy",
+      "description": "WatchTrainingStudy lazily watches one TrainingStudy UID, starting with its current snapshot."
+    },
+    {
+      "name": "client.WatchTrainingStudyByName",
+      "signature": "client.WatchTrainingStudyByName(ctx context.Context, name string) iter.Seq2[*WatchEvent, error]",
+      "rpc": "WatchTrainingStudy",
+      "description": "WatchTrainingStudyByName pins the UID from the first snapshot in this workspace."
+    },
+    {
+      "name": "model.BigQueryConnection",
+      "signature": "model.BigQueryConnection() *ConnectionType",
+      "description": "Returns the connection type for BigQuery."
+    },
+    {
+      "name": "model.BigQueryConnectionSpec.ConnectionType",
+      "signature": "model.BigQueryConnectionSpec.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.BigQuerySelector.ConnectionType",
+      "signature": "model.BigQuerySelector.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.BigQuerySelector.SchemaVersion",
+      "signature": "model.BigQuerySelector.SchemaVersion() string",
+      "description": "Returns the schema version for this source selector."
+    },
+    {
+      "name": "model.Decode",
+      "signature": "model.Decode[T Spec](r *api.Resource) (T, error)",
+      "description": "Decode reads a typed spec from a resource, checking the wire object before decoding so unknown or missing fields cannot silently change an update."
+    },
+    {
+      "name": "model.DecodeSelector",
+      "signature": "model.DecodeSelector(kind *ConnectionType, version string, data []byte) (Selector, error)",
+      "description": "DecodeSelector validates the identity and schema of a browsed selector."
+    },
+    {
+      "name": "model.GCSConnection",
+      "signature": "model.GCSConnection() *ConnectionType",
+      "description": "Returns the connection type for GCS."
+    },
+    {
+      "name": "model.GCSConnectionSpec.ConnectionType",
+      "signature": "model.GCSConnectionSpec.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.GCSSelector.ConnectionType",
+      "signature": "model.GCSSelector.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.GCSSelector.SchemaVersion",
+      "signature": "model.GCSSelector.SchemaVersion() string",
+      "description": "Returns the schema version for this source selector."
+    },
+    {
+      "name": "model.IcebergConnection",
+      "signature": "model.IcebergConnection() *ConnectionType",
+      "description": "Returns the connection type for Iceberg."
+    },
+    {
+      "name": "model.IcebergConnectionSpec.ConnectionType",
+      "signature": "model.IcebergConnectionSpec.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.IcebergSelector.ConnectionType",
+      "signature": "model.IcebergSelector.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.IcebergSelector.SchemaVersion",
+      "signature": "model.IcebergSelector.SchemaVersion() string",
+      "description": "Returns the schema version for this source selector."
+    },
+    {
+      "name": "model.Marshal",
+      "signature": "model.Marshal(v Model) ([]byte, error)",
+      "description": "Marshal validates the complete spec or selector and encodes it for the SDK."
+    },
+    {
+      "name": "model.PaimonConnection",
+      "signature": "model.PaimonConnection() *ConnectionType",
+      "description": "Returns the connection type for Paimon."
+    },
+    {
+      "name": "model.PaimonConnectionSpec.ConnectionType",
+      "signature": "model.PaimonConnectionSpec.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.PaimonSelector.ConnectionType",
+      "signature": "model.PaimonSelector.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.PaimonSelector.SchemaVersion",
+      "signature": "model.PaimonSelector.SchemaVersion() string",
+      "description": "Returns the schema version for this source selector."
+    },
+    {
+      "name": "model.Ptr",
+      "signature": "model.Ptr[T any](v T) *T",
+      "description": "Ptr sets optional fields, including explicit false, zero, and empty strings."
+    },
+    {
+      "name": "model.S3Connection",
+      "signature": "model.S3Connection() *ConnectionType",
+      "description": "Returns the connection type for S3."
+    },
+    {
+      "name": "model.S3ConnectionSpec.ConnectionType",
+      "signature": "model.S3ConnectionSpec.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.S3Selector.ConnectionType",
+      "signature": "model.S3Selector.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.S3Selector.SchemaVersion",
+      "signature": "model.S3Selector.SchemaVersion() string",
+      "description": "Returns the schema version for this source selector."
+    },
+    {
+      "name": "model.SyntheticConnection",
+      "signature": "model.SyntheticConnection() *ConnectionType",
+      "description": "Returns the connection type for Synthetic."
+    },
+    {
+      "name": "model.SyntheticConnectionSpec.ConnectionType",
+      "signature": "model.SyntheticConnectionSpec.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.SyntheticSelector.ConnectionType",
+      "signature": "model.SyntheticSelector.ConnectionType() *ConnectionType",
+      "description": "Returns the provider’s registered API version and connection kind."
+    },
+    {
+      "name": "model.SyntheticSelector.SchemaVersion",
+      "signature": "model.SyntheticSelector.SchemaVersion() string",
+      "description": "Returns the schema version for this source selector."
+    },
+    {
+      "name": "model.TableSource.MarshalJSON",
+      "signature": "model.TableSource.MarshalJSON() ([]byte, error)",
+      "description": "Encodes the connection reference and selector together."
+    },
+    {
+      "name": "model.TableSource.UnmarshalJSON",
+      "signature": "model.TableSource.UnmarshalJSON(data []byte) error",
+      "description": "Decodes the registered connection type and its matching selector."
+    },
+    {
+      "name": "model.Validate",
+      "signature": "model.Validate(v Model) error",
+      "description": "Validate checks local structural and provider-specific constraints."
+    },
+    {
+      "name": "prokrust.New",
+      "signature": "prokrust.New(cfg Config) (*Client, error)",
+      "description": "New constructs a client without contacting the installation."
+    },
+    {
+      "name": "prokrust.TokenFile",
+      "signature": "prokrust.TokenFile(path string) KSATokenSource",
+      "description": "TokenFile reads the current projected ServiceAccount token on every RPC."
+    },
+    {
+      "name": "report.Decode",
+      "signature": "report.Decode(dst any) error",
+      "description": "Decode reads the report into dst, retaining untyped numbers as json.Number."
+    }
+  ],
+  "types": [
+    {
+      "name": "ActivityPage",
+      "definition": "type ActivityPage struct {\n    Size  int32\n    Token string\n}",
+      "description": "ActivityPage selects up to 200 rows. Keep filters and identities fixed between pages."
+    },
+    {
+      "name": "ActivityReference",
+      "definition": "type ActivityReference = api.ActivityReference",
+      "description": "ActivityReference identifies a resource or workflow by namespace, kind, name and UID."
+    },
+    {
+      "name": "ArtifactFile",
+      "definition": "type ArtifactFile = api.ArtifactFile",
+      "description": "ArtifactFile identifies a file within a specific manifest."
+    },
+    {
+      "name": "BuildAttemptReference",
+      "definition": "type BuildAttemptReference = api.BuildAttemptReference",
+      "description": "BuildAttemptReference identifies an exact failed attempt from a preparation's lastBuildRef."
+    },
+    {
+      "name": "CancelBuildResponse",
+      "definition": "type CancelBuildResponse = api.CancelBuildResponse\n\nconst (\n    CancellationRequested = api.CancellationDisposition_CANCELLATION_DISPOSITION_REQUESTED\n    AlreadyTerminal = api.CancellationDisposition_CANCELLATION_DISPOSITION_ALREADY_TERMINAL\n    TooLate = api.CancellationDisposition_CANCELLATION_DISPOSITION_TOO_LATE\n)",
+      "description": "CancelBuildResponse reports whether the build could still be cancelled."
+    },
+    {
+      "name": "Client",
+      "definition": "type Client struct {\n    Tables     *Resources\n    Training   *TrainingClient\n    Prediction *PredictionClient\n}",
+      "description": "Client is safe for concurrent use. Do not change its fields after construction."
+    },
+    {
+      "name": "Config",
+      "definition": "type Config struct {\n    Origin    string\n    Namespace string\n    KSAToken  KSATokenSource\n    HTTPClient *http.Client\n    RequestTimeout time.Duration\n    PollInterval time.Duration\n}",
+      "description": "Config selects one installation and workspace. No credentials are discovered implicitly."
+    },
+    {
+      "name": "ConnectionType",
+      "definition": "type ConnectionType = api.ConnectionType",
+      "description": "ConnectionType identifies a registered connection from ListConnectorProviders."
+    },
+    {
+      "name": "DeleteResourceResponse",
+      "definition": "type DeleteResourceResponse = api.DeleteResourceResponse",
+      "description": "DeleteResourceResponse acknowledges the request. Finalizers may still be running."
+    },
+    {
+      "name": "DeletionReview",
+      "definition": "type DeletionReview struct {\n    *api.ReviewDeletionResponse\n}",
+      "description": "DeletionReview exposes the server's decision and exact child inventory. Keep the review unchanged and use it on the client that requested it."
+    },
+    {
+      "name": "DiagnosticTarget",
+      "definition": "type DiagnosticTarget struct {\n    Kind       string\n    Resource   *Resource\n    AttemptUID string\n}",
+      "description": "DiagnosticTarget pins a TrainingRun or Model by UID. AttemptUID may be omitted for an unconditional summary, which selects the current attempt."
+    },
+    {
+      "name": "ErrCursor",
+      "definition": "var ErrCursor error",
+      "description": "ErrCursor indicates a repeated or non-advancing cursor."
+    },
+    {
+      "name": "ErrDeleting",
+      "definition": "var ErrDeleting error",
+      "description": "ErrDeleting means deletion is in progress."
+    },
+    {
+      "name": "ErrDownload",
+      "definition": "var ErrDownload error",
+      "description": "ErrDownload indicates invalid metadata, an invalid byte sequence or a failed checksum."
+    },
+    {
+      "name": "ErrIdentity",
+      "definition": "var ErrIdentity error",
+      "description": "ErrIdentity indicates a missing or mismatched namespace, name, UID or required version."
+    },
+    {
+      "name": "ErrRunFailed",
+      "definition": "var ErrRunFailed error",
+      "description": "ErrRunFailed means the current run reached Failed or Cancelled. Inspect its returned status."
+    },
+    {
+      "name": "ErrStalePage",
+      "definition": "var ErrStalePage error",
+      "description": "ErrStalePage means the cursor expired. Restart the listing explicitly."
+    },
+    {
+      "name": "ErrToken",
+      "definition": "var ErrToken error",
+      "description": "ErrToken means the configured ServiceAccount token is missing or unreadable."
+    },
+    {
+      "name": "ErrUnsafeNumber",
+      "definition": "var ErrUnsafeNumber error",
+      "description": "ErrUnsafeNumber indicates a number outside the exact integer range of protobuf Struct."
+    },
+    {
+      "name": "KSATokenSource",
+      "definition": "type KSATokenSource func(context.Context) (string, error)",
+      "description": "KSATokenSource returns a Kubernetes ServiceAccount token without a Bearer prefix. It must be safe for concurrent calls and honor context cancellation."
+    },
+    {
+      "name": "LicenseScope",
+      "definition": "type LicenseScope = api.LicenseReportScope\n\nconst (\n    NamespaceScope = api.LicenseReportScope_LICENSE_REPORT_SCOPE_NAMESPACE\n    InstallationScope = api.LicenseReportScope_LICENSE_REPORT_SCOPE_INSTALLATION\n)",
+      "description": "LicenseScope must be explicit. The zero value is invalid."
+    },
+    {
+      "name": "LogLine",
+      "definition": "type LogLine = api.StreamLogsResponse",
+      "description": "LogLine is a single line from the requested pod and container."
+    },
+    {
+      "name": "LogTarget",
+      "definition": "type LogTarget struct {\n    PodName, Container, Phase string\n}",
+      "description": "LogTarget is a pod/container pair bound to a resource by List*LogTargets. Pass it unchanged to the matching Stream*Logs method."
+    },
+    {
+      "name": "MetricQuery",
+      "definition": "type MetricQuery struct {\n    Keys      []string\n    Axis      string\n    From, To  *uint64\n    MaxPoints uint32\n    Cursor    string\n}",
+      "description": "MetricQuery selects an inclusive axis interval. Nil bounds are absent. Keep the query fixed when continuing with its opaque cursor."
+    },
+    {
+      "name": "PredictionClient",
+      "definition": "type PredictionClient struct {\n    *Runs\n}",
+      "description": "PredictionClient manages prediction runs and their published files."
+    },
+    {
+      "name": "PreparationRetry",
+      "definition": "type PreparationRetry struct {\n    CommandID         string\n    Sequence          uint64\n    FailedBuildRefs   []*BuildAttemptReference\n    ResourceOverrides map[string]model.RetryResources\n}",
+      "description": "PreparationRetry selects failed builds and optional per-step resource overrides. Sequence is observedCommandSequence + 1. Preserve all fields when replaying a command."
+    },
+    {
+      "name": "PreviewOptions",
+      "definition": "type PreviewOptions struct {\n    RowOffset          uint64\n    RowLimit, MaxBytes uint32\n}",
+      "description": "PreviewOptions bounds one typed row window. Zero limits use 100 rows and 1 MiB."
+    },
+    {
+      "name": "Report",
+      "definition": "type Report struct {\n    TrainingRunUID  string\n    ManifestDigest  string\n    ReportDigest    string\n    EvaluationMode  string\n    ContractVersion string\n    JSON            json.RawMessage\n}",
+      "description": "Report contains the original training report JSON and its publication metadata."
+    },
+    {
+      "name": "Resource",
+      "definition": "type Resource = api.Resource",
+      "description": "Resource holds the identity, CRD spec and observed status returned by Prokrust."
+    },
+    {
+      "name": "Resources",
+      "definition": "type Resources struct {\n}",
+      "description": "Resources provides read access to one kind of resource."
+    },
+    {
+      "name": "Runs",
+      "definition": "type Runs struct {\n    *Resources\n}",
+      "description": "Runs provides common operations for TrainingRun and PredictionRun resources."
+    },
+    {
+      "name": "SnapshotHistory",
+      "definition": "type SnapshotHistory struct {\n    Kind         string\n    ParentName   string\n    OrphanedOnly bool\n    Size         int32\n    Token        string\n}",
+      "description": "SnapshotHistory selects one parent or snapshots without a current parent. Size zero requests counts only. Keep all selectors fixed when using Token."
+    },
+    {
+      "name": "SnapshotRetryOptions",
+      "definition": "type SnapshotRetryOptions struct {\n    Resources         *model.RetryResources\n    PlacementTemplate string\n}",
+      "description": "SnapshotRetryOptions selects optional resources and an administrator-defined placement template."
+    },
+    {
+      "name": "SourceEntry",
+      "definition": "type SourceEntry struct {\n    DisplayName       string\n    Category          string\n    Selector          model.Selector\n    Selectable        bool\n    CanBrowseChildren *bool\n}",
+      "description": "SourceEntry describes a source. A selectable entry can also have children."
+    },
+    {
+      "name": "SourcePage",
+      "definition": "type SourcePage struct {\n    Entries       []SourceEntry\n    NextPageToken []byte\n    ResponseJSON  json.RawMessage\n}",
+      "description": "SourcePage includes the original connector ProtoJSON for usage and extension fields."
+    },
+    {
+      "name": "SummaryCondition",
+      "definition": "type SummaryCondition struct {\n    Revision   uint64\n    StateToken string\n}",
+      "description": "SummaryCondition carries both fields from a previous summary for the same attempt."
+    },
+    {
+      "name": "TrainingClient",
+      "definition": "type TrainingClient struct {\n    *Runs\n}",
+      "description": "TrainingClient manages training runs and their published reports."
+    },
+    {
+      "name": "WatchEvent",
+      "definition": "type WatchEvent = api.WatchResourceResponse\n\nconst (\n    Snapshot = api.WatchEventType_WATCH_EVENT_TYPE_SNAPSHOT\n    Modified = api.WatchEventType_WATCH_EVENT_TYPE_MODIFIED\n    Deleted = api.WatchEventType_WATCH_EVENT_TYPE_DELETED\n)",
+      "description": "WatchEvent contains a snapshot, modification or deletion for the pinned UID."
+    },
+    {
+      "name": "model.ArtifactStoreBallistaAuth",
+      "definition": "type ArtifactStoreBallistaAuth struct {\n    Backend ArtifactStoreBallistaAuthBackend\n    Gcs *ArtifactStoreBallistaAuthGcs\n    S3  *ArtifactStoreBallistaAuthS3\n}"
+    },
+    {
+      "name": "model.ArtifactStoreBallistaAuthBackend",
+      "definition": "type ArtifactStoreBallistaAuthBackend string\n\nconst (\n    ArtifactStoreBallistaAuthBackendS3 ArtifactStoreBallistaAuthBackend = \"S3\"\n    ArtifactStoreBallistaAuthBackendGCS ArtifactStoreBallistaAuthBackend = \"GCS\"\n)"
+    },
+    {
+      "name": "model.ArtifactStoreBallistaAuthGcs",
+      "definition": "type ArtifactStoreBallistaAuthGcs struct {\n    Federation *ArtifactStoreBallistaAuthGcsFederation\n}"
+    },
+    {
+      "name": "model.ArtifactStoreBallistaAuthGcsFederation",
+      "definition": "type ArtifactStoreBallistaAuthGcsFederation struct {\n    Audience string\n    ConfigKey string\n    ConfigMapRef ArtifactStoreBallistaAuthGcsFederationConfigMapRef\n}"
+    },
+    {
+      "name": "model.ArtifactStoreBallistaAuthGcsFederationConfigMapRef",
+      "definition": "type ArtifactStoreBallistaAuthGcsFederationConfigMapRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.ArtifactStoreBallistaAuthS3",
+      "definition": "type ArtifactStoreBallistaAuthS3 struct {\n    SecretRef *ArtifactStoreBallistaAuthS3SecretRef\n    Type ArtifactStoreBallistaAuthS3Type\n    WorkloadIdentity *ArtifactStoreBallistaAuthS3WorkloadIdentity\n}"
+    },
+    {
+      "name": "model.ArtifactStoreBallistaAuthS3SecretRef",
+      "definition": "type ArtifactStoreBallistaAuthS3SecretRef struct {\n    AccessKeyIdKey string\n    Name string\n    SecretAccessKeyKey string\n    SessionTokenKey *string\n}"
+    },
+    {
+      "name": "model.ArtifactStoreBallistaAuthS3Type",
+      "definition": "type ArtifactStoreBallistaAuthS3Type string\n\nconst (\n    ArtifactStoreBallistaAuthS3TypeSecret ArtifactStoreBallistaAuthS3Type = \"Secret\"\n    ArtifactStoreBallistaAuthS3TypeWorkloadIdentity ArtifactStoreBallistaAuthS3Type = \"WorkloadIdentity\"\n)"
+    },
+    {
+      "name": "model.ArtifactStoreBallistaAuthS3WorkloadIdentity",
+      "definition": "type ArtifactStoreBallistaAuthS3WorkloadIdentity struct {\n    Provider ArtifactStoreBallistaAuthS3WorkloadIdentityProvider\n    RoleARN string\n}"
+    },
+    {
+      "name": "model.ArtifactStoreBallistaAuthS3WorkloadIdentityProvider",
+      "definition": "type ArtifactStoreBallistaAuthS3WorkloadIdentityProvider string\n\nconst (\n    ArtifactStoreBallistaAuthS3WorkloadIdentityProviderIRSA ArtifactStoreBallistaAuthS3WorkloadIdentityProvider = \"IRSA\"\n    ArtifactStoreBallistaAuthS3WorkloadIdentityProviderEKSPodIdentity ArtifactStoreBallistaAuthS3WorkloadIdentityProvider = \"EKSPodIdentity\"\n)"
+    },
+    {
+      "name": "model.ArtifactStorePublication",
+      "definition": "type ArtifactStorePublication string\n\nconst (\n    ArtifactStorePublicationManifestLast ArtifactStorePublication = \"ManifestLast\"\n)"
+    },
+    {
+      "name": "model.ArtifactStoreRetentionPolicy",
+      "definition": "type ArtifactStoreRetentionPolicy string\n\nconst (\n    ArtifactStoreRetentionPolicyRetain ArtifactStoreRetentionPolicy = \"Retain\"\n)"
+    },
+    {
+      "name": "model.ArtifactStoreSpec",
+      "definition": "type ArtifactStoreSpec struct {\n    BallistaAuth *ArtifactStoreBallistaAuth\n    ProbePlacementTemplateRef *PlacementTemplateRef\n    ProbeResources *ResourceRequirements\n    Publication ArtifactStorePublication\n    RetentionPolicy ArtifactStoreRetentionPolicy\n    Storage ArtifactStoreStorage\n}",
+      "description": "Configure the workspace artifact storage and publication settings. Choose credentials for the storage backend and compute workers."
+    },
+    {
+      "name": "model.ArtifactStoreStorage",
+      "definition": "type ArtifactStoreStorage struct {\n    Backend ArtifactStoreStorageBackend\n    Gcs *ArtifactStoreStorageGcs\n    S3  *ArtifactStoreStorageS3\n}"
+    },
+    {
+      "name": "model.ArtifactStoreStorageBackend",
+      "definition": "type ArtifactStoreStorageBackend string\n\nconst (\n    ArtifactStoreStorageBackendS3 ArtifactStoreStorageBackend = \"S3\"\n    ArtifactStoreStorageBackendGCS ArtifactStoreStorageBackend = \"GCS\"\n)"
+    },
+    {
+      "name": "model.ArtifactStoreStorageGcs",
+      "definition": "type ArtifactStoreStorageGcs struct {\n    Auth *ArtifactStoreStorageGcsAuth\n    Bucket string\n    Prefix string\n    ProbeResources *ResourceRequirements\n    ServiceAccountName *string\n}"
+    },
+    {
+      "name": "model.ArtifactStoreStorageGcsAuth",
+      "definition": "type ArtifactStoreStorageGcsAuth struct {\n    Federation *ArtifactStoreStorageGcsAuthFederation\n}"
+    },
+    {
+      "name": "model.ArtifactStoreStorageGcsAuthFederation",
+      "definition": "type ArtifactStoreStorageGcsAuthFederation struct {\n    Audience string\n    ConfigKey string\n    ConfigMapRef ArtifactStoreStorageGcsAuthFederationConfigMapRef\n}"
+    },
+    {
+      "name": "model.ArtifactStoreStorageGcsAuthFederationConfigMapRef",
+      "definition": "type ArtifactStoreStorageGcsAuthFederationConfigMapRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.ArtifactStoreStorageS3",
+      "definition": "type ArtifactStoreStorageS3 struct {\n    Auth ArtifactStoreStorageS3Auth\n    Bucket string\n    Endpoint *string\n    ForcePathStyle bool\n    Prefix string\n    ProbeResources *ResourceRequirements\n    Region string\n    ServiceAccountName *string\n    TLS ArtifactStoreStorageS3Tls\n}"
+    },
+    {
+      "name": "model.ArtifactStoreStorageS3Auth",
+      "definition": "type ArtifactStoreStorageS3Auth struct {\n    SecretRef *ArtifactStoreStorageS3AuthSecretRef\n    Type ArtifactStoreStorageS3AuthType\n    WorkloadIdentity *ArtifactStoreStorageS3AuthWorkloadIdentity\n}"
+    },
+    {
+      "name": "model.ArtifactStoreStorageS3AuthSecretRef",
+      "definition": "type ArtifactStoreStorageS3AuthSecretRef struct {\n    AccessKeyIdKey string\n    Name string\n    SecretAccessKeyKey string\n    SessionTokenKey *string\n}"
+    },
+    {
+      "name": "model.ArtifactStoreStorageS3AuthType",
+      "definition": "type ArtifactStoreStorageS3AuthType string\n\nconst (\n    ArtifactStoreStorageS3AuthTypeSecret ArtifactStoreStorageS3AuthType = \"Secret\"\n    ArtifactStoreStorageS3AuthTypeWorkloadIdentity ArtifactStoreStorageS3AuthType = \"WorkloadIdentity\"\n)"
+    },
+    {
+      "name": "model.ArtifactStoreStorageS3AuthWorkloadIdentity",
+      "definition": "type ArtifactStoreStorageS3AuthWorkloadIdentity struct {\n    Provider ArtifactStoreStorageS3AuthWorkloadIdentityProvider\n    RoleARN string\n}"
+    },
+    {
+      "name": "model.ArtifactStoreStorageS3AuthWorkloadIdentityProvider",
+      "definition": "type ArtifactStoreStorageS3AuthWorkloadIdentityProvider string\n\nconst (\n    ArtifactStoreStorageS3AuthWorkloadIdentityProviderIRSA ArtifactStoreStorageS3AuthWorkloadIdentityProvider = \"IRSA\"\n    ArtifactStoreStorageS3AuthWorkloadIdentityProviderEKSPodIdentity ArtifactStoreStorageS3AuthWorkloadIdentityProvider = \"EKSPodIdentity\"\n)"
+    },
+    {
+      "name": "model.ArtifactStoreStorageS3Tls",
+      "definition": "type ArtifactStoreStorageS3Tls struct {\n    CaBundleSecretRef *ArtifactStoreStorageS3TlsCaBundleSecretRef\n    Verify bool\n}"
+    },
+    {
+      "name": "model.ArtifactStoreStorageS3TlsCaBundleSecretRef",
+      "definition": "type ArtifactStoreStorageS3TlsCaBundleSecretRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.BallistaClusterArtifactStoreRef",
+      "definition": "type BallistaClusterArtifactStoreRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.BallistaClusterCapacity",
+      "definition": "type BallistaClusterCapacity struct {\n    IdleTimeoutSeconds *uint32\n    Mode *BallistaClusterCapacityMode\n}"
+    },
+    {
+      "name": "model.BallistaClusterCapacityMode",
+      "definition": "type BallistaClusterCapacityMode string\n\nconst (\n    BallistaClusterCapacityModeAlwaysOn BallistaClusterCapacityMode = \"AlwaysOn\"\n    BallistaClusterCapacityModeOnDemand BallistaClusterCapacityMode = \"OnDemand\"\n)"
+    },
+    {
+      "name": "model.BallistaClusterExecutor",
+      "definition": "type BallistaClusterExecutor struct {\n    MemoryPool string\n    Resources ResourceRequirements\n    Vcores int32\n}"
+    },
+    {
+      "name": "model.BallistaClusterSpec",
+      "definition": "type BallistaClusterSpec struct {\n    ArtifactStoreRef BallistaClusterArtifactStoreRef\n    Capacity *BallistaClusterCapacity\n    Executor BallistaClusterExecutor\n    ExecutorImage string\n    ExecutorPlacementTemplateRef *PlacementTemplateRef\n    ExecutorReplicas int32\n    MaxConcurrentProducers int32\n    ProbePlacementTemplateRef *PlacementTemplateRef\n    ProbeResources *ResourceRequirements\n    Release string\n    SchedulerImage string\n    SchedulerPlacementTemplateRef *PlacementTemplateRef\n    SchedulerResources *ResourceRequirements\n    TargetPartitions int32\n}",
+      "description": "Configure the scheduler and executor capacity that distributed jobs can use."
+    },
+    {
+      "name": "model.BigQueryConnectionAuthMode",
+      "definition": "type BigQueryConnectionAuthMode string\n\nconst (\n    BigQueryConnectionAuthModeServiceAccountKey BigQueryConnectionAuthMode = \"serviceAccountKey\"\n    BigQueryConnectionAuthModeImpersonation BigQueryConnectionAuthMode = \"impersonation\"\n    BigQueryConnectionAuthModeFederation BigQueryConnectionAuthMode = \"federation\"\n)"
+    },
+    {
+      "name": "model.BigQueryConnectionCredentialsSecretRef",
+      "definition": "type BigQueryConnectionCredentialsSecretRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.BigQueryConnectionSpec",
+      "definition": "type BigQueryConnectionSpec struct {\n    AuthMode                    *BigQueryConnectionAuthMode\n    BillingProject              string\n    CredentialsSecretRef        *BigQueryConnectionCredentialsSecretRef\n    Datasets                    []string\n    ExpectedServiceAccountEmail string\n    FederationAudience          *string\n    Location                    string\n    PlacementTemplateRef        *PlacementTemplateRef\n    Project                     string\n}"
+    },
+    {
+      "name": "model.BigQuerySelector",
+      "definition": "type BigQuerySelector struct {\n    Dataset string\n    Kind    BigQuerySelectorKind\n    Table   *string\n}"
+    },
+    {
+      "name": "model.BigQuerySelectorKind",
+      "definition": "type BigQuerySelectorKind string\n\nconst (\n    BigQuerySelectorKindDataset BigQuerySelectorKind = \"dataset\"\n    BigQuerySelectorKindTable BigQuerySelectorKind = \"table\"\n)"
+    },
+    {
+      "name": "model.ConnectionSpec",
+      "definition": "type ConnectionSpec interface {\n    Spec\n    ConnectionType() *ConnectionType\n}",
+      "description": "ConnectionSpec binds each provider's configuration to its registered type."
+    },
+    {
+      "name": "model.ConnectionType",
+      "definition": "type ConnectionType = api.ConnectionType"
+    },
+    {
+      "name": "model.GCSConnectionAuthMode",
+      "definition": "type GCSConnectionAuthMode string\n\nconst (\n    GCSConnectionAuthModeServiceAccountKey GCSConnectionAuthMode = \"serviceAccountKey\"\n    GCSConnectionAuthModeImpersonation GCSConnectionAuthMode = \"impersonation\"\n)"
+    },
+    {
+      "name": "model.GCSConnectionCredentialsSecretRef",
+      "definition": "type GCSConnectionCredentialsSecretRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.GCSConnectionSpec",
+      "definition": "type GCSConnectionSpec struct {\n    AuthMode                    *GCSConnectionAuthMode\n    Bucket                      string\n    BucketProjectNumber         string\n    CredentialsSecretRef        *GCSConnectionCredentialsSecretRef\n    ExpectedServiceAccountEmail string\n    PlacementTemplateRef        *PlacementTemplateRef\n    Prefix                      string\n}"
+    },
+    {
+      "name": "model.GCSSelector",
+      "definition": "type GCSSelector struct {\n    Kind GCSSelectorKind\n    Path string\n}"
+    },
+    {
+      "name": "model.GCSSelectorKind",
+      "definition": "type GCSSelectorKind string\n\nconst (\n    GCSSelectorKindPrefix GCSSelectorKind = \"prefix\"\n    GCSSelectorKindObject GCSSelectorKind = \"object\"\n)"
+    },
+    {
+      "name": "model.GraphRelation",
+      "definition": "type GraphRelation struct {\n    Destination GraphRelationDestination\n    MissingDestination GraphRelationMissingDestination\n    Name string\n    Source GraphRelationSource\n}"
+    },
+    {
+      "name": "model.GraphRelationDestination",
+      "definition": "type GraphRelationDestination struct {\n    Column string\n    Table string\n}"
+    },
+    {
+      "name": "model.GraphRelationMissingDestination",
+      "definition": "type GraphRelationMissingDestination string\n\nconst (\n    GraphRelationMissingDestinationWarning GraphRelationMissingDestination = \"Warning\"\n    GraphRelationMissingDestinationError GraphRelationMissingDestination = \"Error\"\n)"
+    },
+    {
+      "name": "model.GraphRelationSource",
+      "definition": "type GraphRelationSource struct {\n    Column string\n    Table string\n}"
+    },
+    {
+      "name": "model.GraphSnapshotData",
+      "definition": "type GraphSnapshotData struct {\n    ExpectedGraphDigest string\n    FormatVersion string\n    GraphRef GraphSnapshotDataGraphRef\n    SamplerVersion string\n    TableSnapshots map[string]GraphSnapshotDataTableSnapshots\n}"
+    },
+    {
+      "name": "model.GraphSnapshotDataGraphRef",
+      "definition": "type GraphSnapshotDataGraphRef struct {\n    Generation int64\n    Name string\n    SemanticDigest string\n    UID string\n}"
+    },
+    {
+      "name": "model.GraphSnapshotDataTableSnapshots",
+      "definition": "type GraphSnapshotDataTableSnapshots struct {\n    ArtifactDigest string\n    DataIdentity string\n    Name string\n    UID string\n}"
+    },
+    {
+      "name": "model.GraphSnapshotSource",
+      "definition": "type GraphSnapshotSource struct {\n    Expected *GraphSnapshotSourceExpected\n    Kind GraphSnapshotSourceKind\n    Name string\n}"
+    },
+    {
+      "name": "model.GraphSnapshotSourceExpected",
+      "definition": "type GraphSnapshotSourceExpected struct {\n    Output *GraphSnapshotSourceExpectedOutput\n    ProducerUID *string\n}"
+    },
+    {
+      "name": "model.GraphSnapshotSourceExpectedOutput",
+      "definition": "type GraphSnapshotSourceExpectedOutput struct {\n    ArtifactDigest *string\n    DataIdentity *string\n    UID *string\n}"
+    },
+    {
+      "name": "model.GraphSnapshotSourceKind",
+      "definition": "type GraphSnapshotSourceKind string\n\nconst (\n    GraphSnapshotSourceKindSnapshotPreparation GraphSnapshotSourceKind = \"SnapshotPreparation\"\n    GraphSnapshotSourceKindGraphSnapshot GraphSnapshotSourceKind = \"GraphSnapshot\"\n)"
+    },
+    {
+      "name": "model.GraphSnapshotSpec",
+      "definition": "type GraphSnapshotSpec struct {\n    Data GraphSnapshotData\n}",
+      "description": "Pin a Graph definition and the published table snapshots that will supply its data. Use one table snapshot per graph alias."
+    },
+    {
+      "name": "model.GraphSpec",
+      "definition": "type GraphSpec struct {\n    Relations []GraphRelation\n    Tables map[string]GraphTables\n}",
+      "description": "Selects workspace Tables by alias and defines the relations between their rows."
+    },
+    {
+      "name": "model.GraphTables",
+      "definition": "type GraphTables struct {\n    TableRef GraphTablesTableRef\n}"
+    },
+    {
+      "name": "model.GraphTablesTableRef",
+      "definition": "type GraphTablesTableRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.IcebergConnectionCatalog",
+      "definition": "type IcebergConnectionCatalog struct {\n    AllowedNamespaces [][]string\n    Auth              IcebergConnectionCatalogAuth\n    Endpoint          string\n    PolicyRef         string\n}"
+    },
+    {
+      "name": "model.IcebergConnectionCatalogAuth",
+      "definition": "type IcebergConnectionCatalogAuth string\n\nconst (\n    IcebergConnectionCatalogAuthAnonymous IcebergConnectionCatalogAuth = \"anonymous\"\n    IcebergConnectionCatalogAuthBearer IcebergConnectionCatalogAuth = \"bearer\"\n)"
+    },
+    {
+      "name": "model.IcebergConnectionCredentialsSecretRef",
+      "definition": "type IcebergConnectionCredentialsSecretRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.IcebergConnectionSpec",
+      "definition": "type IcebergConnectionSpec struct {\n    Catalog              *IcebergConnectionCatalog\n    CredentialsSecretRef IcebergConnectionCredentialsSecretRef\n    MetadataPath         *string\n    PlacementTemplateRef *PlacementTemplateRef\n    Storage              IcebergConnectionStorage\n}"
+    },
+    {
+      "name": "model.IcebergConnectionStorage",
+      "definition": "type IcebergConnectionStorage struct {\n    Backend           IcebergConnectionStorageBackend\n    Bucket            string\n    ExpectedPrincipal string\n    Prefix            string\n    Region            *string\n}"
+    },
+    {
+      "name": "model.IcebergConnectionStorageBackend",
+      "definition": "type IcebergConnectionStorageBackend string\n\nconst (\n    IcebergConnectionStorageBackendS3 IcebergConnectionStorageBackend = \"s3\"\n    IcebergConnectionStorageBackendGcs IcebergConnectionStorageBackend = \"gcs\"\n)"
+    },
+    {
+      "name": "model.IcebergSelector",
+      "definition": "type IcebergSelector struct {\n    Namespace  []string\n    SnapshotID *string\n    Table      *string\n    Tag        *string\n}",
+      "description": "The SDK omits nil values for Namespace."
+    },
+    {
+      "name": "model.InferenceEndpointDeploymentMode",
+      "definition": "type InferenceEndpointDeploymentMode string\n\nconst (\n    InferenceEndpointDeploymentModeStandard InferenceEndpointDeploymentMode = \"Standard\"\n)"
+    },
+    {
+      "name": "model.InferenceEndpointReplicas",
+      "definition": "type InferenceEndpointReplicas struct {\n    Max int32\n    Min int32\n}"
+    },
+    {
+      "name": "model.InferenceEndpointRequestContext",
+      "definition": "type InferenceEndpointRequestContext struct {\n    ExcludeContextCandidates *bool\n    MaxBytes uint32\n    MaxStalenessSeconds *uint32\n    Tables []InferenceEndpointRequestContextTable\n}"
+    },
+    {
+      "name": "model.InferenceEndpointRequestContextTable",
+      "definition": "type InferenceEndpointRequestContextTable struct {\n    Alias string\n    MaxRows uint32\n}"
+    },
+    {
+      "name": "model.InferenceEndpointSpec",
+      "definition": "type InferenceEndpointSpec struct {\n    DeploymentMode InferenceEndpointDeploymentMode\n    GraphSnapshotSource GraphSnapshotSource\n    MaxBatchSize int32\n    ModelSource ModelSource\n    PlacementTemplateRef *PlacementTemplateRef\n    Replicas InferenceEndpointReplicas\n    RequestContext *InferenceEndpointRequestContext\n    Resources ResourceRequirements\n    TimeoutSeconds int32\n}",
+      "description": "Choose the model and graph data to serve. Size the deployment for the expected inference traffic."
+    },
+    {
+      "name": "model.Model",
+      "definition": "type Model interface{}",
+      "description": "Model is a generated type with a registered schema. Only SDK models implement this interface."
+    },
+    {
+      "name": "model.ModelArtifact",
+      "definition": "type ModelArtifact struct {\n    Digest string\n    MediaType string\n    SizeBytes int64\n    Uri string\n}"
+    },
+    {
+      "name": "model.ModelSource",
+      "definition": "type ModelSource struct {\n    Expected *ModelSourceExpected\n    Kind ModelSourceKind\n    Name string\n}"
+    },
+    {
+      "name": "model.ModelSourceExpected",
+      "definition": "type ModelSourceExpected struct {\n    Output *ModelSourceExpectedOutput\n    ProducerUID *string\n}"
+    },
+    {
+      "name": "model.ModelSourceExpectedOutput",
+      "definition": "type ModelSourceExpectedOutput struct {\n    ArtifactDigest *string\n    UID *string\n}"
+    },
+    {
+      "name": "model.ModelSourceKind",
+      "definition": "type ModelSourceKind string\n\nconst (\n    ModelSourceKindTrainingStudy ModelSourceKind = \"TrainingStudy\"\n    ModelSourceKindTrainingRun ModelSourceKind = \"TrainingRun\"\n    ModelSourceKindModel ModelSourceKind = \"Model\"\n)"
+    },
+    {
+      "name": "model.ModelSpec",
+      "definition": "type ModelSpec struct {\n    Artifact ModelArtifact\n    FormatVersion string\n    GraphSnapshotDigest string\n    QueryDigest string\n    Task ModelTask\n    TrainingInputDigest string\n    TrainingResultDigest string\n    TrainingRunRef ModelTrainingRunRef\n}",
+      "description": "Identify the trained model artifact, the task it implements, and the exact training inputs associated with it."
+    },
+    {
+      "name": "model.ModelTask",
+      "definition": "type ModelTask string\n\nconst (\n    ModelTaskRegression ModelTask = \"Regression\"\n    ModelTaskBinaryClassification ModelTask = \"BinaryClassification\"\n    ModelTaskMulticlassClassification ModelTask = \"MulticlassClassification\"\n    ModelTaskMultilabelClassification ModelTask = \"MultilabelClassification\"\n    ModelTaskCategoryRanking ModelTask = \"CategoryRanking\"\n    ModelTaskStaticLinkPrediction ModelTask = \"StaticLinkPrediction\"\n    ModelTaskTemporalLinkPrediction ModelTask = \"TemporalLinkPrediction\"\n    ModelTaskForecast ModelTask = \"Forecast\"\n)"
+    },
+    {
+      "name": "model.ModelTrainingRunRef",
+      "definition": "type ModelTrainingRunRef struct {\n    Name string\n    UID string\n}"
+    },
+    {
+      "name": "model.PaimonConnectionCatalog",
+      "definition": "type PaimonConnectionCatalog struct {\n    AllowedNamespaces [][]string\n    Auth              PaimonConnectionCatalogAuth\n    Endpoint          string\n    PolicyRef         string\n}"
+    },
+    {
+      "name": "model.PaimonConnectionCatalogAuth",
+      "definition": "type PaimonConnectionCatalogAuth string\n\nconst (\n    PaimonConnectionCatalogAuthAnonymous PaimonConnectionCatalogAuth = \"anonymous\"\n    PaimonConnectionCatalogAuthBearer PaimonConnectionCatalogAuth = \"bearer\"\n)"
+    },
+    {
+      "name": "model.PaimonConnectionCredentialsSecretRef",
+      "definition": "type PaimonConnectionCredentialsSecretRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.PaimonConnectionSpec",
+      "definition": "type PaimonConnectionSpec struct {\n    Catalog              *PaimonConnectionCatalog\n    CredentialsSecretRef PaimonConnectionCredentialsSecretRef\n    PlacementTemplateRef *PlacementTemplateRef\n    Storage              PaimonConnectionStorage\n    WarehousePath        *string\n}"
+    },
+    {
+      "name": "model.PaimonConnectionStorage",
+      "definition": "type PaimonConnectionStorage struct {\n    Backend           PaimonConnectionStorageBackend\n    Bucket            string\n    ExpectedPrincipal string\n    Prefix            string\n    Region            *string\n}"
+    },
+    {
+      "name": "model.PaimonConnectionStorageBackend",
+      "definition": "type PaimonConnectionStorageBackend string\n\nconst (\n    PaimonConnectionStorageBackendS3 PaimonConnectionStorageBackend = \"s3\"\n    PaimonConnectionStorageBackendGcs PaimonConnectionStorageBackend = \"gcs\"\n)"
+    },
+    {
+      "name": "model.PaimonSelector",
+      "definition": "type PaimonSelector struct {\n    Database   string\n    SnapshotID *string\n    Table      *string\n    Tag        *string\n}"
+    },
+    {
+      "name": "model.PlacementTemplateRef",
+      "definition": "type PlacementTemplateRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.PredictionQueryGraphRef",
+      "definition": "type PredictionQueryGraphRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.PredictionQuerySpec",
+      "definition": "type PredictionQuerySpec struct {\n    GraphRef PredictionQueryGraphRef\n    Pql string\n}",
+      "description": "Bind a PQL query to the workspace graph whose aliases the query uses."
+    },
+    {
+      "name": "model.PredictionRunExpertOverrides",
+      "definition": "type PredictionRunExpertOverrides struct {\n    Discovery *float64\n    Repeat *float64\n    Seasonality *float64\n}"
+    },
+    {
+      "name": "model.PredictionRunOutput",
+      "definition": "type PredictionRunOutput struct {\n    Destination *PredictionRunOutputDestination\n    Format PredictionRunOutputFormat\n    PartitionCount int32\n}"
+    },
+    {
+      "name": "model.PredictionRunOutputDestination",
+      "definition": "type PredictionRunOutputDestination struct {\n    ConnectionRef PredictionRunOutputDestinationConnectionRef\n    Dataset *string\n    Prefix *string\n    StagingConnectionRef *PredictionRunOutputDestinationStagingConnectionRef\n    Table *string\n    Type PredictionRunOutputDestinationType\n    WriteMode *PredictionRunOutputDestinationWriteMode\n}"
+    },
+    {
+      "name": "model.PredictionRunOutputDestinationConnectionRef",
+      "definition": "type PredictionRunOutputDestinationConnectionRef struct {\n    APIVersion string\n    Kind string\n    Name string\n}"
+    },
+    {
+      "name": "model.PredictionRunOutputDestinationStagingConnectionRef",
+      "definition": "type PredictionRunOutputDestinationStagingConnectionRef struct {\n    APIVersion string\n    Kind string\n    Name string\n}"
+    },
+    {
+      "name": "model.PredictionRunOutputDestinationType",
+      "definition": "type PredictionRunOutputDestinationType string\n\nconst (\n    PredictionRunOutputDestinationTypeS3 PredictionRunOutputDestinationType = \"S3\"\n    PredictionRunOutputDestinationTypeGCS PredictionRunOutputDestinationType = \"GCS\"\n    PredictionRunOutputDestinationTypeBigQuery PredictionRunOutputDestinationType = \"BigQuery\"\n)"
+    },
+    {
+      "name": "model.PredictionRunOutputDestinationWriteMode",
+      "definition": "type PredictionRunOutputDestinationWriteMode string\n\nconst (\n    PredictionRunOutputDestinationWriteModeWriteIfEmpty PredictionRunOutputDestinationWriteMode = \"WriteIfEmpty\"\n    PredictionRunOutputDestinationWriteModeAppend PredictionRunOutputDestinationWriteMode = \"Append\"\n    PredictionRunOutputDestinationWriteModeOverwrite PredictionRunOutputDestinationWriteMode = \"Overwrite\"\n)"
+    },
+    {
+      "name": "model.PredictionRunOutputFormat",
+      "definition": "type PredictionRunOutputFormat string\n\nconst (\n    PredictionRunOutputFormatParquet PredictionRunOutputFormat = \"Parquet\"\n    PredictionRunOutputFormatCsv PredictionRunOutputFormat = \"Csv\"\n    PredictionRunOutputFormatTsv PredictionRunOutputFormat = \"Tsv\"\n)"
+    },
+    {
+      "name": "model.PredictionRunPopulation",
+      "definition": "type PredictionRunPopulation string\n\nconst (\n    PredictionRunPopulationGeneratedMissing PredictionRunPopulation = \"GeneratedMissing\"\n    PredictionRunPopulationAllEligible PredictionRunPopulation = \"AllEligible\"\n)"
+    },
+    {
+      "name": "model.PredictionRunQueryRef",
+      "definition": "type PredictionRunQueryRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.PredictionRunSpec",
+      "definition": "type PredictionRunSpec struct {\n    AnchorTime *string\n    ExpertOverrides *PredictionRunExpertOverrides\n    GraphSnapshotSource GraphSnapshotSource\n    MaterializationPlacementTemplateRef *PlacementTemplateRef\n    ModelSource ModelSource\n    Output PredictionRunOutput\n    PlacementTemplateRef *PlacementTemplateRef\n    Population *PredictionRunPopulation\n    PredictorResources *ResourceRequirements\n    QueryRef *PredictionRunQueryRef\n    Resources ResourceRequirements\n}",
+      "description": "Select a model, graph snapshot, and query. Set the population and destination for this batch of predictions."
+    },
+    {
+      "name": "model.ProkrustPolicyAdmission",
+      "definition": "type ProkrustPolicyAdmission struct {\n    Graph ProkrustPolicyAdmissionGraph\n    Prediction ProkrustPolicyAdmissionPrediction\n    Serving ProkrustPolicyAdmissionServing\n    Training ProkrustPolicyAdmissionTraining\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyAdmissionGraph",
+      "definition": "type ProkrustPolicyAdmissionGraph struct {\n    EdgesMax int64\n    NodesMax int64\n    Shards ProkrustPolicyAdmissionGraphShards\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyAdmissionGraphShards",
+      "definition": "type ProkrustPolicyAdmissionGraphShards struct {\n    ArrowBufferBytesMax int64\n    DestinationNodesMax int64\n    EdgesMax int64\n    NodeRowsMax int64\n    ObjectBytesMax int64\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyAdmissionPrediction",
+      "definition": "type ProkrustPolicyAdmissionPrediction struct {\n    OutputPartitionsMax int32\n    OutputPartitionsMin int32\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyAdmissionServing",
+      "definition": "type ProkrustPolicyAdmissionServing struct {\n    MaxBatchSize int32\n    MaxReplicas int32\n    MaxTimeoutSeconds int32\n    MinReplicas int32\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyAdmissionTraining",
+      "definition": "type ProkrustPolicyAdmissionTraining struct {\n    MaxNullLabelRatio float64\n    Model ProkrustPolicyAdmissionTrainingModel\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyAdmissionTrainingModel",
+      "definition": "type ProkrustPolicyAdmissionTrainingModel struct {\n    BatchSizeMax int32\n    BatchSizeMin int32\n    DropoutMaxExclusive float64\n    DropoutMin float64\n    EarlyStoppingPatienceMax int32\n    EarlyStoppingPatienceMin int32\n    FanoutPerLayerMax int32\n    FanoutPerLayerMin int32\n    HiddenDimensionMax int32\n    HiddenDimensionMin int32\n    LayersMax int32\n    LayersMin int32\n    LearningRateMax float64\n    LearningRateMinExclusive float64\n    MaxEpochsMax int32\n    MaxEpochsMin int32\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorization",
+      "definition": "type ProkrustPolicyAuthorization struct {\n    ConnectionProfile ProkrustPolicyAuthorizationConnectionProfile\n    Connections ProkrustPolicyAuthorizationConnections\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorizationConnectionProfile",
+      "definition": "type ProkrustPolicyAuthorizationConnectionProfile string\n\nconst (\n    ProkrustPolicyAuthorizationConnectionProfileSeaweedfs ProkrustPolicyAuthorizationConnectionProfile = \"seaweedfs\"\n    ProkrustPolicyAuthorizationConnectionProfileAws ProkrustPolicyAuthorizationConnectionProfile = \"aws\"\n    ProkrustPolicyAuthorizationConnectionProfileGcpS3Compatible ProkrustPolicyAuthorizationConnectionProfile = \"gcp-s3-compatible\"\n)"
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorizationConnections",
+      "definition": "type ProkrustPolicyAuthorizationConnections struct {\n    CatalogRules []ProkrustPolicyAuthorizationConnectionsCatalogRule\n    GcpRules []ProkrustPolicyAuthorizationConnectionsGcpRule\n    Rules []ProkrustPolicyAuthorizationConnectionsRule\n}",
+      "description": "The SDK omits nil values for CatalogRules, GcpRules."
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorizationConnectionsCatalogRule",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsCatalogRule struct {\n    AllowedNamespaces [][]string\n    AllowedTables []string\n    BearerSecretRefs []ProkrustPolicyAuthorizationConnectionsCatalogRuleBearerSecretRef\n    ConnectionName string\n    Endpoint ProkrustPolicyAuthorizationConnectionsCatalogRuleEndpoint\n    ServiceAccounts []string\n}",
+      "description": "The SDK omits nil values for AllowedTables, BearerSecretRefs, ServiceAccounts."
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorizationConnectionsCatalogRuleBearerSecretRef",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsCatalogRuleBearerSecretRef struct {\n    Key string\n    Name string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorizationConnectionsCatalogRuleEndpoint",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsCatalogRuleEndpoint struct {\n    AllowRedirects bool\n    AllowedResolvedCidrs []string\n    DenyCidrs []string\n    Origin string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorizationConnectionsGcpRule",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsGcpRule struct {\n    AllowedPrefixes []string\n    BigQueryWriteModes []ProkrustPolicyAuthorizationConnectionsGcpRuleBigQueryWriteMode\n    Bucket *string\n    ConnectionKind ProkrustPolicyAuthorizationConnectionsGcpRuleConnectionKind\n    ConnectionName string\n    Datasets []string\n    FederationAudiences []string\n    FederationConfigMaps []string\n    JobProjects []string\n    Locations []string\n    Project *string\n    Purpose ProkrustPolicyAuthorizationConnectionsGcpRulePurpose\n    ServiceAccounts []string\n}",
+      "description": "The SDK omits nil values for AllowedPrefixes, BigQueryWriteModes, Datasets, FederationAudiences, FederationConfigMaps, JobProjects, Locations."
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorizationConnectionsGcpRuleBigQueryWriteMode",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsGcpRuleBigQueryWriteMode string\n\nconst (\n    ProkrustPolicyAuthorizationConnectionsGcpRuleBigQueryWriteModeWriteIfEmpty ProkrustPolicyAuthorizationConnectionsGcpRuleBigQueryWriteMode = \"WriteIfEmpty\"\n    ProkrustPolicyAuthorizationConnectionsGcpRuleBigQueryWriteModeAppend ProkrustPolicyAuthorizationConnectionsGcpRuleBigQueryWriteMode = \"Append\"\n    ProkrustPolicyAuthorizationConnectionsGcpRuleBigQueryWriteModeOverwrite ProkrustPolicyAuthorizationConnectionsGcpRuleBigQueryWriteMode = \"Overwrite\"\n)"
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorizationConnectionsGcpRuleConnectionKind",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsGcpRuleConnectionKind string\n\nconst (\n    ProkrustPolicyAuthorizationConnectionsGcpRuleConnectionKindS3Connection ProkrustPolicyAuthorizationConnectionsGcpRuleConnectionKind = \"S3Connection\"\n    ProkrustPolicyAuthorizationConnectionsGcpRuleConnectionKindGCSConnection ProkrustPolicyAuthorizationConnectionsGcpRuleConnectionKind = \"GCSConnection\"\n    ProkrustPolicyAuthorizationConnectionsGcpRuleConnectionKindBigQueryConnection ProkrustPolicyAuthorizationConnectionsGcpRuleConnectionKind = \"BigQueryConnection\"\n)"
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorizationConnectionsGcpRulePurpose",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsGcpRulePurpose string\n\nconst (\n    ProkrustPolicyAuthorizationConnectionsGcpRulePurposeSource ProkrustPolicyAuthorizationConnectionsGcpRulePurpose = \"Source\"\n    ProkrustPolicyAuthorizationConnectionsGcpRulePurposeArtifact ProkrustPolicyAuthorizationConnectionsGcpRulePurpose = \"Artifact\"\n    ProkrustPolicyAuthorizationConnectionsGcpRulePurposeDestination ProkrustPolicyAuthorizationConnectionsGcpRulePurpose = \"Destination\"\n)"
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorizationConnectionsRule",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsRule struct {\n    AllowedPrefixes []string\n    Auth ProkrustPolicyAuthorizationConnectionsRuleAuth\n    Bucket string\n    ConnectionName string\n    Endpoint ProkrustPolicyAuthorizationConnectionsRuleEndpoint\n    ForcePathStyle bool\n    Purpose ProkrustPolicyAuthorizationConnectionsRulePurpose\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorizationConnectionsRuleAuth",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsRuleAuth struct {\n    SecretRefs []ProkrustPolicyAuthorizationConnectionsRuleAuthSecretRef\n    ServiceAccounts []string\n    WorkloadIdentityBindings []ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBinding\n}",
+      "description": "The SDK omits nil values for ServiceAccounts, WorkloadIdentityBindings."
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorizationConnectionsRuleAuthSecretRef",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsRuleAuthSecretRef struct {\n    AccessKeyIdKey string\n    Name string\n    SecretAccessKeyKey string\n    SessionTokenKey *string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBinding",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBinding struct {\n    Namespace *string\n    Provider ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBindingProvider\n    RoleARN string\n    ServiceAccount string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBindingProvider",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBindingProvider string\n\nconst (\n    ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBindingProviderIRSA ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBindingProvider = \"IRSA\"\n    ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBindingProviderEKSPodIdentity ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBindingProvider = \"EKSPodIdentity\"\n)"
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorizationConnectionsRuleEndpoint",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsRuleEndpoint struct {\n    AllowRedirects bool\n    AllowedResolvedCidrs []string\n    DenyCidrs []string\n    Origin string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyAuthorizationConnectionsRulePurpose",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsRulePurpose string\n\nconst (\n    ProkrustPolicyAuthorizationConnectionsRulePurposeSource ProkrustPolicyAuthorizationConnectionsRulePurpose = \"Source\"\n    ProkrustPolicyAuthorizationConnectionsRulePurposeArtifact ProkrustPolicyAuthorizationConnectionsRulePurpose = \"Artifact\"\n    ProkrustPolicyAuthorizationConnectionsRulePurposeDestination ProkrustPolicyAuthorizationConnectionsRulePurpose = \"Destination\"\n)"
+    },
+    {
+      "name": "model.ProkrustPolicyExecution",
+      "definition": "type ProkrustPolicyExecution struct {\n    Ballista ProkrustPolicyExecutionBallista\n    ContractVersion *string\n    Controller ProkrustPolicyExecutionController\n    Events *ProkrustPolicyExecutionEvents\n    Identities ProkrustPolicyExecutionIdentities\n    Images ProkrustPolicyExecutionImages\n    PlacementDefaults *ProkrustPolicyExecutionPlacementDefaults\n    PlacementTemplates map[string]ProkrustPolicyExecutionPlacementTemplates\n    Programs ProkrustPolicyExecutionPrograms\n    Release ProkrustPolicyExecutionRelease\n    Serving ProkrustPolicyExecutionServing\n}",
+      "description": "The SDK omits nil values for PlacementTemplates."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionBallista",
+      "definition": "type ProkrustPolicyExecutionBallista struct {\n    ClusterName string\n    ConfigurationDigest string\n    CrateVersions ProkrustPolicyExecutionBallistaCrateVersions\n    MaxConcurrentProducers int32\n    Ports ProkrustPolicyExecutionBallistaPorts\n    Release string\n    ServiceAccounts ProkrustPolicyExecutionBallistaServiceAccounts\n    UpstreamCommit string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionBallistaCrateVersions",
+      "definition": "type ProkrustPolicyExecutionBallistaCrateVersions struct {\n    Arrow string\n    Ballista string\n    Datafusion string\n    ObjectStore string\n    Parquet string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionBallistaPorts",
+      "definition": "type ProkrustPolicyExecutionBallistaPorts struct {\n    ExecutorFlight int32\n    ExecutorShuffle int32\n    WorkflowGrpc int32\n    WorkflowRest int32\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionBallistaServiceAccounts",
+      "definition": "type ProkrustPolicyExecutionBallistaServiceAccounts struct {\n    Executor string\n    Scheduler string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionController",
+      "definition": "type ProkrustPolicyExecutionController struct {\n    ArtifactStoreProbeTtlSeconds *int32\n    CancellationGraceSeconds *int32\n    ConnectionProbeTtlSeconds *int32\n    ConversionParallelism *uint32\n    ConversionWorkerDeadlineSeconds *uint32\n    WorkflowActiveDeadlineSeconds *uint32\n    WorkflowRecoveryLimit *int32\n    WorkflowTtlAfterTerminalSeconds *int32\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionEvents",
+      "definition": "type ProkrustPolicyExecutionEvents struct {\n    EventBusName string\n    Profiles []ProkrustPolicyExecutionEventsProfile\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionEventsProfile",
+      "definition": "type ProkrustPolicyExecutionEventsProfile struct {\n    Name string\n    Request ProkrustPolicyExecutionEventsProfileRequest\n    Transport ProkrustPolicyExecutionEventsProfileTransport\n    Trigger ProkrustPolicyExecutionEventsProfileTrigger\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionEventsProfileRequest",
+      "definition": "type ProkrustPolicyExecutionEventsProfileRequest struct {\n    Coverage ProkrustPolicyExecutionEventsProfileRequestCoverage\n    Table ProkrustPolicyExecutionEventsProfileRequestTable\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionEventsProfileRequestCoverage",
+      "definition": "type ProkrustPolicyExecutionEventsProfileRequestCoverage struct {\n    CompleteFrom *string\n    CompleteThrough string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionEventsProfileRequestTable",
+      "definition": "type ProkrustPolicyExecutionEventsProfileRequestTable struct {\n    ExpectedDigest string\n    Name string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionEventsProfileTransport",
+      "definition": "type ProkrustPolicyExecutionEventsProfileTransport struct {\n    Aws ProkrustPolicyExecutionEventsProfileTransportAws\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionEventsProfileTransportAws",
+      "definition": "type ProkrustPolicyExecutionEventsProfileTransportAws struct {\n    QueueARN string\n    QueueURL string\n    Region string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionEventsProfileTrigger",
+      "definition": "type ProkrustPolicyExecutionEventsProfileTrigger struct {\n    Bucket string\n    ReadyKeyPrefix string\n    ReadyObjectSuffix string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionIdentities",
+      "definition": "type ProkrustPolicyExecutionIdentities struct {\n    ArgoEventSource *string\n    ArgoSensor *string\n    ArtifactStoreProbe string\n    ArtifactWriter string\n    BallistaClusterController string\n    BallistaHealthProbe string\n    BatchPredictor string\n    ConnectionProbe string\n    ControllerManager string\n    GraphMaterializer string\n    KserveRuntime string\n    PredictionMaterializer string\n    TableMaterializer string\n    TableStaging string\n    Trainer string\n    TrainingMaterializer string\n    WorkflowExecutor string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionImages",
+      "definition": "type ProkrustPolicyExecutionImages struct {\n    BallistaExecutor string\n    BallistaScheduler string\n    BatchPredictor string\n    BatchPredictorCuda *string\n    DataJob string\n    ModelServer string\n    Operator string\n    Trainer string\n    TrainerCuda *string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementDefaults",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaults struct {\n    ArtifactStoreProbe *ProkrustPolicyExecutionPlacementDefaultsArtifactStoreProbe\n    BallistaExecutor *ProkrustPolicyExecutionPlacementDefaultsBallistaExecutor\n    BallistaProbe *ProkrustPolicyExecutionPlacementDefaultsBallistaProbe\n    BallistaScheduler *ProkrustPolicyExecutionPlacementDefaultsBallistaScheduler\n    ConnectorProbe *ProkrustPolicyExecutionPlacementDefaultsConnectorProbe\n    ConnectorRuntime *ProkrustPolicyExecutionPlacementDefaultsConnectorRuntime\n    Materialization *ProkrustPolicyExecutionPlacementDefaultsMaterialization\n    Predictor *ProkrustPolicyExecutionPlacementDefaultsPredictor\n    Serving *ProkrustPolicyExecutionPlacementDefaultsServing\n    SnapshotGraph *ProkrustPolicyExecutionPlacementDefaultsSnapshotGraph\n    SnapshotTable *ProkrustPolicyExecutionPlacementDefaultsSnapshotTable\n    Trainer *ProkrustPolicyExecutionPlacementDefaultsTrainer\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementDefaultsArtifactStoreProbe",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsArtifactStoreProbe struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementDefaultsBallistaExecutor",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsBallistaExecutor struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementDefaultsBallistaProbe",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsBallistaProbe struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementDefaultsBallistaScheduler",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsBallistaScheduler struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementDefaultsConnectorProbe",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsConnectorProbe struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementDefaultsConnectorRuntime",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsConnectorRuntime struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementDefaultsMaterialization",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsMaterialization struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementDefaultsPredictor",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsPredictor struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementDefaultsServing",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsServing struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementDefaultsSnapshotGraph",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsSnapshotGraph struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementDefaultsSnapshotTable",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsSnapshotTable struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementDefaultsTrainer",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsTrainer struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplates",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplates struct {\n    Affinity *ProkrustPolicyExecutionPlacementTemplatesAffinity\n    AllowedRoles []ProkrustPolicyExecutionPlacementTemplatesAllowedRole\n    NodeSelector map[string]string\n    Tolerations []ProkrustPolicyExecutionPlacementTemplatesToleration\n}",
+      "description": "The SDK omits nil values for NodeSelector, Tolerations."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinity",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinity struct {\n    NodeAffinity *ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinity\n    PodAffinity *ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinity\n    PodAntiAffinity *ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinity\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinity",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinity struct {\n    PreferredDuringSchedulingIgnoredDuringExecution []ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem\n    RequiredDuringSchedulingIgnoredDuringExecution *ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecution\n}",
+      "description": "The SDK omits nil values for PreferredDuringSchedulingIgnoredDuringExecution."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem struct {\n    Preference ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreference\n    Weight int32\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreference",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreference struct {\n    MatchExpressions []ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreferenceMatchExpression\n    MatchFields []ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreferenceMatchField\n}",
+      "description": "The SDK omits nil values for MatchExpressions, MatchFields."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreferenceMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreferenceMatchExpression struct {\n    Key string\n    Operator string\n    Values []string\n}",
+      "description": "The SDK omits nil values for Values."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreferenceMatchField",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreferenceMatchField struct {\n    Key string\n    Operator string\n    Values []string\n}",
+      "description": "The SDK omits nil values for Values."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecution",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecution struct {\n    NodeSelectorTerms []ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTerm\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTerm",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTerm struct {\n    MatchExpressions []ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchExpression\n    MatchFields []ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchField\n}",
+      "description": "The SDK omits nil values for MatchExpressions, MatchFields."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchExpression struct {\n    Key string\n    Operator string\n    Values []string\n}",
+      "description": "The SDK omits nil values for Values."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchField",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchField struct {\n    Key string\n    Operator string\n    Values []string\n}",
+      "description": "The SDK omits nil values for Values."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinity",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinity struct {\n    PreferredDuringSchedulingIgnoredDuringExecution []ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem\n    RequiredDuringSchedulingIgnoredDuringExecution []ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItem\n}",
+      "description": "The SDK omits nil values for PreferredDuringSchedulingIgnoredDuringExecution, RequiredDuringSchedulingIgnoredDuringExecution."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem struct {\n    PodAffinityTerm ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTerm\n    Weight int32\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTerm",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTerm struct {\n    LabelSelector *ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelector\n    MatchLabelKeys []string\n    MismatchLabelKeys []string\n    NamespaceSelector *ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelector\n    Namespaces []string\n    TopologyKey string\n}",
+      "description": "The SDK omits nil values for MatchLabelKeys, MismatchLabelKeys, Namespaces."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelector",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelector struct {\n    MatchExpressions []ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelectorMatchExpression\n    MatchLabels map[string]string\n}",
+      "description": "The SDK omits nil values for MatchExpressions, MatchLabels."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelectorMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelectorMatchExpression struct {\n    Key string\n    Operator string\n    Values []string\n}",
+      "description": "The SDK omits nil values for Values."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelector",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelector struct {\n    MatchExpressions []ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelectorMatchExpression\n    MatchLabels map[string]string\n}",
+      "description": "The SDK omits nil values for MatchExpressions, MatchLabels."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelectorMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelectorMatchExpression struct {\n    Key string\n    Operator string\n    Values []string\n}",
+      "description": "The SDK omits nil values for Values."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItem",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItem struct {\n    LabelSelector *ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelector\n    MatchLabelKeys []string\n    MismatchLabelKeys []string\n    NamespaceSelector *ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelector\n    Namespaces []string\n    TopologyKey string\n}",
+      "description": "The SDK omits nil values for MatchLabelKeys, MismatchLabelKeys, Namespaces."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelector",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelector struct {\n    MatchExpressions []ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelectorMatchExpression\n    MatchLabels map[string]string\n}",
+      "description": "The SDK omits nil values for MatchExpressions, MatchLabels."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelectorMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelectorMatchExpression struct {\n    Key string\n    Operator string\n    Values []string\n}",
+      "description": "The SDK omits nil values for Values."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelector",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelector struct {\n    MatchExpressions []ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelectorMatchExpression\n    MatchLabels map[string]string\n}",
+      "description": "The SDK omits nil values for MatchExpressions, MatchLabels."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelectorMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelectorMatchExpression struct {\n    Key string\n    Operator string\n    Values []string\n}",
+      "description": "The SDK omits nil values for Values."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinity",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinity struct {\n    PreferredDuringSchedulingIgnoredDuringExecution []ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem\n    RequiredDuringSchedulingIgnoredDuringExecution []ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItem\n}",
+      "description": "The SDK omits nil values for PreferredDuringSchedulingIgnoredDuringExecution, RequiredDuringSchedulingIgnoredDuringExecution."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem struct {\n    PodAffinityTerm ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTerm\n    Weight int32\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTerm",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTerm struct {\n    LabelSelector *ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelector\n    MatchLabelKeys []string\n    MismatchLabelKeys []string\n    NamespaceSelector *ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelector\n    Namespaces []string\n    TopologyKey string\n}",
+      "description": "The SDK omits nil values for MatchLabelKeys, MismatchLabelKeys, Namespaces."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelector",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelector struct {\n    MatchExpressions []ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelectorMatchExpression\n    MatchLabels map[string]string\n}",
+      "description": "The SDK omits nil values for MatchExpressions, MatchLabels."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelectorMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelectorMatchExpression struct {\n    Key string\n    Operator string\n    Values []string\n}",
+      "description": "The SDK omits nil values for Values."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelector",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelector struct {\n    MatchExpressions []ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelectorMatchExpression\n    MatchLabels map[string]string\n}",
+      "description": "The SDK omits nil values for MatchExpressions, MatchLabels."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelectorMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelectorMatchExpression struct {\n    Key string\n    Operator string\n    Values []string\n}",
+      "description": "The SDK omits nil values for Values."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItem",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItem struct {\n    LabelSelector *ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelector\n    MatchLabelKeys []string\n    MismatchLabelKeys []string\n    NamespaceSelector *ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelector\n    Namespaces []string\n    TopologyKey string\n}",
+      "description": "The SDK omits nil values for MatchLabelKeys, MismatchLabelKeys, Namespaces."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelector",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelector struct {\n    MatchExpressions []ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelectorMatchExpression\n    MatchLabels map[string]string\n}",
+      "description": "The SDK omits nil values for MatchExpressions, MatchLabels."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelectorMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelectorMatchExpression struct {\n    Key string\n    Operator string\n    Values []string\n}",
+      "description": "The SDK omits nil values for Values."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelector",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelector struct {\n    MatchExpressions []ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelectorMatchExpression\n    MatchLabels map[string]string\n}",
+      "description": "The SDK omits nil values for MatchExpressions, MatchLabels."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelectorMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelectorMatchExpression struct {\n    Key string\n    Operator string\n    Values []string\n}",
+      "description": "The SDK omits nil values for Values."
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesAllowedRole",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAllowedRole string\n\nconst (\n    ProkrustPolicyExecutionPlacementTemplatesAllowedRoleTrainer ProkrustPolicyExecutionPlacementTemplatesAllowedRole = \"trainer\"\n    ProkrustPolicyExecutionPlacementTemplatesAllowedRoleMaterialization ProkrustPolicyExecutionPlacementTemplatesAllowedRole = \"materialization\"\n    ProkrustPolicyExecutionPlacementTemplatesAllowedRolePredictor ProkrustPolicyExecutionPlacementTemplatesAllowedRole = \"predictor\"\n    ProkrustPolicyExecutionPlacementTemplatesAllowedRoleSnapshotTable ProkrustPolicyExecutionPlacementTemplatesAllowedRole = \"snapshotTable\"\n    ProkrustPolicyExecutionPlacementTemplatesAllowedRoleSnapshotGraph ProkrustPolicyExecutionPlacementTemplatesAllowedRole = \"snapshotGraph\"\n    ProkrustPolicyExecutionPlacementTemplatesAllowedRoleServing ProkrustPolicyExecutionPlacementTemplatesAllowedRole = \"serving\"\n    ProkrustPolicyExecutionPlacementTemplatesAllowedRoleBallistaScheduler ProkrustPolicyExecutionPlacementTemplatesAllowedRole = \"ballistaScheduler\"\n    ProkrustPolicyExecutionPlacementTemplatesAllowedRoleBallistaExecutor ProkrustPolicyExecutionPlacementTemplatesAllowedRole = \"ballistaExecutor\"\n    ProkrustPolicyExecutionPlacementTemplatesAllowedRoleBallistaProbe ProkrustPolicyExecutionPlacementTemplatesAllowedRole = \"ballistaProbe\"\n    ProkrustPolicyExecutionPlacementTemplatesAllowedRoleArtifactStoreProbe ProkrustPolicyExecutionPlacementTemplatesAllowedRole = \"artifactStoreProbe\"\n    ProkrustPolicyExecutionPlacementTemplatesAllowedRoleConnectorRuntime ProkrustPolicyExecutionPlacementTemplatesAllowedRole = \"connectorRuntime\"\n    ProkrustPolicyExecutionPlacementTemplatesAllowedRoleConnectorProbe ProkrustPolicyExecutionPlacementTemplatesAllowedRole = \"connectorProbe\"\n)"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPlacementTemplatesToleration",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesToleration struct {\n    Effect *string\n    Key *string\n    Operator *string\n    TolerationSeconds *int64\n    Value *string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionPrograms",
+      "definition": "type ProkrustPolicyExecutionPrograms struct {\n    GraphSnapshot ProkrustPolicyExecutionProgramsGraphSnapshot\n    PredictionRun ProkrustPolicyExecutionProgramsPredictionRun\n    TableSnapshot ProkrustPolicyExecutionProgramsTableSnapshot\n    TrainingRun ProkrustPolicyExecutionProgramsTrainingRun\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionProgramsGraphSnapshot",
+      "definition": "type ProkrustPolicyExecutionProgramsGraphSnapshot struct {\n    ProgramID string\n    Version string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionProgramsPredictionRun",
+      "definition": "type ProkrustPolicyExecutionProgramsPredictionRun struct {\n    ProgramID string\n    Version string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionProgramsTableSnapshot",
+      "definition": "type ProkrustPolicyExecutionProgramsTableSnapshot struct {\n    ProgramID string\n    Version string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionProgramsTrainingRun",
+      "definition": "type ProkrustPolicyExecutionProgramsTrainingRun struct {\n    ProgramID string\n    Version string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionRelease",
+      "definition": "type ProkrustPolicyExecutionRelease struct {\n    Lock ProkrustPolicyExecutionReleaseLock\n    Mode ProkrustPolicyExecutionReleaseMode\n    Promotion *ProkrustPolicyExecutionReleasePromotion\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionReleaseLock",
+      "definition": "type ProkrustPolicyExecutionReleaseLock struct {\n    Digest string\n    Uri string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionReleaseMode",
+      "definition": "type ProkrustPolicyExecutionReleaseMode string\n\nconst (\n    ProkrustPolicyExecutionReleaseModeQualification ProkrustPolicyExecutionReleaseMode = \"Qualification\"\n    ProkrustPolicyExecutionReleaseModeQualified ProkrustPolicyExecutionReleaseMode = \"Qualified\"\n)"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionReleasePromotion",
+      "definition": "type ProkrustPolicyExecutionReleasePromotion struct {\n    Digest string\n    Uri string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionServing",
+      "definition": "type ProkrustPolicyExecutionServing struct {\n    AutoscalerClass *ProkrustPolicyExecutionServingAutoscalerClass\n    ClusterLocal *bool\n    DeploymentMode *ProkrustPolicyExecutionServingDeploymentMode\n    Runtime ProkrustPolicyExecutionServingRuntime\n    StorageHelperDisabled *bool\n}"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionServingAutoscalerClass",
+      "definition": "type ProkrustPolicyExecutionServingAutoscalerClass string\n\nconst (\n    ProkrustPolicyExecutionServingAutoscalerClassHPA ProkrustPolicyExecutionServingAutoscalerClass = \"HPA\"\n)"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionServingDeploymentMode",
+      "definition": "type ProkrustPolicyExecutionServingDeploymentMode string\n\nconst (\n    ProkrustPolicyExecutionServingDeploymentModeStandard ProkrustPolicyExecutionServingDeploymentMode = \"Standard\"\n)"
+    },
+    {
+      "name": "model.ProkrustPolicyExecutionServingRuntime",
+      "definition": "type ProkrustPolicyExecutionServingRuntime struct {\n    Name string\n    SpecDigest string\n}"
+    },
+    {
+      "name": "model.ProkrustPolicySpec",
+      "definition": "type ProkrustPolicySpec struct {\n    Admission ProkrustPolicyAdmission\n    Authorization ProkrustPolicyAuthorization\n    Execution ProkrustPolicyExecution\n}",
+      "description": "Set the workspace rules for accepting resources, authorizing access, and executing workloads."
+    },
+    {
+      "name": "model.ResourceRequirements",
+      "definition": "type ResourceRequirements struct {\n    Limits map[string]string\n    Requests map[string]string\n}",
+      "description": "The SDK omits nil values for Limits."
+    },
+    {
+      "name": "model.RetryResources",
+      "definition": "type RetryResources struct {\n    Limits   map[string]string\n    Requests map[string]string\n}",
+      "description": "The SDK omits nil values for Limits, Requests."
+    },
+    {
+      "name": "model.S3ConnectionCredentialsSecretRef",
+      "definition": "type S3ConnectionCredentialsSecretRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.S3ConnectionSpec",
+      "definition": "type S3ConnectionSpec struct {\n    Bucket               string\n    BucketOwner          string\n    CredentialsSecretRef S3ConnectionCredentialsSecretRef\n    ExpectedPrincipalARN string\n    PlacementTemplateRef *PlacementTemplateRef\n    Prefix               string\n    Region               string\n}"
+    },
+    {
+      "name": "model.S3Selector",
+      "definition": "type S3Selector struct {\n    Kind S3SelectorKind\n    Path string\n}"
+    },
+    {
+      "name": "model.S3SelectorKind",
+      "definition": "type S3SelectorKind string\n\nconst (\n    S3SelectorKindPrefix S3SelectorKind = \"prefix\"\n    S3SelectorKindObject S3SelectorKind = \"object\"\n)"
+    },
+    {
+      "name": "model.Selector",
+      "definition": "type Selector interface {\n    Model\n    ConnectionType() *ConnectionType\n    SchemaVersion() string\n}",
+      "description": "Selector identifies a source in one provider's versioned schema."
+    },
+    {
+      "name": "model.SnapshotBuildControl",
+      "definition": "type SnapshotBuildControl struct {\n    CancelRequested *bool\n}"
+    },
+    {
+      "name": "model.SnapshotBuildRequest",
+      "definition": "type SnapshotBuildRequest struct {\n    DataRequestDigest string\n    Ordinal uint32\n    PlacementTemplateRef *PlacementTemplateRef\n    Preparation *SnapshotBuildRequestPreparation\n    RequestID string\n    Resources *ResourceRequirements\n    SnapshotRef SnapshotBuildRequestSnapshotRef\n    SourceResolutionDigest *string\n}"
+    },
+    {
+      "name": "model.SnapshotBuildRequestPreparation",
+      "definition": "type SnapshotBuildRequestPreparation struct {\n    CommandID string\n    Name string\n    Sequence uint64\n    Step string\n    UID string\n}"
+    },
+    {
+      "name": "model.SnapshotBuildRequestSnapshotRef",
+      "definition": "type SnapshotBuildRequestSnapshotRef struct {\n    Kind string\n    Name string\n    UID string\n}"
+    },
+    {
+      "name": "model.SnapshotBuildSpec",
+      "definition": "type SnapshotBuildSpec struct {\n    Control *SnapshotBuildControl\n    Request SnapshotBuildRequest\n}",
+      "description": "Identify the exact snapshot and build attempt. Use the control field to request cancellation."
+    },
+    {
+      "name": "model.SnapshotPreparationControl",
+      "definition": "type SnapshotPreparationControl struct {\n    CancelRequested *bool\n    Retry *SnapshotPreparationControlRetry\n}"
+    },
+    {
+      "name": "model.SnapshotPreparationControlRetry",
+      "definition": "type SnapshotPreparationControlRetry struct {\n    CommandID string\n    FailedBuildRefs []SnapshotPreparationControlRetryFailedBuildRef\n    ResourceOverrides map[string]ResourceRequirements\n    Sequence uint64\n}",
+      "description": "The SDK omits nil values for ResourceOverrides."
+    },
+    {
+      "name": "model.SnapshotPreparationControlRetryFailedBuildRef",
+      "definition": "type SnapshotPreparationControlRetryFailedBuildRef struct {\n    Name string\n    Ordinal uint32\n    UID string\n}"
+    },
+    {
+      "name": "model.SnapshotPreparationCoverage",
+      "definition": "type SnapshotPreparationCoverage struct {\n    CompleteFrom *string\n    CompleteThrough string\n}"
+    },
+    {
+      "name": "model.SnapshotPreparationExecution",
+      "definition": "type SnapshotPreparationExecution struct {\n    GraphPlacementTemplateRef *PlacementTemplateRef\n    GraphResources *ResourceRequirements\n    MaxConcurrentTableBuilds *uint32\n    PlacementTemplateRef *PlacementTemplateRef\n    RetryPolicy *SnapshotPreparationExecutionRetryPolicy\n    TableResources *ResourceRequirements\n}"
+    },
+    {
+      "name": "model.SnapshotPreparationExecutionRetryPolicy",
+      "definition": "type SnapshotPreparationExecutionRetryPolicy struct {\n    MaxAttempts *uint32\n}"
+    },
+    {
+      "name": "model.SnapshotPreparationGraphRef",
+      "definition": "type SnapshotPreparationGraphRef struct {\n    Expected *SnapshotPreparationGraphRefExpected\n    Name string\n}"
+    },
+    {
+      "name": "model.SnapshotPreparationGraphRefExpected",
+      "definition": "type SnapshotPreparationGraphRefExpected struct {\n    SemanticDigest *string\n    UID *string\n}"
+    },
+    {
+      "name": "model.SnapshotPreparationSpec",
+      "definition": "type SnapshotPreparationSpec struct {\n    Control *SnapshotPreparationControl\n    Coverage SnapshotPreparationCoverage\n    Execution *SnapshotPreparationExecution\n    GraphRef SnapshotPreparationGraphRef\n    Tables map[string]SnapshotPreparationTables\n}",
+      "description": "Choose a graph and coverage interval. For each table alias, select a published snapshot or configure a new build."
+    },
+    {
+      "name": "model.SnapshotPreparationTables",
+      "definition": "type SnapshotPreparationTables struct {\n    PlacementTemplateRef *PlacementTemplateRef\n    SnapshotRef *SnapshotPreparationTablesSnapshotRef\n    SnapshotTemplate *SnapshotPreparationTablesSnapshotTemplate\n}"
+    },
+    {
+      "name": "model.SnapshotPreparationTablesSnapshotRef",
+      "definition": "type SnapshotPreparationTablesSnapshotRef struct {\n    Expected *SnapshotPreparationTablesSnapshotRefExpected\n    Name string\n}"
+    },
+    {
+      "name": "model.SnapshotPreparationTablesSnapshotRefExpected",
+      "definition": "type SnapshotPreparationTablesSnapshotRefExpected struct {\n    ArtifactDigest *string\n    DataIdentity *string\n    UID *string\n}"
+    },
+    {
+      "name": "model.SnapshotPreparationTablesSnapshotTemplate",
+      "definition": "type SnapshotPreparationTablesSnapshotTemplate struct {\n    Resources *ResourceRequirements\n}"
+    },
+    {
+      "name": "model.Spec",
+      "definition": "type Spec interface {\n    Model\n}",
+      "description": "Spec is a complete resource specification. Only SDK models implement this interface."
+    },
+    {
+      "name": "model.SyntheticConnectionSpec",
+      "definition": "type SyntheticConnectionSpec struct {\n    Partitions           int64\n    PlacementTemplateRef *PlacementTemplateRef\n    RowsPerPartition     int64\n    Seed                 int64\n}"
+    },
+    {
+      "name": "model.SyntheticSelector",
+      "definition": "type SyntheticSelector struct {\n    Dataset SyntheticSelectorDataset\n}"
+    },
+    {
+      "name": "model.SyntheticSelectorDataset",
+      "definition": "type SyntheticSelectorDataset string\n\nconst (\n    SyntheticSelectorDatasetEvents SyntheticSelectorDataset = \"events\"\n)"
+    },
+    {
+      "name": "model.TableColumn",
+      "definition": "type TableColumn struct {\n    Feature bool\n    MulticategoricalDelimiter *string\n    Name string\n    PhysicalType TableColumnPhysicalType\n    SemanticType TableColumnSemanticType\n}"
+    },
+    {
+      "name": "model.TableColumnPhysicalType",
+      "definition": "type TableColumnPhysicalType string\n\nconst (\n    TableColumnPhysicalTypeBoolean TableColumnPhysicalType = \"Boolean\"\n    TableColumnPhysicalTypeInt64 TableColumnPhysicalType = \"Int64\"\n    TableColumnPhysicalTypeFloat64 TableColumnPhysicalType = \"Float64\"\n    TableColumnPhysicalTypeUtf8 TableColumnPhysicalType = \"Utf8\"\n    TableColumnPhysicalTypeTimestampNanosecondUtc TableColumnPhysicalType = \"TimestampNanosecondUtc\"\n    TableColumnPhysicalTypeListBoolean TableColumnPhysicalType = \"ListBoolean\"\n    TableColumnPhysicalTypeListInt64 TableColumnPhysicalType = \"ListInt64\"\n    TableColumnPhysicalTypeListUtf8 TableColumnPhysicalType = \"ListUtf8\"\n)"
+    },
+    {
+      "name": "model.TableColumnSemanticType",
+      "definition": "type TableColumnSemanticType string\n\nconst (\n    TableColumnSemanticTypeId TableColumnSemanticType = \"Id\"\n    TableColumnSemanticTypeTimestamp TableColumnSemanticType = \"Timestamp\"\n    TableColumnSemanticTypeNumerical TableColumnSemanticType = \"Numerical\"\n    TableColumnSemanticTypeCategorical TableColumnSemanticType = \"Categorical\"\n    TableColumnSemanticTypeText TableColumnSemanticType = \"Text\"\n    TableColumnSemanticTypeMulticategorical TableColumnSemanticType = \"Multicategorical\"\n    TableColumnSemanticTypeIgnored TableColumnSemanticType = \"Ignored\"\n)"
+    },
+    {
+      "name": "model.TableFeatureTimePolicy",
+      "definition": "type TableFeatureTimePolicy string\n\nconst (\n    TableFeatureTimePolicyRowEventTime TableFeatureTimePolicy = \"RowEventTime\"\n    TableFeatureTimePolicyStatic TableFeatureTimePolicy = \"Static\"\n)"
+    },
+    {
+      "name": "model.TableIngestion",
+      "definition": "type TableIngestion struct {\n    Columns []TableIngestionColumn\n    ContractVersion *string\n    Limits *TableIngestionLimits\n    MaxParallelWorkers *uint16\n    NaiveTimezone *string\n    PartitionRoot *string\n    PercentDecodePartitionValues *bool\n    ReadOptions *TableIngestionReadOptions\n}",
+      "description": "The SDK omits nil values for Columns."
+    },
+    {
+      "name": "model.TableIngestionColumn",
+      "definition": "type TableIngestionColumn struct {\n    AllowFloatApproximation *bool\n    BinaryEncoding *TableIngestionColumnBinaryEncoding\n    Boolean *TableIngestionColumnBoolean\n    EmptyIsNull *bool\n    Name string\n    NullTokens []string\n    Number *TableIngestionColumnNumber\n    Source TableIngestionColumnSource\n    Timestamp *TableIngestionColumnTimestamp\n}",
+      "description": "The SDK omits nil values for NullTokens."
+    },
+    {
+      "name": "model.TableIngestionColumnBinaryEncoding",
+      "definition": "type TableIngestionColumnBinaryEncoding string\n\nconst (\n    TableIngestionColumnBinaryEncodingBase64 TableIngestionColumnBinaryEncoding = \"Base64\"\n)"
+    },
+    {
+      "name": "model.TableIngestionColumnBoolean",
+      "definition": "type TableIngestionColumnBoolean struct {\n    FalseValues []string\n    TrueValues []string\n}"
+    },
+    {
+      "name": "model.TableIngestionColumnNumber",
+      "definition": "type TableIngestionColumnNumber struct {\n    DecimalSeparator *string\n    GroupingSeparator *string\n}"
+    },
+    {
+      "name": "model.TableIngestionColumnSource",
+      "definition": "type TableIngestionColumnSource struct {\n    Composite []TableIngestionColumnSourceCompositeItem\n    GeneratedRowID *bool\n    Name *string\n    Partition *string\n    Position *uint32\n}",
+      "description": "The SDK omits nil values for Composite."
+    },
+    {
+      "name": "model.TableIngestionColumnSourceCompositeItem",
+      "definition": "type TableIngestionColumnSourceCompositeItem struct {\n    AllowFloatApproximation *bool\n    BinaryEncoding *TableIngestionColumnSourceCompositeItemBinaryEncoding\n    Boolean *TableIngestionColumnSourceCompositeItemBoolean\n    EmptyIsNull *bool\n    Name *string\n    NullTokens []string\n    Number *TableIngestionColumnSourceCompositeItemNumber\n    Partition *string\n    PhysicalType TableIngestionColumnSourceCompositeItemPhysicalType\n    Position *uint32\n    Timestamp *TableIngestionColumnSourceCompositeItemTimestamp\n}",
+      "description": "The SDK omits nil values for NullTokens."
+    },
+    {
+      "name": "model.TableIngestionColumnSourceCompositeItemBinaryEncoding",
+      "definition": "type TableIngestionColumnSourceCompositeItemBinaryEncoding string\n\nconst (\n    TableIngestionColumnSourceCompositeItemBinaryEncodingBase64 TableIngestionColumnSourceCompositeItemBinaryEncoding = \"Base64\"\n)"
+    },
+    {
+      "name": "model.TableIngestionColumnSourceCompositeItemBoolean",
+      "definition": "type TableIngestionColumnSourceCompositeItemBoolean struct {\n    FalseValues []string\n    TrueValues []string\n}"
+    },
+    {
+      "name": "model.TableIngestionColumnSourceCompositeItemNumber",
+      "definition": "type TableIngestionColumnSourceCompositeItemNumber struct {\n    DecimalSeparator *string\n    GroupingSeparator *string\n}"
+    },
+    {
+      "name": "model.TableIngestionColumnSourceCompositeItemPhysicalType",
+      "definition": "type TableIngestionColumnSourceCompositeItemPhysicalType string\n\nconst (\n    TableIngestionColumnSourceCompositeItemPhysicalTypeBoolean TableIngestionColumnSourceCompositeItemPhysicalType = \"Boolean\"\n    TableIngestionColumnSourceCompositeItemPhysicalTypeInt64 TableIngestionColumnSourceCompositeItemPhysicalType = \"Int64\"\n    TableIngestionColumnSourceCompositeItemPhysicalTypeFloat64 TableIngestionColumnSourceCompositeItemPhysicalType = \"Float64\"\n    TableIngestionColumnSourceCompositeItemPhysicalTypeUtf8 TableIngestionColumnSourceCompositeItemPhysicalType = \"Utf8\"\n    TableIngestionColumnSourceCompositeItemPhysicalTypeTimestampNanosecondUtc TableIngestionColumnSourceCompositeItemPhysicalType = \"TimestampNanosecondUtc\"\n    TableIngestionColumnSourceCompositeItemPhysicalTypeListBoolean TableIngestionColumnSourceCompositeItemPhysicalType = \"ListBoolean\"\n    TableIngestionColumnSourceCompositeItemPhysicalTypeListInt64 TableIngestionColumnSourceCompositeItemPhysicalType = \"ListInt64\"\n    TableIngestionColumnSourceCompositeItemPhysicalTypeListUtf8 TableIngestionColumnSourceCompositeItemPhysicalType = \"ListUtf8\"\n)"
+    },
+    {
+      "name": "model.TableIngestionColumnSourceCompositeItemTimestamp",
+      "definition": "type TableIngestionColumnSourceCompositeItemTimestamp struct {\n    EpochUnit *TableIngestionColumnSourceCompositeItemTimestampEpochUnit\n    Format *string\n    NaiveTimezone *string\n}"
+    },
+    {
+      "name": "model.TableIngestionColumnSourceCompositeItemTimestampEpochUnit",
+      "definition": "type TableIngestionColumnSourceCompositeItemTimestampEpochUnit string\n\nconst (\n    TableIngestionColumnSourceCompositeItemTimestampEpochUnitSecond TableIngestionColumnSourceCompositeItemTimestampEpochUnit = \"Second\"\n    TableIngestionColumnSourceCompositeItemTimestampEpochUnitMillisecond TableIngestionColumnSourceCompositeItemTimestampEpochUnit = \"Millisecond\"\n    TableIngestionColumnSourceCompositeItemTimestampEpochUnitMicrosecond TableIngestionColumnSourceCompositeItemTimestampEpochUnit = \"Microsecond\"\n    TableIngestionColumnSourceCompositeItemTimestampEpochUnitNanosecond TableIngestionColumnSourceCompositeItemTimestampEpochUnit = \"Nanosecond\"\n)"
+    },
+    {
+      "name": "model.TableIngestionColumnTimestamp",
+      "definition": "type TableIngestionColumnTimestamp struct {\n    EpochUnit *TableIngestionColumnTimestampEpochUnit\n    Format *string\n    NaiveTimezone *string\n}"
+    },
+    {
+      "name": "model.TableIngestionColumnTimestampEpochUnit",
+      "definition": "type TableIngestionColumnTimestampEpochUnit string\n\nconst (\n    TableIngestionColumnTimestampEpochUnitSecond TableIngestionColumnTimestampEpochUnit = \"Second\"\n    TableIngestionColumnTimestampEpochUnitMillisecond TableIngestionColumnTimestampEpochUnit = \"Millisecond\"\n    TableIngestionColumnTimestampEpochUnitMicrosecond TableIngestionColumnTimestampEpochUnit = \"Microsecond\"\n    TableIngestionColumnTimestampEpochUnitNanosecond TableIngestionColumnTimestampEpochUnit = \"Nanosecond\"\n)"
+    },
+    {
+      "name": "model.TableIngestionLimits",
+      "definition": "type TableIngestionLimits struct {\n    BatchRows uint32\n    MaxBatchBytes uint32\n    MaxColumns uint32\n    MaxDecompressedBytes uint64\n    MaxFieldBytes uint32\n    MaxParquetFooterBytes uint32\n    MaxParquetRowGroupBytes uint64\n    MaxRecordBytes uint32\n}"
+    },
+    {
+      "name": "model.TableIngestionReadOptions",
+      "definition": "type TableIngestionReadOptions struct {\n    Compression *TableIngestionReadOptionsCompression\n    Delimiter *string\n    DoubleQuote *bool\n    Escape *string\n    Header *bool\n    Quote *string\n}"
+    },
+    {
+      "name": "model.TableIngestionReadOptionsCompression",
+      "definition": "type TableIngestionReadOptionsCompression string\n\nconst (\n    TableIngestionReadOptionsCompressionAuto TableIngestionReadOptionsCompression = \"Auto\"\n    TableIngestionReadOptionsCompressionUncompressed TableIngestionReadOptionsCompression = \"Uncompressed\"\n    TableIngestionReadOptionsCompressionGzip TableIngestionReadOptionsCompression = \"Gzip\"\n)"
+    },
+    {
+      "name": "model.TableSnapshotData",
+      "definition": "type TableSnapshotData struct {\n    Coverage TableSnapshotDataCoverage\n    ExpectedTableDigest string\n    Source TableSnapshotDataSource\n    TableRef TableSnapshotDataTableRef\n}"
+    },
+    {
+      "name": "model.TableSnapshotDataCoverage",
+      "definition": "type TableSnapshotDataCoverage struct {\n    CompleteFrom *string\n    CompleteThrough string\n}"
+    },
+    {
+      "name": "model.TableSnapshotDataSource",
+      "definition": "type TableSnapshotDataSource struct {\n    Digest *string\n    Etag *string\n    Key *string\n    Mode TableSnapshotDataSourceMode\n    SizeBytes *int64\n    VersionID *string\n}"
+    },
+    {
+      "name": "model.TableSnapshotDataSourceMode",
+      "definition": "type TableSnapshotDataSourceMode string\n\nconst (\n    TableSnapshotDataSourceModeResolveCurrent TableSnapshotDataSourceMode = \"ResolveCurrent\"\n    TableSnapshotDataSourceModeManifest TableSnapshotDataSourceMode = \"Manifest\"\n)"
+    },
+    {
+      "name": "model.TableSnapshotDataTableRef",
+      "definition": "type TableSnapshotDataTableRef struct {\n    Generation int64\n    Name string\n    SemanticDigest string\n    UID string\n}"
+    },
+    {
+      "name": "model.TableSnapshotSpec",
+      "definition": "type TableSnapshotSpec struct {\n    Data TableSnapshotData\n}",
+      "description": "Pin the Table definition and specify the time range for which the source is complete."
+    },
+    {
+      "name": "model.TableSource",
+      "definition": "type TableSource struct {\n    ConnectionName string\n    Selector       Selector\n}",
+      "description": "TableSource derives the connection kind and API and selector versions from the concrete selector, preventing mismatched references."
+    },
+    {
+      "name": "model.TableSpec",
+      "definition": "type TableSpec struct {\n    CandidateEndTime *string\n    Columns []TableColumn\n    EventTime *string\n    FeatureTimePolicy TableFeatureTimePolicy\n    Ingestion *TableIngestion\n    PrimaryKey string\n    Source TableSource\n}",
+      "description": "Choose a workspace connection, select data within it, and declare the columns and key that identify its rows."
+    },
+    {
+      "name": "model.TrainingModel",
+      "definition": "type TrainingModel struct {\n    BatchSize int32\n    Dropout float64\n    EarlyStoppingMinDelta *float64\n    EarlyStoppingPatience int32\n    Family *TrainingModelFamily\n    Fanout []int32\n    FanoutByEdge []TrainingModelFanoutByEdgeItem\n    HiddenDimension int32\n    Layers int32\n    LearningRate float64\n    LinkTraining *TrainingModelLinkTraining\n    MaxEpochs int32\n    RelationVisibility *TrainingModelRelationVisibility\n    ReportRankingMetrics *bool\n    TemporalStrategy TrainingModelTemporalStrategy\n    ValidationIntervalSteps *uint64\n    ValidationMetric *TrainingModelValidationMetric\n}",
+      "description": "The SDK omits nil values for FanoutByEdge."
+    },
+    {
+      "name": "model.TrainingModelFamily",
+      "definition": "type TrainingModelFamily string\n\nconst (\n    TrainingModelFamilyHeteroCountTimeV2 TrainingModelFamily = \"HeteroCountTimeV2\"\n    TrainingModelFamilyIndependentTemporalV1 TrainingModelFamily = \"IndependentTemporalV1\"\n)"
+    },
+    {
+      "name": "model.TrainingModelFanoutByEdgeItem",
+      "definition": "type TrainingModelFanoutByEdgeItem struct {\n    EdgeTypeID uint32\n    Fanout []int32\n}"
+    },
+    {
+      "name": "model.TrainingModelLinkTraining",
+      "definition": "type TrainingModelLinkTraining struct {\n    ExcludeSeen *bool\n    Experts *TrainingModelLinkTrainingExperts\n    HardPoolSize *uint32\n    Loss *TrainingModelLinkTrainingLoss\n    NegativeSampling *TrainingModelLinkTrainingNegativeSampling\n    PairFeatures *TrainingModelLinkTrainingPairFeatures\n}"
+    },
+    {
+      "name": "model.TrainingModelLinkTrainingExperts",
+      "definition": "type TrainingModelLinkTrainingExperts struct {\n    ContextWeight *uint32\n    Discovery *float64\n    DiscoveryWeight *uint32\n    PeerWeight *uint32\n    RecencyScale *uint32\n    Repeat *float64\n    RepeatWeight *uint32\n    Seasonality *float64\n}"
+    },
+    {
+      "name": "model.TrainingModelLinkTrainingLoss",
+      "definition": "type TrainingModelLinkTrainingLoss string\n\nconst (\n    TrainingModelLinkTrainingLossBinaryCrossEntropyWithLogits TrainingModelLinkTrainingLoss = \"BinaryCrossEntropyWithLogits\"\n    TrainingModelLinkTrainingLossBprWithBce TrainingModelLinkTrainingLoss = \"BprWithBce\"\n)"
+    },
+    {
+      "name": "model.TrainingModelLinkTrainingNegativeSampling",
+      "definition": "type TrainingModelLinkTrainingNegativeSampling string\n\nconst (\n    TrainingModelLinkTrainingNegativeSamplingUniform TrainingModelLinkTrainingNegativeSampling = \"Uniform\"\n    TrainingModelLinkTrainingNegativeSamplingMixedHard TrainingModelLinkTrainingNegativeSampling = \"MixedHard\"\n    TrainingModelLinkTrainingNegativeSamplingUniformEligible TrainingModelLinkTrainingNegativeSampling = \"UniformEligible\"\n    TrainingModelLinkTrainingNegativeSamplingStratified TrainingModelLinkTrainingNegativeSampling = \"Stratified\"\n)"
+    },
+    {
+      "name": "model.TrainingModelLinkTrainingPairFeatures",
+      "definition": "type TrainingModelLinkTrainingPairFeatures string\n\nconst (\n    TrainingModelLinkTrainingPairFeaturesHistoryV1 TrainingModelLinkTrainingPairFeatures = \"HistoryV1\"\n)"
+    },
+    {
+      "name": "model.TrainingModelRelationVisibility",
+      "definition": "type TrainingModelRelationVisibility struct {\n    TargetRelation TrainingModelRelationVisibilityTargetRelation\n}"
+    },
+    {
+      "name": "model.TrainingModelRelationVisibilityTargetRelation",
+      "definition": "type TrainingModelRelationVisibilityTargetRelation string\n\nconst (\n    TrainingModelRelationVisibilityTargetRelationMasked TrainingModelRelationVisibilityTargetRelation = \"Masked\"\n    TrainingModelRelationVisibilityTargetRelationHistoricalOnly TrainingModelRelationVisibilityTargetRelation = \"HistoricalOnly\"\n)"
+    },
+    {
+      "name": "model.TrainingModelTemporalStrategy",
+      "definition": "type TrainingModelTemporalStrategy string\n\nconst (\n    TrainingModelTemporalStrategyUniform TrainingModelTemporalStrategy = \"Uniform\"\n    TrainingModelTemporalStrategyLast TrainingModelTemporalStrategy = \"Last\"\n)"
+    },
+    {
+      "name": "model.TrainingModelValidationMetric",
+      "definition": "type TrainingModelValidationMetric string\n\nconst (\n    TrainingModelValidationMetricTaskLoss TrainingModelValidationMetric = \"TaskLoss\"\n    TrainingModelValidationMetricMae TrainingModelValidationMetric = \"Mae\"\n    TrainingModelValidationMetricNdcgAtK TrainingModelValidationMetric = \"NdcgAtK\"\n    TrainingModelValidationMetricRecallAtK TrainingModelValidationMetric = \"RecallAtK\"\n)"
+    },
+    {
+      "name": "model.TrainingRunAnchors",
+      "definition": "type TrainingRunAnchors struct {\n    End string\n    Event *TrainingRunAnchorsEvent\n    Start string\n    Step *string\n}"
+    },
+    {
+      "name": "model.TrainingRunAnchorsEvent",
+      "definition": "type TrainingRunAnchorsEvent struct {\n    EntityRelation string\n    Table string\n}"
+    },
+    {
+      "name": "model.TrainingRunEvaluationMode",
+      "definition": "type TrainingRunEvaluationMode string\n\nconst (\n    TrainingRunEvaluationModeFull TrainingRunEvaluationMode = \"Full\"\n    TrainingRunEvaluationModeValidationOnly TrainingRunEvaluationMode = \"ValidationOnly\"\n)"
+    },
+    {
+      "name": "model.TrainingRunForecast",
+      "definition": "type TrainingRunForecast struct {\n    ForecastLength *uint32\n    LagTimesteps *uint32\n    YearOverYear *bool\n}"
+    },
+    {
+      "name": "model.TrainingRunQueryRef",
+      "definition": "type TrainingRunQueryRef struct {\n    Name string\n}"
+    },
+    {
+      "name": "model.TrainingRunSpec",
+      "definition": "type TrainingRunSpec struct {\n    Anchors *TrainingRunAnchors\n    CpuWorkers *uint32\n    EvaluationMode *TrainingRunEvaluationMode\n    Forecast *TrainingRunForecast\n    GraphSnapshotSource GraphSnapshotSource\n    MaterializationPlacementTemplateRef *PlacementTemplateRef\n    Model TrainingModel\n    PlacementTemplateRef *PlacementTemplateRef\n    QueryRef TrainingRunQueryRef\n    Resources ResourceRequirements\n    Seed string\n    Split TrainingSplit\n}",
+      "description": "Choose the prediction query and graph snapshot. Set the model and evaluation parameters for one training run."
+    },
+    {
+      "name": "model.TrainingSplit",
+      "definition": "type TrainingSplit struct {\n    Test float64\n    Train float64\n    Type TrainingSplitType\n    Validation float64\n}"
+    },
+    {
+      "name": "model.TrainingSplitType",
+      "definition": "type TrainingSplitType string\n\nconst (\n    TrainingSplitTypeTemporalRatio TrainingSplitType = \"TemporalRatio\"\n    TrainingSplitTypeHashRatio TrainingSplitType = \"HashRatio\"\n)"
+    },
+    {
+      "name": "model.TrainingStudyConstraint",
+      "definition": "type TrainingStudyConstraint struct {\n    Baseline *TrainingStudyConstraintBaseline\n    Max *float64\n    Metric TrainingStudyConstraintMetric\n    Min *float64\n    MinRatio *float64\n}"
+    },
+    {
+      "name": "model.TrainingStudyConstraintBaseline",
+      "definition": "type TrainingStudyConstraintBaseline string\n\nconst (\n    TrainingStudyConstraintBaselinePersonalFrequency TrainingStudyConstraintBaseline = \"PersonalFrequency\"\n)"
+    },
+    {
+      "name": "model.TrainingStudyConstraintMetric",
+      "definition": "type TrainingStudyConstraintMetric string\n\nconst (\n    TrainingStudyConstraintMetricValidationNdcgAtK TrainingStudyConstraintMetric = \"ValidationNdcgAtK\"\n    TrainingStudyConstraintMetricValidationRepeatRecallAtK TrainingStudyConstraintMetric = \"ValidationRepeatRecallAtK\"\n    TrainingStudyConstraintMetricValidationDiscoveryRecallAtK TrainingStudyConstraintMetric = \"ValidationDiscoveryRecallAtK\"\n    TrainingStudyConstraintMetricValidationRepeatPrecisionAtK TrainingStudyConstraintMetric = \"ValidationRepeatPrecisionAtK\"\n    TrainingStudyConstraintMetricValidationDiscoveryPrecisionAtK TrainingStudyConstraintMetric = \"ValidationDiscoveryPrecisionAtK\"\n    TrainingStudyConstraintMetricValidationRepeatShareAtK TrainingStudyConstraintMetric = \"ValidationRepeatShareAtK\"\n    TrainingStudyConstraintMetricValidationDiscoveryShareAtK TrainingStudyConstraintMetric = \"ValidationDiscoveryShareAtK\"\n)"
+    },
+    {
+      "name": "model.TrainingStudyControl",
+      "definition": "type TrainingStudyControl struct {\n    DeleteChildren TrainingStudyControlDeleteChildren\n}"
+    },
+    {
+      "name": "model.TrainingStudyControlDeleteChildren",
+      "definition": "type TrainingStudyControlDeleteChildren struct {\n    Children []TrainingStudyControlDeleteChildrenChildrenItem\n    RequestID string\n    ReviewedResourceVersion string\n    StudyUID string\n}"
+    },
+    {
+      "name": "model.TrainingStudyControlDeleteChildrenChildrenItem",
+      "definition": "type TrainingStudyControlDeleteChildrenChildrenItem struct {\n    Name string\n    UID string\n}"
+    },
+    {
+      "name": "model.TrainingStudyGrid",
+      "definition": "type TrainingStudyGrid struct {\n    BatchSizes []int32\n    Dropouts []float64\n    EarlyStoppingPatiences []int32\n    ExpertPlans []TrainingStudyGridExpertPlan\n    HiddenDimensions []int32\n    LearningRates []float64\n    MaxEpochs []int32\n    SamplingPlans []TrainingStudyGridSamplingPlan\n    TemporalStrategies []TrainingStudyGridTemporalStrategie\n    ValidationMetrics []TrainingStudyGridValidationMetric\n}",
+      "description": "The SDK omits nil values for BatchSizes, Dropouts, EarlyStoppingPatiences, ExpertPlans, HiddenDimensions, LearningRates, MaxEpochs, SamplingPlans, TemporalStrategies, ValidationMetrics."
+    },
+    {
+      "name": "model.TrainingStudyGridExpertPlan",
+      "definition": "type TrainingStudyGridExpertPlan struct {\n    ContextWeight *uint32\n    Discovery *float64\n    DiscoveryWeight *uint32\n    PeerWeight *uint32\n    RecencyScale *uint32\n    Repeat *float64\n    RepeatWeight *uint32\n    Seasonality *float64\n}"
+    },
+    {
+      "name": "model.TrainingStudyGridSamplingPlan",
+      "definition": "type TrainingStudyGridSamplingPlan struct {\n    Fanout []int32\n    FanoutByEdge []TrainingStudyGridSamplingPlanFanoutByEdgeItem\n    Layers int32\n}",
+      "description": "The SDK omits nil values for FanoutByEdge."
+    },
+    {
+      "name": "model.TrainingStudyGridSamplingPlanFanoutByEdgeItem",
+      "definition": "type TrainingStudyGridSamplingPlanFanoutByEdgeItem struct {\n    EdgeTypeID uint32\n    Fanout []int32\n}"
+    },
+    {
+      "name": "model.TrainingStudyGridTemporalStrategie",
+      "definition": "type TrainingStudyGridTemporalStrategie string\n\nconst (\n    TrainingStudyGridTemporalStrategieUniform TrainingStudyGridTemporalStrategie = \"Uniform\"\n    TrainingStudyGridTemporalStrategieLast TrainingStudyGridTemporalStrategie = \"Last\"\n)"
+    },
+    {
+      "name": "model.TrainingStudyGridValidationMetric",
+      "definition": "type TrainingStudyGridValidationMetric string\n\nconst (\n    TrainingStudyGridValidationMetricTaskLoss TrainingStudyGridValidationMetric = \"TaskLoss\"\n    TrainingStudyGridValidationMetricMae TrainingStudyGridValidationMetric = \"Mae\"\n    TrainingStudyGridValidationMetricNdcgAtK TrainingStudyGridValidationMetric = \"NdcgAtK\"\n    TrainingStudyGridValidationMetricRecallAtK TrainingStudyGridValidationMetric = \"RecallAtK\"\n)"
+    },
+    {
+      "name": "model.TrainingStudyObjective",
+      "definition": "type TrainingStudyObjective string\n\nconst (\n    TrainingStudyObjectiveValidationMae TrainingStudyObjective = \"ValidationMae\"\n    TrainingStudyObjectiveValidationMse TrainingStudyObjective = \"ValidationMse\"\n    TrainingStudyObjectiveValidationLoss TrainingStudyObjective = \"ValidationLoss\"\n    TrainingStudyObjectiveValidationAccuracy TrainingStudyObjective = \"ValidationAccuracy\"\n    TrainingStudyObjectiveValidationNdcgAtK TrainingStudyObjective = \"ValidationNdcgAtK\"\n    TrainingStudyObjectiveValidationRecallAtK TrainingStudyObjective = \"ValidationRecallAtK\"\n    TrainingStudyObjectiveValidationRepeatRecallAtK TrainingStudyObjective = \"ValidationRepeatRecallAtK\"\n    TrainingStudyObjectiveValidationDiscoveryRecallAtK TrainingStudyObjective = \"ValidationDiscoveryRecallAtK\"\n    TrainingStudyObjectiveValidationRepeatPrecisionAtK TrainingStudyObjective = \"ValidationRepeatPrecisionAtK\"\n    TrainingStudyObjectiveValidationDiscoveryPrecisionAtK TrainingStudyObjective = \"ValidationDiscoveryPrecisionAtK\"\n    TrainingStudyObjectiveValidationRepeatShareAtK TrainingStudyObjective = \"ValidationRepeatShareAtK\"\n    TrainingStudyObjectiveValidationDiscoveryShareAtK TrainingStudyObjective = \"ValidationDiscoveryShareAtK\"\n)"
+    },
+    {
+      "name": "model.TrainingStudySpec",
+      "definition": "type TrainingStudySpec struct {\n    Constraints []TrainingStudyConstraint\n    Control *TrainingStudyControl\n    Grid TrainingStudyGrid\n    MaxConcurrentTrials *int32\n    MaxTrials int32\n    Objective TrainingStudyObjective\n    Seeds []string\n    Template TrainingStudyTemplate\n}",
+      "description": "Define the training template, candidate parameters, objective, and trial budget to compare related runs. The SDK omits nil values for Constraints."
+    },
+    {
+      "name": "model.TrainingStudyTemplate",
+      "definition": "type TrainingStudyTemplate struct {\n    Anchors *TrainingStudyTemplateAnchors\n    CpuWorkers *uint32\n    Forecast *TrainingStudyTemplateForecast\n    GraphSnapshotSource GraphSnapshotSource\n    MaterializationPlacementTemplateRef *PlacementTemplateRef\n    Model TrainingModel\n    PlacementTemplateRef *PlacementTemplateRef\n    QueryRef TrainingStudyTemplateQueryRef\n    Resources ResourceRequirements\n    Split TrainingSplit\n}"
+    },
+    {
+      "name": "model.TrainingStudyTemplateAnchors",
+      "definition": "type TrainingStudyTemplateAnchors struct {\n    End string\n    Event *TrainingStudyTemplateAnchorsEvent\n    Start string\n    Step *string\n}"
+    },
+    {
+      "name": "model.TrainingStudyTemplateAnchorsEvent",
+      "definition": "type TrainingStudyTemplateAnchorsEvent struct {\n    EntityRelation string\n    Table string\n}"
+    },
+    {
+      "name": "model.TrainingStudyTemplateForecast",
+      "definition": "type TrainingStudyTemplateForecast struct {\n    ForecastLength *uint32\n    LagTimesteps *uint32\n    YearOverYear *bool\n}"
+    },
+    {
+      "name": "model.TrainingStudyTemplateQueryRef",
+      "definition": "type TrainingStudyTemplateQueryRef struct {\n    Name string\n}"
+    }
+  ]
+}

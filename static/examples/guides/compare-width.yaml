@@ -1,0 +1,35 @@
+apiVersion: ml.prokrust.ai/v1beta1
+kind: TrainingStudy
+metadata:
+  name: compare-width
+spec:
+  template:
+    queryRef: {name: next-products}
+    graphSnapshotSource: {kind: GraphSnapshot, name: purchase-history}
+    anchors:
+      start: "2024-01-01T00:00:00Z"
+      end: "2025-01-01T00:00:00Z"
+      step: 7d
+    split: {type: TemporalRatio, train: 0.7, validation: 0.15, test: 0.15}
+    model:
+      family: HeteroCountTimeV2
+      hiddenDimension: 32
+      layers: 2
+      fanout: [16, 4]
+      temporalStrategy: Last
+      dropout: 0.1
+      learningRate: 0.001
+      batchSize: 256
+      maxEpochs: 10
+      earlyStoppingPatience: 3
+      validationMetric: NdcgAtK
+    cpuWorkers: 2
+    resources:
+      requests: {cpu: "2", memory: 4Gi}
+      limits: {cpu: "2", memory: 8Gi}
+  objective: ValidationNdcgAtK
+  seeds: ["42", "43"]
+  grid:
+    hiddenDimensions: [64]
+  maxTrials: 4
+  maxConcurrentTrials: 1

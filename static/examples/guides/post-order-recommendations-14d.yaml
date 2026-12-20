@@ -1,0 +1,10 @@
+apiVersion: ml.prokrust.ai/v1beta1
+kind: PredictionQuery
+metadata:
+  name: post-order-recommendations-14d
+spec:
+  graphRef: {name: thelook-main}
+  pql: |-
+    PREDICT LIST_DISTINCT(order_items.product_id, 0, 14, days)
+    RANK TOP 10
+    FOR EACH users.id

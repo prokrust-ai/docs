@@ -1,0 +1,32 @@
+apiVersion: ml.prokrust.ai/v1beta1
+kind: TrainingRun
+metadata:
+  name: post-order-run
+spec:
+  queryRef: {name: post-order-recommendations-14d}
+  graphSnapshotSource: {kind: GraphSnapshot, name: purchase-history}
+  anchors:
+    start: "2025-01-01T00:00:00Z"
+    end: "2026-01-01T00:00:00Z"
+    event:
+      table: orders
+      entityRelation: orders-user_id-users
+  split: {type: TemporalRatio, train: 0.7, validation: 0.15, test: 0.15}
+  model:
+    relationVisibility:
+      targetRelation: HistoricalOnly
+    hiddenDimension: 32
+    layers: 2
+    fanout: [16, 4]
+    temporalStrategy: Last
+    dropout: 0.1
+    learningRate: 0.001
+    batchSize: 256
+    maxEpochs: 10
+    earlyStoppingPatience: 3
+    validationMetric: NdcgAtK
+  seed: "42"
+  cpuWorkers: 2
+  resources:
+    requests: {cpu: "2", memory: 4Gi}
+    limits: {cpu: "2", memory: 8Gi}
