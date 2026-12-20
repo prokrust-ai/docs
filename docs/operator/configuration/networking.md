@@ -15,13 +15,26 @@ Use the addresses and ports that the network plugin sees at the Pod. Ask the clu
 | --- | --- |
 | Pods to DNS | In both charts, match `global.networkPolicy.dns.namespaceSelector` and `podSelector` to the namespace and Pods that serve DNS. For a node-local resolver, add its host address to `global.dnsServerCIDRs` as a `/32` or `/128`. Allow UDP and TCP on port 53. |
 | Pods to Kubernetes | In both charts, set `global.networkPolicy.apiServerEndpoints` to the destination ranges and TCP ports. Set `controllerApiServerEndpoints` in the [GitHub controller values](../installation/connector-providers.md#configure-workspace-access) or `s3.controllerApiServerEndpoints` in System for bundled S3. |
-| GitHub runtime to public files | In the GitHub chart, allow TCP 443 to `raw.githubusercontent.com` under `egress`. Use your network plugin’s hostname policy or the current approved destination ranges. Preserve DNS, staging and identity routes when replacing the list. |
+| GitHub runtime to source files | Allow TCP 443 to the [GitHub destinations](#github-destinations) for the connections this controller serves. |
 | Kubernetes to webhooks | In System, set `licensing.webhook.apiServerIngressCIDRs` to the **source** ranges that reach the application controller. The webhook Service maps TCP 443 to 8443. If your cluster routes webhook calls through Konnectivity agents, check `licensing.webhook.allowKonnectivityAgents` instead. |
 | Controller to license server | In System, restrict `licensing.serverEgressCIDRs` to the approved addresses for `license.prokrust.ai`. An empty list allows TCP 443 to any destination from the application controller. |
 | Application controller, Web API and workers to storage | Set `global.networkPolicy.artifactStore.cidrs` and `port` for the storage endpoints. System needs routes to every enrolled workspace's store. Each workspace needs routes to its own store. For managed S3 storage, include the regional dual-stack endpoint ranges. The Workspace chart also uses these ranges to validate resolved addresses. |
 | Pods to AWS STS | For IRSA, set `global.networkPolicy.awsAuth.enabled` to `true` in both charts. In [System values](../installation/system.md#system-values), also set `global.awsRegion` to the EKS cluster's Region. In `global.networkPolicy.awsAuth.stsCIDRs`, list each regional STS host as a `/32` or `/128`. Include every required region in System. |
 
 A provider can require separate access to its source. Check the [provider settings](../installation/connector-providers.md) before opening source access to other workloads. When changing a list of ranges, include every destination that must remain reachable. Helm replaces the entire list.
+
+## GitHub destinations
+
+Use the `egress` list in the [standalone GitHub chart](../installation/connector-providers.md#install-the-controller) for the approved destination ranges. For hostname rules, use a network plugin that enforces them. Preserve DNS, staging and identity routes when replacing the list.
+
+| Connection | HTTPS destination on TCP 443 |
+| --- | --- |
+| Public GitHub.com files without a Secret | `raw.githubusercontent.com` |
+| GitHub.com with a Secret | `api.github.com` |
+| [Enterprise Cloud](https://docs.github.com/en/enterprise-cloud@latest/rest/using-the-rest-api/getting-started-with-the-rest-api#introduction) on `*.ghe.com` | Prefix the repository host with `api.`. For `retail.ghe.com`, allow `api.retail.ghe.com`. |
+| [Enterprise Server](https://docs.github.com/en/enterprise-server@latest/rest/using-the-rest-api/getting-started-with-the-rest-api) | Allow the repository host itself. For `github.corp.example`, the runtime uses `https://github.corp.example/api/v3`. |
+
+Configure [the host and Secret](/reference/connectors/github/#authenticate-to-github) on each connection. Enter the repository host there. The runtime derives the API address and uses it for both file access and GitHub App token requests.
 
 ## Give users HTTPS access
 

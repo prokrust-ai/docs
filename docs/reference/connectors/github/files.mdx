@@ -1,18 +1,19 @@
 ---
-title: Read public GitHub files
+title: Read files from GitHub
 sidebar_label: GitHub
 slug: /reference/connectors/github
-description: Pin CSV or Parquet files by repository, commit, path, size and checksum.
+description: Read public or private CSV and Parquet files at a pinned commit on GitHub or GitHub Enterprise.
 ---
 
 import connection from '@site/contracts/examples/github/connection-v1.json';
 import selector from '@site/contracts/examples/github/selector-v1.json';
 import CodeBlock from '@theme/CodeBlock';
+import authenticated from '!!raw-loader!./_authenticated-source.yaml';
 import example from '!!raw-loader!@site/static/examples/retail/uci-retail-github.yaml';
 
-The [standalone GitHub provider](/operator/installation/connector-providers/#read-public-github-files) reads public files directly from `raw.githubusercontent.com`. A connection lists the files the workspace can select. Each table selects one file. The runtime needs no GitHub token.
+The [standalone GitHub provider](/operator/installation/connector-providers/#read-public-github-files) reads CSV and Parquet files at a specific commit. Each connection lists the files a workspace can read. Each table selects one file. The public retail example needs no GitHub credentials. For a private repository or a custom host, [configure source access](#authenticate-to-github).
 
-This page covers [GitHub connector v1.0.0](https://github.com/prokrust-ai/connector-github/releases/tag/v1.0.0). Operators can [verify the signed charts](#verify-the-signed-charts) before installation. Check that your operator has enabled the provider before you create a connection. With bundled S3, [copy the same files to your bucket](/user/how-to/connect-a-data-source/#prepare-the-retail-files).
+This page covers [GitHub connector v1.1.0](https://github.com/prokrust-ai/connector-github/releases/tag/v1.1.0). Operators can [verify the signed charts](#verify-the-signed-charts) before installation. Check that your operator has enabled the provider before you create a connection. With bundled S3, [copy the same files to your bucket](/user/how-to/connect-a-data-source/#prepare-the-retail-files).
 
 ## Connection fields
 
@@ -22,9 +23,11 @@ The [retail quickstart](/user/retail-quickstart/#connect-to-github) uses this co
 
 | Field | How to choose it |
 | --- | --- |
-| `apiVersion`, `kind` | Use `sources.prokrust.ai/v1beta1` and `GitHubConnection` for the [provider CRD](https://github.com/prokrust-ai/connector-github/blob/v1.0.0/charts/prokrust-github-crds/templates/connection.yaml). |
+| `apiVersion`, `kind` | Use `sources.prokrust.ai/v1beta1` and `GitHubConnection` for the [provider CRD](https://github.com/prokrust-ai/connector-github/blob/v1.1.0/charts/prokrust-github-crds/templates/connection.yaml). |
 | `metadata.name` | Choose an unused name in the workspace. Use the same name in every table's `connectionRef`. |
-| `spec.repository` | Enter the public owner and repository name separated by a slash. Omit the host and URL scheme. |
+| `spec.host` | Omit for `github.com`. For GitHub Enterprise, enter the lowercase fully qualified domain name from the repository URL. Omit the scheme, port and path. |
+| `spec.repository` | Enter the owner and repository name separated by a slash. Omit the host and URL scheme. |
+| `spec.credentialsSecretRef.name` | Name the [source Secret](#authenticate-to-github) in this workspace. Supply it for private repositories and all hosts other than `github.com`. Omit it for anonymous access on `github.com`. |
 | `spec.commit` | Copy the full 40-character lowercase commit ID from GitHub. Keep that commit reachable. Branch names and tags are invalid. |
 | `spec.files` | Include 1 to {connection.properties.files.maxItems} distinct paths from this commit. |
 | `spec.files[].path` | Use the repository-relative path, including any directories. The provider reads uncompressed `.csv` and `.parquet` files directly. It does not fetch Git LFS objects or follow redirects. |
@@ -33,6 +36,31 @@ The [retail quickstart](/user/retail-quickstart/#connect-to-github) uses this co
 | `spec.placementTemplateRef.name` | Optionally select a runtime placement template defined by the workspace operator. Omit it to use the default placement. |
 
 The spec is immutable. To read a new version, create another connection and use its name when defining the new tables.
+
+## Authenticate to GitHub
+
+For anonymous access to a public repository on `github.com`, omit both `host` and `credentialsSecretRef`. The runtime reads `raw.githubusercontent.com` directly. A connection with a Secret reads through the GitHub API instead.
+
+For an authenticated connection, add these fields under `spec` before you create the connection. Set `repository`, `commit` and `files` for your own data. The [authenticated retail example](https://github.com/prokrust-ai/connector-github/blob/v1.1.0/examples/uci-retail-authenticated.json) shows the complete resource.
+
+<CodeBlock language="yaml" title="GitHubConnection.spec">{authenticated.trim()}</CodeBlock>
+
+For GitHub.com, you can omit `host`. For Enterprise, replace `github.com` with your repository host. Set `credentialsSecretRef.name` to the Secret name from your workspace administrator. Confirm that the runtime can [reach the API for this host](/operator/configuration/networking/#github-destinations).
+
+### Prepare the source Secret
+
+Ask the workspace administrator to [create a dedicated Secret from protected files](https://github.com/prokrust-ai/connector-github/tree/v1.1.0#authenticate-a-repository) in the connection’s namespace. Give the GitHub App installation or fine-grained personal access token access to the selected repository with [read access to Contents](https://docs.github.com/en/rest/repos/contents#get-repository-content). Keep credentials out of the connection, Helm values and source control.
+
+| Secret keys | What to supply |
+| --- | --- |
+| `host` and `repository` | Always include both. Use the exact `spec.host` value, or `github.com` if omitted. Copy `spec.repository` exactly, including case. |
+| `token` | For a personal access token, supply only this credential. |
+| `app-id`, `installation-id` and `private-key.pem` | For a GitHub App, omit `token`. Supply the numeric App ID, the numeric installation ID for the repository owner and the App’s RSA private key in PKCS#1 or PKCS#8 PEM format. |
+| `ca.crt` | Only for GitHub Enterprise Server with a private certificate authority (CA). Supply the complete PEM bundle of trusted CAs. It replaces the system roots for this source. |
+
+Only GitHub Apps use [short-lived installation tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app). Each token grants read access to the selected repository for one hour. The runtime renews it on demand when one minute or less remains. For a personal access token, update the Secret before the token expires.
+
+Keep the source Secret separate from [workspace staging credentials](/operator/configuration/storage/#grant-connector-access).
 
 ## Table selector
 
@@ -72,27 +100,35 @@ You should see one row in the history and three in the next 14 days. The custome
 
 ## Check the result
 
-Browse lists the declared paths. A connection probe checks the first file. Inspect checks the selected file's metadata. Only a scan downloads the complete file and verifies its byte count and SHA-256.
+Browse lists the declared paths. A probe checks the first file with HTTP `HEAD`. Inspect uses `HEAD` for the selected file. Only a scan downloads the complete file and verifies its byte count and SHA-256.
 
-If a file fails verification, compare the path, commit and checksum with the original export. If no files are reachable, check [HTTPS access](/operator/configuration/networking/#choose-the-allowed-routes). For staging failures, check [the runtime account's storage permissions](/operator/configuration/storage/#grant-connector-access).
+`CredentialsValid` shows whether the controller accepted the Secret reference. Run a probe to test access. If authentication fails, check the Secret name, the exact host and repository, and read access to that repository. If GitHub rejects an App token with HTTP 401, the runtime discards it. The next request obtains a new installation token.
+
+If a file fails verification, compare the path, commit and checksum with the original export. If no files are reachable, check [HTTPS access](/operator/configuration/networking/#github-destinations). For staging failures, check [the runtime account's storage permissions](/operator/configuration/storage/#grant-connector-access).
+
+### Allow for retries
+
+Each HTTP attempt counts against the source request budget, including GitHub App token requests. The runtime makes up to three attempts per request for transport failures, timeouts and HTTP 408, 429 or 5xx. It retries HTTP 403 only if GitHub sends `Retry-After` or sets `X-RateLimit-Remaining` to zero. It never follows redirects.
+
+The runtime increases the delay between attempts and adds jitter. It respects `Retry-After` and the reset time for an exhausted rate limit. For waits over five seconds, it returns a retryable error with the delay. If a download stops midstream, a new scan attempt starts the file from the beginning.
 
 ## Verify the signed charts
 
-The standalone release includes a cluster-wide CRD chart and a controller chart for the System namespace. The controller chart pins the image for both the controller and the runtime. The [release receipt](https://github.com/prokrust-ai/connector-github/releases/download/v1.0.0/release.json) lists the image and descriptor digests.
+The standalone release includes a cluster-wide CRD chart and a controller chart for the System namespace. The controller chart pins the image for both the controller and the runtime. The [release receipt](https://github.com/prokrust-ai/connector-github/releases/download/v1.1.0/release.json) lists the image and descriptor digests.
 
 Use Cosign to verify both OCI digests against the [publishing workflow](https://github.com/prokrust-ai/github-workflows/blob/v1.3.0/.github/workflows/publish.yml), connector tag, source commit and receipt.
 
 ```bash
-GITHUB_CRD_CHART=ar.prokrust.io/charts/prokrust-github-crds@sha256:3b6b104c4008095cf87a037dccaab8cdb74647214895364a1006e7b42e3d4ed2
-GITHUB_CONTROLLER_CHART=ar.prokrust.io/charts/connector-github@sha256:c76ccd4c8d4dbe8f1d06bb7d2c00fc094aaee0fbd7b2a5dc770f89b2980f7d61
+GITHUB_CRD_CHART=ar.prokrust.io/charts/prokrust-github-crds@sha256:a46fbb604cf4e7bab579b8a9a852b4ef12c6577c8625d6dab87b673c6add6c36
+GITHUB_CONTROLLER_CHART=ar.prokrust.io/charts/connector-github@sha256:a1bd17deb47835ca5f8c65e8e6ab396486a6cca9ed75ce7c894bd7ec5f34963a
 cosign verify \
   --certificate-identity https://github.com/prokrust-ai/github-workflows/.github/workflows/publish.yml@refs/tags/v1.3.0 \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-github-workflow-repository prokrust-ai/connector-github \
-  --certificate-github-workflow-ref refs/tags/v1.0.0 \
-  --certificate-github-workflow-sha 515a7b0d516119f96919fe7ffdc4e3551d43a918 \
+  --certificate-github-workflow-ref refs/tags/v1.1.0 \
+  --certificate-github-workflow-sha 006d080f788cad64e9863e360d8401ef032187a9 \
   -a workflowCommit=68dc906dc99305568ecf2ee73209defb072703db \
-  -a receiptSha256=75282645c81250d5305fb43c426885cbc9216829d902fe9892a3c403f282df5b \
+  -a receiptSha256=948a9745a993b77c3f0d541f80a75ccc1358dc68ac27f48fcfb463973d54c5e7 \
   "$GITHUB_CRD_CHART" "$GITHUB_CONTROLLER_CHART"
 ```
 

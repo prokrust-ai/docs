@@ -200,7 +200,7 @@ For details, see [network settings](../configuration/networking.md#choose-the-al
 
 ### Optional source connectors
 
-Skip this section if you do not need a source yet. For GitHub, follow [Read public GitHub files](./connector-providers.md#read-public-github-files). For bundled providers, append the following to `system.yaml`. Uncomment the same provider switches as in `crds.yaml` and the controller settings for your provider.
+Skip this section if you do not need a source yet. For GitHub, follow [Install the GitHub provider](./connector-providers.md#read-public-github-files). For bundled providers, append the following to `system.yaml`. Uncomment the same provider switches as in `crds.yaml` and the controller settings for your provider.
 
 The `connector-s3` chart uses `s3` as its [System values key](./connector-providers.md#choose-a-provider). Replace `analytics` with your workspace namespace in both places. [Create that namespace](#when-to-create-a-namespace-in-advance) before installing System. Run `kubectl auth whoami` as the Workspace installer and use the reported username in place of `alice@example.com`.
 

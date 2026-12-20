@@ -16,7 +16,7 @@ Check **Connections** in the Web app or ask your workspace administrator which c
 
 | Your source | Connection | What each table selects |
 | --- | --- | --- |
-| Public GitHub files | [GitHubConnection](/reference/connectors/github/) | One CSV or Parquet file from a pinned commit |
+| GitHub or GitHub Enterprise | [GitHubConnection](/reference/connectors/github/) | One CSV or Parquet file from a pinned commit |
 | Amazon S3 | [S3Connection](/reference/kubernetes/aws.sources.prokrust.ai/v1beta1/s3connection/#spec) | An object or prefix |
 | Google Cloud Storage | [GCSConnection](/reference/kubernetes/google.sources.prokrust.ai/v1beta1/gcsconnection/#spec) | An object or prefix |
 | Google BigQuery | [BigQueryConnection](/reference/kubernetes/google.sources.prokrust.ai/v1beta1/bigqueryconnection/#spec) | A dataset and table |
@@ -24,6 +24,8 @@ Check **Connections** in the Web app or ask your workspace administrator which c
 | Apache Paimon | [PaimonConnection](/reference/kubernetes/apache.sources.prokrust.ai/v1beta1/paimonconnection/#spec) | A table in the warehouse |
 
 If a type is missing, ask your operator to [enable the provider for the workspace](/operator/installation/connector-providers/#configure-workspace-access).
+
+For a private GitHub repository or a custom host, [configure a GitHub App or personal access token](/reference/connectors/github/#authenticate-to-github).
 
 **To try Prokrust with public data**, open the [retail quickstart](/user/retail-quickstart/#connect-to-github) if your operator has installed a trusted GitHub provider. The source needs no token. If your installation uses S3, follow the steps below. Both paths lead to the same graph and prediction query.
 
