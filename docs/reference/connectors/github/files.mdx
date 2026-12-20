@@ -52,6 +52,24 @@ source:
 
 Copy the connection’s API version, kind and name into `connectionRef`. Use `selector.schemaVersion: v1` for this selector. Set `selector.config.path` to exactly one listed path, up to {selector.properties.path.maxLength} characters. For invoices, change only the path to `uci-retail/v1/invoices.parquet` and define the invoice columns.
 
+## Check the purchases
+
+You can check the [retail question](/user/how-to/write-a-prediction-query/#follow-one-customer) without a cluster. [Download and verify the Parquet files](/user/how-to/connect-a-data-source/#prepare-the-retail-files). Stop before the upload. Open DuckDB in the directory that contains `invoice_lines.parquet` and run this SQL.
+
+```sql
+SET TimeZone = 'UTC';
+
+SELECT created_at, invoice_id, product_id, quantity,
+       CASE WHEN created_at <= TIMESTAMPTZ '2011-11-25 00:00:00+00'
+            THEN 'history' ELSE 'next 14 days' END AS period
+FROM read_parquet('invoice_lines.parquet')
+WHERE customer_id = 4472
+  AND created_at <= TIMESTAMPTZ '2011-12-09 00:00:00+00'
+ORDER BY created_at, product_id;
+```
+
+You should see one row in the history and three in the next 14 days. The customer bought 100 units of product `149` in February 2011. On December 8, 2011, the customer bought products `149`, `333` and `377` on invoice `36447`. Compare the model’s recommendations with these three distinct products.
+
 ## Check the result
 
 Browse lists the declared paths. A connection probe checks the first file. Inspect checks the selected file's metadata. Only a scan downloads the complete file and verifies its byte count and SHA-256.
