@@ -12,7 +12,7 @@ import example from '!!raw-loader!@site/static/examples/retail/uci-retail-github
 
 The [standalone GitHub provider](/operator/installation/connector-providers/#read-public-github-files) reads public files directly from `raw.githubusercontent.com`. A connection lists the files the workspace can select. Each table selects one file. The runtime needs no GitHub token.
 
-This page describes the [provider source](https://github.com/prokrust-ai/connector-github/tree/3a86cffac73e0ac9b8db2d5148080e9f41c889e9/descriptor). Check that your operator has installed a trusted provider before you create the connection. With bundled S3, [copy the same files to your bucket](/user/how-to/connect-a-data-source/#prepare-the-retail-files).
+This page covers [GitHub connector v1.0.0](https://github.com/prokrust-ai/connector-github/releases/tag/v1.0.0). Operators can [verify the signed charts](#verify-the-signed-charts) before installation. Check that your operator has enabled the provider before you create a connection. With bundled S3, [copy the same files to your bucket](/user/how-to/connect-a-data-source/#prepare-the-retail-files).
 
 ## Connection fields
 
@@ -22,7 +22,7 @@ The [retail quickstart](/user/retail-quickstart/#connect-to-github) uses this co
 
 | Field | How to choose it |
 | --- | --- |
-| `apiVersion`, `kind` | Use `sources.prokrust.ai/v1beta1` and `GitHubConnection` for the [provider CRD](https://github.com/prokrust-ai/connector-github/blob/3a86cffac73e0ac9b8db2d5148080e9f41c889e9/charts/prokrust-github-crds/templates/connection.yaml). |
+| `apiVersion`, `kind` | Use `sources.prokrust.ai/v1beta1` and `GitHubConnection` for the [provider CRD](https://github.com/prokrust-ai/connector-github/blob/v1.0.0/charts/prokrust-github-crds/templates/connection.yaml). |
 | `metadata.name` | Choose an unused name in the workspace. Use the same name in every table's `connectionRef`. |
 | `spec.repository` | Enter the public owner and repository name separated by a slash. Omit the host and URL scheme. |
 | `spec.commit` | Copy the full 40-character lowercase commit ID from GitHub. Keep that commit reachable. Branch names and tags are invalid. |
@@ -75,3 +75,25 @@ You should see one row in the history and three in the next 14 days. The custome
 Browse lists the declared paths. A connection probe checks the first file. Inspect checks the selected file's metadata. Only a scan downloads the complete file and verifies its byte count and SHA-256.
 
 If a file fails verification, compare the path, commit and checksum with the original export. If no files are reachable, check [HTTPS access](/operator/configuration/networking/#choose-the-allowed-routes). For staging failures, check [the runtime account's storage permissions](/operator/configuration/storage/#grant-connector-access).
+
+## Verify the signed charts
+
+The standalone release includes a cluster-wide CRD chart and a controller chart for the System namespace. The controller chart pins the image for both the controller and the runtime. The [release receipt](https://github.com/prokrust-ai/connector-github/releases/download/v1.0.0/release.json) lists the image and descriptor digests.
+
+Use Cosign to verify both OCI digests against the [publishing workflow](https://github.com/prokrust-ai/github-workflows/blob/v1.3.0/.github/workflows/publish.yml), connector tag, source commit and receipt.
+
+```bash
+GITHUB_CRD_CHART=ar.prokrust.io/charts/prokrust-github-crds@sha256:3b6b104c4008095cf87a037dccaab8cdb74647214895364a1006e7b42e3d4ed2
+GITHUB_CONTROLLER_CHART=ar.prokrust.io/charts/connector-github@sha256:c76ccd4c8d4dbe8f1d06bb7d2c00fc094aaee0fbd7b2a5dc770f89b2980f7d61
+cosign verify \
+  --certificate-identity https://github.com/prokrust-ai/github-workflows/.github/workflows/publish.yml@refs/tags/v1.3.0 \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-github-workflow-repository prokrust-ai/connector-github \
+  --certificate-github-workflow-ref refs/tags/v1.0.0 \
+  --certificate-github-workflow-sha 515a7b0d516119f96919fe7ffdc4e3551d43a918 \
+  -a workflowCommit=68dc906dc99305568ecf2ee73209defb072703db \
+  -a receiptSha256=75282645c81250d5305fb43c426885cbc9216829d902fe9892a3c403f282df5b \
+  "$GITHUB_CRD_CHART" "$GITHUB_CONTROLLER_CHART"
+```
+
+Stop if either verification fails. Keep both variables in this shell for the [standalone installation](/operator/installation/connector-providers/#install-the-connection-type). System also requires [external evidence for the runtime](/operator/installation/connector-providers/#verify-the-release).

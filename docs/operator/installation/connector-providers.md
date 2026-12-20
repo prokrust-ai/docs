@@ -14,10 +14,27 @@ The [retail quickstart](/user/retail-quickstart/) reads four Parquet files from 
 
 The [GitHub connector](/reference/connectors/github/) reads public files at a specific commit. It checks each file's length and SHA-256 digest. Readers need no GitHub token. The runtime still needs access to workspace storage.
 
-**Check availability first.** GitHub is a standalone provider. The bundled charts do not include a `features.connectors.github` switch. A source checkout lets you [verify the retail files locally](https://github.com/prokrust-ai/connector-github#verify-the-retail-files). Cluster use requires a compatible signed image and [external evidence](https://github.com/prokrust-ai/helm-charts/blob/main/charts/prokrust-system/README.md#external-evidence) for all active providers. If your installation lacks that evidence, use the bundled S3 path.
+GitHub is a standalone provider. The bundled charts have no `features.connectors.github` switch. For a local check without Kubernetes, [verify the retail files from source](https://github.com/prokrust-ai/connector-github#verify-the-retail-files).
 
-1. Install the provider's `prokrust-github-crds` chart once per cluster. Check that `githubconnections.sources.prokrust.ai` is established.
-2. Include the following in [System values](./system.md#optional-source-connectors) when installing or upgrading with the matching evidence.
+### Verify the release
+
+Ask your System administrator for [external evidence](https://github.com/prokrust-ai/helm-charts/blob/main/charts/prokrust-system/README.md#external-evidence) that covers the GitHub runtime and every other active or retained connector. System uses this evidence to authorize runtime images. The chart signatures alone cannot authorize a runtime. If you lack this evidence, use the [bundled S3 path](/user/how-to/connect-a-data-source/).
+
+[Verify both GitHub charts](/reference/connectors/github/#verify-the-signed-charts) with Cosign. Keep `GITHUB_CRD_CHART` and `GITHUB_CONTROLLER_CHART` in the same shell. Set [the System and workspace namespaces](./system.md#choose-your-namespaces-and-data-source). Use the same GitHub release for both charts. The [System release](./system.md#choose-a-chart-release) has its own version.
+
+### Install the connection type
+
+Install the CRD once per cluster. If another System already uses it, confirm compatibility with the CRD owner and skip the install command.
+
+```bash
+helm install prokrust-github-crds "oci://${GITHUB_CRD_CHART:?Verify the GitHub charts first}" \
+  --namespace "${SYSTEM_NAMESPACE:?Set SYSTEM_NAMESPACE}" --create-namespace
+kubectl wait --for=condition=Established --timeout=60s crd/githubconnections.sources.prokrust.ai
+```
+
+### Enable discovery
+
+Add these settings to [System values](./system.md#optional-source-connectors). Configure the [evidence Secret and digest pins](https://github.com/prokrust-ai/helm-charts/blob/main/charts/prokrust-system/README.md#external-evidence) in the same update.
 
 ```yaml
 connectors:
@@ -28,9 +45,26 @@ connectors:
 
 `connectors.discovery.enabled` makes System read provider registrations in its namespace. List every trusted provider under `connectors.discovery.providers`, including any enabled bundled controllers. Preserve the existing names on upgrade.
 
-3. Install the matching [controller chart](https://github.com/prokrust-ai/connector-github/tree/main/charts/connector-github) in the System namespace. Give the chart its own values file. Set `controllerImage`, `runtimeImage` and `descriptorDigest` from the same verified release.
-4. Configure the [runtime account](#configure-workspace-access) and [network routes](../configuration/networking.md#choose-the-allowed-routes). Allow HTTPS to `raw.githubusercontent.com`. The connector does not need access to the GitHub API.
-5. Add `githubconnections` and its [staging account](../workspaces.mdx#optional-connector-access) to the workspace. [Check the provider](#check-the-provider) before you create a connection.
+[Install System](./system.md#start-the-controllers-and-web-api) or [update the existing installation](../operations/upgrade.md#keep-the-installed-chart).
+
+### Install the controller
+
+Inspect the controller defaults before preparing your values file.
+
+```bash
+helm show values "oci://${GITHUB_CONTROLLER_CHART:?Verify the GitHub charts first}"
+```
+
+Save only your [workspace access settings](#configure-workspace-access) in `github.yaml`. Put them at the top level. Omit `controllerImage`, `runtimeImage` and `descriptorDigest` so Helm uses the pins in the signed chart.
+
+Allow [network routes](../configuration/networking.md#choose-the-allowed-routes) for workspace storage and HTTPS to `raw.githubusercontent.com`. The runtime does not call the GitHub API. [Create the workspace namespace](./system.md#when-to-create-a-namespace-in-advance) before installing the controller.
+
+```bash
+helm install connector-github "oci://${GITHUB_CONTROLLER_CHART:?Verify the GitHub charts first}" \
+  --namespace "${SYSTEM_NAMESPACE:?Set SYSTEM_NAMESPACE}" -f github.yaml
+```
+
+[Check the provider registration](#check-the-provider). Add `githubconnections` and its [staging account](../workspaces.mdx#optional-connector-access) to the workspace before creating a connection.
 
 ## Use a bundled provider
 
@@ -75,7 +109,9 @@ After [installing System](./system.md#start-the-controllers-and-web-api), check 
 ```bash
 kubectl get crd githubconnections.sources.prokrust.ai
 kubectl -n "$SYSTEM_NAMESPACE" get configmap prokrust-connector-github-registry -o json |
-  jq '.data["registration.json"] | fromjson | {id, enabled, controllerNamespace}'
+  jq '.data["registration.json"] | fromjson | {id, release, enabled, controllerNamespace}'
 ```
 
-Expect `id` to match the provider (`prokrust.ai/github` or `prokrust.ai/s3`), `enabled` to be `true` and `controllerNamespace` to match `SYSTEM_NAMESPACE`. After [installing the workspace](../workspaces.mdx), [check access to the source and staging storage](../workspaces.mdx#check-connector-access-after-installation).
+Check that `id` matches the provider (`prokrust.ai/github` or `prokrust.ai/s3`) and `release` matches the connector version. Expect `enabled` to be `true` and `controllerNamespace` to match `SYSTEM_NAMESPACE`.
+
+After [installing the workspace](../workspaces.mdx), [check access to the source and staging storage](../workspaces.mdx#check-connector-access-after-installation).
