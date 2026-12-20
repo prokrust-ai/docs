@@ -11,9 +11,9 @@ import CodeBlock from '@theme/CodeBlock';
 import authenticated from '!!raw-loader!./_authenticated-source.yaml';
 import example from '!!raw-loader!@site/static/examples/retail/uci-retail-github.yaml';
 
-The [standalone GitHub provider](/operator/installation/connector-providers/#read-public-github-files) reads CSV and Parquet files at a specific commit. Each connection lists the files a workspace can read. Each table selects one file. The public retail example needs no GitHub credentials. For a private repository or a custom host, [configure source access](#authenticate-to-github).
+The [GitHub provider](/operator/installation/connector-providers/#read-public-github-files) reads CSV and Parquet files at a specific commit. Each connection lists the files a workspace can read. Each table selects one file. The public retail example needs no GitHub credentials. For a private repository or a custom host, [configure source access](#authenticate-to-github).
 
-This page covers [GitHub connector v1.1.1](https://github.com/prokrust-ai/connector-github/releases/tag/v1.1.1). Operators can [verify the signed charts](#verify-the-signed-charts) before installation. Check that your operator has enabled the provider before you create a connection. With bundled S3, [copy the same files to your bucket](/user/how-to/connect-a-data-source/#prepare-the-retail-files).
+This page covers [GitHub connector v1.1.1](https://github.com/prokrust-ai/connector-github/releases/tag/v1.1.1). Operators can [enable GitHub in the core charts](/operator/installation/connector-providers/#read-public-github-files) or [verify the charts for a separate installation](#verify-the-signed-charts). Check that your operator has enabled the provider before you create a connection. With bundled S3, [copy the same files to your bucket](/user/how-to/connect-a-data-source/#prepare-the-retail-files).
 
 ## Connection fields
 
@@ -122,7 +122,7 @@ The Prokrust provider registry rejects the `anyOf` keyword in the v1.1.0 connect
 
 :::
 
-The standalone release includes a cluster-wide CRD chart and a controller chart for the System namespace. The controller chart pins the image for both the controller and the runtime. The [release receipt](https://github.com/prokrust-ai/connector-github/releases/download/v1.1.1/release.json) lists the image and descriptor digests.
+Skip this step if the core charts manage GitHub. The standalone release includes a cluster-wide CRD chart and a controller chart for the System namespace. The controller chart pins the image for both the controller and the runtime. The [release receipt](https://github.com/prokrust-ai/connector-github/releases/download/v1.1.1/release.json) lists the image and descriptor digests.
 
 Use Cosign to verify both OCI digests against the [publishing workflow](https://github.com/prokrust-ai/github-workflows/blob/v1.3.0/.github/workflows/publish.yml), connector tag, source commit and receipt.
 

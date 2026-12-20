@@ -14,7 +14,7 @@ Use [PQL](./pql/index.md) to define a prediction task. Look up [statement syntax
 
 [Browse connector releases](/reference/connectors/)
 
-Standalone providers have their own charts and releases. [Verify the charts](/reference/connectors/standalone/) and choose the release that matches your installation.
+Core Helm release [0.46.0](https://github.com/prokrust-ai/helm-charts/tree/b7f6e0a0dd68f281020ed0cef6a0d9c4e566a569/charts) offers [twelve optional providers](/operator/installation/connector-providers/#use-a-bundled-provider). The following release guides cover the six additions. Use them to choose authentication settings, connection fields and selectors.
 
 - [Amazon Redshift](/reference/connectors/redshift/)
 - [Azure Data Lake Storage Gen2](/reference/connectors/adls/)
@@ -23,7 +23,7 @@ Standalone providers have their own charts and releases. [Verify the charts](/re
 - [PostgreSQL](/reference/connectors/postgres/)
 - [Snowflake](/reference/connectors/snowflake/)
 
-The pinned core CRD chart includes the following connection types.
+The generated Kubernetes reference below uses an earlier CRD chart, <code>{releases.crds.version}</code>. Its six connection types remain available in the current bundle. For any installed version, check the provider switches in [both core charts](/operator/installation/connector-providers/#choose-a-provider).
 
 <ul>{Object.values(Inventory).flat().filter(resource => resource.provider).map(({kind, url}) =>
   <li key={url}><Link to={url}>{kind}</Link></li>

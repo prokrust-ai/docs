@@ -130,7 +130,7 @@ If a connection is recreated, Kubernetes assigns it a [new UID](https://kubernet
 
 Replace `team/artifacts/` with your prefix. See [connector artifact permissions](https://github.com/prokrust-ai/helm-charts/blob/main/charts/prokrust-workspace/README.md#give-connector-runtimes-artifact-access) for listing and retention settings.
 
-For GitHub, set `connectors.artifactAccess.connector-github.auth` in `workspace.yaml` to match the GitHub controller values. These credentials apply only to staging. For authenticated reads, configure a separate [GitHub source Secret](/reference/connectors/github/#prepare-the-source-secret). For bundled S3, use `connector-s3` as the entry name and put the controller settings under `s3` in `system.yaml`.
+For GitHub, set `connectors.artifactAccess.connector-github.auth` in `workspace.yaml` to match the controller settings under `github` in `system.yaml` or in the standalone chart’s values file. These credentials apply only to staging. For authenticated reads, configure a separate [GitHub source Secret](/reference/connectors/github/#prepare-the-source-secret). For bundled S3, use `connector-s3` as the entry name and put the controller settings under `s3` in `system.yaml`.
 
 | Storage identity | Workspace authentication | Controller settings |
 | --- | --- | --- |

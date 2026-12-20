@@ -28,14 +28,14 @@ Use an [enrolled test workspace](../operator/workspaces.mdx#check-the-workspace-
 
 | Available provider | Where to start |
 | --- | --- |
-| [Standalone GitHub](../operator/installation/connector-providers.md#read-public-github-files) installed and trusted | [Read the files directly](#connect-to-github). No GitHub account, token or cloud bucket is required for the source. |
-| Bundled S3 | [Verify the files and copy them to a versioned bucket](./how-to/connect-a-data-source.mdx#prepare-the-retail-files). Create `uci-retail-s3` and [register its four tables](./create-a-table.mdx#register-the-tables). Then skip to [Link the tables](#link-the-tables). |
+| [GitHub](../operator/installation/connector-providers.md#read-public-github-files) enabled for the workspace | [Read the files directly](#connect-to-github). No GitHub account, token or cloud bucket is required for the source. |
+| Amazon S3 | [Verify the files and copy them to a versioned bucket](./how-to/connect-a-data-source.mdx#prepare-the-retail-files). Create `uci-retail-s3` and [register its four tables](./create-a-table.mdx#register-the-tables). Then skip to [Link the tables](#link-the-tables). |
 
 Use one source, one method and one workspace throughout. Check that your installation supports temporal ranking with historical links and NDCG at five. Choose a workspace where the example names are free. If your operator created the connection, compare its UID and settings before reusing it. For each resource, create it once and record its UID. [Check what succeeded](#recover-a-partial-submission) before retrying a failed step.
 
 ## Connect to GitHub
 
-Check the [GitHub provider](../operator/installation/connector-providers.md#read-public-github-files) with your operator first. The bundled charts alone do not install it.
+Ask your operator to [enable the GitHub provider](../operator/installation/connector-providers.md#read-public-github-files) and grant workspace access. The provider is optional and disabled by default.
 
 <CodeBlock language="yaml" title="uci-retail-github.yaml">{connection.trim()}</CodeBlock>
 
