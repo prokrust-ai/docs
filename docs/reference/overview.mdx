@@ -14,6 +14,17 @@ Use [PQL](./pql/index.md) to define a prediction task. Look up [statement syntax
 
 [Browse connector releases](/reference/connectors/)
 
+Standalone providers have their own charts and releases. [Verify the charts](/reference/connectors/standalone/) and choose the release that matches your installation.
+
+- [Amazon Redshift](/reference/connectors/redshift/)
+- [Azure Data Lake Storage Gen2](/reference/connectors/adls/)
+- [Databricks SQL](/reference/connectors/databricks/)
+- [GitHub](/reference/connectors/github/)
+- [PostgreSQL](/reference/connectors/postgres/)
+- [Snowflake](/reference/connectors/snowflake/)
+
+The pinned core CRD chart includes the following connection types.
+
 <ul>{Object.values(Inventory).flat().filter(resource => resource.provider).map(({kind, url}) =>
   <li key={url}><Link to={url}>{kind}</Link></li>
 )}</ul>

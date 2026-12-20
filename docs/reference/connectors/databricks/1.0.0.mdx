@@ -1,0 +1,90 @@
+---
+title: Databricks SQL connector 1.0.0
+id: release-1.0.0
+sidebar_label: '1.0.0'
+slug: /reference/connectors/databricks/1.0.0
+description: Select managed Delta tables in Unity Catalog and read them through a Databricks SQL warehouse.
+---
+
+import connection from '@site/contracts/databricks/1.0.0/connection-v1.json';
+import selector from '@site/contracts/databricks/1.0.0/selector-v1.json';
+
+The standalone `databricks` provider reads managed Delta tables in Unity Catalog. Use a SQL warehouse that permits `EXTERNAL_LINKS`. Exclude views, external tables, streaming tables and nested data.
+
+[Release and schemas](https://github.com/prokrust-ai/connector-databricks/releases/tag/v1.0.0) · [Controller values](https://github.com/prokrust-ai/connector-databricks/blob/v1.0.0/charts/connector-databricks/README.md) · [Verify the charts](/reference/connectors/standalone/) · [Install the provider](/operator/installation/connector-providers/#standalone-sources)
+
+## Source access
+
+Give the principal SQL access and **CAN USE** on the warehouse. Grant **USE CATALOG**, **USE SCHEMA** and **SELECT** for the intended data. Choose one login method.
+
+| `spec.authMode` | `spec.principal` | Credentials |
+| --- | --- | --- |
+| `federation` | Service principal application UUID | Trust the cluster issuer, signing keys, audience and runtime ServiceAccount subject. Omit `credentialsSecretRef`. |
+| `oauthM2M` | Service principal application UUID | Use a workspace Secret with the single key `client-secret` for the OAuth client secret. |
+| `token` | Exact username or service principal application UUID | Store a personal access token in the single key `token`. Allow current-user lookup, Unity Catalog and SQL. See the [token connection](https://github.com/prokrust-ai/connector-databricks/blob/v1.0.0/examples/retail-pat.json). |
+
+Adapt the [controller binding](https://github.com/prokrust-ai/connector-databricks/blob/v1.0.0/examples/binding.json). In each `providerConfig.bindings` entry, set `namespace` to the workspace namespace. Set `connection` to the complete connection spec, excluding `placementTemplateRef`. Put the exact result storage hostnames in `storageHosts`. Include any regional Databricks storage host. Keep signed URLs out of chart values. Allow TCP 443 to the workspace and result hosts.
+
+For federation, the example subject is `system:serviceaccount:analytics:prokrust-connector-runtime-databricks`. Set `runtimeSourceTokenAudience` to the federation policy audience and include it in `runtimeTokenAudiences`.
+
+## Connection fields
+
+Replace the example identifiers and apply this connection in your workspace. To change the immutable `spec`, create another connection.
+
+```yaml
+apiVersion: sources.prokrust.ai/v1beta1
+kind: DatabricksConnection
+metadata:
+  name: retail
+  namespace: analytics
+spec:
+  workspaceHost: dbc-1234abcd-1234.cloud.databricks.com
+  warehouseId: 0123456789abcdef
+  catalog: main
+  schemas:
+    - retail
+  authMode: federation
+  principal: 11111111-2222-3333-4444-555555555555
+```
+
+| Field | How to choose it |
+| --- | --- |
+| `apiVersion`, `kind` | The [provider CRD](https://github.com/prokrust-ai/connector-databricks/blob/v1.0.0/charts/prokrust-databricks-crds/templates/connection.yaml) defines `sources.prokrust.ai/v1beta1` and `DatabricksConnection`. |
+| `metadata.namespace`, `metadata.name` | Replace `analytics` with the approved workspace namespace. Choose a unique connection name there. |
+| `spec.workspaceHost` | Use the lowercase workspace hostname under `cloud.databricks.com`, `azuredatabricks.net` or `gcp.databricks.com`. Omit the scheme and path. |
+| `spec.warehouseId` | Copy the warehouse ID from the SQL warehouse connection details. Use {connection.properties.warehouseId.maxLength} lowercase hexadecimal characters. |
+| `spec.catalog`, `spec.schemas` | Choose the catalog that contains your tables and 1 to {connection.properties.schemas.maxItems} approved schemas in that catalog. |
+| `spec.authMode`, `spec.principal`, `spec.credentialsSecretRef.name` | Choose the [login method and identity](#source-access). Name the source Secret in this workspace for `token` or `oauthM2M`. |
+| `spec.placementTemplateRef.name` | Optional. Name an approved workspace placement template if the runtime needs specific node resources. |
+
+## Table selector
+
+Put the following `source` under [`Table.spec`](/user/create-a-table/#source-selector) in the same workspace.
+
+```yaml
+source:
+  connectionRef:
+    apiVersion: sources.prokrust.ai/v1beta1
+    kind: DatabricksConnection
+    name: retail
+  selector:
+    schemaVersion: v1
+    config:
+      kind: table
+      schema: retail
+      table: invoices
+```
+
+Copy the connection’s `apiVersion`, `kind` and `metadata.name` into `source.connectionRef`. Use `source.selector.schemaVersion: v1` for this [selector schema](https://github.com/prokrust-ai/connector-databricks/blob/v1.0.0/descriptor/selector-v1.json). Set `config.kind` to `table`. Choose one allowed `config.schema` and its exact `config.table`. For another table on this connection, change the selector and review the column definitions.
+
+To browse the schema, use `{"kind":"schema","schema":"retail"}` as the selector configuration. Only a table selector can start a scan. Use the exact catalog, schema, table and column names. Use 1 to {selector.properties.table.maxLength} ASCII letters, digits, underscores or hyphens.
+
+## Check the read
+
+A probe checks catalog access and runs an identity query. A stopped warehouse can start and incur charges. If the first probe times out, check warehouse status. Retry when it is running. When browsing, follow the next page token even after an empty page.
+
+Inspect the selected table. Project distinct top-level fields with [supported types](https://github.com/prokrust-ai/connector-databricks/blob/v1.0.0/README.md#scan-behavior). A scan checks the table ID and selected fields before and after one statement. Each partition fetches an Arrow result chunk and stages Parquet. If the submission outcome is unknown, check query history before you replan. The runtime does not replay the submission.
+
+The provider limits results to 8 GiB and 512 chunks. Each chunk can contain up to 64 MiB and 10 million rows. Replan after ten minutes or sooner if the statement result changes or expires.
+
+If the source works but staging fails, [check the runtime account and workspace storage](/operator/workspaces/#check-connector-access-after-installation).
