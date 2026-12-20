@@ -39,7 +39,7 @@ for (const [file, digest] of Object.entries(schemas)) {
   const raw = read('contracts/synthetic/' + version + '/' + file);
   assert.equal(createHash('sha256').update(raw).digest('hex'), digest);
 }
-// Check nested connection types in both request and response examples against the served CRD.
+// The provider RPC examples and the downloadable resources must select the same files.
 function checkConnectionType(value, method) {
   if (!value || typeof value !== 'object') return;
   if (value.kind === connection.kind) {
@@ -51,6 +51,21 @@ const api = JSON.parse(read('contracts/rpc-reference.json'));
 for (const service of api.services) {
   for (const method of service.methods) checkConnectionType(method.examples, method.name);
 }
+
+const catalog = api.services.find(s => s.name === 'prokrust.api.v1alpha1.ProviderCatalogService');
+const examples = name => catalog.methods.find(m => m.name === name).examples;
+const decode = value => JSON.parse(Buffer.from(value, 'base64').toString('utf8'));
+const create = examples('CreateSourceConnection');
+assert.equal(create.request.name, connection.metadata.name);
+assert.deepEqual(create.request.type, {apiVersion: connection.apiVersion, kind: connection.kind});
+assert.deepEqual(decode(create.request.specJson), connection.spec);
+assert.deepEqual(create.response.spec, connection.spec);
+const {entries} = decode(examples('BrowseConnectorSources').response.responseJson);
+assert.deepEqual(entries.map(({selector}) => decode(selector.canonicalJson).path), paths);
+const {selector} = examples('InspectConnectorSource').request;
+assert.deepEqual(decode(selector.configJson), retailTables[0].spec.source.selector.config);
+assert.ok(read('docs/user/how-to/connect-a-data-source.mdx')
+  .includes('https://raw.githubusercontent.com/' + connection.spec.repository + '/' + connection.spec.commit + '/'));
 
 const methods = new Set(api.services.flatMap(service =>
   service.methods.map(method => service.name.split('.').at(-1) + '/' + method.name)));
