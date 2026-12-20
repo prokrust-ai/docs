@@ -1,0 +1,95 @@
+/* The mask follows the text color. Full-color marks use their original SVG paint. */
+:where(.nav-icon, .theme-doc-card-container, .docs-home article) {
+  --icon-mask: url('~lucide-static/icons/file-text.svg');
+  --icon-paint: currentColor;
+}
+
+/* On narrow screens the icon can push a provider name past the theme's two-line limit. */
+:is(.nav-icon, .nav-icon > .menu__list-item-collapsible) > .menu__link > span {
+  display: block;
+  line-clamp: none;
+  -webkit-line-clamp: unset;
+  overflow-wrap: anywhere;
+}
+:is(.nav-icon, .nav-icon > .menu__list-item-collapsible) > .menu__link::before,
+.theme-doc-card-icon {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 0.55rem;
+  background: var(--icon-paint) center / contain no-repeat;
+  mask: var(--icon-mask) center / contain no-repeat;
+}
+.theme-doc-card-icon {
+  width: 28px;
+  height: 28px;
+  margin-inline-end: 0.75rem;
+  color: var(--ifm-color-primary);
+}
+.docs-home .theme-doc-card-icon {color: inherit;}
+
+/* Sections and connectors without a product mark. */
+.icon-overview {--icon-mask: url('~lucide-static/icons/compass.svg');}
+.icon-architecture {--icon-mask: url('~lucide-static/icons/network.svg');}
+.icon-operator {--icon-mask: url('~lucide-static/icons/server.svg');}
+.icon-installation {--icon-mask: url('~lucide-static/icons/package-open.svg');}
+.icon-configuration {--icon-mask: url('~lucide-static/icons/settings-2.svg');}
+.icon-operations {--icon-mask: url('~lucide-static/icons/wrench.svg');}
+.icon-user {--icon-mask: url('~lucide-static/icons/book-open.svg');}
+.icon-core-concepts {--icon-mask: url('~lucide-static/icons/layers.svg');}
+.icon-how-to-guides {--icon-mask: url('~lucide-static/icons/list-checks.svg');}
+.icon-sdk-setup {--icon-mask: url('~lucide-static/icons/package-plus.svg');}
+.icon-reference {--icon-mask: url('~lucide-static/icons/library.svg');}
+.icon-pql {--icon-mask: url('~lucide-static/icons/terminal.svg');}
+.icon-sdk-reference {--icon-mask: url('~lucide-static/icons/code-xml.svg');}
+.icon-connectors {--icon-mask: url('~lucide-static/icons/plug.svg');}
+.icon-api {--icon-mask: url('~lucide-static/icons/braces.svg');}
+.icon-iceberg {--icon-mask: url('~lucide-static/icons/mountain-snow.svg');}
+.icon-paimon {--icon-mask: url('~lucide-static/icons/waves.svg');}
+.icon-synthetic {--icon-mask: url('~lucide-static/icons/dices.svg');}
+
+/* Guide and release cards. Article links in the sidebar stay text-only. */
+.icon-verify {--icon-mask: url('~lucide-static/icons/shield-check.svg');}
+.icon-release {--icon-mask: url('~lucide-static/icons/tag.svg');}
+.icon-workspace {--icon-mask: url('~lucide-static/icons/panels-top-left.svg');}
+.icon-identity {--icon-mask: url('~lucide-static/icons/fingerprint.svg');}
+.icon-permissions {--icon-mask: url('~lucide-static/icons/users-round.svg');}
+.icon-policy {--icon-mask: url('~lucide-static/icons/shield.svg');}
+.icon-storage {--icon-mask: url('~lucide-static/icons/hard-drive.svg');}
+.icon-compute {--icon-mask: url('~lucide-static/icons/cpu.svg');}
+.icon-networking {--icon-mask: url('~lucide-static/icons/waypoints.svg');}
+.icon-license {--icon-mask: url('~lucide-static/icons/key-round.svg');}
+.icon-serve {--icon-mask: url('~lucide-static/icons/radio-tower.svg');}
+.icon-upgrade {--icon-mask: url('~lucide-static/icons/arrow-up-circle.svg');}
+.icon-troubleshoot {--icon-mask: url('~lucide-static/icons/stethoscope.svg');}
+.icon-uninstall {--icon-mask: url('~lucide-static/icons/package-minus.svg');}
+.icon-table {--icon-mask: url('~lucide-static/icons/table-2.svg');}
+.icon-graph {--icon-mask: url('~lucide-static/icons/workflow.svg');}
+.icon-predictions {--icon-mask: url('~lucide-static/icons/chart-no-axes-combined.svg');}
+.icon-retail {--icon-mask: url('~lucide-static/icons/shopping-cart.svg');}
+.icon-snapshot {--icon-mask: url('~lucide-static/icons/camera.svg');}
+.icon-training {--icon-mask: url('~lucide-static/icons/brain-circuit.svg');}
+.icon-parameters {--icon-mask: url('~lucide-static/icons/sliders-horizontal.svg');}
+.icon-tune {--icon-mask: url('~lucide-static/icons/gauge.svg');}
+.icon-ranking {--icon-mask: url('~lucide-static/icons/list-ordered.svg');}
+.icon-batch {--icon-mask: url('~lucide-static/icons/files.svg');}
+.icon-event {--icon-mask: url('~lucide-static/icons/zap.svg');}
+
+/* Language and provider marks. Keep single-color marks legible in both themes. */
+.icon-python {--icon-mask: none; --icon-paint: url('/img/icons/python.svg');}
+.icon-typescript {--icon-mask: none; --icon-paint: url('/img/icons/typescript.svg');}
+.icon-go {--icon-mask: none; --icon-paint: url('/img/icons/go.svg');}
+.icon-java {--icon-mask: none; --icon-paint: url('/img/icons/java.svg');}
+.icon-rust {--icon-mask: url('/img/icons/rust.svg'); --icon-paint: var(--ifm-font-color-base);}
+.icon-kubernetes {--icon-mask: none; --icon-paint: url('/img/icons/kubernetes.svg');}
+.icon-redshift {--icon-mask: none; --icon-paint: url('/img/icons/redshift.svg');}
+.icon-adls {--icon-mask: none; --icon-paint: url('/img/icons/adls.svg');}
+.icon-databricks {--icon-mask: url('/img/icons/databricks.svg'); --icon-paint: #ff3621;}
+.icon-postgres {--icon-mask: none; --icon-paint: url('/img/icons/postgresql.svg');}
+.icon-snowflake {--icon-mask: url('/img/icons/snowflake.svg'); --icon-paint: #29b5e8;}
+.icon-github {--icon-mask: url('/img/icons/github.svg'); --icon-paint: var(--ifm-font-color-base);}
+.icon-bigquery {--icon-mask: none; --icon-paint: url('/img/icons/bigquery.svg');}
+.icon-gcs {--icon-mask: none; --icon-paint: url('/img/icons/gcs.svg');}
+.icon-s3 {--icon-mask: none; --icon-paint: url('/img/icons/s3.svg');}

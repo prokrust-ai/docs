@@ -1,3 +1,5 @@
+@import './icons.css';
+
 :root {
   --ifm-background-color: #fff;
   --code-surface: #f5f7f9;
@@ -105,6 +107,7 @@ html[data-theme='dark'] {
 .docs-home article {border-top: 3px solid var(--section-accent); padding-top: 1.1rem;}
 .docs-home h2 {font-size: 1.4rem; margin-bottom: 0.55rem;}
 .docs-home h2 a {display: flex; justify-content: space-between; color: var(--section-text);}
+.docs-home h2 a > :last-child {margin-inline-start: auto;}
 .docs-home article p {margin: 0; text-wrap: pretty;}
 
 /* Keep condition names intact while longer schema paths can still wrap. */
@@ -114,10 +117,16 @@ html[data-theme='dark'] {
 .crd-disclosure > summary {cursor: pointer; padding: 0.65rem 0; font-weight: 600;}
 .crd-disclosure span[id] {scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);}
 
-/* Keep Operator guide choices readable on narrow cards. */
-.theme-doc-card-container[href^="/operator/"] :is(.theme-doc-card-title, .theme-doc-card-description) {
+/* Keep complete titles and descriptions readable on narrow index cards. */
+.theme-doc-card-container .theme-doc-card-heading {margin-bottom: 0.75rem;}
+.theme-doc-card-container :is(.theme-doc-card-title, .theme-doc-card-description) {
+  min-width: 0;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
   white-space: normal;
 }
+.theme-doc-card-container .theme-doc-card-description {font-size: 0.9rem;}
 @media (max-width: 360px) {
   .theme-doc-breadcrumbs + header h1 {font-size: 2rem;}
 }
