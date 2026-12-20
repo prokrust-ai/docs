@@ -14,6 +14,12 @@ const syntax = {
   ],
 };
 
+const projectLinks = [
+  {href: 'https://prokrust.ai/', label: 'Prokrust.ai'},
+  {href: 'https://demo.prokrust.ai/', label: 'Demo'},
+  {href: 'https://github.com/prokrust-ai', label: 'GitHub'},
+];
+
 export default {
   title: 'Prokrust documentation',
   tagline: 'Run predictive workloads on Kubernetes',
@@ -51,8 +57,11 @@ export default {
         {to: '/overview/', label: 'Overview', position: 'left'},
         {to: '/architecture/', label: 'Architecture', position: 'left'},
         {to: '/operator/', label: 'Operator guide', position: 'left'},
-        {to: '/user/', label: 'User guide', position: 'left'},
-        {to: '/reference/', label: 'Reference Doc', position: 'left'},
+        // The language references retain their published /user/sdk/<language>/reference/ URLs.
+        {to: '/user/', label: 'User guide', position: 'left', activeBaseRegex: '^/user/(?!sdk/[^/]+/reference/)'},
+        {to: '/reference/', label: 'Reference Doc', position: 'left', activeBaseRegex: '^/(reference/|user/sdk/[^/]+/reference/)'},
+        ...projectLinks.map(link => ({...link, position: 'right', className: 'project-link'})),
+        {type: 'dropdown', label: 'Links', position: 'right', className: 'project-menu', items: projectLinks},
       ],
     },
     prism: {theme: syntax, darkTheme: syntax, additionalLanguages: ['bash', 'java', 'protobuf', 'yaml']},
