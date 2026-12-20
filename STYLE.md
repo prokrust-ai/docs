@@ -8,6 +8,12 @@
 - During navigation review, use a title and a one-sentence scope for each planned guide. Mark it as planned. Use the sidebar to generate section indexes. Preserve published routes, anchors used by generated references, and content rendered from contracts.
 - Put provider settings under **Reference Doc → Connectors → provider → release**. Link to the release and section that define the field. Distinguish the connector release, Kubernetes API version, and selector schema version.
 
+## Navigation icons and cards
+
+- Show a small outline icon beside each top-level sidebar entry. Keep nested sidebar links text-only. Use language and provider logos on cards. Match the icon names in `sidebars.js` to the rules in `src/css/icons.css`.
+- Keep the label meaningful without the icon. Use a Lucide symbol or a local technology mark. Record the source and license in `static/img/icons/NOTICE.txt`.
+- Give each card a short description. Let titles and descriptions wrap on narrow screens. Check light and dark themes.
+
 ## Write instructions in plain technical English
 
 Use ASD-STE100 as the model for about 80% of authored prose. This is an editorial target. Preserve exact field names, commands, control labels, and terms that carry technical meaning. [ASD-STE100, issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf)

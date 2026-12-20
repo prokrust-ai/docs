@@ -1,0 +1,27 @@
+Prokrust documentation icons
+
+The icons identify the technologies described in these guides. Product names
+and marks belong to their respective owners.
+
+Section and guide symbols come from Lucide (lucide-static 1.94.0).
+https://lucide.dev/
+See Lucide-LICENSE.txt for the Lucide and Feather license notices.
+
+Devicon 2.18.0 supplies the original marks for Python, TypeScript, Java, Rust,
+PostgreSQL and GitHub, and the Go wordmark.
+https://github.com/devicons/devicon/tree/v2.18.0/icons
+See Devicon-LICENSE.txt.
+
+The Databricks and Snowflake marks and colors come from Simple Icons 16.41.0.
+https://github.com/simple-icons/simple-icons/tree/16.41.0
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Amazon Redshift and S3 use AWS Architecture Icons.
+https://aws.amazon.com/architecture/icons/
+
+BigQuery and Cloud Storage use Google Cloud product icons.
+https://cloud.google.com/icons
+
+The Microsoft Azure Data Lake Storage Gen2 mark comes from FabricToolset.
+https://github.com/astrzala/FabricToolset/tree/d744eaac878644d6bc9f7aa0aec72b0afa8418f3
+See FabricToolset-LICENSE.txt.
