@@ -293,12 +293,54 @@ var spec = S3ConnectionSpec.builder()
         .credentialsSecretRef(new S3ConnectionSpec.CredentialsSecretRef("retail-source"))
         .build();
 
-// --- spec_customers
-var selector = new S3Selector(S3Selector.Kind.OBJECT, "retail/customers.parquet");
+// --- connection_uci_retail_github
+var type = ConnectionType.newBuilder()
+        .setApiVersion("sources.prokrust.ai/v1beta1")
+        .setKind("GitHubConnection").build();
+
+// --- spec_uci_retail_github
+var spec = GitHubConnectionSpec.builder()
+        .repository("prokrust-ai/datasets")
+        .commit("e78434217f72860a6c3c2ba698de0693d5b42c9a")
+        .files(List.of(
+                GitHubConnectionSpec.File.builder()
+                        .path("uci-retail/v1/customers.parquet")
+                        .bytes(68691)
+                        .sha256("67b73d2605c5737b04d4c9a78683004bfecd404265f89ac00ad5f82392a45201")
+                        .build(),
+                GitHubConnectionSpec.File.builder()
+                        .path("uci-retail/v1/products.parquet")
+                        .bytes(64160)
+                        .sha256("90cb89d7b460f084f411fe1d1bf8ba9d72fcc51a397c063f7ca7efbd8d03aa2d")
+                        .build(),
+                GitHubConnectionSpec.File.builder()
+                        .path("uci-retail/v1/invoices.parquet")
+                        .bytes(541046)
+                        .sha256("0e592b868a2624637cd3889684773275307292e49a35c926d418bc2020e8bfc9")
+                        .build(),
+                GitHubConnectionSpec.File.builder()
+                        .path("uci-retail/v1/invoice_lines.parquet")
+                        .bytes(5099505)
+                        .sha256("13995f173d21d01d2fa573954ceb66d8e564bdf4ff5877f30821dda3077a084b")
+                        .build()))
+        .build();
+
+// --- source_s3
+var selector = new S3Selector(S3Selector.Kind.OBJECT, "retail/SOURCE_FILE");
 var connection = new TableSpec.Source.ConnectionRef(
         selector.apiVersion(), selector.connectionKind(), "uci-retail-s3");
 var source = new TableSpec.Source(connection,
         new ConnectorSelector(selector.schemaVersion(), selector));
+
+// --- source_github
+var selector = new GitHubSelector("uci-retail/v1/SOURCE_FILE");
+var connection = new TableSpec.Source.ConnectionRef(
+        selector.apiVersion(), selector.connectionKind(), "uci-retail-github");
+var source = new TableSpec.Source(connection,
+        new ConnectorSelector(selector.schemaVersion(), selector));
+
+// --- spec_customers
+// SOURCE
 var columns = List.of(
         TableSpec.Column.builder().name("id")
                 .physicalType(TableSpec.Column.PhysicalType.INT64)
@@ -321,11 +363,7 @@ var spec = TableSpec.builder()
         .build();
 
 // --- spec_products
-var selector = new S3Selector(S3Selector.Kind.OBJECT, "retail/products.parquet");
-var connection = new TableSpec.Source.ConnectionRef(
-        selector.apiVersion(), selector.connectionKind(), "uci-retail-s3");
-var source = new TableSpec.Source(connection,
-        new ConnectorSelector(selector.schemaVersion(), selector));
+// SOURCE
 var columns = List.of(
         TableSpec.Column.builder().name("id")
                 .physicalType(TableSpec.Column.PhysicalType.INT64)
@@ -356,11 +394,7 @@ var spec = TableSpec.builder()
         .build();
 
 // --- spec_invoices
-var selector = new S3Selector(S3Selector.Kind.OBJECT, "retail/invoices.parquet");
-var connection = new TableSpec.Source.ConnectionRef(
-        selector.apiVersion(), selector.connectionKind(), "uci-retail-s3");
-var source = new TableSpec.Source(connection,
-        new ConnectorSelector(selector.schemaVersion(), selector));
+// SOURCE
 var columns = List.of(
         TableSpec.Column.builder().name("id")
                 .physicalType(TableSpec.Column.PhysicalType.INT64)
@@ -387,11 +421,7 @@ var spec = TableSpec.builder()
         .build();
 
 // --- spec_invoice_lines
-var selector = new S3Selector(S3Selector.Kind.OBJECT, "retail/invoice_lines.parquet");
-var connection = new TableSpec.Source.ConnectionRef(
-        selector.apiVersion(), selector.connectionKind(), "uci-retail-s3");
-var source = new TableSpec.Source(connection,
-        new ConnectorSelector(selector.schemaVersion(), selector));
+// SOURCE
 var columns = List.of(
         TableSpec.Column.builder().name("id")
                 .physicalType(TableSpec.Column.PhysicalType.INT64)

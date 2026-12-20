@@ -764,6 +764,26 @@
       "definition": "type LicenseOptions = RequestOptions & {\n  scope: LicenseReportScope.NAMESPACE | LicenseReportScope.INSTALLATION;\n};"
     },
     {
+      "name": "AdlsConnectionAuthMode",
+      "definition": "type AdlsConnectionAuthMode = \"federation\" | \"clientSecret\";"
+    },
+    {
+      "name": "AdlsConnectionCredentialsSecretRef",
+      "definition": "type AdlsConnectionCredentialsSecretRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "PlacementTemplateRef",
+      "definition": "type PlacementTemplateRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "AdlsConnectionSpec",
+      "definition": "type AdlsConnectionSpec = {\n  accountName: string;\n  authMode: AdlsConnectionAuthMode;\n  clientId: string;\n  credentialsSecretRef?: AdlsConnectionCredentialsSecretRef;\n  fileSystem: string;\n  files: Array<string>;\n  placementTemplateRef?: PlacementTemplateRef;\n  tenantId: string;\n};"
+    },
+    {
+      "name": "AdlsSelector",
+      "definition": "type AdlsSelector = {\n  path: string;\n};"
+    },
+    {
       "name": "ArtifactStoreBallistaAuthBackend",
       "definition": "type ArtifactStoreBallistaAuthBackend = \"S3\" | \"GCS\";"
     },
@@ -802,10 +822,6 @@
     {
       "name": "ArtifactStoreBallistaAuth",
       "definition": "type ArtifactStoreBallistaAuth = {\n  backend: ArtifactStoreBallistaAuthBackend;\n  gcs?: ArtifactStoreBallistaAuthGcs | null;\n  s3?: ArtifactStoreBallistaAuthS3 | null;\n};"
-    },
-    {
-      "name": "PlacementTemplateRef",
-      "definition": "type PlacementTemplateRef = {\n  name: string;\n};"
     },
     {
       "name": "ResourceRequirements",
@@ -920,6 +936,26 @@
       "definition": "type BigQuerySelector = {\n  dataset: string;\n  kind: BigQuerySelectorKind;\n  table?: string;\n};"
     },
     {
+      "name": "DatabricksConnectionAuthMode",
+      "definition": "type DatabricksConnectionAuthMode = \"federation\" | \"token\" | \"oauthM2M\";"
+    },
+    {
+      "name": "DatabricksConnectionCredentialsSecretRef",
+      "definition": "type DatabricksConnectionCredentialsSecretRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "DatabricksConnectionSpec",
+      "definition": "type DatabricksConnectionSpec = {\n  authMode: DatabricksConnectionAuthMode;\n  catalog: string;\n  credentialsSecretRef?: DatabricksConnectionCredentialsSecretRef;\n  placementTemplateRef?: PlacementTemplateRef;\n  principal: string;\n  schemas: Array<string>;\n  warehouseId: string;\n  workspaceHost: string;\n};"
+    },
+    {
+      "name": "DatabricksSelectorKind",
+      "definition": "type DatabricksSelectorKind = \"schema\" | \"table\";"
+    },
+    {
+      "name": "DatabricksSelector",
+      "definition": "type DatabricksSelector = {\n  kind: DatabricksSelectorKind;\n  schema: string;\n  table?: string;\n};"
+    },
+    {
       "name": "GCSConnectionAuthMode",
       "definition": "type GCSConnectionAuthMode = \"serviceAccountKey\" | \"impersonation\";"
     },
@@ -938,6 +974,22 @@
     {
       "name": "GCSSelector",
       "definition": "type GCSSelector = {\n  kind: GCSSelectorKind;\n  path: string;\n};"
+    },
+    {
+      "name": "GitHubConnectionCredentialsSecretRef",
+      "definition": "type GitHubConnectionCredentialsSecretRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "GitHubConnectionFile",
+      "definition": "type GitHubConnectionFile = {\n  bytes: number;\n  path: string;\n  sha256: string;\n};"
+    },
+    {
+      "name": "GitHubConnectionSpec",
+      "definition": "type GitHubConnectionSpec = {\n  commit: string;\n  credentialsSecretRef?: GitHubConnectionCredentialsSecretRef;\n  files: Array<GitHubConnectionFile>;\n  host?: string;\n  placementTemplateRef?: PlacementTemplateRef;\n  repository: string;\n};"
+    },
+    {
+      "name": "GitHubSelector",
+      "definition": "type GitHubSelector = {\n  path: string;\n};"
     },
     {
       "name": "GraphSnapshotDataGraphRef",
@@ -1106,6 +1158,26 @@
     {
       "name": "PaimonSelector",
       "definition": "type PaimonSelector = {\n  database: string;\n  snapshotId?: string;\n  table?: string;\n  tag?: string;\n};"
+    },
+    {
+      "name": "PostgresConnectionAuthMode",
+      "definition": "type PostgresConnectionAuthMode = \"password\" | \"clientCertificate\";"
+    },
+    {
+      "name": "PostgresConnectionCredentialsSecretRef",
+      "definition": "type PostgresConnectionCredentialsSecretRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "PostgresConnectionSpec",
+      "definition": "type PostgresConnectionSpec = {\n  authMode: PostgresConnectionAuthMode;\n  credentialsSecretRef: PostgresConnectionCredentialsSecretRef;\n  database: string;\n  host: string;\n  placementTemplateRef?: PlacementTemplateRef;\n  port: number;\n  role: string;\n  schemas: Array<string>;\n};"
+    },
+    {
+      "name": "PostgresSelectorKind",
+      "definition": "type PostgresSelectorKind = \"schema\" | \"table\";"
+    },
+    {
+      "name": "PostgresSelector",
+      "definition": "type PostgresSelector = {\n  kind: PostgresSelectorKind;\n  schema: string;\n  table?: string;\n};"
     },
     {
       "name": "PredictionQueryGraphRef",
@@ -1576,6 +1648,26 @@
       "definition": "type ProkrustPolicySpec = {\n  admission: ProkrustPolicyAdmission;\n  authorization: ProkrustPolicyAuthorization;\n  execution: ProkrustPolicyExecution;\n};"
     },
     {
+      "name": "RedshiftConnectionAuthMode",
+      "definition": "type RedshiftConnectionAuthMode = \"iam\" | \"secretsManager\";"
+    },
+    {
+      "name": "RedshiftConnectionTargetType",
+      "definition": "type RedshiftConnectionTargetType = \"cluster\" | \"workgroup\";"
+    },
+    {
+      "name": "RedshiftConnectionSpec",
+      "definition": "type RedshiftConnectionSpec = {\n  authMode: RedshiftConnectionAuthMode;\n  database: string;\n  expectedUser: string;\n  placementTemplateRef?: PlacementTemplateRef;\n  region: string;\n  roleArn: string;\n  schemas: Array<string>;\n  secretArn?: string;\n  targetName: string;\n  targetType: RedshiftConnectionTargetType;\n};"
+    },
+    {
+      "name": "RedshiftSelectorKind",
+      "definition": "type RedshiftSelectorKind = \"schema\" | \"table\";"
+    },
+    {
+      "name": "RedshiftSelector",
+      "definition": "type RedshiftSelector = {\n  kind: RedshiftSelectorKind;\n  schema: string;\n  table?: string;\n};"
+    },
+    {
       "name": "S3ConnectionCredentialsSecretRef",
       "definition": "type S3ConnectionCredentialsSecretRef = {\n  name: string;\n};"
     },
@@ -1662,6 +1754,26 @@
     {
       "name": "SnapshotPreparationSpec",
       "definition": "type SnapshotPreparationSpec = {\n  control?: SnapshotPreparationControl;\n  coverage: SnapshotPreparationCoverage;\n  execution?: SnapshotPreparationExecution;\n  graphRef: SnapshotPreparationGraphRef;\n  tables: Record<string, SnapshotPreparationTables>;\n};"
+    },
+    {
+      "name": "SnowflakeConnectionAuthMode",
+      "definition": "type SnowflakeConnectionAuthMode = \"federation\" | \"token\";"
+    },
+    {
+      "name": "SnowflakeConnectionCredentialsSecretRef",
+      "definition": "type SnowflakeConnectionCredentialsSecretRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "SnowflakeConnectionSpec",
+      "definition": "type SnowflakeConnectionSpec = {\n  accountHost: string;\n  authMode: SnowflakeConnectionAuthMode;\n  credentialsSecretRef?: SnowflakeConnectionCredentialsSecretRef;\n  database: string;\n  expectedUser: string;\n  placementTemplateRef?: PlacementTemplateRef;\n  role: string;\n  schemas: Array<string>;\n  warehouse: string;\n};"
+    },
+    {
+      "name": "SnowflakeSelectorKind",
+      "definition": "type SnowflakeSelectorKind = \"schema\" | \"table\";"
+    },
+    {
+      "name": "SnowflakeSelector",
+      "definition": "type SnowflakeSelector = {\n  kind: SnowflakeSelectorKind;\n  schema: string;\n  table?: string;\n};"
     },
     {
       "name": "SyntheticConnectionSpec",
@@ -1953,19 +2065,19 @@
     },
     {
       "name": "ModelMap",
-      "definition": "type ModelMap = {\n  ArtifactStoreSpec: ArtifactStoreSpec;\n  BallistaClusterSpec: BallistaClusterSpec;\n  BigQueryConnectionSpec: BigQueryConnectionSpec;\n  BigQuerySelector: BigQuerySelector;\n  GCSConnectionSpec: GCSConnectionSpec;\n  GCSSelector: GCSSelector;\n  GraphSnapshotSpec: GraphSnapshotSpec;\n  GraphSpec: GraphSpec;\n  IcebergConnectionSpec: IcebergConnectionSpec;\n  IcebergSelector: IcebergSelector;\n  InferenceEndpointSpec: InferenceEndpointSpec;\n  ModelSpec: ModelSpec;\n  PaimonConnectionSpec: PaimonConnectionSpec;\n  PaimonSelector: PaimonSelector;\n  PredictionQuerySpec: PredictionQuerySpec;\n  PredictionRunSpec: PredictionRunSpec;\n  ProkrustPolicySpec: ProkrustPolicySpec;\n  S3ConnectionSpec: S3ConnectionSpec;\n  S3Selector: S3Selector;\n  SnapshotBuildSpec: SnapshotBuildSpec;\n  SnapshotPreparationSpec: SnapshotPreparationSpec;\n  SyntheticConnectionSpec: SyntheticConnectionSpec;\n  SyntheticSelector: SyntheticSelector;\n  TableSnapshotSpec: TableSnapshotSpec;\n  TableSpec: TableSpec;\n  TrainingRunSpec: TrainingRunSpec;\n  TrainingStudySpec: TrainingStudySpec;\n  RetryResources: RetryResources;\n};"
+      "definition": "type ModelMap = {\n  AdlsConnectionSpec: AdlsConnectionSpec;\n  AdlsSelector: AdlsSelector;\n  ArtifactStoreSpec: ArtifactStoreSpec;\n  BallistaClusterSpec: BallistaClusterSpec;\n  BigQueryConnectionSpec: BigQueryConnectionSpec;\n  BigQuerySelector: BigQuerySelector;\n  DatabricksConnectionSpec: DatabricksConnectionSpec;\n  DatabricksSelector: DatabricksSelector;\n  GCSConnectionSpec: GCSConnectionSpec;\n  GCSSelector: GCSSelector;\n  GitHubConnectionSpec: GitHubConnectionSpec;\n  GitHubSelector: GitHubSelector;\n  GraphSnapshotSpec: GraphSnapshotSpec;\n  GraphSpec: GraphSpec;\n  IcebergConnectionSpec: IcebergConnectionSpec;\n  IcebergSelector: IcebergSelector;\n  InferenceEndpointSpec: InferenceEndpointSpec;\n  ModelSpec: ModelSpec;\n  PaimonConnectionSpec: PaimonConnectionSpec;\n  PaimonSelector: PaimonSelector;\n  PostgresConnectionSpec: PostgresConnectionSpec;\n  PostgresSelector: PostgresSelector;\n  PredictionQuerySpec: PredictionQuerySpec;\n  PredictionRunSpec: PredictionRunSpec;\n  ProkrustPolicySpec: ProkrustPolicySpec;\n  RedshiftConnectionSpec: RedshiftConnectionSpec;\n  RedshiftSelector: RedshiftSelector;\n  S3ConnectionSpec: S3ConnectionSpec;\n  S3Selector: S3Selector;\n  SnapshotBuildSpec: SnapshotBuildSpec;\n  SnapshotPreparationSpec: SnapshotPreparationSpec;\n  SnowflakeConnectionSpec: SnowflakeConnectionSpec;\n  SnowflakeSelector: SnowflakeSelector;\n  SyntheticConnectionSpec: SyntheticConnectionSpec;\n  SyntheticSelector: SyntheticSelector;\n  TableSnapshotSpec: TableSnapshotSpec;\n  TableSpec: TableSpec;\n  TrainingRunSpec: TrainingRunSpec;\n  TrainingStudySpec: TrainingStudySpec;\n  RetryResources: RetryResources;\n};"
     },
     {
       "name": "SpecName",
-      "definition": "type SpecName = \"ArtifactStoreSpec\" | \"BallistaClusterSpec\" | \"BigQueryConnectionSpec\" | \"GCSConnectionSpec\" | \"GraphSnapshotSpec\" | \"GraphSpec\" | \"IcebergConnectionSpec\" | \"InferenceEndpointSpec\" | \"ModelSpec\" | \"PaimonConnectionSpec\" | \"PredictionQuerySpec\" | \"PredictionRunSpec\" | \"ProkrustPolicySpec\" | \"S3ConnectionSpec\" | \"SnapshotBuildSpec\" | \"SnapshotPreparationSpec\" | \"SyntheticConnectionSpec\" | \"TableSnapshotSpec\" | \"TableSpec\" | \"TrainingRunSpec\" | \"TrainingStudySpec\";"
+      "definition": "type SpecName = \"AdlsConnectionSpec\" | \"ArtifactStoreSpec\" | \"BallistaClusterSpec\" | \"BigQueryConnectionSpec\" | \"DatabricksConnectionSpec\" | \"GCSConnectionSpec\" | \"GitHubConnectionSpec\" | \"GraphSnapshotSpec\" | \"GraphSpec\" | \"IcebergConnectionSpec\" | \"InferenceEndpointSpec\" | \"ModelSpec\" | \"PaimonConnectionSpec\" | \"PostgresConnectionSpec\" | \"PredictionQuerySpec\" | \"PredictionRunSpec\" | \"ProkrustPolicySpec\" | \"RedshiftConnectionSpec\" | \"S3ConnectionSpec\" | \"SnapshotBuildSpec\" | \"SnapshotPreparationSpec\" | \"SnowflakeConnectionSpec\" | \"SyntheticConnectionSpec\" | \"TableSnapshotSpec\" | \"TableSpec\" | \"TrainingRunSpec\" | \"TrainingStudySpec\";"
     },
     {
       "name": "ConnectorSpecs",
-      "definition": "type ConnectorSpecs = {\n  BigQueryConnection: BigQueryConnectionSpec;\n  GCSConnection: GCSConnectionSpec;\n  IcebergConnection: IcebergConnectionSpec;\n  PaimonConnection: PaimonConnectionSpec;\n  S3Connection: S3ConnectionSpec;\n  SyntheticConnection: SyntheticConnectionSpec;\n};"
+      "definition": "type ConnectorSpecs = {\n  AdlsConnection: AdlsConnectionSpec;\n  BigQueryConnection: BigQueryConnectionSpec;\n  DatabricksConnection: DatabricksConnectionSpec;\n  GCSConnection: GCSConnectionSpec;\n  GitHubConnection: GitHubConnectionSpec;\n  IcebergConnection: IcebergConnectionSpec;\n  PaimonConnection: PaimonConnectionSpec;\n  PostgresConnection: PostgresConnectionSpec;\n  RedshiftConnection: RedshiftConnectionSpec;\n  S3Connection: S3ConnectionSpec;\n  SnowflakeConnection: SnowflakeConnectionSpec;\n  SyntheticConnection: SyntheticConnectionSpec;\n};"
     },
     {
       "name": "SelectorConfigs",
-      "definition": "type SelectorConfigs = {\n  BigQueryConnection: BigQuerySelector;\n  GCSConnection: GCSSelector;\n  IcebergConnection: IcebergSelector;\n  PaimonConnection: PaimonSelector;\n  S3Connection: S3Selector;\n  SyntheticConnection: SyntheticSelector;\n};"
+      "definition": "type SelectorConfigs = {\n  AdlsConnection: AdlsSelector;\n  BigQueryConnection: BigQuerySelector;\n  DatabricksConnection: DatabricksSelector;\n  GCSConnection: GCSSelector;\n  GitHubConnection: GitHubSelector;\n  IcebergConnection: IcebergSelector;\n  PaimonConnection: PaimonSelector;\n  PostgresConnection: PostgresSelector;\n  RedshiftConnection: RedshiftSelector;\n  S3Connection: S3Selector;\n  SnowflakeConnection: SnowflakeSelector;\n  SyntheticConnection: SyntheticSelector;\n};"
     },
     {
       "name": "ConnectorKind",
@@ -1973,16 +2085,16 @@
     },
     {
       "name": "connectors",
-      "definition": "const connectors: {\n    readonly bigquery: {\n        readonly kind: \"BigQueryConnection\";\n        readonly apiVersion: \"google.sources.prokrust.ai/v1beta1\";\n    };\n    readonly gcs: {\n        readonly kind: \"GCSConnection\";\n        readonly apiVersion: \"google.sources.prokrust.ai/v1beta1\";\n    };\n    readonly iceberg: {\n        readonly kind: \"IcebergConnection\";\n        readonly apiVersion: \"apache.sources.prokrust.ai/v1beta1\";\n    };\n    readonly paimon: {\n        readonly kind: \"PaimonConnection\";\n        readonly apiVersion: \"apache.sources.prokrust.ai/v1beta1\";\n    };\n    readonly s3: {\n        readonly kind: \"S3Connection\";\n        readonly apiVersion: \"aws.sources.prokrust.ai/v1beta1\";\n    };\n    readonly synthetic: {\n        readonly kind: \"SyntheticConnection\";\n        readonly apiVersion: \"sources.prokrust.ai/v1beta1\";\n    };\n};"
+      "definition": "const connectors: {\n    readonly adls: {\n        readonly kind: \"AdlsConnection\";\n        readonly apiVersion: \"azure.sources.prokrust.ai/v1beta1\";\n    };\n    readonly bigquery: {\n        readonly kind: \"BigQueryConnection\";\n        readonly apiVersion: \"google.sources.prokrust.ai/v1beta1\";\n    };\n    readonly databricks: {\n        readonly kind: \"DatabricksConnection\";\n        readonly apiVersion: \"sources.prokrust.ai/v1beta1\";\n    };\n    readonly gcs: {\n        readonly kind: \"GCSConnection\";\n        readonly apiVersion: \"google.sources.prokrust.ai/v1beta1\";\n    };\n    readonly github: {\n        readonly kind: \"GitHubConnection\";\n        readonly apiVersion: \"sources.prokrust.ai/v1beta1\";\n    };\n    readonly iceberg: {\n        readonly kind: \"IcebergConnection\";\n        readonly apiVersion: \"apache.sources.prokrust.ai/v1beta1\";\n    };\n    readonly paimon: {\n        readonly kind: \"PaimonConnection\";\n        readonly apiVersion: \"apache.sources.prokrust.ai/v1beta1\";\n    };\n    readonly postgres: {\n        readonly kind: \"PostgresConnection\";\n        readonly apiVersion: \"sources.prokrust.ai/v1beta1\";\n    };\n    readonly redshift: {\n        readonly kind: \"RedshiftConnection\";\n        readonly apiVersion: \"aws.sources.prokrust.ai/v1beta1\";\n    };\n    readonly s3: {\n        readonly kind: \"S3Connection\";\n        readonly apiVersion: \"aws.sources.prokrust.ai/v1beta1\";\n    };\n    readonly snowflake: {\n        readonly kind: \"SnowflakeConnection\";\n        readonly apiVersion: \"sources.prokrust.ai/v1beta1\";\n    };\n    readonly synthetic: {\n        readonly kind: \"SyntheticConnection\";\n        readonly apiVersion: \"sources.prokrust.ai/v1beta1\";\n    };\n};"
     },
     {
       "name": "ConnectorType",
-      "definition": "type ConnectorType<K extends ConnectorKind = ConnectorKind> = {\n  kind: K;\n  apiVersion: {\n    BigQueryConnection: \"google.sources.prokrust.ai/v1beta1\";\n    GCSConnection: \"google.sources.prokrust.ai/v1beta1\";\n    IcebergConnection: \"apache.sources.prokrust.ai/v1beta1\";\n    PaimonConnection: \"apache.sources.prokrust.ai/v1beta1\";\n    S3Connection: \"aws.sources.prokrust.ai/v1beta1\";\n    SyntheticConnection: \"sources.prokrust.ai/v1beta1\";\n  }[K];\n};",
+      "definition": "type ConnectorType<K extends ConnectorKind = ConnectorKind> = {\n  kind: K;\n  apiVersion: {\n    AdlsConnection: \"azure.sources.prokrust.ai/v1beta1\";\n    BigQueryConnection: \"google.sources.prokrust.ai/v1beta1\";\n    DatabricksConnection: \"sources.prokrust.ai/v1beta1\";\n    GCSConnection: \"google.sources.prokrust.ai/v1beta1\";\n    GitHubConnection: \"sources.prokrust.ai/v1beta1\";\n    IcebergConnection: \"apache.sources.prokrust.ai/v1beta1\";\n    PaimonConnection: \"apache.sources.prokrust.ai/v1beta1\";\n    PostgresConnection: \"sources.prokrust.ai/v1beta1\";\n    RedshiftConnection: \"aws.sources.prokrust.ai/v1beta1\";\n    S3Connection: \"aws.sources.prokrust.ai/v1beta1\";\n    SnowflakeConnection: \"sources.prokrust.ai/v1beta1\";\n    SyntheticConnection: \"sources.prokrust.ai/v1beta1\";\n  }[K];\n};",
       "description": "The SDK selects the API and selector schema versions for the connector kind. Use the matching member of connectors."
     },
     {
       "name": "Selector",
-      "definition": "type Selector<K extends ConnectorKind = ConnectorKind> = {\n  schemaVersion: {\n    BigQueryConnection: \"v1\";\n    GCSConnection: \"v1\";\n    IcebergConnection: \"v1\";\n    PaimonConnection: \"v1\";\n    S3Connection: \"v1\";\n    SyntheticConnection: \"v1\";\n  }[K];\n  config: SelectorConfigs[K];\n};",
+      "definition": "type Selector<K extends ConnectorKind = ConnectorKind> = {\n  schemaVersion: {\n    AdlsConnection: \"v1\";\n    BigQueryConnection: \"v1\";\n    DatabricksConnection: \"v1\";\n    GCSConnection: \"v1\";\n    GitHubConnection: \"v1\";\n    IcebergConnection: \"v1\";\n    PaimonConnection: \"v1\";\n    PostgresConnection: \"v1\";\n    RedshiftConnection: \"v1\";\n    S3Connection: \"v1\";\n    SnowflakeConnection: \"v1\";\n    SyntheticConnection: \"v1\";\n  }[K];\n  config: SelectorConfigs[K];\n};",
       "description": "The SDK selects the API and selector schema versions for the connector kind. Use the matching member of connectors."
     },
     {

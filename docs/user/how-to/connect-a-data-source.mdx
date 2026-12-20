@@ -30,6 +30,8 @@ Check **Connections** in the Web app or ask your workspace administrator which c
 
 If a type is missing, ask your operator to [enable the provider for the workspace](/operator/installation/connector-providers/#configure-workspace-access).
 
+In each SDK, choose the spec and selector for the same provider. For example, use `DatabricksConnectionSpec` with `DatabricksSelector`. PostgreSQL uses `PostgresConnectionSpec` and `PostgresSelector`. Although both selectors have `schema` and `table` fields, the connection kind determines which provider reads the table.
+
 For a private GitHub repository or a custom host, [configure a GitHub App or personal access token](/reference/connectors/github/#authenticate-to-github).
 
 **To try Prokrust with public data**, open the [retail quickstart](/user/retail-quickstart/#connect-to-github) if your operator has installed a trusted GitHub provider. The source needs no token. If your installation uses S3, follow the steps below. Both paths lead to the same graph and prediction query.

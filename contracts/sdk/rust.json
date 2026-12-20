@@ -859,6 +859,18 @@
       "description": "Fully qualified identity of one activity resource in its workspace."
     },
     {
+      "name": "AdlsConnectionAuthMode",
+      "definition": "pub enum AdlsConnectionAuthMode {\n    Federation,\n    ClientSecret,\n}"
+    },
+    {
+      "name": "AdlsConnectionSpec",
+      "definition": "pub struct AdlsConnectionSpec {\n    pub account_name: String,\n    pub auth_mode: AdlsConnectionAuthMode,\n    pub client_id: String,\n    pub credentials_secret_ref: Option<NameRef>,\n    pub file_system: String,\n    pub files: Vec<String>,\n    pub placement_template_ref: Option<NameRef>,\n    pub tenant_id: String,\n}\n\nimpl AdlsConnectionSpec {\n    pub fn new(\n        account_name: impl Into<String>,\n        file_system: impl Into<String>,\n        tenant_id: impl Into<String>,\n        client_id: impl Into<String>,\n        files: Vec<String>,\n        auth_mode: AdlsConnectionAuthMode,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}"
+    },
+    {
+      "name": "AdlsSelector",
+      "definition": "pub struct AdlsSelector {\n    pub path: String,\n}\n\nimpl AdlsSelector {\n    pub fn new(path: impl Into<String>) -> Self;\n    pub fn validate(&self) -> Result<()>;\n}"
+    },
+    {
       "name": "Admission",
       "definition": "pub struct Admission {\n    pub graph: AdmissionGraph,\n    pub prediction: AdmissionPrediction,\n    pub serving: AdmissionServing,\n    pub training: AdmissionTraining,\n}\n\nimpl Admission {\n    pub fn new(\n        graph: AdmissionGraph,\n        prediction: AdmissionPrediction,\n        serving: AdmissionServing,\n        training: AdmissionTraining,\n    ) -> Self;\n}"
     },
@@ -1030,7 +1042,7 @@
     },
     {
       "name": "ConnectionSpec",
-      "definition": "pub enum ConnectionSpec {\n    BigQuery(BigQueryConnectionSpec),\n    GCS(GCSConnectionSpec),\n    Iceberg(IcebergConnectionSpec),\n    Paimon(PaimonConnectionSpec),\n    S3(S3ConnectionSpec),\n    Synthetic(SyntheticConnectionSpec),\n}\n\nimpl ConnectionSpec {\n    pub fn connection_type(&self) -> ConnectionType;\n}",
+      "definition": "pub enum ConnectionSpec {\n    Adls(AdlsConnectionSpec),\n    BigQuery(BigQueryConnectionSpec),\n    Databricks(DatabricksConnectionSpec),\n    GCS(GCSConnectionSpec),\n    GitHub(GitHubConnectionSpec),\n    Iceberg(IcebergConnectionSpec),\n    Paimon(PaimonConnectionSpec),\n    Postgres(PostgresConnectionSpec),\n    Redshift(RedshiftConnectionSpec),\n    S3(S3ConnectionSpec),\n    Snowflake(SnowflakeConnectionSpec),\n    Synthetic(SyntheticConnectionSpec),\n}\n\nimpl ConnectionSpec {\n    pub fn connection_type(&self) -> ConnectionType;\n}",
       "description": "Typed input for a registered connection. Each concrete spec implements conversion into this enum, so it can also be passed directly."
     },
     {
@@ -1081,6 +1093,18 @@
     {
       "name": "Controller",
       "definition": "pub struct Controller {\n    pub artifact_store_probe_ttl_seconds: Option<i32>,\n    pub cancellation_grace_seconds: Option<i32>,\n    pub connection_probe_ttl_seconds: Option<i32>,\n    pub conversion_parallelism: Option<u32>,\n    pub conversion_worker_deadline_seconds: Option<u32>,\n    pub workflow_active_deadline_seconds: Option<u32>,\n    pub workflow_recovery_limit: Option<i32>,\n    pub workflow_ttl_after_terminal_seconds: Option<i32>,\n}"
+    },
+    {
+      "name": "DatabricksConnectionAuthMode",
+      "definition": "pub enum DatabricksConnectionAuthMode {\n    Federation,\n    Token,\n    OAuthM2M,\n}"
+    },
+    {
+      "name": "DatabricksConnectionSpec",
+      "definition": "pub struct DatabricksConnectionSpec {\n    pub auth_mode: DatabricksConnectionAuthMode,\n    pub catalog: String,\n    pub credentials_secret_ref: Option<NameRef>,\n    pub placement_template_ref: Option<NameRef>,\n    pub principal: String,\n    pub schemas: Vec<String>,\n    pub warehouse_id: String,\n    pub workspace_host: String,\n}\n\nimpl DatabricksConnectionSpec {\n    pub fn new(\n        workspace_host: impl Into<String>,\n        warehouse_id: impl Into<String>,\n        catalog: impl Into<String>,\n        schemas: Vec<String>,\n        auth_mode: DatabricksConnectionAuthMode,\n        principal: impl Into<String>,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}"
+    },
+    {
+      "name": "DatabricksSelector",
+      "definition": "pub struct DatabricksSelector {\n    pub kind: SqlSelectorKind,\n    pub schema: String,\n    pub table: Option<String>,\n}\n\nimpl DatabricksSelector {\n    pub fn new(kind: SqlSelectorKind, schema: impl Into<String>) -> Self;\n    pub fn validate(&self) -> Result<()>;\n}"
     },
     {
       "name": "DeletionReview",
@@ -1165,6 +1189,18 @@
     {
       "name": "GCSSelector",
       "definition": "pub struct GCSSelector {\n    pub kind: ObjectSelectorKind,\n    pub path: String,\n}\n\nimpl GCSSelector {\n    pub fn new(kind: ObjectSelectorKind, path: impl Into<String>) -> Self;\n    pub fn validate(&self) -> Result<()>;\n}"
+    },
+    {
+      "name": "GitHubConnectionSpec",
+      "definition": "pub struct GitHubConnectionSpec {\n    pub commit: String,\n    pub credentials_secret_ref: Option<NameRef>,\n    pub files: Vec<GitHubFile>,\n    pub host: Option<String>,\n    pub placement_template_ref: Option<NameRef>,\n    pub repository: String,\n}\n\nimpl GitHubConnectionSpec {\n    pub fn new(\n        repository: impl Into<String>,\n        commit: impl Into<String>,\n        files: Vec<GitHubFile>,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}"
+    },
+    {
+      "name": "GitHubFile",
+      "definition": "pub struct GitHubFile {\n    pub bytes: u32,\n    pub path: String,\n    pub sha256: String,\n}\n\nimpl GitHubFile {\n    pub fn new(path: impl Into<String>, sha256: impl Into<String>, bytes: u32) -> Self;\n}"
+    },
+    {
+      "name": "GitHubSelector",
+      "definition": "pub struct GitHubSelector {\n    pub path: String,\n}\n\nimpl GitHubSelector {\n    pub fn new(path: impl Into<String>) -> Self;\n    pub fn validate(&self) -> Result<()>;\n}"
     },
     {
       "name": "GraphRelation",
@@ -1382,6 +1418,18 @@
       "definition": "pub struct PolicyExecution {\n    pub ballista: Ballista,\n    pub contract_version: Option<String>,\n    pub controller: Controller,\n    pub events: Option<Events>,\n    pub identities: Identities,\n    pub images: Images,\n    pub placement_defaults: Option<PlacementDefaults>,\n    pub placement_templates: Option<BTreeMap<String, PlacementTemplate>>,\n    pub programs: Programs,\n    pub release: Release,\n    pub serving: Serving,\n}\n\nimpl PolicyExecution {\n    pub fn new(\n        ballista: Ballista,\n        controller: Controller,\n        identities: Identities,\n        images: Images,\n        programs: Programs,\n        release: Release,\n        serving: Serving,\n    ) -> Self;\n}"
     },
     {
+      "name": "PostgresConnectionAuthMode",
+      "definition": "pub enum PostgresConnectionAuthMode {\n    Password,\n    ClientCertificate,\n}"
+    },
+    {
+      "name": "PostgresConnectionSpec",
+      "definition": "pub struct PostgresConnectionSpec {\n    pub auth_mode: PostgresConnectionAuthMode,\n    pub credentials_secret_ref: NameRef,\n    pub database: String,\n    pub host: String,\n    pub placement_template_ref: Option<NameRef>,\n    pub port: u32,\n    pub role: String,\n    pub schemas: Vec<String>,\n}\n\nimpl PostgresConnectionSpec {\n    pub fn new(\n        host: impl Into<String>,\n        port: u32,\n        database: impl Into<String>,\n        role: impl Into<String>,\n        schemas: Vec<String>,\n        auth_mode: PostgresConnectionAuthMode,\n        credentials_secret_ref: NameRef,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}"
+    },
+    {
+      "name": "PostgresSelector",
+      "definition": "pub struct PostgresSelector {\n    pub kind: SqlSelectorKind,\n    pub schema: String,\n    pub table: Option<String>,\n}\n\nimpl PostgresSelector {\n    pub fn new(kind: SqlSelectorKind, schema: impl Into<String>) -> Self;\n    pub fn validate(&self) -> Result<()>;\n}"
+    },
+    {
       "name": "PredictionFormat",
       "definition": "pub enum PredictionFormat {\n    Parquet,\n    Csv,\n    Tsv,\n}"
     },
@@ -1454,6 +1502,22 @@
       "description": "Set the workspace rules for accepting resources, authorizing access, and executing workloads."
     },
     {
+      "name": "RedshiftConnectionAuthMode",
+      "definition": "pub enum RedshiftConnectionAuthMode {\n    Iam,\n    SecretsManager,\n}"
+    },
+    {
+      "name": "RedshiftConnectionSpec",
+      "definition": "pub struct RedshiftConnectionSpec {\n    pub auth_mode: RedshiftConnectionAuthMode,\n    pub database: String,\n    pub expected_user: String,\n    pub placement_template_ref: Option<NameRef>,\n    pub region: String,\n    pub role_arn: String,\n    pub schemas: Vec<String>,\n    pub secret_arn: Option<String>,\n    pub target_name: String,\n    pub target_type: RedshiftConnectionTargetType,\n}\n\nimpl RedshiftConnectionSpec {\n    pub fn new(\n        region: impl Into<String>,\n        role_arn: impl Into<String>,\n        target_type: RedshiftConnectionTargetType,\n        target_name: impl Into<String>,\n        database: impl Into<String>,\n        schemas: Vec<String>,\n        expected_user: impl Into<String>,\n        auth_mode: RedshiftConnectionAuthMode,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}"
+    },
+    {
+      "name": "RedshiftConnectionTargetType",
+      "definition": "pub enum RedshiftConnectionTargetType {\n    Cluster,\n    Workgroup,\n}"
+    },
+    {
+      "name": "RedshiftSelector",
+      "definition": "pub struct RedshiftSelector {\n    pub kind: SqlSelectorKind,\n    pub schema: String,\n    pub table: Option<String>,\n}\n\nimpl RedshiftSelector {\n    pub fn new(kind: SqlSelectorKind, schema: impl Into<String>) -> Self;\n    pub fn validate(&self) -> Result<()>;\n}"
+    },
+    {
       "name": "RelationEnd",
       "definition": "pub struct RelationEnd {\n    pub column: String,\n    pub table: String,\n}\n\nimpl RelationEnd {\n    pub fn new(table: impl Into<String>, column: impl Into<String>) -> Self;\n}"
     },
@@ -1508,7 +1572,7 @@
     },
     {
       "name": "Selector",
-      "definition": "pub enum Selector {\n    BigQuery(BigQuerySelector),\n    GCS(GCSSelector),\n    Iceberg(IcebergSelector),\n    Paimon(PaimonSelector),\n    S3(S3Selector),\n    Synthetic(SyntheticSelector),\n}\n\nimpl Selector {\n    pub fn connection_type(&self) -> ConnectionType;\n    pub fn schema_version(&self) -> &'static str;\n    pub fn validate(&self) -> Result<()>;\n}",
+      "definition": "pub enum Selector {\n    Adls(AdlsSelector),\n    BigQuery(BigQuerySelector),\n    Databricks(DatabricksSelector),\n    GCS(GCSSelector),\n    GitHub(GitHubSelector),\n    Iceberg(IcebergSelector),\n    Paimon(PaimonSelector),\n    Postgres(PostgresSelector),\n    Redshift(RedshiftSelector),\n    S3(S3Selector),\n    Snowflake(SnowflakeSelector),\n    Synthetic(SyntheticSelector),\n}\n\nimpl Selector {\n    pub fn connection_type(&self) -> ConnectionType;\n    pub fn schema_version(&self) -> &'static str;\n    pub fn validate(&self) -> Result<()>;\n}",
       "description": "A typed selector paired with its connector and schema version."
     },
     {
@@ -1595,8 +1659,24 @@
       "definition": "pub struct SnapshotTemplate {\n    pub resources: Option<ResourceRequirements>,\n}"
     },
     {
+      "name": "SnowflakeConnectionAuthMode",
+      "definition": "pub enum SnowflakeConnectionAuthMode {\n    Federation,\n    Token,\n}"
+    },
+    {
+      "name": "SnowflakeConnectionSpec",
+      "definition": "pub struct SnowflakeConnectionSpec {\n    pub account_host: String,\n    pub auth_mode: SnowflakeConnectionAuthMode,\n    pub credentials_secret_ref: Option<NameRef>,\n    pub database: String,\n    pub expected_user: String,\n    pub placement_template_ref: Option<NameRef>,\n    pub role: String,\n    pub schemas: Vec<String>,\n    pub warehouse: String,\n}\n\nimpl SnowflakeConnectionSpec {\n    pub fn new(\n        account_host: impl Into<String>,\n        warehouse: impl Into<String>,\n        role: impl Into<String>,\n        database: impl Into<String>,\n        schemas: Vec<String>,\n        expected_user: impl Into<String>,\n        auth_mode: SnowflakeConnectionAuthMode,\n    ) -> Self;\n    pub fn validate(&self) -> Result<()>;\n    pub fn from_resource(resource: &Resource) -> Result<Self>;\n}"
+    },
+    {
+      "name": "SnowflakeSelector",
+      "definition": "pub struct SnowflakeSelector {\n    pub kind: SqlSelectorKind,\n    pub schema: String,\n    pub table: Option<String>,\n}\n\nimpl SnowflakeSelector {\n    pub fn new(kind: SqlSelectorKind, schema: impl Into<String>) -> Self;\n    pub fn validate(&self) -> Result<()>;\n}"
+    },
+    {
       "name": "SplitType",
       "definition": "pub enum SplitType {\n    TemporalRatio,\n    HashRatio,\n}"
+    },
+    {
+      "name": "SqlSelectorKind",
+      "definition": "pub enum SqlSelectorKind {\n    Schema,\n    Table,\n}"
     },
     {
       "name": "StudyGrid",

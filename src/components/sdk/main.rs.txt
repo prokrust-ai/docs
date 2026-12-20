@@ -380,17 +380,62 @@ let source = S3ConnectionSpec::new(
 let spec = ConnectionSpec::S3(source);
 let kind = spec.connection_type();
 
+// --- connection_uci_retail_github
+let kind = prokrust::ConnectionType {
+    api_version: "sources.prokrust.ai/v1beta1".into(),
+    kind: "GitHubConnection".into(),
+    ..Default::default()
+};
+
+// --- spec_uci_retail_github
+use prokrust::models::{ConnectionSpec, GitHubConnectionSpec, GitHubFile};
+
+let source = GitHubConnectionSpec::new(
+    "prokrust-ai/datasets",
+    "e78434217f72860a6c3c2ba698de0693d5b42c9a",
+    vec![
+        GitHubFile::new(
+            "uci-retail/v1/customers.parquet",
+            "67b73d2605c5737b04d4c9a78683004bfecd404265f89ac00ad5f82392a45201",
+            68_691,
+        ),
+        GitHubFile::new(
+            "uci-retail/v1/products.parquet",
+            "90cb89d7b460f084f411fe1d1bf8ba9d72fcc51a397c063f7ca7efbd8d03aa2d",
+            64_160,
+        ),
+        GitHubFile::new(
+            "uci-retail/v1/invoices.parquet",
+            "0e592b868a2624637cd3889684773275307292e49a35c926d418bc2020e8bfc9",
+            541_046,
+        ),
+        GitHubFile::new(
+            "uci-retail/v1/invoice_lines.parquet",
+            "13995f173d21d01d2fa573954ceb66d8e564bdf4ff5877f30821dda3077a084b",
+            5_099_505,
+        ),
+    ],
+);
+let spec = ConnectionSpec::GitHub(source);
+let kind = spec.connection_type();
+
+// --- source_s3
+let selector = S3Selector::new(ObjectSelectorKind::Object, "retail/SOURCE_FILE");
+
+// --- source_github
+let selector = GitHubSelector::new("uci-retail/v1/SOURCE_FILE");
+
 // --- spec_customers
 use prokrust::models::*;
 
-let selector = S3Selector::new(ObjectSelectorKind::Object, "retail/customers.parquet");
+// SOURCE
 let columns = vec![
     TableColumn::new("id", PhysicalType::Int64, SemanticType::Id, false),
     TableColumn::new("created_at", PhysicalType::TimestampNanosecondUtc, SemanticType::Timestamp, false),
     TableColumn::new("country", PhysicalType::Utf8, SemanticType::Categorical, true),
 ];
 let mut spec = TableSpec::new(
-    TableSource::new("uci-retail-s3", selector),
+    TableSource::new("SOURCE_NAME", selector),
     columns,
     "id",
     FeatureTimePolicy::RowEventTime,
@@ -400,7 +445,7 @@ spec.event_time = Some("created_at".into());
 // --- spec_products
 use prokrust::models::*;
 
-let selector = S3Selector::new(ObjectSelectorKind::Object, "retail/products.parquet");
+// SOURCE
 let columns = vec![
     TableColumn::new("id", PhysicalType::Int64, SemanticType::Id, false),
     TableColumn::new("created_at", PhysicalType::TimestampNanosecondUtc, SemanticType::Timestamp, false),
@@ -409,7 +454,7 @@ let columns = vec![
     TableColumn::new("first_price", PhysicalType::Float64, SemanticType::Numerical, true),
 ];
 let mut spec = TableSpec::new(
-    TableSource::new("uci-retail-s3", selector),
+    TableSource::new("SOURCE_NAME", selector),
     columns,
     "id",
     FeatureTimePolicy::RowEventTime,
@@ -419,7 +464,7 @@ spec.event_time = Some("created_at".into());
 // --- spec_invoices
 use prokrust::models::*;
 
-let selector = S3Selector::new(ObjectSelectorKind::Object, "retail/invoices.parquet");
+// SOURCE
 let columns = vec![
     TableColumn::new("id", PhysicalType::Int64, SemanticType::Id, false),
     TableColumn::new("customer_id", PhysicalType::Int64, SemanticType::Id, false),
@@ -427,7 +472,7 @@ let columns = vec![
     TableColumn::new("line_count", PhysicalType::Int64, SemanticType::Numerical, true),
 ];
 let mut spec = TableSpec::new(
-    TableSource::new("uci-retail-s3", selector),
+    TableSource::new("SOURCE_NAME", selector),
     columns,
     "id",
     FeatureTimePolicy::RowEventTime,
@@ -437,7 +482,7 @@ spec.event_time = Some("created_at".into());
 // --- spec_invoice_lines
 use prokrust::models::*;
 
-let selector = S3Selector::new(ObjectSelectorKind::Object, "retail/invoice_lines.parquet");
+// SOURCE
 let columns = vec![
     TableColumn::new("id", PhysicalType::Int64, SemanticType::Id, false),
     TableColumn::new("invoice_id", PhysicalType::Int64, SemanticType::Id, false),
@@ -448,7 +493,7 @@ let columns = vec![
     TableColumn::new("unit_price", PhysicalType::Float64, SemanticType::Numerical, true),
 ];
 let mut spec = TableSpec::new(
-    TableSource::new("uci-retail-s3", selector),
+    TableSource::new("SOURCE_NAME", selector),
     columns,
     "id",
     FeatureTimePolicy::RowEventTime,

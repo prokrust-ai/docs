@@ -814,8 +814,8 @@
   ],
   "types": [
     {
-      "name": "BigQueryConnectionAuthMode",
-      "definition": "class BigQueryConnectionAuthMode(StrEnum):\n    SERVICE_ACCOUNT_KEY = 'serviceAccountKey'\n    IMPERSONATION = 'impersonation'\n    FEDERATION = 'federation'"
+      "name": "AdlsConnectionAuthMode",
+      "definition": "class AdlsConnectionAuthMode(StrEnum):\n    FEDERATION = 'federation'\n    CLIENT_SECRET = 'clientSecret'"
     },
     {
       "name": "SecretRef",
@@ -824,6 +824,18 @@
     {
       "name": "PlacementTemplateRef",
       "definition": "class PlacementTemplateRef:\n    name: str"
+    },
+    {
+      "name": "AdlsConnectionSpec",
+      "definition": "class AdlsConnectionSpec:\n    account_name: str\n    auth_mode: AdlsConnectionAuthMode\n    client_id: str\n    credentials_secret_ref: SecretRef = ...\n    file_system: str\n    files: list[str]\n    placement_template_ref: PlacementTemplateRef = ...\n    tenant_id: str\n    @classmethod\n    def from_resource(cls, resource: Resource) -> AdlsConnectionSpec: ..."
+    },
+    {
+      "name": "AdlsSelector",
+      "definition": "class AdlsSelector:\n    path: str"
+    },
+    {
+      "name": "BigQueryConnectionAuthMode",
+      "definition": "class BigQueryConnectionAuthMode(StrEnum):\n    SERVICE_ACCOUNT_KEY = 'serviceAccountKey'\n    IMPERSONATION = 'impersonation'\n    FEDERATION = 'federation'"
     },
     {
       "name": "BigQueryConnectionSpec",
@@ -836,6 +848,22 @@
     {
       "name": "BigQuerySelector",
       "definition": "class BigQuerySelector:\n    dataset: str\n    kind: BigQuerySelectorKind\n    table: str = ..."
+    },
+    {
+      "name": "DatabricksConnectionAuthMode",
+      "definition": "class DatabricksConnectionAuthMode(StrEnum):\n    FEDERATION = 'federation'\n    TOKEN = 'token'\n    OAUTH_M2M = 'oauthM2M'"
+    },
+    {
+      "name": "DatabricksConnectionSpec",
+      "definition": "class DatabricksConnectionSpec:\n    auth_mode: DatabricksConnectionAuthMode\n    catalog: str\n    credentials_secret_ref: SecretRef = ...\n    placement_template_ref: PlacementTemplateRef = ...\n    principal: str\n    schemas: list[str]\n    warehouse_id: str\n    workspace_host: str\n    @classmethod\n    def from_resource(cls, resource: Resource) -> DatabricksConnectionSpec: ..."
+    },
+    {
+      "name": "DatabricksSelectorKind",
+      "definition": "class DatabricksSelectorKind(StrEnum):\n    SCHEMA = 'schema'\n    TABLE = 'table'"
+    },
+    {
+      "name": "DatabricksSelector",
+      "definition": "class DatabricksSelector:\n    kind: DatabricksSelectorKind\n    schema_: str\n    table: str = ..."
     },
     {
       "name": "GCSConnectionAuthMode",
@@ -852,6 +880,18 @@
     {
       "name": "GCSSelector",
       "definition": "class GCSSelector:\n    kind: GCSSelectorKind\n    path: str"
+    },
+    {
+      "name": "GitHubConnectionFile",
+      "definition": "class GitHubConnectionFile:\n    bytes: int\n    path: str\n    sha256: str"
+    },
+    {
+      "name": "GitHubConnectionSpec",
+      "definition": "class GitHubConnectionSpec:\n    commit: str\n    credentials_secret_ref: SecretRef = ...\n    files: list[GitHubConnectionFile]\n    host: str = ...\n    placement_template_ref: PlacementTemplateRef = ...\n    repository: str\n    @classmethod\n    def from_resource(cls, resource: Resource) -> GitHubConnectionSpec: ..."
+    },
+    {
+      "name": "GitHubSelector",
+      "definition": "class GitHubSelector:\n    path: str"
     },
     {
       "name": "IcebergConnectionCatalogAuth",
@@ -902,6 +942,42 @@
       "definition": "class PaimonSelector:\n    database: str\n    snapshot_id: str = ...\n    table: str = ...\n    tag: str = ..."
     },
     {
+      "name": "PostgresConnectionAuthMode",
+      "definition": "class PostgresConnectionAuthMode(StrEnum):\n    PASSWORD = 'password'\n    CLIENT_CERTIFICATE = 'clientCertificate'"
+    },
+    {
+      "name": "PostgresConnectionSpec",
+      "definition": "class PostgresConnectionSpec:\n    auth_mode: PostgresConnectionAuthMode\n    credentials_secret_ref: SecretRef\n    database: str\n    host: str\n    placement_template_ref: PlacementTemplateRef = ...\n    port: int\n    role: str\n    schemas: list[str]\n    @classmethod\n    def from_resource(cls, resource: Resource) -> PostgresConnectionSpec: ..."
+    },
+    {
+      "name": "PostgresSelectorKind",
+      "definition": "class PostgresSelectorKind(StrEnum):\n    SCHEMA = 'schema'\n    TABLE = 'table'"
+    },
+    {
+      "name": "PostgresSelector",
+      "definition": "class PostgresSelector:\n    kind: PostgresSelectorKind\n    schema_: str\n    table: str = ..."
+    },
+    {
+      "name": "RedshiftConnectionAuthMode",
+      "definition": "class RedshiftConnectionAuthMode(StrEnum):\n    IAM = 'iam'\n    SECRETS_MANAGER = 'secretsManager'"
+    },
+    {
+      "name": "RedshiftConnectionTargetType",
+      "definition": "class RedshiftConnectionTargetType(StrEnum):\n    CLUSTER = 'cluster'\n    WORKGROUP = 'workgroup'"
+    },
+    {
+      "name": "RedshiftConnectionSpec",
+      "definition": "class RedshiftConnectionSpec:\n    auth_mode: RedshiftConnectionAuthMode\n    database: str\n    expected_user: str\n    placement_template_ref: PlacementTemplateRef = ...\n    region: str\n    role_arn: str\n    schemas: list[str]\n    secret_arn: str = ...\n    target_name: str\n    target_type: RedshiftConnectionTargetType\n    @classmethod\n    def from_resource(cls, resource: Resource) -> RedshiftConnectionSpec: ..."
+    },
+    {
+      "name": "RedshiftSelectorKind",
+      "definition": "class RedshiftSelectorKind(StrEnum):\n    SCHEMA = 'schema'\n    TABLE = 'table'"
+    },
+    {
+      "name": "RedshiftSelector",
+      "definition": "class RedshiftSelector:\n    kind: RedshiftSelectorKind\n    schema_: str\n    table: str = ..."
+    },
+    {
       "name": "S3ConnectionSpec",
       "definition": "class S3ConnectionSpec:\n    bucket: str\n    bucket_owner: str\n    credentials_secret_ref: SecretRef\n    expected_principal_arn: str\n    placement_template_ref: PlacementTemplateRef = ...\n    prefix: str\n    region: str\n    @classmethod\n    def from_resource(cls, resource: Resource) -> S3ConnectionSpec: ..."
     },
@@ -912,6 +988,22 @@
     {
       "name": "S3Selector",
       "definition": "class S3Selector:\n    kind: S3SelectorKind\n    path: str"
+    },
+    {
+      "name": "SnowflakeConnectionAuthMode",
+      "definition": "class SnowflakeConnectionAuthMode(StrEnum):\n    FEDERATION = 'federation'\n    TOKEN = 'token'"
+    },
+    {
+      "name": "SnowflakeConnectionSpec",
+      "definition": "class SnowflakeConnectionSpec:\n    account_host: str\n    auth_mode: SnowflakeConnectionAuthMode\n    credentials_secret_ref: SecretRef = ...\n    database: str\n    expected_user: str\n    placement_template_ref: PlacementTemplateRef = ...\n    role: str\n    schemas: list[str]\n    warehouse: str\n    @classmethod\n    def from_resource(cls, resource: Resource) -> SnowflakeConnectionSpec: ..."
+    },
+    {
+      "name": "SnowflakeSelectorKind",
+      "definition": "class SnowflakeSelectorKind(StrEnum):\n    SCHEMA = 'schema'\n    TABLE = 'table'"
+    },
+    {
+      "name": "SnowflakeSelector",
+      "definition": "class SnowflakeSelector:\n    kind: SnowflakeSelectorKind\n    schema_: str\n    table: str = ..."
     },
     {
       "name": "SyntheticConnectionSpec",
@@ -927,11 +1019,11 @@
     },
     {
       "name": "ConnectionSpec",
-      "definition": "ConnectionSpec = BigQueryConnectionSpec | GCSConnectionSpec | IcebergConnectionSpec | PaimonConnectionSpec | S3ConnectionSpec | SyntheticConnectionSpec"
+      "definition": "ConnectionSpec = AdlsConnectionSpec | BigQueryConnectionSpec | DatabricksConnectionSpec | GCSConnectionSpec | GitHubConnectionSpec | IcebergConnectionSpec | PaimonConnectionSpec | PostgresConnectionSpec | RedshiftConnectionSpec | S3ConnectionSpec | SnowflakeConnectionSpec | SyntheticConnectionSpec"
     },
     {
       "name": "SelectorConfig",
-      "definition": "SelectorConfig = BigQuerySelector | GCSSelector | IcebergSelector | PaimonSelector | S3Selector | SyntheticSelector"
+      "definition": "SelectorConfig = AdlsSelector | BigQuerySelector | DatabricksSelector | GCSSelector | GitHubSelector | IcebergSelector | PaimonSelector | PostgresSelector | RedshiftSelector | S3Selector | SnowflakeSelector | SyntheticSelector"
     },
     {
       "name": "SourceSelector",
