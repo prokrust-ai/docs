@@ -24,6 +24,7 @@ assert.equal(connection.kind, 'GitHubConnection');
 assert.equal(connection.apiVersion, 'sources.prokrust.ai/v1beta1');
 const githubSchema = file => JSON.parse(read('contracts/examples/github/' + file + '-v1.json'));
 const githubConnection = githubSchema('connection');
+assert.ok(!Object.hasOwn(githubConnection, 'anyOf'), 'The provider registry rejects anyOf');
 assert.ok(!('host' in connection.spec) && !('credentialsSecretRef' in connection.spec));
 check(githubConnection, connection.spec, 'Anonymous GitHub source');
 check(githubConnection, {...connection.spec, host: 'github.com'}, 'Explicit public GitHub host');

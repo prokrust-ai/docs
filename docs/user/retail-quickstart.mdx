@@ -8,6 +8,7 @@ import ActionTabs, {SdkResource, SdkCode} from '@site/src/components/ActionTabs'
 import TabItem from '@theme/TabItem';
 import CodeBlock from '@theme/CodeBlock';
 import connection from '!!raw-loader!@site/static/examples/retail/uci-retail-github.yaml';
+import retailInputs from '@site/static/examples/generated/retail-inputs.json';
 import tables from '!!raw-loader!@site/static/examples/generated/retail-tables.yaml';
 import graph from '!!raw-loader!@site/static/examples/guides/uci-retail.yaml';
 import query from '!!raw-loader!@site/static/examples/guides/next-products-14d.yaml';
@@ -46,7 +47,12 @@ Check the [GitHub provider](../operator/installation/connector-providers.md#read
 <TabItem value="web" label="Web">
 
 1. Open **Connections → Create connection**. Select **GitHubConnection**. Name it `uci-retail-github`.
-2. Under **Provider configuration**, copy the repository and commit from the example. Use **Add Files entry** once per file. Enter its path, digest and byte count.
+2. Under **Provider configuration**, paste this JSON into **Connection configuration (JSON)**. It contains only the `spec` fields from the example above.
+
+   <CodeBlock language="json">{JSON.stringify(retailInputs[0].spec, null, 2)}</CodeBlock>
+
+   If the form shows separate fields, enter the repository and commit. Use **Add Files entry** for each path, digest and byte count.
+
 3. Select **Save connection**. Open the saved connection. Select **Refresh connection** and check **Configuration and status → Runtime status**.
 
 </TabItem>
