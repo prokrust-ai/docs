@@ -10,7 +10,7 @@
 
 ## Navigation icons and cards
 
-- Use `section` or `navDoc` for sections, languages and providers. Use `card` for articles so their sidebar links stay text-only. Match the icon name to a rule in `src/css/icons.css`.
+- Show a small outline icon beside each top-level sidebar entry. Keep nested sidebar links text-only. Use language and provider logos on cards. Match the icon names in `sidebars.js` to the rules in `src/css/icons.css`.
 - Keep the label meaningful without the icon. Use a Lucide symbol or a local technology mark. Record the source and license in `static/img/icons/NOTICE.txt`.
 - Give each card a short description. Let titles and descriptions wrap on narrow screens. Check light and dark themes.
 

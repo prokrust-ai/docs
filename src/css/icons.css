@@ -1,17 +1,16 @@
-/* The mask follows the text color. Full-color marks use their original SVG paint. */
-:where(.nav-icon, .theme-doc-card-container, .docs-home article) {
-  --icon-mask: url('~lucide-static/icons/file-text.svg');
-  --icon-paint: currentColor;
+/* Align nested labels with the section name. Keep all nested links text-only. */
+.theme-doc-sidebar-item-category-level-1 > .menu__list {
+  padding-inline-start: calc(16px + 0.55rem);
 }
-
-/* On narrow screens the icon can push a provider name past the theme's two-line limit. */
-:is(.nav-icon, .nav-icon > .menu__list-item-collapsible) > .menu__link > span {
+.theme-doc-sidebar-item-category .menu__list-item-collapsible > .menu__link > span {
   display: block;
   line-clamp: none;
   -webkit-line-clamp: unset;
   overflow-wrap: anywhere;
 }
-:is(.nav-icon, .nav-icon > .menu__list-item-collapsible) > .menu__link::before,
+
+.theme-doc-sidebar-item-link-level-1 > .menu__link::before,
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link::before,
 .theme-doc-card-icon {
   content: '';
   display: inline-block;
@@ -19,8 +18,8 @@
   width: 16px;
   height: 16px;
   margin-inline-end: 0.55rem;
-  background: var(--icon-paint) center / contain no-repeat;
-  mask: var(--icon-mask) center / contain no-repeat;
+  background: var(--icon-paint, currentColor) center / contain no-repeat;
+  mask: var(--icon-mask, url('~lucide-static/icons/file-text.svg')) center / contain no-repeat;
 }
 .theme-doc-card-icon {
   width: 28px;
@@ -43,9 +42,7 @@
 .icon-sdk-setup {--icon-mask: url('~lucide-static/icons/package-plus.svg');}
 .icon-reference {--icon-mask: url('~lucide-static/icons/library.svg');}
 .icon-pql {--icon-mask: url('~lucide-static/icons/terminal.svg');}
-.icon-sdk-reference {--icon-mask: url('~lucide-static/icons/code-xml.svg');}
 .icon-connectors {--icon-mask: url('~lucide-static/icons/plug.svg');}
-.icon-api {--icon-mask: url('~lucide-static/icons/braces.svg');}
 .icon-iceberg {--icon-mask: url('~lucide-static/icons/mountain-snow.svg');}
 .icon-paimon {--icon-mask: url('~lucide-static/icons/waves.svg');}
 .icon-synthetic {--icon-mask: url('~lucide-static/icons/dices.svg');}
@@ -83,7 +80,6 @@
 .icon-go {--icon-mask: none; --icon-paint: url('/img/icons/go.svg');}
 .icon-java {--icon-mask: none; --icon-paint: url('/img/icons/java.svg');}
 .icon-rust {--icon-mask: url('/img/icons/rust.svg'); --icon-paint: var(--ifm-font-color-base);}
-.icon-kubernetes {--icon-mask: none; --icon-paint: url('/img/icons/kubernetes.svg');}
 .icon-redshift {--icon-mask: none; --icon-paint: url('/img/icons/redshift.svg');}
 .icon-adls {--icon-mask: none; --icon-paint: url('/img/icons/adls.svg');}
 .icon-databricks {--icon-mask: url('/img/icons/databricks.svg'); --icon-paint: #ff3621;}
