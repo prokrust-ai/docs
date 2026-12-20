@@ -1,0 +1,563 @@
+// --- setup
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+
+	prokrust "github.com/prokrust-ai/prokrust-go"
+	// IMPORTS
+	"google.golang.org/protobuf/encoding/protojson"
+)
+
+func must[T any](value T, err error) T {
+	if err != nil {
+		log.Fatal(err)
+	}
+	return value
+}
+
+func show(resource *prokrust.Resource, err error) {
+	fmt.Println(protojson.Format(must(resource, err)))
+}
+
+func main() {
+	client := must(prokrust.New(prokrust.Config{
+		Origin:    os.Getenv("PROKRUST_URL"),
+		Namespace: os.Getenv("PROKRUST_NAMESPACE"),
+		KSAToken:  prokrust.TokenFile(os.Getenv("PROKRUST_TOKEN_FILE")),
+	}))
+	action(context.Background(), client)
+}
+
+func action(ctx context.Context, client *prokrust.Client) {
+	// ACTION
+}
+
+// --- imports
+"github.com/prokrust-ai/prokrust-go/model"
+
+// --- createSourceConnection
+// SPEC
+created := must(client.CreateSourceConnection(ctx, "RESOURCE_NAME", spec))
+fmt.Println(created.Name, created.Uid)
+
+// --- getSourceConnection
+// CONNECTION
+show(client.GetSourceConnection(ctx, kind, "RESOURCE_NAME"))
+
+// --- createTable
+// SPEC
+created := must(client.CreateTable(ctx, "RESOURCE_NAME", spec))
+fmt.Println(created.Name, created.Uid)
+
+// --- getTable
+show(client.Tables.Get(ctx, "RESOURCE_NAME"))
+
+// --- createGraph
+// SPEC
+created := must(client.CreateGraph(ctx, "RESOURCE_NAME", spec))
+fmt.Println(created.Name, created.Uid)
+
+// --- getGraph
+show(client.GetGraph(ctx, "RESOURCE_NAME"))
+
+// --- createPredictionQuery
+// SPEC
+created := must(client.CreatePredictionQuery(ctx, "RESOURCE_NAME", spec))
+fmt.Println(created.Name, created.Uid)
+
+// --- getPredictionQuery
+show(client.GetPredictionQuery(ctx, "RESOURCE_NAME"))
+
+// --- createSnapshotPreparation
+// SPEC
+created := must(client.CreateSnapshotPreparation(ctx, "RESOURCE_NAME", spec))
+fmt.Println(created.Name, created.Uid)
+
+// --- getSnapshotPreparation
+show(client.GetSnapshotPreparation(ctx, "RESOURCE_NAME"))
+
+// --- createTrainingRun
+// SPEC
+created := must(client.Training.Create(ctx, "RESOURCE_NAME", spec))
+fmt.Println(created.Name, created.Uid)
+
+// --- getTrainingRun
+show(client.Training.Get(ctx, "RESOURCE_NAME"))
+
+// --- createPredictionRun
+// SPEC
+created := must(client.Prediction.Create(ctx, "RESOURCE_NAME", spec))
+fmt.Println(created.Name, created.Uid)
+
+// --- getPredictionRun
+show(client.Prediction.Get(ctx, "RESOURCE_NAME"))
+
+// --- createTrainingStudy
+// SPEC
+created := must(client.CreateTrainingStudy(ctx, "RESOURCE_NAME", spec))
+fmt.Println(created.Name, created.Uid)
+
+// --- getTrainingStudy
+show(client.GetTrainingStudy(ctx, "RESOURCE_NAME"))
+
+// --- createInferenceEndpoint
+// SPEC
+created := must(client.CreateInferenceEndpoint(ctx, "RESOURCE_NAME", spec))
+fmt.Println(created.Name, created.Uid)
+
+// --- getInferenceEndpoint
+show(client.GetInferenceEndpoint(ctx, "RESOURCE_NAME"))
+
+// --- report
+run := must(client.Training.Get(ctx, "RESOURCE_NAME"))
+status := run.Status.GetFields()
+if run.Uid != os.Getenv("RUN_UID") || run.Generation <= 0 ||
+	status["phase"].GetStringValue() != "Succeeded" ||
+	status["observedGeneration"].GetNumberValue() != float64(run.Generation) {
+	log.Fatal("Check RUN_UID, phase and generation")
+}
+report := must(client.Training.Report(ctx, run))
+fmt.Println(string(report.JSON))
+
+// --- preview
+run := must(client.Prediction.Get(ctx, "RESOURCE_NAME"))
+status := run.Status.GetFields()
+if run.Uid != os.Getenv("RUN_UID") || run.Generation <= 0 ||
+	status["phase"].GetStringValue() != "Succeeded" ||
+	status["observedGeneration"].GetNumberValue() != float64(run.Generation) {
+	log.Fatal("Check RUN_UID, phase and generation")
+}
+page := must(client.Prediction.Files(ctx, run, 0, 1))
+if len(page.Files) == 0 {
+	log.Fatal("No published files")
+}
+preview := must(client.Prediction.Preview(ctx, run, page.ManifestDigest, page.Files[0].Index, 0, 5))
+fmt.Println(protojson.Format(preview))
+
+// --- cleanup
+show(client.GetSnapshotPreparation(ctx, "event-data"))
+show(client.Training.Get(ctx, "event-model"))
+show(client.Prediction.Get(ctx, "event-scores"))
+
+// --- connection_fixture
+kind := model.SyntheticConnection()
+
+// --- connection_uci_retail_s3
+kind := model.S3Connection()
+
+// --- spec_fixture
+spec := model.SyntheticConnectionSpec{
+	Seed: 42, Partitions: 2, RowsPerPartition: 64,
+}
+
+// --- spec_events
+spec := model.TableSpec{
+	Source: model.TableSource{
+		ConnectionName: "fixture",
+		Selector:       model.SyntheticSelector{Dataset: "events"},
+	},
+	Columns: []model.TableColumn{
+		{Name: "event_id", PhysicalType: "Utf8", SemanticType: "Id", Feature: false},
+		{Name: "reading", PhysicalType: "Float64", SemanticType: "Numerical", Feature: false},
+	},
+	PrimaryKey:        "event_id",
+	FeatureTimePolicy: "Static",
+	Ingestion: &model.TableIngestion{
+		Columns: []model.TableIngestionColumn{{
+			Name:   "reading",
+			Source: model.TableIngestionColumnSource{Name: model.Ptr("value")},
+		}},
+	},
+}
+
+// --- spec_reference
+spec := model.TableSpec{
+	Source: model.TableSource{
+		ConnectionName: "fixture",
+		Selector:       model.SyntheticSelector{Dataset: "events"},
+	},
+	Columns: []model.TableColumn{
+		{Name: "event_id", PhysicalType: "Utf8", SemanticType: "Id", Feature: false},
+		{Name: "day", PhysicalType: "Utf8", SemanticType: "Categorical", Feature: true},
+	},
+	PrimaryKey:        "event_id",
+	FeatureTimePolicy: "Static",
+	Ingestion: &model.TableIngestion{
+		Columns: []model.TableIngestionColumn{{
+			Name:   "day",
+			Source: model.TableIngestionColumnSource{Name: model.Ptr("event_time")},
+		}},
+	},
+}
+
+// --- spec_event_graph
+spec := model.GraphSpec{
+	Tables: map[string]model.GraphTables{
+		"events":    {TableRef: model.GraphTablesTableRef{Name: "events"}},
+		"reference": {TableRef: model.GraphTablesTableRef{Name: "reference"}},
+	},
+	Relations: []model.GraphRelation{{
+		Name:               "events-reference",
+		Source:             model.GraphRelationSource{Table: "events", Column: "event_id"},
+		Destination:        model.GraphRelationDestination{Table: "reference", Column: "event_id"},
+		MissingDestination: "Error",
+	}},
+}
+
+// --- spec_predict_reading
+spec := model.PredictionQuerySpec{
+	GraphRef: model.PredictionQueryGraphRef{Name: "event-graph"},
+	Pql:      "PREDICT events.reading FOR EACH events.event_id",
+}
+
+// --- spec_event_data
+resources := model.ResourceRequirements{
+	Requests: map[string]string{"cpu": "250m", "memory": "512Mi", "ephemeral-storage": "512Mi"},
+	Limits:   map[string]string{"cpu": "1", "memory": "2Gi", "ephemeral-storage": "2Gi"},
+}
+spec := model.SnapshotPreparationSpec{
+	GraphRef: model.SnapshotPreparationGraphRef{Name: "event-graph"},
+	Coverage: model.SnapshotPreparationCoverage{CompleteThrough: "2026-02-01T00:00:00Z"},
+	Tables: map[string]model.SnapshotPreparationTables{
+		"events":    {SnapshotTemplate: &model.SnapshotPreparationTablesSnapshotTemplate{}},
+		"reference": {SnapshotTemplate: &model.SnapshotPreparationTablesSnapshotTemplate{}},
+	},
+	Execution: &model.SnapshotPreparationExecution{
+		MaxConcurrentTableBuilds: model.Ptr(uint32(1)),
+		TableResources:           &resources,
+		GraphResources:           &resources,
+	},
+}
+
+// --- spec_event_model
+spec := model.TrainingRunSpec{
+	QueryRef:            model.TrainingRunQueryRef{Name: "predict-reading"},
+	GraphSnapshotSource: model.GraphSnapshotSource{Kind: "SnapshotPreparation", Name: "event-data"},
+	Split:               model.TrainingSplit{Type: "HashRatio", Train: 0.7, Validation: 0.15, Test: 0.15},
+	Model: model.TrainingModel{
+		Family:          model.Ptr(model.TrainingModelFamilyHeteroCountTimeV2),
+		HiddenDimension: 4, Layers: 1, Fanout: []int32{2},
+		TemporalStrategy: "Last",
+		ValidationMetric: model.Ptr(model.TrainingModelValidationMetricMae),
+		Dropout:          0, LearningRate: 0.01, BatchSize: 16,
+		MaxEpochs: 2, EarlyStoppingPatience: 1,
+	},
+	Seed:           "42",
+	EvaluationMode: model.Ptr(model.TrainingRunEvaluationModeFull),
+	CpuWorkers:     model.Ptr(uint32(1)),
+	Resources: model.ResourceRequirements{
+		Requests: map[string]string{"cpu": "250m", "memory": "512Mi", "ephemeral-storage": "512Mi"},
+		Limits:   map[string]string{"cpu": "500m", "memory": "2Gi", "ephemeral-storage": "2Gi"},
+	},
+}
+
+// --- spec_event_scores
+spec := model.PredictionRunSpec{
+	ModelSource:         model.ModelSource{Kind: "TrainingRun", Name: "event-model"},
+	GraphSnapshotSource: model.GraphSnapshotSource{Kind: "SnapshotPreparation", Name: "event-data"},
+	Population:          model.Ptr(model.PredictionRunPopulationAllEligible),
+	Output:              model.PredictionRunOutput{Format: "Parquet", PartitionCount: 1},
+	Resources: model.ResourceRequirements{
+		Requests: map[string]string{"cpu": "250m", "memory": "512Mi", "ephemeral-storage": "512Mi"},
+		Limits:   map[string]string{"cpu": "500m", "memory": "2Gi", "ephemeral-storage": "2Gi"},
+	},
+}
+
+// --- spec_next_products_14d
+spec := model.PredictionQuerySpec{
+	GraphRef: model.PredictionQueryGraphRef{Name: "uci-retail"},
+	Pql: "PREDICT LIST_DISTINCT(invoice_lines.product_id, 0, 14, days) " +
+		"RANK TOP 5 FOR EACH customers.id",
+}
+
+// --- spec_next_products_final
+spec := model.TrainingRunSpec{
+	QueryRef:            model.TrainingRunQueryRef{Name: "next-products"},
+	GraphSnapshotSource: model.GraphSnapshotSource{Kind: "GraphSnapshot", Name: "purchase-history"},
+	Anchors: &model.TrainingRunAnchors{
+		Start: "2024-01-01T00:00:00Z",
+		End:   "2025-01-01T00:00:00Z",
+		Step:  model.Ptr("7d"),
+	},
+	Split: model.TrainingSplit{Type: "TemporalRatio", Train: 0.7, Validation: 0.15, Test: 0.15},
+	Model: model.TrainingModel{
+		Family:          model.Ptr(model.TrainingModelFamilyHeteroCountTimeV2),
+		HiddenDimension: 32, Layers: 2, Fanout: []int32{16, 4},
+		TemporalStrategy: "Last",
+		ValidationMetric: model.Ptr(model.TrainingModelValidationMetricNdcgAtK),
+		Dropout:          0.1, LearningRate: 0.001, BatchSize: 256,
+		MaxEpochs: 10, EarlyStoppingPatience: 3,
+	},
+	CpuWorkers: model.Ptr(uint32(2)),
+	Resources: model.ResourceRequirements{
+		Requests: map[string]string{"cpu": "2", "memory": "4Gi"},
+		Limits:   map[string]string{"cpu": "2", "memory": "8Gi"},
+	},
+	Seed:           "42",
+	EvaluationMode: model.Ptr(model.TrainingRunEvaluationModeFull),
+}
+
+// --- spec_compare_width
+spec := model.TrainingStudySpec{
+	Template: model.TrainingStudyTemplate{
+		QueryRef:            model.TrainingStudyTemplateQueryRef{Name: "next-products"},
+		GraphSnapshotSource: model.GraphSnapshotSource{Kind: "GraphSnapshot", Name: "purchase-history"},
+		Anchors: &model.TrainingStudyTemplateAnchors{
+			Start: "2024-01-01T00:00:00Z",
+			End:   "2025-01-01T00:00:00Z",
+			Step:  model.Ptr("7d"),
+		},
+		Split: model.TrainingSplit{Type: "TemporalRatio", Train: 0.7, Validation: 0.15, Test: 0.15},
+		Model: model.TrainingModel{
+			Family:          model.Ptr(model.TrainingModelFamilyHeteroCountTimeV2),
+			HiddenDimension: 32, Layers: 2, Fanout: []int32{16, 4},
+			TemporalStrategy: "Last",
+			ValidationMetric: model.Ptr(model.TrainingModelValidationMetricNdcgAtK),
+			Dropout:          0.1, LearningRate: 0.001, BatchSize: 256,
+			MaxEpochs: 10, EarlyStoppingPatience: 3,
+		},
+		CpuWorkers: model.Ptr(uint32(2)),
+		Resources: model.ResourceRequirements{
+			Requests: map[string]string{"cpu": "2", "memory": "4Gi"},
+			Limits:   map[string]string{"cpu": "2", "memory": "8Gi"},
+		},
+	},
+	Objective:           "ValidationNdcgAtK",
+	Seeds:               []string{"42", "43"},
+	Grid:                model.TrainingStudyGrid{HiddenDimensions: []int32{64}},
+	MaxTrials:           4,
+	MaxConcurrentTrials: model.Ptr(int32(1)),
+}
+
+// --- spec_post_order_recommendations_14d
+spec := model.PredictionQuerySpec{
+	GraphRef: model.PredictionQueryGraphRef{Name: "thelook-main"},
+	Pql: "PREDICT LIST_DISTINCT(order_items.product_id, 0, 14, days)\n" +
+		"RANK TOP 10\nFOR EACH users.id",
+}
+
+// --- spec_post_order_run
+spec := model.TrainingRunSpec{
+	QueryRef:            model.TrainingRunQueryRef{Name: "post-order-recommendations-14d"},
+	GraphSnapshotSource: model.GraphSnapshotSource{Kind: "GraphSnapshot", Name: "purchase-history"},
+	Anchors: &model.TrainingRunAnchors{
+		Start: "2025-01-01T00:00:00Z",
+		End:   "2026-01-01T00:00:00Z",
+		Event: &model.TrainingRunAnchorsEvent{
+			Table: "orders", EntityRelation: "orders-user_id-users",
+		},
+	},
+	Split: model.TrainingSplit{Type: "TemporalRatio", Train: 0.7, Validation: 0.15, Test: 0.15},
+	Model: model.TrainingModel{
+		RelationVisibility: &model.TrainingModelRelationVisibility{
+			TargetRelation: "HistoricalOnly",
+		},
+		HiddenDimension: 32, Layers: 2, Fanout: []int32{16, 4},
+		TemporalStrategy: "Last",
+		ValidationMetric: model.Ptr(model.TrainingModelValidationMetricNdcgAtK),
+		Dropout:          0.1, LearningRate: 0.001, BatchSize: 256,
+		MaxEpochs: 10, EarlyStoppingPatience: 3,
+	},
+	CpuWorkers: model.Ptr(uint32(2)),
+	Resources: model.ResourceRequirements{
+		Requests: map[string]string{"cpu": "2", "memory": "4Gi"},
+		Limits:   map[string]string{"cpu": "2", "memory": "8Gi"},
+	},
+	Seed: "42",
+}
+
+// --- spec_post_order
+spec := model.InferenceEndpointSpec{
+	ModelSource:         model.ModelSource{Kind: "TrainingRun", Name: "post-order-run"},
+	GraphSnapshotSource: model.GraphSnapshotSource{Kind: "GraphSnapshot", Name: "purchase-history"},
+	DeploymentMode:      "Standard",
+	Replicas:            model.InferenceEndpointReplicas{Min: 1, Max: 1},
+	TimeoutSeconds:      10,
+	MaxBatchSize:        1,
+	Resources: model.ResourceRequirements{
+		Requests: map[string]string{"cpu": "2", "memory": "4Gi"},
+		Limits:   map[string]string{"cpu": "2", "memory": "8Gi"},
+	},
+	RequestContext: &model.InferenceEndpointRequestContext{
+		Tables: []model.InferenceEndpointRequestContextTable{
+			{Alias: "orders", MaxRows: 1},
+			{Alias: "order_items", MaxRows: 32},
+		},
+		MaxBytes:                 65536,
+		MaxStalenessSeconds:      model.Ptr(uint32(0)),
+		ExcludeContextCandidates: model.Ptr(true),
+	},
+}
+
+// --- spec_uci_retail_s3
+spec := model.S3ConnectionSpec{
+	Bucket:               "example-retail-data",
+	Region:               "us-west-2",
+	Prefix:               "retail/",
+	BucketOwner:          "123456789012",
+	ExpectedPrincipalARN: "arn:aws:iam::123456789012:role/retail-reader",
+	CredentialsSecretRef: model.S3ConnectionCredentialsSecretRef{Name: "retail-source"},
+}
+
+// --- spec_customers
+spec := model.TableSpec{
+	Source: model.TableSource{
+		ConnectionName: "uci-retail-s3",
+		Selector:       model.S3Selector{Kind: "object", Path: "retail/customers.parquet"},
+	},
+	Columns: []model.TableColumn{
+		{Name: "id", PhysicalType: "Int64", SemanticType: "Id", Feature: false},
+		{Name: "created_at", PhysicalType: "TimestampNanosecondUtc", SemanticType: "Timestamp", Feature: false},
+		{Name: "country", PhysicalType: "Utf8", SemanticType: "Categorical", Feature: true},
+	},
+	PrimaryKey:        "id",
+	EventTime:         model.Ptr("created_at"),
+	FeatureTimePolicy: "RowEventTime",
+}
+
+// --- spec_products
+spec := model.TableSpec{
+	Source: model.TableSource{
+		ConnectionName: "uci-retail-s3",
+		Selector:       model.S3Selector{Kind: "object", Path: "retail/products.parquet"},
+	},
+	Columns: []model.TableColumn{
+		{Name: "id", PhysicalType: "Int64", SemanticType: "Id", Feature: false},
+		{Name: "created_at", PhysicalType: "TimestampNanosecondUtc", SemanticType: "Timestamp", Feature: false},
+		{Name: "stock_code", PhysicalType: "Utf8", SemanticType: "Categorical", Feature: true},
+		{Name: "stock_family", PhysicalType: "Utf8", SemanticType: "Categorical", Feature: true},
+		{Name: "first_price", PhysicalType: "Float64", SemanticType: "Numerical", Feature: true},
+	},
+	PrimaryKey:        "id",
+	EventTime:         model.Ptr("created_at"),
+	FeatureTimePolicy: "RowEventTime",
+}
+
+// --- spec_invoices
+spec := model.TableSpec{
+	Source: model.TableSource{
+		ConnectionName: "uci-retail-s3",
+		Selector:       model.S3Selector{Kind: "object", Path: "retail/invoices.parquet"},
+	},
+	Columns: []model.TableColumn{
+		{Name: "id", PhysicalType: "Int64", SemanticType: "Id", Feature: false},
+		{Name: "customer_id", PhysicalType: "Int64", SemanticType: "Id", Feature: false},
+		{Name: "created_at", PhysicalType: "TimestampNanosecondUtc", SemanticType: "Timestamp", Feature: false},
+		{Name: "line_count", PhysicalType: "Int64", SemanticType: "Numerical", Feature: true},
+	},
+	PrimaryKey:        "id",
+	EventTime:         model.Ptr("created_at"),
+	FeatureTimePolicy: "RowEventTime",
+}
+
+// --- spec_invoice_lines
+spec := model.TableSpec{
+	Source: model.TableSource{
+		ConnectionName: "uci-retail-s3",
+		Selector:       model.S3Selector{Kind: "object", Path: "retail/invoice_lines.parquet"},
+	},
+	Columns: []model.TableColumn{
+		{Name: "id", PhysicalType: "Int64", SemanticType: "Id", Feature: false},
+		{Name: "invoice_id", PhysicalType: "Int64", SemanticType: "Id", Feature: false},
+		{Name: "customer_id", PhysicalType: "Int64", SemanticType: "Id", Feature: false},
+		{Name: "product_id", PhysicalType: "Int64", SemanticType: "Id", Feature: false},
+		{Name: "created_at", PhysicalType: "TimestampNanosecondUtc", SemanticType: "Timestamp", Feature: false},
+		{Name: "quantity", PhysicalType: "Int64", SemanticType: "Numerical", Feature: true},
+		{Name: "unit_price", PhysicalType: "Float64", SemanticType: "Numerical", Feature: true},
+	},
+	PrimaryKey:        "id",
+	EventTime:         model.Ptr("created_at"),
+	FeatureTimePolicy: "RowEventTime",
+}
+
+// --- spec_uci_retail
+spec := model.GraphSpec{
+	Tables: map[string]model.GraphTables{
+		"customers":     {TableRef: model.GraphTablesTableRef{Name: "customers"}},
+		"products":      {TableRef: model.GraphTablesTableRef{Name: "products"}},
+		"invoices":      {TableRef: model.GraphTablesTableRef{Name: "invoices"}},
+		"invoice_lines": {TableRef: model.GraphTablesTableRef{Name: "invoice-lines"}},
+	},
+	Relations: []model.GraphRelation{
+		{
+			Name:               "line-customer",
+			Source:             model.GraphRelationSource{Table: "invoice_lines", Column: "customer_id"},
+			Destination:        model.GraphRelationDestination{Table: "customers", Column: "id"},
+			MissingDestination: "Error",
+		},
+		{
+			Name:               "line-product",
+			Source:             model.GraphRelationSource{Table: "invoice_lines", Column: "product_id"},
+			Destination:        model.GraphRelationDestination{Table: "products", Column: "id"},
+			MissingDestination: "Error",
+		},
+		{
+			Name:               "line-invoice",
+			Source:             model.GraphRelationSource{Table: "invoice_lines", Column: "invoice_id"},
+			Destination:        model.GraphRelationDestination{Table: "invoices", Column: "id"},
+			MissingDestination: "Error",
+		},
+		{
+			Name:               "invoice-customer",
+			Source:             model.GraphRelationSource{Table: "invoices", Column: "customer_id"},
+			Destination:        model.GraphRelationDestination{Table: "customers", Column: "id"},
+			MissingDestination: "Error",
+		},
+	},
+}
+
+// --- spec_retail_history
+spec := model.SnapshotPreparationSpec{
+	GraphRef: model.SnapshotPreparationGraphRef{Name: "uci-retail"},
+	Coverage: model.SnapshotPreparationCoverage{
+		CompleteFrom:    model.Ptr("2009-12-01T07:45:00Z"),
+		CompleteThrough: "2011-12-09T12:50:00Z",
+	},
+	Tables: map[string]model.SnapshotPreparationTables{
+		"customers":     {SnapshotTemplate: &model.SnapshotPreparationTablesSnapshotTemplate{}},
+		"products":      {SnapshotTemplate: &model.SnapshotPreparationTablesSnapshotTemplate{}},
+		"invoices":      {SnapshotTemplate: &model.SnapshotPreparationTablesSnapshotTemplate{}},
+		"invoice_lines": {SnapshotTemplate: &model.SnapshotPreparationTablesSnapshotTemplate{}},
+	},
+	Execution: &model.SnapshotPreparationExecution{
+		MaxConcurrentTableBuilds: model.Ptr(uint32(2)),
+		TableResources: &model.ResourceRequirements{
+			Requests: map[string]string{"cpu": "1", "memory": "2Gi", "ephemeral-storage": "2Gi"},
+			Limits:   map[string]string{"cpu": "2", "memory": "4Gi", "ephemeral-storage": "4Gi"},
+		},
+		GraphResources: &model.ResourceRequirements{
+			Requests: map[string]string{"cpu": "2", "memory": "4Gi", "ephemeral-storage": "4Gi"},
+			Limits:   map[string]string{"cpu": "4", "memory": "8Gi", "ephemeral-storage": "8Gi"},
+		},
+	},
+}
+
+// --- spec_next_products_batch
+spec := model.PredictionRunSpec{
+	ModelSource:         model.ModelSource{Kind: "TrainingRun", Name: "next-products-final"},
+	GraphSnapshotSource: model.GraphSnapshotSource{Kind: "GraphSnapshot", Name: "purchase-history"},
+	AnchorTime:          model.Ptr("2025-01-08T00:00:00Z"),
+	Output:              model.PredictionRunOutput{Format: "Parquet", PartitionCount: 1},
+	Resources: model.ResourceRequirements{
+		Requests: map[string]string{"cpu": "2", "memory": "4Gi"},
+		Limits:   map[string]string{"cpu": "2", "memory": "8Gi"},
+	},
+}
+
+// --- spec_next_products_live
+spec := model.InferenceEndpointSpec{
+	ModelSource:         model.ModelSource{Kind: "TrainingRun", Name: "next-products-final"},
+	GraphSnapshotSource: model.GraphSnapshotSource{Kind: "GraphSnapshot", Name: "purchase-history"},
+	DeploymentMode:      "Standard",
+	Replicas:            model.InferenceEndpointReplicas{Min: 1, Max: 1},
+	TimeoutSeconds:      10,
+	MaxBatchSize:        1,
+	Resources: model.ResourceRequirements{
+		Requests: map[string]string{"cpu": "2", "memory": "4Gi"},
+		Limits:   map[string]string{"cpu": "2", "memory": "8Gi"},
+	},
+}

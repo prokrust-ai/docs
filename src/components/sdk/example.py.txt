@@ -1,0 +1,827 @@
+# --- setup
+import os
+
+from google.protobuf.json_format import MessageToJson
+from prokrust import Client, ConnectionType, models as m
+
+with Client(
+    origin=os.environ["PROKRUST_URL"],
+    namespace=os.environ["PROKRUST_NAMESPACE"],
+    ksa_token_file=os.environ["PROKRUST_TOKEN_FILE"],
+) as client:
+    # ACTION
+
+# --- createSourceConnection
+# CONNECTION
+# SPEC
+created = client.create_source_connection(kind, "RESOURCE_NAME", spec)
+print(created.name, created.uid)
+
+# --- getSourceConnection
+# CONNECTION
+saved = client.get_source_connection(kind, "RESOURCE_NAME")
+print(MessageToJson(saved))
+
+# --- createTable
+# SPEC
+created = client.create_table("RESOURCE_NAME", spec)
+print(created.name, created.uid)
+
+# --- getTable
+print(MessageToJson(client.tables.get("RESOURCE_NAME")))
+
+# --- createGraph
+# SPEC
+created = client.create_graph("RESOURCE_NAME", spec)
+print(created.name, created.uid)
+
+# --- getGraph
+print(MessageToJson(client.get_graph("RESOURCE_NAME")))
+
+# --- createPredictionQuery
+# SPEC
+created = client.create_prediction_query("RESOURCE_NAME", spec)
+print(created.name, created.uid)
+
+# --- getPredictionQuery
+print(MessageToJson(client.get_prediction_query("RESOURCE_NAME")))
+
+# --- createSnapshotPreparation
+# SPEC
+created = client.create_snapshot_preparation("RESOURCE_NAME", spec)
+print(created.name, created.uid)
+
+# --- getSnapshotPreparation
+print(MessageToJson(client.get_snapshot_preparation("RESOURCE_NAME")))
+
+# --- createTrainingRun
+# SPEC
+created = client.training.create("RESOURCE_NAME", spec)
+print(created.name, created.uid)
+
+# --- getTrainingRun
+print(MessageToJson(client.training.get("RESOURCE_NAME")))
+
+# --- createPredictionRun
+# SPEC
+created = client.predictions.create("RESOURCE_NAME", spec)
+print(created.name, created.uid)
+
+# --- getPredictionRun
+print(MessageToJson(client.predictions.get("RESOURCE_NAME")))
+
+# --- createTrainingStudy
+# SPEC
+created = client.create_training_study("RESOURCE_NAME", spec)
+print(created.name, created.uid)
+
+# --- getTrainingStudy
+print(MessageToJson(client.get_training_study("RESOURCE_NAME")))
+
+# --- createInferenceEndpoint
+# SPEC
+created = client.create_inference_endpoint("RESOURCE_NAME", spec)
+print(created.name, created.uid)
+
+# --- getInferenceEndpoint
+print(MessageToJson(client.get_inference_endpoint("RESOURCE_NAME")))
+
+# --- report
+run = client.training.get("RESOURCE_NAME")
+if (run.uid != os.environ["RUN_UID"] or run.generation < 1
+        or run.status["phase"] != "Succeeded"
+        or run.status["observedGeneration"] != run.generation):
+    raise ValueError("Check the run UID, phase and generation")
+print(client.training.report(run).report_json)
+
+# --- preview
+run = client.predictions.get("RESOURCE_NAME")
+if (run.uid != os.environ["RUN_UID"] or run.generation < 1
+        or run.status["phase"] != "Succeeded"
+        or run.status["observedGeneration"] != run.generation):
+    raise ValueError("Check the run UID, phase and generation")
+entry = next(client.predictions.files(run))
+page = client.predictions.preview(run, entry, row_limit=5)
+print(MessageToJson(page))
+
+# --- cleanup
+print(MessageToJson(client.get_snapshot_preparation("event-data")))
+print(MessageToJson(client.training.get("event-model")))
+print(MessageToJson(client.predictions.get("event-scores")))
+
+# --- connection_fixture
+kind = ConnectionType(
+    api_version="sources.prokrust.ai/v1beta1",
+    kind="SyntheticConnection",
+)
+
+# --- connection_uci_retail_s3
+kind = ConnectionType(
+    api_version="aws.sources.prokrust.ai/v1beta1",
+    kind="S3Connection",
+)
+
+# --- spec_fixture
+spec = m.SyntheticConnectionSpec(
+    seed=42,
+    partitions=2,
+    rows_per_partition=64,
+)
+
+# --- spec_events
+spec = m.TableSpec(
+    source=m.TableSource(
+        connection_ref=m.TableSourceConnectionRef(
+            api_version="sources.prokrust.ai/v1beta1",
+            kind="SyntheticConnection",
+            name="fixture",
+        ),
+        selector=m.SourceSelector(
+            schema_version="v1",
+            config=m.SyntheticSelector(dataset=m.SyntheticSelectorDataset.EVENTS),
+        ),
+    ),
+    columns=[
+        m.TableColumn(
+            name="event_id",
+            physical_type=m.TableColumnPhysicalType.UTF8,
+            semantic_type=m.TableColumnSemanticType.ID,
+            feature=False,
+        ),
+        m.TableColumn(
+            name="reading",
+            physical_type=m.TableColumnPhysicalType.FLOAT64,
+            semantic_type=m.TableColumnSemanticType.NUMERICAL,
+            feature=False,
+        ),
+    ],
+    primary_key="event_id",
+    feature_time_policy=m.TableFeatureTimePolicy.STATIC,
+    ingestion=m.TableIngestion(
+        columns=[
+            m.TableIngestionColumn(
+                name="reading", source=m.TableIngestionColumnSource(name="value")
+            )
+        ]
+    ),
+)
+
+# --- spec_reference
+spec = m.TableSpec(
+    source=m.TableSource(
+        connection_ref=m.TableSourceConnectionRef(
+            api_version="sources.prokrust.ai/v1beta1",
+            kind="SyntheticConnection",
+            name="fixture",
+        ),
+        selector=m.SourceSelector(
+            schema_version="v1",
+            config=m.SyntheticSelector(dataset=m.SyntheticSelectorDataset.EVENTS),
+        ),
+    ),
+    columns=[
+        m.TableColumn(
+            name="event_id",
+            physical_type=m.TableColumnPhysicalType.UTF8,
+            semantic_type=m.TableColumnSemanticType.ID,
+            feature=False,
+        ),
+        m.TableColumn(
+            name="day",
+            physical_type=m.TableColumnPhysicalType.UTF8,
+            semantic_type=m.TableColumnSemanticType.CATEGORICAL,
+            feature=True,
+        ),
+    ],
+    primary_key="event_id",
+    feature_time_policy=m.TableFeatureTimePolicy.STATIC,
+    ingestion=m.TableIngestion(
+        columns=[
+            m.TableIngestionColumn(
+                name="day", source=m.TableIngestionColumnSource(name="event_time")
+            )
+        ]
+    ),
+)
+
+# --- spec_event_graph
+spec = m.GraphSpec(
+    tables={
+        "events": m.GraphTable(table_ref=m.ResourceRef(name="events")),
+        "reference": m.GraphTable(table_ref=m.ResourceRef(name="reference")),
+    },
+    relations=[
+        m.GraphRelation(
+            name="events-reference",
+            source=m.GraphRelationSource(table="events", column="event_id"),
+            destination=m.GraphRelationDestination(
+                table="reference", column="event_id"
+            ),
+            missing_destination=m.GraphRelationMissingDestination.ERROR,
+        )
+    ],
+)
+
+# --- spec_predict_reading
+spec = m.PredictionQuerySpec(
+    graph_ref=m.ResourceRef(name="event-graph"),
+    pql="PREDICT events.reading FOR EACH events.event_id",
+)
+
+# --- spec_event_data
+spec = m.SnapshotPreparationSpec(
+    graph_ref=m.SnapshotPreparationGraphRef(name="event-graph"),
+    coverage=m.SnapshotPreparationCoverage(
+        complete_through="2026-02-01T00:00:00Z"
+    ),
+    tables={
+        "events": m.SnapshotPreparationTable(
+            snapshot_template=m.SnapshotPreparationTableSnapshotTemplate()
+        ),
+        "reference": m.SnapshotPreparationTable(
+            snapshot_template=m.SnapshotPreparationTableSnapshotTemplate()
+        ),
+    },
+    execution=m.SnapshotPreparationExecution(
+        max_concurrent_table_builds=1,
+        table_resources=m.ResourceRequirements(
+            requests={
+                "cpu": "250m",
+                "memory": "512Mi",
+                "ephemeral-storage": "512Mi",
+            },
+            limits={"cpu": "1", "memory": "2Gi", "ephemeral-storage": "2Gi"},
+        ),
+        graph_resources=m.ResourceRequirements(
+            requests={
+                "cpu": "250m",
+                "memory": "512Mi",
+                "ephemeral-storage": "512Mi",
+            },
+            limits={"cpu": "1", "memory": "2Gi", "ephemeral-storage": "2Gi"},
+        ),
+    ),
+)
+
+# --- spec_event_model
+spec = m.TrainingRunSpec(
+    query_ref=m.ResourceRef(name="predict-reading"),
+    graph_snapshot_source=m.TrainingRunGraphSnapshotSource(
+        kind=m.TrainingRunGraphSnapshotSourceKind.SNAPSHOT_PREPARATION,
+        name="event-data",
+    ),
+    split=m.TrainingRunSplit(
+        type=m.TrainingRunSplitType.HASH_RATIO,
+        train=0.7,
+        validation=0.15,
+        test=0.15,
+    ),
+    model=m.TrainingRunModel(
+        family=m.TrainingRunModelFamily.HETERO_COUNT_TIME_V2,
+        hidden_dimension=4,
+        layers=1,
+        fanout=[2],
+        temporal_strategy=m.TrainingRunModelTemporalStrategy.LAST,
+        validation_metric=m.TrainingRunModelValidationMetric.MAE,
+        dropout=0.0,
+        learning_rate=0.01,
+        batch_size=16,
+        max_epochs=2,
+        early_stopping_patience=1,
+    ),
+    seed="42",
+    evaluation_mode=m.TrainingRunEvaluationMode.FULL,
+    cpu_workers=1,
+    resources=m.ResourceRequirements(
+        requests={"cpu": "250m", "memory": "512Mi", "ephemeral-storage": "512Mi"},
+        limits={"cpu": "500m", "memory": "2Gi", "ephemeral-storage": "2Gi"},
+    ),
+)
+
+# --- spec_event_scores
+spec = m.PredictionRunSpec(
+    model_source=m.PredictionRunModelSource(
+        kind=m.PredictionRunModelSourceKind.TRAINING_RUN, name="event-model"
+    ),
+    graph_snapshot_source=m.PredictionRunGraphSnapshotSource(
+        kind=m.PredictionRunGraphSnapshotSourceKind.SNAPSHOT_PREPARATION,
+        name="event-data",
+    ),
+    population=m.PredictionRunPopulation.ALL_ELIGIBLE,
+    output=m.PredictionRunOutput(
+        format=m.PredictionRunOutputFormat.PARQUET, partition_count=1
+    ),
+    resources=m.ResourceRequirements(
+        requests={"cpu": "250m", "memory": "512Mi", "ephemeral-storage": "512Mi"},
+        limits={"cpu": "500m", "memory": "2Gi", "ephemeral-storage": "2Gi"},
+    ),
+)
+
+# --- spec_compare_width
+spec = m.TrainingStudySpec(
+    template=m.TrainingStudyTemplate(
+        query_ref=m.ResourceRef(name="next-products"),
+        graph_snapshot_source=m.TrainingStudyTemplateGraphSnapshotSource(
+            kind=m.TrainingStudyTemplateGraphSnapshotSourceKind.GRAPH_SNAPSHOT,
+            name="purchase-history",
+        ),
+        anchors=m.TrainingStudyTemplateAnchors(
+            start="2024-01-01T00:00:00Z", end="2025-01-01T00:00:00Z", step="7d"
+        ),
+        split=m.TrainingStudyTemplateSplit(
+            type=m.TrainingStudyTemplateSplitType.TEMPORAL_RATIO,
+            train=0.7,
+            validation=0.15,
+            test=0.15,
+        ),
+        model=m.TrainingStudyTemplateModel(
+            family=m.TrainingStudyTemplateModelFamily.HETERO_COUNT_TIME_V2,
+            hidden_dimension=32,
+            layers=2,
+            fanout=[16, 4],
+            temporal_strategy=m.TrainingStudyTemplateModelTemporalStrategy.LAST,
+            dropout=0.1,
+            learning_rate=0.001,
+            batch_size=256,
+            max_epochs=10,
+            early_stopping_patience=3,
+            validation_metric=m.TrainingStudyTemplateModelValidationMetric.NDCG_AT_K,
+        ),
+        cpu_workers=2,
+        resources=m.ResourceRequirements(
+            requests={"cpu": "2", "memory": "4Gi"},
+            limits={"cpu": "2", "memory": "8Gi"},
+        ),
+    ),
+    objective=m.TrainingStudyObjective.VALIDATION_NDCG_AT_K,
+    seeds=["42", "43"],
+    grid=m.TrainingStudyGrid(hidden_dimensions=[64]),
+    max_trials=4,
+    max_concurrent_trials=1,
+)
+
+# --- spec_next_products_14d
+spec = m.PredictionQuerySpec(
+    graph_ref=m.ResourceRef(name="uci-retail"),
+    pql=(
+        "PREDICT LIST_DISTINCT(invoice_lines.product_id, 0, 14, days) "
+        "RANK TOP 5 "
+        "FOR EACH customers.id"
+    ),
+)
+
+# --- spec_next_products_final
+spec = m.TrainingRunSpec(
+    query_ref=m.ResourceRef(name="next-products"),
+    graph_snapshot_source=m.TrainingRunGraphSnapshotSource(
+        kind=m.TrainingRunGraphSnapshotSourceKind.GRAPH_SNAPSHOT,
+        name="purchase-history",
+    ),
+    anchors=m.TrainingRunAnchors(
+        start="2024-01-01T00:00:00Z", end="2025-01-01T00:00:00Z", step="7d"
+    ),
+    split=m.TrainingRunSplit(
+        type=m.TrainingRunSplitType.TEMPORAL_RATIO,
+        train=0.7,
+        validation=0.15,
+        test=0.15,
+    ),
+    model=m.TrainingRunModel(
+        family=m.TrainingRunModelFamily.HETERO_COUNT_TIME_V2,
+        hidden_dimension=32,
+        layers=2,
+        fanout=[16, 4],
+        temporal_strategy=m.TrainingRunModelTemporalStrategy.LAST,
+        dropout=0.1,
+        learning_rate=0.001,
+        batch_size=256,
+        max_epochs=10,
+        early_stopping_patience=3,
+        validation_metric=m.TrainingRunModelValidationMetric.NDCG_AT_K,
+    ),
+    seed="42",
+    evaluation_mode=m.TrainingRunEvaluationMode.FULL,
+    cpu_workers=2,
+    resources=m.ResourceRequirements(
+        requests={"cpu": "2", "memory": "4Gi"},
+        limits={"cpu": "2", "memory": "8Gi"},
+    ),
+)
+
+# --- spec_post_order_recommendations_14d
+spec = m.PredictionQuerySpec(
+    graph_ref=m.ResourceRef(name="thelook-main"),
+    pql=(
+        "PREDICT LIST_DISTINCT(order_items.product_id, 0, 14, days)\n"
+        "RANK TOP 10\n"
+        "FOR EACH users.id"
+    ),
+)
+
+# --- spec_post_order_run
+spec = m.TrainingRunSpec(
+    query_ref=m.ResourceRef(name="post-order-recommendations-14d"),
+    graph_snapshot_source=m.TrainingRunGraphSnapshotSource(
+        kind=m.TrainingRunGraphSnapshotSourceKind.GRAPH_SNAPSHOT,
+        name="purchase-history",
+    ),
+    anchors=m.TrainingRunAnchors(
+        start="2025-01-01T00:00:00Z",
+        end="2026-01-01T00:00:00Z",
+        event=m.TrainingRunAnchorsEvent(
+            table="orders", entity_relation="orders-user_id-users"
+        ),
+    ),
+    split=m.TrainingRunSplit(
+        type=m.TrainingRunSplitType.TEMPORAL_RATIO,
+        train=0.7,
+        validation=0.15,
+        test=0.15,
+    ),
+    model=m.TrainingRunModel(
+        relation_visibility=m.TrainingRunModelRelationVisibility(
+            target_relation=m.TrainingRunModelRelationVisibilityTargetRelation.HISTORICAL_ONLY
+        ),
+        hidden_dimension=32,
+        layers=2,
+        fanout=[16, 4],
+        temporal_strategy=m.TrainingRunModelTemporalStrategy.LAST,
+        dropout=0.1,
+        learning_rate=0.001,
+        batch_size=256,
+        max_epochs=10,
+        early_stopping_patience=3,
+        validation_metric=m.TrainingRunModelValidationMetric.NDCG_AT_K,
+    ),
+    seed="42",
+    cpu_workers=2,
+    resources=m.ResourceRequirements(
+        requests={"cpu": "2", "memory": "4Gi"},
+        limits={"cpu": "2", "memory": "8Gi"},
+    ),
+)
+
+# --- spec_post_order
+spec = m.InferenceEndpointSpec(
+    model_source=m.InferenceEndpointModelSource(
+        kind=m.InferenceEndpointModelSourceKind.TRAINING_RUN,
+        name="post-order-run",
+    ),
+    graph_snapshot_source=m.InferenceEndpointGraphSnapshotSource(
+        kind=m.InferenceEndpointGraphSnapshotSourceKind.GRAPH_SNAPSHOT,
+        name="purchase-history",
+    ),
+    deployment_mode=m.InferenceEndpointDeploymentMode.STANDARD,
+    replicas=m.InferenceEndpointReplicas(min=1, max=1),
+    timeout_seconds=10,
+    max_batch_size=1,
+    resources=m.ResourceRequirements(
+        requests={"cpu": "2", "memory": "4Gi"},
+        limits={"cpu": "2", "memory": "8Gi"},
+    ),
+    request_context=m.InferenceEndpointRequestContext(
+        tables=[
+            m.InferenceEndpointRequestContextTable(alias="orders", max_rows=1),
+            m.InferenceEndpointRequestContextTable(
+                alias="order_items", max_rows=32
+            ),
+        ],
+        max_bytes=65536,
+        max_staleness_seconds=0,
+        exclude_context_candidates=True,
+    ),
+)
+
+# --- spec_uci_retail_s3
+spec = m.S3ConnectionSpec(
+    bucket="example-retail-data",
+    region="us-west-2",
+    prefix="retail/",
+    bucket_owner="123456789012",
+    expected_principal_arn="arn:aws:iam::123456789012:role/retail-reader",
+    credentials_secret_ref=m.SecretRef(name="retail-source"),
+)
+
+# --- spec_customers
+spec = m.TableSpec(
+    source=m.TableSource(
+        connection_ref=m.TableSourceConnectionRef(
+            api_version="aws.sources.prokrust.ai/v1beta1",
+            kind="S3Connection",
+            name="uci-retail-s3",
+        ),
+        selector=m.SourceSelector(
+            schema_version="v1",
+            config=m.S3Selector(
+                kind=m.S3SelectorKind.OBJECT, path="retail/customers.parquet"
+            ),
+        ),
+    ),
+    primary_key="id",
+    event_time="created_at",
+    feature_time_policy=m.TableFeatureTimePolicy.ROW_EVENT_TIME,
+    columns=[
+        m.TableColumn(
+            name="id",
+            physical_type=m.TableColumnPhysicalType.INT64,
+            semantic_type=m.TableColumnSemanticType.ID,
+            feature=False,
+        ),
+        m.TableColumn(
+            name="created_at",
+            physical_type=m.TableColumnPhysicalType.TIMESTAMP_NANOSECOND_UTC,
+            semantic_type=m.TableColumnSemanticType.TIMESTAMP,
+            feature=False,
+        ),
+        m.TableColumn(
+            name="country",
+            physical_type=m.TableColumnPhysicalType.UTF8,
+            semantic_type=m.TableColumnSemanticType.CATEGORICAL,
+            feature=True,
+        ),
+    ],
+)
+
+# --- spec_products
+spec = m.TableSpec(
+    source=m.TableSource(
+        connection_ref=m.TableSourceConnectionRef(
+            api_version="aws.sources.prokrust.ai/v1beta1",
+            kind="S3Connection",
+            name="uci-retail-s3",
+        ),
+        selector=m.SourceSelector(
+            schema_version="v1",
+            config=m.S3Selector(
+                kind=m.S3SelectorKind.OBJECT, path="retail/products.parquet"
+            ),
+        ),
+    ),
+    primary_key="id",
+    event_time="created_at",
+    feature_time_policy=m.TableFeatureTimePolicy.ROW_EVENT_TIME,
+    columns=[
+        m.TableColumn(
+            name="id",
+            physical_type=m.TableColumnPhysicalType.INT64,
+            semantic_type=m.TableColumnSemanticType.ID,
+            feature=False,
+        ),
+        m.TableColumn(
+            name="created_at",
+            physical_type=m.TableColumnPhysicalType.TIMESTAMP_NANOSECOND_UTC,
+            semantic_type=m.TableColumnSemanticType.TIMESTAMP,
+            feature=False,
+        ),
+        m.TableColumn(
+            name="stock_code",
+            physical_type=m.TableColumnPhysicalType.UTF8,
+            semantic_type=m.TableColumnSemanticType.CATEGORICAL,
+            feature=True,
+        ),
+        m.TableColumn(
+            name="stock_family",
+            physical_type=m.TableColumnPhysicalType.UTF8,
+            semantic_type=m.TableColumnSemanticType.CATEGORICAL,
+            feature=True,
+        ),
+        m.TableColumn(
+            name="first_price",
+            physical_type=m.TableColumnPhysicalType.FLOAT64,
+            semantic_type=m.TableColumnSemanticType.NUMERICAL,
+            feature=True,
+        ),
+    ],
+)
+
+# --- spec_invoices
+spec = m.TableSpec(
+    source=m.TableSource(
+        connection_ref=m.TableSourceConnectionRef(
+            api_version="aws.sources.prokrust.ai/v1beta1",
+            kind="S3Connection",
+            name="uci-retail-s3",
+        ),
+        selector=m.SourceSelector(
+            schema_version="v1",
+            config=m.S3Selector(
+                kind=m.S3SelectorKind.OBJECT, path="retail/invoices.parquet"
+            ),
+        ),
+    ),
+    primary_key="id",
+    event_time="created_at",
+    feature_time_policy=m.TableFeatureTimePolicy.ROW_EVENT_TIME,
+    columns=[
+        m.TableColumn(
+            name="id",
+            physical_type=m.TableColumnPhysicalType.INT64,
+            semantic_type=m.TableColumnSemanticType.ID,
+            feature=False,
+        ),
+        m.TableColumn(
+            name="customer_id",
+            physical_type=m.TableColumnPhysicalType.INT64,
+            semantic_type=m.TableColumnSemanticType.ID,
+            feature=False,
+        ),
+        m.TableColumn(
+            name="created_at",
+            physical_type=m.TableColumnPhysicalType.TIMESTAMP_NANOSECOND_UTC,
+            semantic_type=m.TableColumnSemanticType.TIMESTAMP,
+            feature=False,
+        ),
+        m.TableColumn(
+            name="line_count",
+            physical_type=m.TableColumnPhysicalType.INT64,
+            semantic_type=m.TableColumnSemanticType.NUMERICAL,
+            feature=True,
+        ),
+    ],
+)
+
+# --- spec_invoice_lines
+spec = m.TableSpec(
+    source=m.TableSource(
+        connection_ref=m.TableSourceConnectionRef(
+            api_version="aws.sources.prokrust.ai/v1beta1",
+            kind="S3Connection",
+            name="uci-retail-s3",
+        ),
+        selector=m.SourceSelector(
+            schema_version="v1",
+            config=m.S3Selector(
+                kind=m.S3SelectorKind.OBJECT, path="retail/invoice_lines.parquet"
+            ),
+        ),
+    ),
+    primary_key="id",
+    event_time="created_at",
+    feature_time_policy=m.TableFeatureTimePolicy.ROW_EVENT_TIME,
+    columns=[
+        m.TableColumn(
+            name="id",
+            physical_type=m.TableColumnPhysicalType.INT64,
+            semantic_type=m.TableColumnSemanticType.ID,
+            feature=False,
+        ),
+        m.TableColumn(
+            name="invoice_id",
+            physical_type=m.TableColumnPhysicalType.INT64,
+            semantic_type=m.TableColumnSemanticType.ID,
+            feature=False,
+        ),
+        m.TableColumn(
+            name="customer_id",
+            physical_type=m.TableColumnPhysicalType.INT64,
+            semantic_type=m.TableColumnSemanticType.ID,
+            feature=False,
+        ),
+        m.TableColumn(
+            name="product_id",
+            physical_type=m.TableColumnPhysicalType.INT64,
+            semantic_type=m.TableColumnSemanticType.ID,
+            feature=False,
+        ),
+        m.TableColumn(
+            name="created_at",
+            physical_type=m.TableColumnPhysicalType.TIMESTAMP_NANOSECOND_UTC,
+            semantic_type=m.TableColumnSemanticType.TIMESTAMP,
+            feature=False,
+        ),
+        m.TableColumn(
+            name="quantity",
+            physical_type=m.TableColumnPhysicalType.INT64,
+            semantic_type=m.TableColumnSemanticType.NUMERICAL,
+            feature=True,
+        ),
+        m.TableColumn(
+            name="unit_price",
+            physical_type=m.TableColumnPhysicalType.FLOAT64,
+            semantic_type=m.TableColumnSemanticType.NUMERICAL,
+            feature=True,
+        ),
+    ],
+)
+
+# --- spec_uci_retail
+spec = m.GraphSpec(
+    tables={
+        "customers": m.GraphTable(table_ref=m.ResourceRef(name="customers")),
+        "products": m.GraphTable(table_ref=m.ResourceRef(name="products")),
+        "invoices": m.GraphTable(table_ref=m.ResourceRef(name="invoices")),
+        "invoice_lines": m.GraphTable(
+            table_ref=m.ResourceRef(name="invoice-lines")
+        ),
+    },
+    relations=[
+        m.GraphRelation(
+            name="line-customer",
+            source=m.GraphRelationSource(
+                table="invoice_lines", column="customer_id"
+            ),
+            destination=m.GraphRelationDestination(
+                table="customers", column="id"
+            ),
+            missing_destination=m.GraphRelationMissingDestination.ERROR,
+        ),
+        m.GraphRelation(
+            name="line-product",
+            source=m.GraphRelationSource(
+                table="invoice_lines", column="product_id"
+            ),
+            destination=m.GraphRelationDestination(table="products", column="id"),
+            missing_destination=m.GraphRelationMissingDestination.ERROR,
+        ),
+        m.GraphRelation(
+            name="line-invoice",
+            source=m.GraphRelationSource(
+                table="invoice_lines", column="invoice_id"
+            ),
+            destination=m.GraphRelationDestination(table="invoices", column="id"),
+            missing_destination=m.GraphRelationMissingDestination.ERROR,
+        ),
+        m.GraphRelation(
+            name="invoice-customer",
+            source=m.GraphRelationSource(table="invoices", column="customer_id"),
+            destination=m.GraphRelationDestination(
+                table="customers", column="id"
+            ),
+            missing_destination=m.GraphRelationMissingDestination.ERROR,
+        ),
+    ],
+)
+
+# --- spec_retail_history
+spec = m.SnapshotPreparationSpec(
+    graph_ref=m.SnapshotPreparationGraphRef(name="uci-retail"),
+    coverage=m.SnapshotPreparationCoverage(
+        complete_from="2009-12-01T07:45:00Z",
+        complete_through="2011-12-09T12:50:00Z",
+    ),
+    tables={
+        "customers": m.SnapshotPreparationTable(
+            snapshot_template=m.SnapshotPreparationTableSnapshotTemplate()
+        ),
+        "products": m.SnapshotPreparationTable(
+            snapshot_template=m.SnapshotPreparationTableSnapshotTemplate()
+        ),
+        "invoices": m.SnapshotPreparationTable(
+            snapshot_template=m.SnapshotPreparationTableSnapshotTemplate()
+        ),
+        "invoice_lines": m.SnapshotPreparationTable(
+            snapshot_template=m.SnapshotPreparationTableSnapshotTemplate()
+        ),
+    },
+    execution=m.SnapshotPreparationExecution(
+        max_concurrent_table_builds=2,
+        table_resources=m.ResourceRequirements(
+            requests={"cpu": "1", "memory": "2Gi", "ephemeral-storage": "2Gi"},
+            limits={"cpu": "2", "memory": "4Gi", "ephemeral-storage": "4Gi"},
+        ),
+        graph_resources=m.ResourceRequirements(
+            requests={"cpu": "2", "memory": "4Gi", "ephemeral-storage": "4Gi"},
+            limits={"cpu": "4", "memory": "8Gi", "ephemeral-storage": "8Gi"},
+        ),
+    ),
+)
+
+# --- spec_next_products_batch
+spec = m.PredictionRunSpec(
+    model_source=m.PredictionRunModelSource(
+        kind=m.PredictionRunModelSourceKind.TRAINING_RUN,
+        name="next-products-final",
+    ),
+    graph_snapshot_source=m.PredictionRunGraphSnapshotSource(
+        kind=m.PredictionRunGraphSnapshotSourceKind.GRAPH_SNAPSHOT,
+        name="purchase-history",
+    ),
+    anchor_time="2025-01-08T00:00:00Z",
+    output=m.PredictionRunOutput(
+        format=m.PredictionRunOutputFormat.PARQUET, partition_count=1
+    ),
+    resources=m.ResourceRequirements(
+        requests={"cpu": "2", "memory": "4Gi"},
+        limits={"cpu": "2", "memory": "8Gi"},
+    ),
+)
+
+# --- spec_next_products_live
+spec = m.InferenceEndpointSpec(
+    model_source=m.InferenceEndpointModelSource(
+        kind=m.InferenceEndpointModelSourceKind.TRAINING_RUN,
+        name="next-products-final",
+    ),
+    graph_snapshot_source=m.InferenceEndpointGraphSnapshotSource(
+        kind=m.InferenceEndpointGraphSnapshotSourceKind.GRAPH_SNAPSHOT,
+        name="purchase-history",
+    ),
+    deployment_mode=m.InferenceEndpointDeploymentMode.STANDARD,
+    replicas=m.InferenceEndpointReplicas(min=1, max=1),
+    timeout_seconds=10,
+    max_batch_size=1,
+    resources=m.ResourceRequirements(
+        requests={"cpu": "2", "memory": "4Gi"},
+        limits={"cpu": "2", "memory": "8Gi"},
+    ),
+)

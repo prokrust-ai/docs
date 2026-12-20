@@ -1,0 +1,49 @@
+---
+title: Set up the Python SDK
+sidebar_label: Setup
+description: Install the Prokrust Python SDK, connect to a workspace and run the Python examples in the user guide.
+---
+
+import Spec from './_spec.mdx';
+import Workspace from './_workspace.mdx';
+import Example from './_example.mdx';
+
+Use Python and pip. Check the [Python SDK requirements](https://github.com/prokrust-ai/prokrust-python) before you start.
+
+For method signatures, return types and model fields, see the [Python SDK reference](./python/reference.mdx).
+
+## Install the SDK
+
+In an empty project directory, create and activate a virtual environment. These commands use a Unix shell.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install prokrust
+```
+
+If you open a new shell, activate the environment again with `source .venv/bin/activate`.
+
+## Build a typed spec
+
+<Spec language="Python">
+
+Build specs with the Pydantic models in `prokrust.models`. The examples use `from prokrust import models as m`. Both `Client` and `AsyncClient` accept these models. Use Python field names such as `graph_ref` for `graphRef`.
+
+</Spec>
+
+To read a saved definition, pass the returned resource to `m.PredictionQuerySpec.from_resource(resource)`.
+
+## Configure workspace access
+
+<Workspace />
+
+## Run a guide example
+
+<Example language="Python" file="example.py">
+
+```bash
+python example.py
+```
+
+</Example>

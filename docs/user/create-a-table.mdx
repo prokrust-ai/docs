@@ -1,10 +1,227 @@
 ---
 title: Create a table
-description: Register source data as a table and define its columns and primary key.
+description: Register a source, choose key and time columns, add calculated features and verify the saved table definition.
 ---
 
-*Planned guide.* Register source data as a table and define its columns and primary key.
+import ActionTabs, {SdkResource} from '@site/src/components/ActionTabs';
+import TabItem from '@theme/TabItem';
+import CodeBlock from '@theme/CodeBlock';
+import customers from '!!raw-loader!@site/static/examples/guides/customers.yaml';
+import products from '!!raw-loader!@site/static/examples/guides/products.yaml';
+import invoices from '!!raw-loader!@site/static/examples/guides/invoices.yaml';
+import lines from '!!raw-loader!@site/static/examples/guides/invoice-lines.yaml';
 
-## Source selector
+A `Table` tells Prokrust what one row represents, how to identify it and which values a model can use. Register a table for each set of rows you want to connect. The [graph snapshot](/user/how-to/build-a-snapshot/) reads the source data.
 
-[Table source example](/reference/kubernetes/data.prokrust.ai/v1beta1/table/#example) · [Selector fields](/reference/kubernetes/data.prokrust.ai/v1beta1/table/#source) · [Synthetic selector schema](/reference/connectors/synthetic/1.1.0-rc.1/#table-selector)
+Start with a [source connection](/user/how-to/connect-a-data-source/) in your workspace. You need permission to read the connection and create and read tables. Have the source column names, data types and a few example rows available.
+
+## Decide what one row means
+
+Suppose a customer buys three different products on one invoice. You need **one invoice row and three invoice line rows**. Repeating the invoice ID on the three lines is correct. Using it as the primary key of the lines would give three rows the same identity.
+
+For each table, choose a `spec.primaryKey` column with a unique, non-null value per row. Use a stable source identifier if possible. Give foreign keys the same physical type as the primary key they reference. The [graph](/user/how-to/create-a-graph/#match-the-keys) defines which keys to match.
+
+## Choose the column types
+
+For each entry in `spec.columns`, set `name`, `physicalType`, `semanticType` and `feature`. The physical type tells Prokrust how to store the value after conversion. The semantic type tells Prokrust what it means. The feature switch determines whether the model can use it as an input.
+
+For example, a row has `product_id = 149` and `quantity = 30`. Both values fit in an integer. A quantity of 30 is twice as many units as 15. A product code of 30 has no such relationship to product 15.
+
+<div className="table-column-types">
+
+| Semantic type | Physical types | Feature | When to choose it |
+| --- | --- | --- | --- |
+| `Id` | `Int64`, `Utf8` | Off | Primary or foreign key. Use `Utf8` to preserve leading zeros. |
+| `Timestamp` | `TimestampNanosecondUtc` | Off | An instant such as the time of purchase. |
+| `Numerical` | `Int64`, `Float64` | Optional | A count, price or measurement where magnitude matters. |
+| `Categorical` | `Boolean`, `Int64`, `Utf8`, `Float64` | Optional | A flag, country or code. Keep the feature off for `Float64`. |
+| `Text` | `Utf8` | Off | Free text such as a product description. |
+| `Multicategorical` | `ListBoolean`, `ListInt64`, `ListUtf8` | Off | Several values on one row, such as a list of tags. |
+| `Ignored` | Any supported physical type | Off | A declared field with no modeling role. Omit an unneeded source field entirely. |
+
+</div>
+
+Use a column name that begins with an ASCII letter or underscore. Use only ASCII letters, digits and underscores. Limit the name to 255 characters. Keep names unique within the table. To expose a different name from the source, [map it during ingestion](#map-or-convert-source-values).
+
+Set `feature: true` only for inputs that are available when the prediction is made. Keep an answer such as the final outcome of an order out of the input features. `feature: false` still lets a supported column supply a key, timestamp or [PQL target](/reference/pql/targets/).
+
+## Set the time when a row becomes available
+
+Use `spec.featureTimePolicy: RowEventTime` when the answer depends on what was known at a particular time. Set `spec.eventTime` to a declared `Timestamp` column. Each row needs a non-null UTC timestamp. A purchase at 10:00 can contribute to predictions at 10:00 or later.
+
+Use `Static` for information that applies at every observation time. Omit `eventTime`. For example, a fixed conversion factor can be static. A customer's current lifetime spend would leak future purchases into earlier examples.
+
+For [link prediction](/reference/pql/targets/), you can also set `spec.candidateEndTime` to a separate timestamp column on the candidate table. Use it when an item stops being eligible, such as a discontinued product. A null end time leaves that item open-ended.
+
+## Add a calculated feature
+
+Calculate a new value in the source query or export job. Save it alongside the other columns. The table definition names that output and assigns its types. It has no formula field.
+
+The [retail export](https://github.com/prokrust-ai/demo-cd/blob/main/scripts/prepare_uci.py) already includes two calculated features.
+
+- `products.stock_family` takes the first three characters of the stock code. Even if they are digits, the prefix identifies a group. Use `Utf8` and `Categorical`.
+- `invoices.line_count` counts the products on an invoice after combining duplicate lines for the same product. Use `Int64` and `Numerical`. The count is available when the invoice closes.
+
+For an optional third feature, calculate the value of each line. A quantity of 4 at a unit price of 2.50 gives `line_total = 10.00`. Both inputs are available at the line's event time.
+
+Run this example with PyArrow in the directory that contains `invoice_lines.parquet`. Use a directory where the output file does not yet exist. To follow the original retail example unchanged, skip this step.
+
+```python
+import pyarrow.compute as pc
+import pyarrow.parquet as pq
+
+lines = pq.read_table("invoice_lines.parquet")
+totals = pc.multiply(lines["quantity"], lines["unit_price"])
+enriched = lines.append_column("line_total", totals)
+pq.write_table(enriched, "invoice_lines_enriched.parquet")
+
+saved = pq.read_table("invoice_lines_enriched.parquet")
+assert saved.num_rows == lines.num_rows
+print(saved.select(["quantity", "unit_price", "line_total"]).slice(0, 5))
+```
+
+Check the totals against the two input columns. Upload the new file under `retail/`. When you [register the invoice lines](#register-the-tables), change the selector path to `retail/invoice_lines_enriched.parquet` and add this entry to `spec.columns`.
+
+```yaml
+- name: line_total
+  physicalType: Float64
+  semanticType: Numerical
+  feature: true
+```
+
+`name` must match the new field. `Float64` holds the fractional amount. `Numerical` lets the model learn from its magnitude. Turn `feature` off if the total itself is the answer you want to predict.
+
+## Map or convert source values
+
+Omit `spec.ingestion` when the source already matches the table. Add a [conversion recipe](/reference/kubernetes/data.prokrust.ai/v1beta1/table/#ingestion) for differences. For example, a CSV export calls the quantity `units_sold` and writes `NA` for unknown values. Keep the table column named `quantity` and add this mapping under `spec`.
+
+```yaml
+ingestion:
+  columns:
+    - name: quantity
+      source: {name: units_sold}
+      nullTokens: ["NA"]
+```
+
+`ingestion.columns[].name` is the declared output. `source.name` is the input header. `nullTokens` treats the listed strings as missing values. Leave correctly named columns unmapped.
+
+| Source problem | What to set |
+| --- | --- |
+| No header | Set `ingestion.readOptions.header: false`. Use `source.position` in each mapping. The first field is position `0`. |
+| Key spans multiple columns | Map `source.composite` to one `Utf8` key. Use the same component order and types on both sides of a relation. |
+| No row identifier | `source.generatedRowId: true` derives a `Utf8` ID from the source row identity. Prefer a business key for joins across exports. |
+| Partition value in a path | Set `ingestion.partitionRoot` to the common directory. Read `country=US/` with `source.partition: country`. |
+| Date without a time zone | Set a matching timestamp format and `ingestion.naiveTimezone` to the source's time zone. Check the converted UTC values. |
+| Delimited tags in a string | Use `ListUtf8` and `Multicategorical`. Set `multicategoricalDelimiter` on the column and supply an ingestion mapping. For example, a comma splits `red, sale` into two tags. Omit the delimiter for a native list. |
+| Local number or Boolean conventions | Use the mapping's `number` separators or `boolean.trueValues` and `boolean.falseValues`. Check sample rows before building the full graph. |
+
+## Register the tables
+
+These four definitions use the [prepared retail files](/user/how-to/connect-a-data-source/#prepare-the-retail-files). For your own data, repeat the procedure for each source. Choose unused names. If a table already exists, read it and compare its source, key and columns before reusing it.
+
+### Source selector
+
+Choose a connection in the same workspace as the table. Copy its `apiVersion`, `kind` and `metadata.name` into `spec.source.connectionRef`. The [provider catalog](/reference/api/provider-catalog-service/list-connector-providers/) lists the connection types and selector schemas available in your workspace.
+
+To read a different object through the same connection, change `spec.source.selector.config`. Set `schemaVersion` to the version of the provider's selector schema. For example, Synthetic uses `v1` for its selector and `sources.prokrust.ai/v1beta1` for its connection.
+
+[Complete Table example](/reference/kubernetes/data.prokrust.ai/v1beta1/table/#example) · [Selector fields](/reference/kubernetes/data.prokrust.ai/v1beta1/table/#source) · [Synthetic selector schema](/reference/connectors/synthetic/1.1.0-rc.1/#table-selector)
+
+For S3, use `config.kind: object` for a single file. Set `config.path` to the full object key including the connection prefix. Use `prefix` only for a group of files that belong to the same table and have compatible schemas.
+
+### Keys, times and features
+
+All four examples use `id` as their primary key, `RowEventTime` as their time policy and `created_at` as their event time. The export uses the first retained purchase for each customer and product. It uses the last retained line's time for the invoice and all its lines. It treats workbook times as UTC by convention.
+
+| Table | Object key | What the other columns mean |
+| --- | --- | --- |
+| `customers` | `retail/customers.parquet` | `country` at the customer's first purchase is a category. |
+| `products` | `retail/products.parquet` | `stock_code` and `stock_family` are categories. `first_price` is the price at the first purchase. |
+| `invoices` | `retail/invoices.parquet` | `customer_id` links the buyer. `line_count` measures the size of the invoice. |
+| `invoice-lines` | `retail/invoice_lines.parquet` | `invoice_id`, `customer_id` and `product_id` link the other tables. `quantity` counts units. `unit_price` is the quantity-weighted price for that invoice and product. |
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+Open **Tables → Create Table** for each row of the table above. If you plan to build the graph in the Web app, name the last table `lines`. The graph editor uses that name as its alias. Snapshot preparation requires an alias without hyphens. Renaming the table does not change the object key.
+
+If you [added the calculated feature](#add-a-calculated-feature), select `retail/invoice_lines_enriched.parquet` for the lines. Add `line_total` as `Float64`, choose `Numerical` and turn **Feature** on.
+
+1. Under **Source and discovery**, select **S3Connection** and `uci-retail-s3`. Select the object through **Browse sources** or enter its full path with kind `object`. Use selector `v1`.
+2. Choose **Add column** for each column below. Set the physical type, semantic role and feature switch.
+3. Under **Key and feature time**, select `id`, **RowEventTime** and `created_at`. Leave the candidate end time empty.
+4. Select **Review Table → Create Table**. Open the saved definition to check the settings.
+
+| On which tables | Column names | Physical type | Semantic role | Feature |
+| --- | --- | --- | --- | --- |
+| All four | `id` | Int64 | Id | Off |
+| All four | `created_at` | TimestampNanosecondUtc | Timestamp | Off |
+| Customers | `country` | Utf8 | Categorical | On |
+| Products | `stock_code`, `stock_family` | Utf8 | Categorical | On |
+| Products | `first_price` | Float64 | Numerical | On |
+| Invoices and lines | `customer_id` | Int64 | Id | Off |
+| Invoices | `line_count` | Int64 | Numerical | On |
+| Lines | `invoice_id`, `product_id` | Int64 | Id | Off |
+| Lines | `quantity` | Int64 | Numerical | On |
+| Lines | `unit_price` | Float64 | Numerical | On |
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+Save each resource as a separate file. `apiVersion` and `kind` identify the Table resource. `metadata.name` names the table in the workspace. Replace the connection name and paths if you used a different export.
+
+<CodeBlock language="yaml" title="customers.yaml">{customers.trim()}</CodeBlock>
+
+<CodeBlock language="yaml" title="products.yaml">{products.trim()}</CodeBlock>
+
+<CodeBlock language="yaml" title="invoices.yaml">{invoices.trim()}</CodeBlock>
+
+<CodeBlock language="yaml" title="invoice-lines.yaml">{lines.trim()}</CodeBlock>
+
+Set `NS` to your workspace namespace. The example uses `analytics`. Check the current cluster and create each table once.
+
+```bash
+export NS=analytics
+kubectl config current-context
+kubectl -n "$NS" create -f customers.yaml
+kubectl -n "$NS" create -f products.yaml
+kubectl -n "$NS" create -f invoices.yaml
+kubectl -n "$NS" create -f invoice-lines.yaml
+```
+
+Check the saved definitions. Repeat this command to check progress.
+
+```bash
+kubectl -n "$NS" get -f customers.yaml -f products.yaml \
+  -f invoices.yaml -f invoice-lines.yaml -o yaml
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+Use the S3 selector for the exact object in each `TableSpec`. Run each **Create Table** program once. Run **Read Table** separately to verify that table.
+
+**Customers**
+
+<SdkResource name="customers" />
+
+**Products**
+
+<SdkResource name="products" />
+
+**Invoices**
+
+<SdkResource name="invoices" />
+
+**Invoice lines**
+
+<SdkResource name="invoice-lines" />
+
+</TabItem>
+</ActionTabs>
+
+## Verify the definitions
+
+Compare the saved selector, column roles, key and time settings with the export. For each table, check that `status.observedGeneration` matches `metadata.generation` and `Ready=True`. If `Accepted` is false, check the column names and type combinations. If `DependenciesReady` is false, check the connection and [condition message](/reference/kubernetes/data.prokrust.ai/v1beta1/table/#conditions).
+
+A ready definition does not certify the source rows. [Create a graph](/user/how-to/create-a-graph/) to link the keys. Then [build a snapshot](/user/how-to/build-a-snapshot/) to check row counts, missing values and unmatched keys.

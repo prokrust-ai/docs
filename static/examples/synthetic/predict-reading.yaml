@@ -1,0 +1,7 @@
+apiVersion: ml.prokrust.ai/v1beta1
+kind: PredictionQuery
+metadata:
+  name: predict-reading
+spec:
+  graphRef: {name: event-graph}
+  pql: PREDICT events.reading FOR EACH events.event_id

@@ -1,0 +1,51 @@
+---
+title: Set up the Java SDK
+sidebar_label: Setup
+description: Install the Prokrust Java SDK, connect to a workspace and run the Java examples in the user guide.
+---
+
+import CodeBlock from '@theme/CodeBlock';
+import pom from '!!raw-loader!@site/src/components/sdk/pom.xml';
+import Spec from './_spec.mdx';
+import Workspace from './_workspace.mdx';
+import Example from './_example.mdx';
+
+Use a JDK and Maven that meet the [Java SDK requirements](https://github.com/prokrust-ai/prokrust-java).
+
+For method signatures, return types and model fields, see the [Java SDK reference](./java/reference.mdx).
+
+## Install the SDK
+
+In an empty project directory, save this Maven configuration as `pom.xml`. Replace `SDK_VERSION` with the [latest stable Java SDK release](https://github.com/prokrust-ai/prokrust-java/releases/latest) number without the leading `v`.
+
+<CodeBlock language="xml" title="pom.xml">{pom.trim()}</CodeBlock>
+
+Maven downloads `ai.prokrust:prokrust-sdk` from the Prokrust repository and resolves its dependencies. Save the classpath in `classpath.txt` for the Java launcher.
+
+```bash
+mvn dependency:build-classpath -Dmdep.outputFile=classpath.txt
+```
+
+## Build a typed spec
+
+<Spec language="Java">
+
+Build specs with the records and builders in `ai.prokrust.sdk.model`. The examples use a constructor for a query and builders for resources with optional settings.
+
+</Spec>
+
+To read a saved definition, pass the returned resource to `PredictionQuerySpec.from(resource)`.
+
+## Configure workspace access
+
+<Workspace />
+
+## Run a guide example
+
+<Example language="Java" file="Example.java">
+
+```bash
+java -cp "$(cat classpath.txt)" Example.java
+```
+
+</Example>

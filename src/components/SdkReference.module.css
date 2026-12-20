@@ -1,0 +1,132 @@
+.catalog {
+  scroll-margin-top: var(--ifm-navbar-height);
+}
+
+.toolbar {
+  position: sticky;
+  top: var(--ifm-navbar-height);
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem 0;
+  background: var(--ifm-background-color);
+  border-bottom: 1px solid var(--ifm-color-emphasis-300);
+}
+
+.toolbar input, .toolbar select {
+  min-width: 0;
+  padding: .6rem .8rem;
+  color: var(--ifm-font-color-base);
+  background: var(--ifm-background-surface-color);
+  border: 1px solid var(--ifm-color-emphasis-400);
+  border-radius: var(--ifm-global-radius);
+  font: inherit;
+}
+
+.toolbar span {
+  color: var(--ifm-color-emphasis-700);
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.group h2 {
+  margin: 1.75rem 0 .5rem;
+  font-size: 1.35rem;
+}
+
+.entry {
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 5.5rem);
+  border-bottom: 1px solid var(--ifm-color-emphasis-300);
+}
+
+.entry summary {
+  cursor: pointer;
+  padding: .8rem 0 .8rem 1.5rem;
+  list-style: none;
+  position: relative;
+  overflow-wrap: anywhere;
+}
+
+.entry summary::-webkit-details-marker {
+  display: none;
+}
+
+.entry summary::before {
+  content: '';
+  position: absolute;
+  left: .2rem;
+  top: 1.37rem;
+  height: .45rem;
+  width: .45rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+
+.entry[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.entry summary code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: .98rem;
+  font-weight: 600;
+  white-space: normal;
+}
+
+.entry[open] summary code, .entry summary:hover code {
+  color: var(--ifm-color-primary);
+}
+
+.entry summary span {
+  display: block;
+  margin-top: .2rem;
+  font-size: .94rem;
+}
+
+.body {
+  margin: 0 0 1rem 1.5rem;
+  font-size: .94rem;
+}
+
+.body pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+  overflow-wrap: anywhere;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: .9rem;
+}
+
+.permalink {
+  margin-left: auto;
+  font-family: var(--ifm-font-family-base);
+}
+
+@media (max-width: 640px) {
+  .toolbar {
+    grid-template-columns: 1fr auto;
+    gap: .4rem;
+  }
+
+  .toolbar input {
+    grid-column: 1 / -1;
+  }
+
+  .entry {
+    scroll-margin-top: calc(var(--ifm-navbar-height) + 9rem);
+  }
+
+  .body {
+    margin-left: 0;
+  }
+}

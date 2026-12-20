@@ -10,7 +10,7 @@
         "prokrust.api.v1alpha1.ProviderCatalogService",
         "prokrust.api.v1alpha1.TrainingService"
       ],
-      "sha256": "ee8163aa4fc2082ea1326e6a8d8c4f1ade5b4d65cafdaffa2116d166408380d0"
+      "sha256": "1ba9998d5962709fb5687686b18fbc4d5c9daf4ed9c39db1d1efb72d8d025d9b"
     },
     {
       "module": "protocol",
@@ -891,7 +891,7 @@
                 "spec": {
                   "source": {
                     "connectionRef": {
-                      "apiVersion": "synthetic.sources.prokrust.ai/v1",
+                      "apiVersion": "sources.prokrust.ai/v1beta1",
                       "kind": "SyntheticConnection",
                       "name": "source"
                     },
@@ -1139,7 +1139,7 @@
                 "spec": {
                   "source": {
                     "connectionRef": {
-                      "apiVersion": "synthetic.sources.prokrust.ai/v1",
+                      "apiVersion": "sources.prokrust.ai/v1beta1",
                       "kind": "SyntheticConnection",
                       "name": "source"
                     },
@@ -2679,7 +2679,7 @@
         },
         {
           "name": "CreateTable",
-          "description": "Create a Table in the workspace from its complete Kubernetes spec. Use the selector schema\nregistered for the referenced connection type.",
+          "description": "Create a Table in the workspace from its complete Kubernetes spec. Copy the connection’s\napiVersion, kind and name into connectionRef. Choose a selector schemaVersion from\nListConnectorProviders and supply a config that matches that schema. The selector version\nis independent of the Kubernetes API version.",
           "input": "prokrust.api.v1alpha1.CreateResourceRequest",
           "output": "prokrust.api.v1alpha1.Resource",
           "examples": {
@@ -2689,7 +2689,7 @@
               "spec": {
                 "source": {
                   "connectionRef": {
-                    "apiVersion": "synthetic.sources.prokrust.ai/v1",
+                    "apiVersion": "sources.prokrust.ai/v1beta1",
                     "kind": "SyntheticConnection",
                     "name": "source"
                   },
@@ -2728,7 +2728,7 @@
               "spec": {
                 "source": {
                   "connectionRef": {
-                    "apiVersion": "synthetic.sources.prokrust.ai/v1",
+                    "apiVersion": "sources.prokrust.ai/v1beta1",
                     "kind": "SyntheticConnection",
                     "name": "source"
                   },
@@ -2773,7 +2773,7 @@
               "spec": {
                 "source": {
                   "connectionRef": {
-                    "apiVersion": "synthetic.sources.prokrust.ai/v1",
+                    "apiVersion": "sources.prokrust.ai/v1beta1",
                     "kind": "SyntheticConnection",
                     "name": "source"
                   },
@@ -2812,7 +2812,7 @@
               "spec": {
                 "source": {
                   "connectionRef": {
-                    "apiVersion": "synthetic.sources.prokrust.ai/v1",
+                    "apiVersion": "sources.prokrust.ai/v1beta1",
                     "kind": "SyntheticConnection",
                     "name": "source"
                   },
@@ -2869,7 +2869,7 @@
               "spec": {
                 "source": {
                   "connectionRef": {
-                    "apiVersion": "synthetic.sources.prokrust.ai/v1",
+                    "apiVersion": "sources.prokrust.ai/v1beta1",
                     "kind": "SyntheticConnection",
                     "name": "source"
                   },
@@ -2922,7 +2922,7 @@
                   "spec": {
                     "source": {
                       "connectionRef": {
-                        "apiVersion": "synthetic.sources.prokrust.ai/v1",
+                        "apiVersion": "sources.prokrust.ai/v1beta1",
                         "kind": "SyntheticConnection",
                         "name": "source"
                       },
@@ -4864,7 +4864,7 @@
       "methods": [
         {
           "name": "ListConnectorProviders",
-          "description": "Discover providers visible in a workspace. Use each registered connection type and selector\nschema to build subsequent requests. The example shows selected provider metadata. The full\ndescriptor includes schemas and capabilities.",
+          "description": "Discover providers visible in a workspace. Choose an enabled provider. Use its connection\ntype for Kubernetes resources and its default selector schema for new source selections.\nThe full response also includes release details, JSON schemas and capabilities.",
           "input": "prokrust.api.v1alpha1.ListConnectorProvidersRequest",
           "output": "prokrust.api.v1alpha1.ListConnectorProvidersResponse",
           "examples": {
@@ -4875,8 +4875,22 @@
               "providers": [
                 {
                   "id": "prokrust.ai/synthetic",
-                  "release": "1.1.0-rc.1",
                   "enabled": true,
+                  "connections": [
+                    {
+                      "type": {
+                        "apiVersion": "sources.prokrust.ai/v1beta1",
+                        "kind": "SyntheticConnection"
+                      },
+                      "plural": "syntheticconnections"
+                    }
+                  ],
+                  "selectors": [
+                    {
+                      "schemaVersion": "v1",
+                      "defaultForNew": true
+                    }
+                  ],
                   "displayName": "Synthetic Events"
                 }
               ]
@@ -4885,7 +4899,7 @@
         },
         {
           "name": "CreateSourceConnection",
-          "description": "Create a descriptor-registered connection. Encode its complete JSON spec as UTF-8 bytes,\nthen base64 for ProtoJSON. Use the schema from ListConnectorProviders. Use\nListConnectorProviders for the registered group, version, and kind. Disabled providers\nreject creation.",
+          "description": "Create a connection for an enabled provider. Copy the connection type from\nListConnectorProviders and validate the spec against its schema. For ProtoJSON,\nbase64-encode the complete spec as UTF-8 JSON. The response shows the decoded spec.",
           "input": "prokrust.api.v1alpha1.CreateSourceConnectionRequest",
           "output": "prokrust.api.v1alpha1.Resource",
           "examples": {
@@ -4893,7 +4907,7 @@
               "namespace": "analytics",
               "name": "source",
               "type": {
-                "apiVersion": "synthetic.sources.prokrust.ai/v1",
+                "apiVersion": "sources.prokrust.ai/v1beta1",
                 "kind": "SyntheticConnection"
               },
               "specJson": "eyJzZWVkIjo0MiwicGFydGl0aW9ucyI6Miwicm93c1BlclBhcnRpdGlvbiI6NjR9"
@@ -4923,7 +4937,7 @@
               "namespace": "analytics",
               "name": "source",
               "type": {
-                "apiVersion": "synthetic.sources.prokrust.ai/v1",
+                "apiVersion": "sources.prokrust.ai/v1beta1",
                 "kind": "SyntheticConnection"
               }
             },
@@ -4951,7 +4965,7 @@
             "request": {
               "namespace": "analytics",
               "type": {
-                "apiVersion": "synthetic.sources.prokrust.ai/v1",
+                "apiVersion": "sources.prokrust.ai/v1beta1",
                 "kind": "SyntheticConnection"
               },
               "pageSize": 10
@@ -4984,7 +4998,7 @@
             "request": {
               "namespace": "analytics",
               "type": {
-                "apiVersion": "synthetic.sources.prokrust.ai/v1",
+                "apiVersion": "sources.prokrust.ai/v1beta1",
                 "kind": "SyntheticConnection"
               },
               "name": "source",
@@ -5006,7 +5020,7 @@
               "namespace": "analytics",
               "connection": {
                 "type": {
-                  "apiVersion": "synthetic.sources.prokrust.ai/v1",
+                  "apiVersion": "sources.prokrust.ai/v1beta1",
                   "kind": "SyntheticConnection"
                 },
                 "name": "source",
@@ -5028,7 +5042,7 @@
               "namespace": "analytics",
               "connection": {
                 "type": {
-                  "apiVersion": "synthetic.sources.prokrust.ai/v1",
+                  "apiVersion": "sources.prokrust.ai/v1beta1",
                   "kind": "SyntheticConnection"
                 },
                 "name": "source",
@@ -5051,7 +5065,7 @@
               "namespace": "analytics",
               "connection": {
                 "type": {
-                  "apiVersion": "synthetic.sources.prokrust.ai/v1",
+                  "apiVersion": "sources.prokrust.ai/v1beta1",
                   "kind": "SyntheticConnection"
                 },
                 "name": "source",
@@ -7667,7 +7681,7 @@
           "protoName": "api_version",
           "number": 1,
           "description": "Exact Kubernetes API group and version advertised by the provider.",
-          "example": "synthetic.sources.prokrust.ai/v1",
+          "example": "sources.prokrust.ai/v1beta1",
           "type": "string"
         },
         {

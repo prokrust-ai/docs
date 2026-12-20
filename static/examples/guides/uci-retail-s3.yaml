@@ -1,0 +1,11 @@
+apiVersion: aws.sources.prokrust.ai/v1beta1
+kind: S3Connection
+metadata:
+  name: uci-retail-s3
+spec:
+  bucket: example-retail-data
+  region: us-west-2
+  prefix: retail/
+  bucketOwner: "123456789012"
+  expectedPrincipalArn: arn:aws:iam::123456789012:role/retail-reader
+  credentialsSecretRef: {name: retail-source}

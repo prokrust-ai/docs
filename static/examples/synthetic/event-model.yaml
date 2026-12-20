@@ -1,0 +1,26 @@
+apiVersion: ml.prokrust.ai/v1beta1
+kind: TrainingRun
+metadata:
+  name: event-model
+spec:
+  queryRef: {name: predict-reading}
+  graphSnapshotSource: {kind: SnapshotPreparation, name: event-data}
+  split: {type: HashRatio, train: 0.7, validation: 0.15, test: 0.15}
+  model:
+    family: HeteroCountTimeV2
+    hiddenDimension: 4
+    layers: 1
+    fanout: [2]
+    temporalStrategy: Last
+    validationMetric: Mae
+    dropout: 0
+    learningRate: 0.01
+    batchSize: 16
+    maxEpochs: 2
+    earlyStoppingPatience: 1
+  seed: "42"
+  evaluationMode: Full
+  cpuWorkers: 1
+  resources:
+    requests: {cpu: 250m, memory: 512Mi, ephemeral-storage: 512Mi}
+    limits: {cpu: 500m, memory: 2Gi, ephemeral-storage: 2Gi}

@@ -1,0 +1,103 @@
+---
+title: Connect a data source
+description: Choose a workspace connection, configure a source reader and check whether it can read the files you need.
+---
+
+import ActionTabs, {SdkResource} from '@site/src/components/ActionTabs';
+import CodeBlock from '@theme/CodeBlock';
+import connection from '!!raw-loader!@site/static/examples/guides/uci-retail-s3.yaml';
+import TabItem from '@theme/TabItem';
+
+A connection gives your workspace access to a source. You can reuse one connection for several [tables](/user/create-a-table/). Each table selects the data it needs.
+
+## Choose a connection
+
+Check **Connections** in the Web app or ask your workspace administrator which connections you can use. If one already covers your data, [check its status](#check-source-access) and keep its name. To create one, you need permission to create and read that connection kind in the workspace.
+
+| Your source | Connection | What each table selects |
+| --- | --- | --- |
+| Amazon S3 | [S3Connection](/reference/kubernetes/aws.sources.prokrust.ai/v1beta1/s3connection/#spec) | An object or prefix |
+| Google Cloud Storage | [GCSConnection](/reference/kubernetes/google.sources.prokrust.ai/v1beta1/gcsconnection/#spec) | An object or prefix |
+| Google BigQuery | [BigQueryConnection](/reference/kubernetes/google.sources.prokrust.ai/v1beta1/bigqueryconnection/#spec) | A dataset and table |
+| Apache Iceberg | [IcebergConnection](/reference/kubernetes/apache.sources.prokrust.ai/v1beta1/icebergconnection/#spec) | A table in the catalog |
+| Apache Paimon | [PaimonConnection](/reference/kubernetes/apache.sources.prokrust.ai/v1beta1/paimonconnection/#spec) | A table in the warehouse |
+| Generated sample data | [SyntheticConnection](/reference/kubernetes/sources.prokrust.ai/v1beta1/syntheticconnection/#spec) | A dataset such as `events` |
+
+If a type is missing, ask your operator to [enable its provider for the workspace](/operator/installation/connector-providers/#configure-workspace-access). For a first run without external storage, use the [Synthetic quickstart](/user/synthetic-table/).
+
+## Prepare the retail files
+
+The example uses four Parquet files from [UCI Online Retail II](https://doi.org/10.24432/C5CG6D). You can substitute your own files. For the retail example, use a bucket with versioning enabled **before** you upload the files. The S3 connector needs an object version for every selected file.
+
+1. Download the [retail preparation script](https://github.com/prokrust-ai/demo-cd/blob/main/scripts/prepare_uci.py). From its directory, run `uv run prepare_uci.py retail`. Choose a new output directory. The script downloads the workbook, filters purchases and writes one file per table.
+2. To add your own calculations, [prepare the feature columns](/user/create-a-table/#add-a-calculated-feature) before upload.
+3. Upload `customers.parquet`, `products.parquet`, `invoices.parquet` and `invoice_lines.parquet` to the `retail/` prefix in your bucket. If you added `line_total`, upload `invoice_lines_enriched.parquet` in place of `invoice_lines.parquet`. Keep the object versions available through the snapshot build. Keep the export manifest outside the data prefix.
+
+Each file has a different schema. Later, select **one object per table**. A prefix selector would include all four files.
+
+## Configure the S3 reader
+
+Ask your administrator for the source bucket, its Region and owner account ID, the reader’s ARN and the name of its workspace Secret. The reader needs to list object versions and read the selected versions. Browsing also requires permission to list objects.
+
+The [S3 connector](https://github.com/prokrust-ai/connector-s3#amazon-s3-connector) reads `access-key-id` and `secret-access-key` from the Secret. Temporary credentials also require `session-token`. Put only the Secret name in the connection. The workspace has [separate permissions for staging data](/operator/configuration/storage/#grant-connector-access).
+
+Replace these example values with yours. Use an unused connection name. The S3 connection settings are immutable.
+
+| Field | Example | How to choose it |
+| --- | --- | --- |
+| `metadata.name` | `uci-retail-s3` | Use this name in each table's connection reference. |
+| `spec.bucket` and `spec.region` | `example-retail-data`, `us-west-2` | Use the bucket name without `s3://` and the Region that hosts it. |
+| `spec.prefix` | `retail/` | Limit selection to the export directory. Include the trailing slash. |
+| `spec.bucketOwner` | `123456789012` | Use the bucket owner's account ID. Keep it as a string. |
+| `spec.expectedPrincipalArn` | `arn:aws:iam::123456789012:role/retail-reader` | Use the identity that the source credentials resolve to. Its account can differ from the bucket owner's. |
+| `spec.credentialsSecretRef.name` | `retail-source` | Use the Secret in this workspace that holds the reader credentials. |
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+1. Select the workspace and account. Open **Connections → Create connection**.
+2. Choose **S3Connection** and enter `uci-retail-s3`. Enter the reader settings under **Provider configuration**.
+3. Select **Save connection**. Open the saved connection and select **Refresh connection**. Expand **Configuration and status → Runtime status**.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+Save the file as `uci-retail-s3.yaml`. The `apiVersion` and `kind` identify the installed S3 connection resource.
+
+<CodeBlock language="yaml" title="uci-retail-s3.yaml">{connection.trim()}</CodeBlock>
+
+Set `NS` to your workspace namespace. The example uses `analytics`. Check your cluster before creating the connection.
+
+```bash
+export NS=analytics
+kubectl config current-context
+kubectl -n "$NS" create -f uci-retail-s3.yaml
+```
+
+Repeat only the read command to check progress.
+
+```bash
+kubectl -n "$NS" get -f uci-retail-s3.yaml -o yaml
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="uci-retail-s3">
+
+The connection type identifies the S3 provider. Supply the reader settings in `S3ConnectionSpec`. Run **Create S3Connection** once, then use **Read S3Connection** to check its status.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+## Check source access
+
+Check the [connection conditions](/reference/kubernetes/aws.sources.prokrust.ai/v1beta1/s3connection/#conditions) for the current generation.
+
+- If `ConfigValid` or `CredentialsValid` is false, read its message. Check the bucket, reader identity and Secret with the administrator.
+- `RuntimeReady` means a connector instance can respond. If `ArtifactAccessReady` is false, ask the operator to check staging access.
+- Wait for `AcceptingNewScans=True`. In the Web app, select **Check source access** if available. Inspect **Source access result** for a failure before you continue.
+
+A successful connection check cannot tell you whether a particular file has the right columns. [Create the tables](/user/create-a-table/) and [build a snapshot](/user/how-to/build-a-snapshot/) to read the files and check their rows.

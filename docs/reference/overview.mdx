@@ -6,6 +6,10 @@ import releases from '@site/contracts/releases.json';
 import Inventory from './kubernetes/inventory.json';
 import Link from '@docusaurus/Link';
 
+## Prediction Query Language
+
+Use [PQL](./pql/index.md) to define a prediction task. Look up [statement syntax](./pql/syntax.md), [targets](./pql/targets.md), [aggregate functions](./pql/aggregates.md), [conditions](./pql/conditions.md), [time windows](./pql/time.md) and [diagnostics](./pql/diagnostics.md).
+
 ## Connectors
 
 [Browse connector releases](/reference/connectors/)
@@ -21,7 +25,9 @@ import Link from '@docusaurus/Link';
 
 ## Kubernetes resources
 
-Source chart · <code>{releases.crds.chart}</code> <code>{releases.crds.version}</code>
+The field definitions come from <code>{releases.crds.chart}</code> <code>{releases.crds.version}</code>. The status descriptions for core resources use the Operator from <code>prokrust-system</code> <code>{releases.operator.systemChartVersion}</code>.
+
+These sources can differ from your installation. [Choose one release for all three charts](../operator/installation/system.md#choose-a-chart-release). To check which fields your cluster accepts, inspect its installed CRDs. For example, run `kubectl explain trainingrun.spec --api-version=ml.prokrust.ai/v1beta1`.
 
 {Object.entries(Inventory).map(([group, resources]) => <section key={group}>
   <h3>{group}</h3>

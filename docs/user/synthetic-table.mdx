@@ -1,7 +1,519 @@
 ---
-title: Create a table with synthetic data
-sidebar_label: Synthetic table quickstart
-description: Try the connection and table workflow with repeatable data from the Synthetic connector.
+title: Estimate a reading from its date
+sidebar_label: Synthetic quickstart
+description: See the source rows, train a graph neural network and compare its estimates with 128 known readings.
 ---
 
-*Planned guide.* Try the connection and table workflow with repeatable data from the Synthetic connector.
+import ActionTabs, {SdkResource, SdkCode} from '@site/src/components/ActionTabs';
+import TabItem from '@theme/TabItem';
+import CodeBlock from '@theme/CodeBlock';
+import fixture from '!!raw-loader!@site/static/examples/synthetic/fixture.yaml';
+import events from '!!raw-loader!@site/static/examples/synthetic/events.yaml';
+import reference from '!!raw-loader!@site/static/examples/synthetic/reference.yaml';
+import graph from '!!raw-loader!@site/static/examples/synthetic/event-graph.yaml';
+import query from '!!raw-loader!@site/static/examples/synthetic/predict-reading.yaml';
+import preparation from '!!raw-loader!@site/static/examples/synthetic/event-data.yaml';
+import training from '!!raw-loader!@site/static/examples/synthetic/event-model.yaml';
+import prediction from '!!raw-loader!@site/static/examples/synthetic/event-scores.yaml';
+
+Imagine a sensor log with a date and a reading on each row. Cover the reading on one row. **How close can you get to the missing number if you know only the date?**
+
+You’ll train a graph neural network on generated data, then compare its estimates with 128 known readings. You don’t need a database.
+
+Prefer a real example? [Follow a UCI Retail customer](./how-to/write-a-prediction-query.mdx) who bought 100 red bags. Decide which five products to recommend for the next 14 days. You can follow that example without a workspace.
+
+## Read the data
+
+Here are three rows from the Synthetic connector. Each row is one event. The generator writes six digits for the value, so `000042` means `42`. The numbers have no physical units.
+
+```csv
+event_id,event_time,value
+event-00000000000000000000,2026-01-01T00:00:00Z,000042
+event-00000000000000000001,2026-01-02T00:00:00Z,000043
+event-00000000000000000028,2026-01-01T00:00:00Z,000070
+```
+
+| Source column | What Prokrust does with it |
+| --- | --- |
+| `event_id` | Matches the event to its date and identifies the result. The model never sees the ID as a feature. |
+| `event_time` | Supplies the only input feature. The dates cycle from January 1 through January 28. |
+| `value` | Gives the correct answer, called the **label**. During training the model compares its estimate with this number. |
+
+The two January 1 readings are 42 and 70. The date alone cannot tell you which one to choose. The model learns to **estimate a reading for an existing event** from patterns in the training rows.
+
+## Before you start
+
+Ask your operator for an [enrolled test workspace](../operator/workspaces.mdx#check-the-workspace-defaults) with [Synthetic enabled](../operator/installation/connector-providers.md#choose-a-provider), available compute and [quickstart permissions](../operator/configuration/rbac.md#grant-access-for-the-synthetic-quickstart). Prokrust uses the workspace artifact store. You don’t need a source account or KServe.
+
+Choose **one method** and use the same workspace throughout. The Web app and all five SDKs can preview the output. With Kubernetes you can verify publication using `kubectl` and `jq`. To see the rows, use the Web app, the API or direct read access to the result files.
+
+Use a workspace where the example names are free. If the operator already created `fixture`, check its UID and settings and skip only the connection creation step. Both tables use that exact name. Stop on any other name conflict.
+
+Run each creation step once. Record the name and unique identifier (UID) of each resource. If a step fails or times out, [check what succeeded](#recover-a-partial-submission) before continuing.
+
+## Create the connection
+
+The `fixture` connection tells Synthetic how to generate the data when Prokrust builds a snapshot. Set `seed` to `42` to reproduce the rows above. Set `partitions` to `2` and `rowsPerPartition` to `64` for two CSV files with 128 events in total.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+1. Sign in to the Prokrust Web app. Select your workspace and account.
+2. If `fixture` exists, go to step 4. Otherwise, open **Connections → Create connection**. Choose **SyntheticConnection** and enter `fixture`.
+3. Set **Seed** to `42`, **Partitions** to `2` and **Rows Per Partition** to `64`. Select **Save connection**.
+4. Open `fixture`. Select **Refresh connection** and check **Configuration and status → Runtime status**.
+
+
+For the connection, tables and graph, copy the `uid` parameter from the saved resource’s URL. Keep it for recovery and cleanup.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+Use Bash with `kubectl` and `jq`. Open an empty directory for this example. Replace `analytics` with your workspace namespace and confirm the cluster.
+
+```bash
+set -o pipefail
+export NS=analytics
+kubectl config current-context
+```
+
+Save each YAML block under the filename above it. Use the same directory and shell throughout. In each file, `apiVersion` and `kind` identify the Kubernetes resource type. Other resources use `metadata.name` to refer to it within the workspace.
+
+<CodeBlock language="yaml" title="fixture.yaml">{fixture.trim()}</CodeBlock>
+
+If the operator already created `fixture`, skip the create command. Otherwise, create it and record its UID.
+
+```bash
+kubectl -n "$NS" create -f fixture.yaml -o json | jq -r .metadata.uid
+```
+
+Check that the UID and generator settings match the connection you intend to use.
+
+```bash
+kubectl -n "$NS" get -f fixture.yaml -o json |
+  jq '{uid: .metadata.uid, spec, conditions: .status.conditions}'
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="fixture">
+
+Build a `SyntheticConnectionSpec` with the seed, partition count and rows per partition. The [create call](/reference/api/provider-catalog-service/create-source-connection/) names the connection `fixture`. If your operator created `fixture`, skip creation. Read it and compare the UID and settings.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+Look for `RuntimeReady`, `ArtifactAccessReady` and `AcceptingNewScans` to be `True`. The runtime can start before it has permission to stage data. If access is pending, ask the operator to [grant access for this connection](../operator/configuration/storage.md#grant-connector-access) and [check the conditions](../operator/workspaces.mdx#check-connector-access-after-installation) again.
+
+## Build the graph and run the model
+
+### Define two tables from the same rows
+
+One table holds the answer and the other supplies a clue. Both read the `events` dataset through `fixture`. A table definition tells Prokrust how to read the CSV. The snapshot step reads the rows.
+
+- **`events`** maps `value` to `reading`, a number. Keep `feature` off so the model cannot use the answer as an input.
+- **`reference`** maps `event_time` to `day`. Keep `feature` on. Each distinct timestamp is a category. All times are midnight UTC, so each category represents one date.
+
+Use `event_id` as the primary key for both tables. Choose `Static` because this exercise uses all rows together, with no prediction date that would hide later events.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+Open **Tables → Create Table** for each table. Choose **SyntheticConnection**, select `fixture` and use **Browse sources → Events**. Keep selector schema `v1`. Choose **Add column** for each entry below.
+
+| Table | Column | Physical type | Semantic type | Feature | CSV field |
+| --- | --- | --- | --- | --- | --- |
+| `events` | `event_id` | Utf8 | Id | Off | `event_id` |
+| `events` | `reading` | Float64 | Numerical | Off | `value` |
+| `reference` | `event_id` | Utf8 | Id | Off | `event_id` |
+| `reference` | `day` | Utf8 | Categorical | On | `event_time` |
+
+1. Choose `event_id` as **Primary key** and **Static** for feature time.
+2. Under **Conversions and source mappings**, enable **Conversions → Edit Conversions → Columns**. Select **Add Columns entry**. Set **Name** to `reading` or `day`. Expand **Source**, enable **Name** and enter `value` or `event_time` respectively. The primary key already matches its CSV header.
+3. Select **Review Table → Create Table**. Wait for both tables to be **Ready**.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+On a first attempt, check that all seven remaining names are free. Continue only if the command succeeds and prints nothing. If it lists anything, use a fresh workspace or [check your previous attempt](#recover-a-partial-submission).
+
+```bash
+kubectl -n "$NS" get table/events table/reference graph/event-graph \
+  predictionquery/predict-reading snapshotpreparation/event-data \
+  trainingrun/event-model predictionrun/event-scores --ignore-not-found -o name
+```
+
+**The table with the answers**
+
+<CodeBlock language="yaml" title="events.yaml">{events.trim()}</CodeBlock>
+
+`connectionRef` selects the connection. The [selector](./create-a-table.mdx#source-selector) chooses its dataset. The CSV header `value` differs from the table column `reading`, so `ingestion.columns` maps them. `Float64` stores the number and `Numerical` tells Prokrust how to interpret it.
+
+```bash
+kubectl -n "$NS" create -f events.yaml -o json | jq -r .metadata.uid
+```
+
+**The table with the dates**
+
+<CodeBlock language="yaml" title="reference.yaml">{reference.trim()}</CodeBlock>
+
+`Utf8` keeps the timestamp as text. `Categorical` lets the model distinguish dates without treating a larger date as a larger measurement. Both tables keep the original text ID. The `Id` type and `feature: false` make its role explicit.
+
+```bash
+kubectl -n "$NS" create -f reference.yaml -o json | jq -r .metadata.uid
+```
+
+Repeat the `get` command at each step to check the phase.
+
+```bash
+kubectl -n "$NS" get -f events.yaml -f reference.yaml
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+Create and read each table separately. Each `TableSpec` selects the `events` dataset from `fixture` with the [Synthetic selector](./create-a-table.mdx#source-selector).
+
+<SdkResource name="events">
+
+The [table spec](/reference/kubernetes/data.prokrust.ai/v1beta1/table/#spec) maps the CSV field `value` to the numeric label `reading`.
+
+</SdkResource>
+
+<SdkResource name="reference">
+
+Keep the same primary key. Map the text of `event_time` to the categorical feature `day`.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+Wait for both tables to reach `Ready`.
+
+### Link each event to its date
+
+A graph connects rows. For the first event, the graph links the row with reading `42` to the row with the January 1 date. The graph neural network can use the date across this link.
+
+```mermaid
+flowchart LR
+  E["events<br/>reading = ?"] ---|same event_id| R["reference<br/>day = Jan 1"]
+
+  class R cyan
+  class E moss
+```
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+1. Open **Graphs → Create Graph**. Name it `event-graph`. Select `events` and `reference`. Keep those names as the table aliases.
+2. Select **Continue to relationships → Add relationship**. Connect `events.event_id` to `reference.event_id`. Select **Add link**. Name it `events-reference`. Choose **Fail snapshot** for a missing destination.
+3. Select **Review graph → Create graph**.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+<CodeBlock language="yaml" title="event-graph.yaml">{graph.trim()}</CodeBlock>
+
+`tables` assigns the aliases that the query will use. Each `tableRef.name` points to a table you created. The `events-reference` relation matches `source` and `destination` by `event_id`. Set `missingDestination` to `Error` so a missing date row stops the snapshot build.
+
+```bash
+kubectl -n "$NS" create -f event-graph.yaml -o json | jq -r .metadata.uid
+```
+
+```bash
+kubectl -n "$NS" get -f event-graph.yaml
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="event-graph">
+
+The [graph spec](/reference/kubernetes/data.prokrust.ai/v1beta1/graph/#spec) links the two table aliases by `event_id`. A missing match stops the snapshot build.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+Wait for `event-graph` to reach `Ready`.
+
+### Ask for one number per event
+
+A [prediction query](./concepts/prediction-queries.md) defines what to learn. `PREDICT` names the answer column. `FOR EACH` identifies the row that gets an estimate.
+
+```sql
+PREDICT events.reading FOR EACH events.event_id
+```
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+Open **Queries → New query**. Name it `predict-reading`, select `event-graph` and enter the query above. Select **Review query → Create PredictionQuery**. Record `queryUid` from the saved query’s URL.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+<CodeBlock language="yaml" title="predict-reading.yaml">{query.trim()}</CodeBlock>
+
+`graphRef.name` selects the graph. The column names in `pql` use the graph aliases and the mapped table columns, so the target is `events.reading` even though the CSV calls it `value`.
+
+```bash
+kubectl -n "$NS" create -f predict-reading.yaml -o json | jq -r .metadata.uid
+```
+
+```bash
+kubectl -n "$NS" get -f predict-reading.yaml
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="predict-reading">
+
+The [query spec](/reference/kubernetes/ml.prokrust.ai/v1beta1/predictionquery/#spec) pairs the PQL statement with `event-graph`. Use the column names from the tables in that graph.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+Wait for `predict-reading` to reach `Ready`. Predicting a number is called **regression**. The query defines this task. Training comes after you’ve prepared the data.
+
+### Prepare the graph snapshot
+
+A snapshot records the rows and their links so training and prediction use the same data. The preparation builds one table at a time and then builds the graph. Set the coverage end to February 1 UTC, after the last generated date.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+Use these budgets for the builds and runs. Add `ephemeral-storage` through **Additional resource name → Add resource** for temporary files.
+
+| Job | CPU request / limit | Memory request / limit | Temporary storage request / limit |
+| --- | --- | --- | --- |
+| Table and graph builds | `250m` / `1` | `512Mi` / `2Gi` | `512Mi` / `2Gi` |
+| Training and batch prediction | `250m` / `500m` | `512Mi` / `2Gi` | `512Mi` / `2Gi` |
+
+Open `event-graph` and select **Prepare training data**. Name it `event-data`. Set **Complete through (UTC)** to `2026-02-01T00:00:00Z`, after the last generated event. Choose **Create snapshot** for both tables. Under **Execution defaults**, build one table at a time. Set the table and graph budgets above. Select **Create preparation → Inspect event-data**. Record **Preparation identity → UID**.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+<CodeBlock language="yaml" title="event-data.yaml">{preparation.trim()}</CodeBlock>
+
+`graphRef` selects `event-graph`. Each empty `snapshotTemplate` requests a snapshot of that table with the default settings. `coverage.completeThrough` records how far the input data is complete.
+
+`maxConcurrentTableBuilds: 1` limits peak demand. `tableResources` and `graphResources` set separate budgets for each build. Kubernetes uses `requests` for scheduling and `limits` to cap usage. The jobs need CPU, memory and temporary disk space (`ephemeral-storage`). Adjust these budgets to your workspace quota.
+
+```bash
+kubectl -n "$NS" create -f event-data.yaml -o json | jq -r .metadata.uid
+```
+
+```bash
+kubectl -n "$NS" get -f event-data.yaml
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="event-data">
+
+The [preparation spec](/reference/kubernetes/data.prokrust.ai/v1beta1/snapshotpreparation/#spec) requests both tables and limits the build to one table at a time. Adjust CPU, memory and temporary disk budgets to your workspace quota.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+Wait for `event-data` to reach `Ready`. Its `status.outputs.graphSnapshot` identifies the published graph snapshot.
+
+### Train the model
+
+The training run pairs the query with the snapshot. It uses about 70% of the events to learn from known readings, 15% to choose a model and 15% to test it. **Mean absolute error** measures how far estimates are from the known readings, on average. Lower is better.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+1. Open `predict-reading`. Select **New training → Single run**. Name it `event-model`. For **Training graph input**, choose **SnapshotPreparation → event-data**. Set the seed to `42`, the split to `70/15/15` and **Selection objective** to `ValidationMae`.
+2. Under **Model settings and compute budget**, use one CPU worker and the training budget above. Set hidden dimension to `4`, fanout per layer to `2` for one layer, dropout to `0`, learning rate to `0.01` and batch size to `16`. Set maximum epochs to `2` and patience to `1`. Select **Review training → Create TrainingRun**.
+3. Open the run. Select **Details** if available and record **Identity**.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+<CodeBlock language="yaml" title="event-model.yaml">{training.trim()}</CodeBlock>
+
+- `queryRef` names the question. `graphSnapshotSource` follows `event-data` to its published snapshot.
+- `HashRatio` assigns events to the three sets by hashing their keys. The training `seed` controls randomness in the run, independently of the connection seed.
+- One layer of `HeteroCountTimeV2` reaches the linked date. A small hidden dimension, a fanout of two and at most two epochs keep the example short. See [model settings](./how-to/set-model-parameters.md#graph-settings) for the sampling, optimization and stopping controls.
+- `validationMetric: Mae` selects a checkpoint by validation error. `evaluationMode: Full` includes a separate test evaluation. One CPU worker runs within the training `resources` budget.
+
+```bash
+kubectl -n "$NS" create -f event-model.yaml -o json | jq -r .metadata.uid
+```
+
+```bash
+kubectl -n "$NS" get -f event-model.yaml
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="event-model">
+
+The [training spec](/reference/kubernetes/ml.prokrust.ai/v1beta1/trainingrun/#spec) pairs `predict-reading` with the snapshot from `event-data`. One layer lets the model use the linked date. Two epochs keep [training](./how-to/set-model-parameters.md#optimization-and-checkpoints) short.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+Wait for `event-model` to reach `Succeeded`. Its `status.outputs.model` identifies the published model.
+
+### Estimate all 128 readings
+
+Every event already has a known reading. The default for this static task is to score only rows with missing answers. That would leave **zero rows**. Choose **all eligible rows** to compare estimates with known readings, including the training examples.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+Choose **Predictions → New prediction → Batch prediction**. Name it `event-scores`. Choose **TrainingRun → event-model** and **SnapshotPreparation → event-data**. Set **Static node population → All eligible rows**. Leave the optional query and anchor empty. Use one Parquet partition in **Working storage**. Set the batch budget and select **Review batch prediction → Create PredictionRun**.
+
+Open the run. Select **Details** if available and record **Identity**.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+<CodeBlock language="yaml" title="event-scores.yaml">{prediction.trim()}</CodeBlock>
+
+`modelSource` selects the model published by `event-model`. `graphSnapshotSource` selects the same snapshot as training. `population: AllEligible` includes every event. `output` requests one Parquet file and `resources` sets the batch job budget.
+
+Create the run. Keep the printed UID for the result check. The second command shows whether the controller has processed the current generation.
+
+```bash
+kubectl -n "$NS" create -f event-scores.yaml -o json | jq -r .metadata.uid
+```
+
+```bash
+kubectl -n "$NS" get -f event-scores.yaml -o json |
+  jq '{uid: .metadata.uid, generation: .metadata.generation,
+       observedGeneration: .status.observedGeneration, phase: .status.phase}'
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="event-scores">
+
+The [batch spec](/reference/kubernetes/ml.prokrust.ai/v1beta1/predictionrun/#spec) selects the model and the same snapshot. `AllEligible` includes every event. One output partition keeps the results in one Parquet file.
+
+</SdkResource>
+
+</TabItem>
+</ActionTabs>
+
+Wait for `event-scores` to reach `Succeeded`. If a step stalls, check the preceding resource. If it fails, inspect its conditions and [trace the run](../operator/operations/troubleshoot.md#trace-a-run).
+
+## Check the result
+
+Check that `event-scores` still has the UID from creation and the controller has observed its current generation. A new run can reuse the name. For Kubernetes or an SDK, run `export RUN_UID=your-uid` in the same shell. Replace `your-uid` with the UID you recorded when you created `event-scores`. Stop if you cannot verify which run it is.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+Open `event-scores` in **Predictions**. Check **Identity** and **Generation** under **Details** if available. If the page has tabs, select **Results**. Choose **Published files → Preview rows**. Use **Next rows** to see more events.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+```bash
+kubectl -n "$NS" get predictionrun event-scores -o json |
+  jq -e --arg uid "${RUN_UID:?Set RUN_UID from the creation output}" '
+    select(.metadata.uid == $uid and .status.phase == "Succeeded" and
+           .metadata.generation == .status.observedGeneration) |
+    .status.result | select(.uri and .digest)'
+```
+
+Expect the URI and digest of a JSON result. If nothing prints, check the UID, phase and generation before continuing. Kubernetes stores the reference. The rows live in the workspace artifact store.
+
+If you have direct read access, open the result URI and follow `manifest.uri`. In that manifest, check `summary.rowCount` and open the Parquet file listed under `objects[].uri`. To preview rows in the Web app, open `event-scores` in **Predictions**. If the page has tabs, select **Results**. Choose **Published files → Preview rows**.
+
+</TabItem>
+<TabItem value="sdk">
+
+Check the run identity and status before you [list its files](/reference/api/prediction-service/list-prediction-run-files/). The manifest digest ties the [five-row preview](/reference/api/prediction-service/preview-prediction-run/) to this publication.
+
+<SdkCode action="preview" name="event-scores" title="Preview event-scores" />
+
+</TabItem>
+</ActionTabs>
+
+Expect **128 rows**. Match `entity_key` to the original `event_id` and compare `prediction` with the known reading. The result file contains the estimate. The original reading stays in `events`.
+
+For example, suppose `event-00000000000000000000` has a prediction of `50`. Its known reading is `42`, so the absolute error is `8`. Your estimates and row order can differ. This file also includes training examples. Judge quality on the test events that the model never saw during training.
+
+For a task where the answer comes from later purchases, [follow one customer through the UCI Retail example](./how-to/write-a-prediction-query.mdx).
+
+## Recover a partial submission
+
+If a create request fails or times out, check which resources exist before trying again. A timeout can occur after the server accepts a request. An existing run in `Failed` state needs [diagnosis](../operator/operations/troubleshoot.md#trace-a-run). Repeating its create request will cause a name conflict.
+
+For example, suppose you received confirmations through `event-model`, but no confirmation for `event-scores`. Compare the existing names and UIDs with the creation results. Stop if a UID changed or you cannot confirm ownership.
+
+- **Web.** Compare the recorded UIDs with the saved resource URLs, **Preparation identity** and run **Details**. Check **Predictions** for `event-scores` in this workspace. If it is missing and training succeeded, repeat only the batch prediction step.
+- **Kubernetes.** List the objects that exist. If only `event-scores` is missing, correct the error and repeat the [batch creation step](#estimate-all-128-readings). Record the new UID.
+
+```bash
+kubectl -n "$NS" get table/events table/reference graph/event-graph \
+  predictionquery/predict-reading snapshotpreparation/event-data \
+  trainingrun/event-model predictionrun/event-scores --ignore-not-found -o json |
+  jq -r '(.items // [.])[] | [.kind, .metadata.name, .metadata.uid] | @tsv'
+```
+
+- **SDKs.** Repeat the read steps and compare the UIDs. If only `event-scores` returns `not_found`, fix the original error and repeat only [Create PredictionRun](#estimate-all-128-readings). A permission error does not establish that a resource is missing.
+
+If you recreate `fixture`, give the operator its new UID. [Staging permissions](../operator/configuration/storage.md#grant-connector-access) for the old connection may no longer apply.
+
+## Clean up
+
+Before deleting anything, record the workspace, generated names and UIDs. Check for reused snapshots. Keep them and any resources used by other work.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+1. Inspect `event-data`. Check **Preparation steps** for **Reused snapshot**. Expand **Input provenance, outputs and step diagnostics**. Record the names and UIDs under **Outputs → Graph Snapshot** and in each table’s **Snapshot Ref** under **Tables**.
+2. Open `event-model`. In **Details**, expand **Resource specification and status → Status → Outputs → Model**. Record its name and UID.
+3. The Web app cannot remove every resource in this exercise. Give the identifiers to your workspace operator for cleanup.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+```bash
+kubectl -n "$NS" get snapshotpreparation event-data -o json |
+  jq '.status | {graph: .outputs.graphSnapshot,
+    tables: (.tables | map_values({snapshotRef, reused}))}'
+kubectl -n "$NS" get trainingrun event-model -o json |
+  jq '.status.outputs.model'
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+These calls only read the resources. Record `outputs.graphSnapshot`, each table’s `snapshotRef` and `reused` flag, the published `outputs.model` and the prediction `result`.
+
+<SdkCode action="cleanup" title="Inspect outputs before cleanup" />
+
+</TabItem>
+</ActionTabs>
+
+Use an account with deletion rights or ask the workspace operator for help. Remove only resources that match your records.
+
+1. Wait for work to finish. Remove `event-scores`, the published model named by `event-model`, then `event-model`.
+2. Remove `predict-reading` and `event-data`. Removing a preparation preserves its snapshots.
+3. Remove the graph snapshot, its table snapshots, `event-graph` and both tables only if they are exclusive to this exercise. Remove `fixture` only if you created it for this exercise.
+
+Keep shared resources and storage grants in place while cleanup runs. Once the connection is gone and its cleanup is complete, ask the operator to retire grants dedicated to its UID. The workspace retention policy determines how long stored files remain.

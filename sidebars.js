@@ -27,6 +27,8 @@ const connectorPages = [...providers.entries()].sort(([a], [b]) => a.localeCompa
 
 export default {
   handbook: [
+    'overview',
+    'architecture',
     section('Operator guide', '/operator', [
       section('Installation', '/operator/installation', [
         'operator/installation/system',
@@ -58,20 +60,39 @@ export default {
         'user/concepts/models-and-predictions',
       ]),
       section('How-to Guides', '/user/how-to-guides', [
+        'user/synthetic-table',
         'user/how-to/connect-a-data-source',
         'user/create-a-table',
         'user/how-to/create-a-graph',
         'user/how-to/build-a-snapshot',
         'user/how-to/write-a-prediction-query',
         'user/how-to/train-a-model',
+        'user/how-to/set-model-parameters',
+        'user/how-to/tune-a-model',
+        'user/how-to/tune-link-ranking',
         'user/how-to/run-batch-predictions',
         'user/how-to/serve-a-model',
-        'user/synthetic-table',
+        'user/how-to/predict-after-an-event',
       ]),
+      section('SDK', '/user/sdk', ['Python', 'TypeScript', 'Go', 'Java', 'Rust'].map(label => {
+        const id = 'user/sdk/' + label.toLowerCase();
+        return {type: 'category', label, items: [id, id + '/reference']};
+      })),
     ]),
     {
       type: 'category', label: 'Reference Doc', link: {type: 'doc', id: 'reference/overview'},
       items: [
+        {
+          type: 'category', label: 'PQL', link: {type: 'doc', id: 'reference/pql/index'},
+          items: [
+            'reference/pql/syntax',
+            'reference/pql/targets',
+            'reference/pql/aggregates',
+            'reference/pql/conditions',
+            'reference/pql/time',
+            'reference/pql/diagnostics',
+          ],
+        },
         {type: 'category', label: 'Connectors',
           link: {type: 'generated-index', slug: '/reference/connectors', title: 'Connectors'},
           items: connectorPages},

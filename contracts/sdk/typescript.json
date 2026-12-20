@@ -1,0 +1,2041 @@
+{
+  "methods": [
+    {
+      "name": "client.artifactStore.get",
+      "signature": "client.artifactStore.get(opts?: RequestOptions): Promise<Resource>",
+      "rpc": "GetArtifactStore"
+    },
+    {
+      "name": "client.artifactStore.create",
+      "signature": "client.artifactStore.create(spec: ArtifactStoreSpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CreateArtifactStore"
+    },
+    {
+      "name": "client.ballistaCluster.get",
+      "signature": "client.ballistaCluster.get(opts?: RequestOptions): Promise<Resource>",
+      "rpc": "GetBallistaCluster"
+    },
+    {
+      "name": "client.ballistaCluster.create",
+      "signature": "client.ballistaCluster.create(spec: BallistaClusterSpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CreateBallistaCluster"
+    },
+    {
+      "name": "client.prokrustPolicy.get",
+      "signature": "client.prokrustPolicy.get(opts?: RequestOptions): Promise<Resource>",
+      "rpc": "GetProkrustPolicy"
+    },
+    {
+      "name": "client.prokrustPolicy.create",
+      "signature": "client.prokrustPolicy.create(spec: ProkrustPolicySpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CreateProkrustPolicy"
+    },
+    {
+      "name": "client.activities.list",
+      "signature": "client.activities.list(opts?: PageOptions & { kinds?: readonly string[]; states?: readonly string[]; }): Promise<ListActivitiesResponse>",
+      "rpc": "ListActivities"
+    },
+    {
+      "name": "client.activities.get",
+      "signature": "client.activities.get(root: ActivityRef, opts?: PageOptions): Promise<GetActivityResponse>",
+      "rpc": "GetActivity"
+    },
+    {
+      "name": "client.activities.execution",
+      "signature": "client.activities.execution(owner: ActivityRef, opts?: PageOptions & { workflowRef?: ActivityRef; }): Promise<GetActivityExecutionResponse>",
+      "rpc": "GetActivityExecution"
+    },
+    {
+      "name": "client.licensing.activation",
+      "signature": "client.licensing.activation(opts: RequestOptions & { scope: LicenseReportScope.INSTALLATION; }): Promise<GetLicenseActivationResponse>",
+      "rpc": "GetLicenseActivation"
+    },
+    {
+      "name": "client.licensing.status",
+      "signature": "client.licensing.status(opts: LicenseOptions): Promise<LicenseStatus>",
+      "rpc": "GetLicenseStatus"
+    },
+    {
+      "name": "client.licensing.workloads",
+      "signature": "client.licensing.workloads(opts: LicenseOptions & PageOptions & { expectedSnapshotId?: string; }): Promise<ListLicenseWorkloadsResponse>",
+      "rpc": "ListLicenseWorkloads"
+    },
+    {
+      "name": "client.models.get",
+      "signature": "client.models.get(name: string, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "GetModel"
+    },
+    {
+      "name": "client.models.list",
+      "signature": "client.models.list(options?: RequestOptions & { pageSize?: number; }): AsyncGenerator<Resource, void, unknown>",
+      "rpc": "ListModels"
+    },
+    {
+      "name": "client.models.diagnostics.summary",
+      "signature": "client.models.diagnostics.summary(owner: ResourceIdentity & Partial<Pick<Resource, \"spec\">>, opts?: SummaryOptions): Promise<TrainingDiagnosticsSummaryResponse>",
+      "rpc": "GetTrainingDiagnosticsSummary"
+    },
+    {
+      "name": "client.models.diagnostics.metrics",
+      "signature": "client.models.diagnostics.metrics(owner: ResourceIdentity, opts: MetricOptions): Promise<TrainingMetricSeriesResponse>",
+      "rpc": "GetTrainingMetricSeries"
+    },
+    {
+      "name": "client.models.diagnostics.events",
+      "signature": "client.models.diagnostics.events(owner: ResourceIdentity, opts: DiagnosticPageOptions & { limit?: number; }): Promise<TrainingDiagnosticEventsResponse>",
+      "rpc": "GetTrainingDiagnosticEvents"
+    },
+    {
+      "name": "client.models.diagnostics.export",
+      "signature": "client.models.diagnostics.export(owner: ResourceIdentity, opts: DiagnosticPageOptions & { expectedRevision?: bigint; }): Promise<TrainingDiagnosticsExportResponse>",
+      "rpc": "ExportTrainingDiagnostics"
+    },
+    {
+      "name": "client.models.report",
+      "signature": "client.models.report(model: ResourceIdentity & Partial<Pick<Resource, \"spec\">>, opts?: RequestOptions): Promise<TrainingReportResponse>",
+      "rpc": "GetModelReport"
+    },
+    {
+      "name": "client.listPredictionQueries",
+      "signature": "client.listPredictionQueries(options?: RequestOptions & { pageSize?: number; }): AsyncGenerator<Resource, void, unknown>",
+      "rpc": "ListPredictionQueries"
+    },
+    {
+      "name": "client.listSnapshotPreparations",
+      "signature": "client.listSnapshotPreparations(options?: RequestOptions & { pageSize?: number; }): AsyncGenerator<Resource, void, unknown>",
+      "rpc": "ListSnapshotPreparations"
+    },
+    {
+      "name": "client.snapshotBuilds.logTargets",
+      "signature": "client.snapshotBuilds.logTargets(owner: ResourceIdentity, opts?: RequestOptions): Promise<LogTarget[]>",
+      "rpc": "ListSnapshotBuildLogTargets"
+    },
+    {
+      "name": "client.snapshotBuilds.logs",
+      "signature": "client.snapshotBuilds.logs(owner: ResourceIdentity, target: Pick<LogTarget, \"podName\" | \"container\">, opts?: LogOptions): AsyncGenerator<StreamLogsResponse, void, unknown>",
+      "rpc": "StreamSnapshotBuildLogs"
+    },
+    {
+      "name": "client.snapshotBuilds.create",
+      "signature": "client.snapshotBuilds.create(name: string, spec: SnapshotBuildSpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CreateSnapshotBuild"
+    },
+    {
+      "name": "client.snapshotBuilds.get",
+      "signature": "client.snapshotBuilds.get(name: string, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "GetSnapshotBuild"
+    },
+    {
+      "name": "client.snapshotBuilds.list",
+      "signature": "client.snapshotBuilds.list(options?: RequestOptions & { pageSize?: number; }): AsyncGenerator<Resource, void, unknown>",
+      "rpc": "ListSnapshotBuilds"
+    },
+    {
+      "name": "client.snapshotBuilds.watch",
+      "signature": "client.snapshotBuilds.watch(owner: ResourceIdentity | string, options?: RequestOptions): AsyncGenerator<WatchEvent>",
+      "rpc": "WatchSnapshotBuild"
+    },
+    {
+      "name": "client.tableSnapshots.preview",
+      "signature": "client.tableSnapshots.preview(owner: ResourceIdentity, entry: PublishedFile, opts?: RequestOptions & { rowLimit?: number; rowOffset?: bigint; maxBytes?: number; }): Promise<PreviewArtifactResponse>",
+      "rpc": "PreviewTableSnapshot"
+    },
+    {
+      "name": "client.tableSnapshots.files",
+      "signature": "client.tableSnapshots.files(owner: ResourceIdentity, opts?: RequestOptions & { pageSize?: number; }): AsyncGenerator<PublishedFile>",
+      "rpc": "ListTableSnapshotFiles"
+    },
+    {
+      "name": "client.tableSnapshots.download",
+      "signature": "client.tableSnapshots.download(owner: ResourceIdentity, entry: PublishedFile, opts?: RequestOptions): Promise<Uint8Array>",
+      "rpc": "DownloadTableSnapshotFile"
+    },
+    {
+      "name": "client.tableSnapshots.logTargets",
+      "signature": "client.tableSnapshots.logTargets(owner: ResourceIdentity, opts?: RequestOptions): Promise<LogTarget[]>",
+      "rpc": "ListTableSnapshotLogTargets"
+    },
+    {
+      "name": "client.tableSnapshots.logs",
+      "signature": "client.tableSnapshots.logs(owner: ResourceIdentity, target: Pick<LogTarget, \"podName\" | \"container\">, opts?: LogOptions): AsyncGenerator<StreamLogsResponse, void, unknown>",
+      "rpc": "StreamTableSnapshotLogs"
+    },
+    {
+      "name": "client.tableSnapshots.watch",
+      "signature": "client.tableSnapshots.watch(owner: ResourceIdentity | string, options?: RequestOptions): AsyncGenerator<WatchEvent>",
+      "rpc": "WatchTableSnapshot"
+    },
+    {
+      "name": "client.tableSnapshots.profile",
+      "signature": "client.tableSnapshots.profile(owner: ResourceIdentity, opts?: RequestOptions): Promise<GetTableSnapshotProfileResponse>",
+      "rpc": "GetTableSnapshotProfile"
+    },
+    {
+      "name": "client.tableSnapshots.conversionReport",
+      "signature": "client.tableSnapshots.conversionReport(owner: ResourceIdentity, opts: RequestOptions & { manifestDigest: string; reportIndex?: number; }): Promise<ConversionReportResponse>",
+      "rpc": "GetTableSnapshotConversionReport"
+    },
+    {
+      "name": "client.tableSnapshots.create",
+      "signature": "client.tableSnapshots.create(name: string, spec: TableSnapshotSpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CreateTableSnapshot"
+    },
+    {
+      "name": "client.tableSnapshots.get",
+      "signature": "client.tableSnapshots.get(name: string, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "GetTableSnapshot"
+    },
+    {
+      "name": "client.tableSnapshots.list",
+      "signature": "client.tableSnapshots.list(options?: RequestOptions & { pageSize?: number; }): AsyncGenerator<Resource, void, unknown>",
+      "rpc": "ListTableSnapshots"
+    },
+    {
+      "name": "client.tableSnapshots.history",
+      "signature": "client.tableSnapshots.history(opts: HistoryOptions): Promise<ListSnapshotHistoryResponse>",
+      "rpc": "ListSnapshotHistory"
+    },
+    {
+      "name": "client.graphSnapshots.logTargets",
+      "signature": "client.graphSnapshots.logTargets(owner: ResourceIdentity, opts?: RequestOptions): Promise<LogTarget[]>",
+      "rpc": "ListGraphSnapshotLogTargets"
+    },
+    {
+      "name": "client.graphSnapshots.logs",
+      "signature": "client.graphSnapshots.logs(owner: ResourceIdentity, target: Pick<LogTarget, \"podName\" | \"container\">, opts?: LogOptions): AsyncGenerator<StreamLogsResponse, void, unknown>",
+      "rpc": "StreamGraphSnapshotLogs"
+    },
+    {
+      "name": "client.graphSnapshots.create",
+      "signature": "client.graphSnapshots.create(name: string, spec: GraphSnapshotSpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CreateGraphSnapshot"
+    },
+    {
+      "name": "client.graphSnapshots.get",
+      "signature": "client.graphSnapshots.get(name: string, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "GetGraphSnapshot"
+    },
+    {
+      "name": "client.graphSnapshots.list",
+      "signature": "client.graphSnapshots.list(options?: RequestOptions & { pageSize?: number; }): AsyncGenerator<Resource, void, unknown>",
+      "rpc": "ListGraphSnapshots"
+    },
+    {
+      "name": "client.graphSnapshots.history",
+      "signature": "client.graphSnapshots.history(opts: HistoryOptions): Promise<ListSnapshotHistoryResponse>",
+      "rpc": "ListSnapshotHistory"
+    },
+    {
+      "name": "client.graphSnapshots.watch",
+      "signature": "client.graphSnapshots.watch(owner: ResourceIdentity | string, options?: RequestOptions): AsyncGenerator<WatchEvent>",
+      "rpc": "WatchGraphSnapshot"
+    },
+    {
+      "name": "client.trainingStudies.create",
+      "signature": "client.trainingStudies.create(name: string, spec: TrainingStudySpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CreateTrainingStudy"
+    },
+    {
+      "name": "client.trainingStudies.get",
+      "signature": "client.trainingStudies.get(name: string, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "GetTrainingStudy"
+    },
+    {
+      "name": "client.trainingStudies.list",
+      "signature": "client.trainingStudies.list(options?: RequestOptions & { pageSize?: number; }): AsyncGenerator<Resource, void, unknown>",
+      "rpc": "ListTrainingStudies"
+    },
+    {
+      "name": "client.trainingStudies.watch",
+      "signature": "client.trainingStudies.watch(owner: ResourceIdentity | string, options?: RequestOptions): AsyncGenerator<WatchEvent>",
+      "rpc": "WatchTrainingStudy"
+    },
+    {
+      "name": "client.inferenceEndpoints.create",
+      "signature": "client.inferenceEndpoints.create(name: string, spec: InferenceEndpointSpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CreateInferenceEndpoint"
+    },
+    {
+      "name": "client.inferenceEndpoints.get",
+      "signature": "client.inferenceEndpoints.get(name: string, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "GetInferenceEndpoint"
+    },
+    {
+      "name": "client.inferenceEndpoints.list",
+      "signature": "client.inferenceEndpoints.list(options?: RequestOptions & { pageSize?: number; }): AsyncGenerator<Resource, void, unknown>",
+      "rpc": "ListInferenceEndpoints"
+    },
+    {
+      "name": "client.inferenceEndpoints.watch",
+      "signature": "client.inferenceEndpoints.watch(owner: ResourceIdentity | string, options?: RequestOptions): AsyncGenerator<WatchEvent>",
+      "rpc": "WatchInferenceEndpoint"
+    },
+    {
+      "name": "client.lifecycle.updateTable",
+      "signature": "client.lifecycle.updateTable(owner: VersionedResource, spec: TableSpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "UpdateTable"
+    },
+    {
+      "name": "client.lifecycle.updateGraph",
+      "signature": "client.lifecycle.updateGraph(owner: VersionedResource, spec: GraphSpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "UpdateGraph"
+    },
+    {
+      "name": "client.lifecycle.updatePredictionQuery",
+      "signature": "client.lifecycle.updatePredictionQuery(owner: VersionedResource, spec: PredictionQuerySpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "UpdatePredictionQuery"
+    },
+    {
+      "name": "client.lifecycle.updateBallistaCluster",
+      "signature": "client.lifecycle.updateBallistaCluster(owner: VersionedResource, spec: BallistaClusterSpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "UpdateBallistaCluster"
+    },
+    {
+      "name": "client.lifecycle.updateProkrustPolicy",
+      "signature": "client.lifecycle.updateProkrustPolicy(owner: VersionedResource, spec: ProkrustPolicySpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "UpdateProkrustPolicy"
+    },
+    {
+      "name": "client.lifecycle.updateInferenceEndpoint",
+      "signature": "client.lifecycle.updateInferenceEndpoint(owner: VersionedResource, spec: InferenceEndpointSpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "UpdateInferenceEndpoint"
+    },
+    {
+      "name": "client.lifecycle.setResourceTitle",
+      "signature": "client.lifecycle.setResourceTitle(kind: TitleKind, owner: VersionedResource, title: string, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "SetResourceTitle"
+    },
+    {
+      "name": "client.lifecycle.cancelTrainingRun",
+      "signature": "client.lifecycle.cancelTrainingRun(owner: VersionedResource, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CancelTrainingRun"
+    },
+    {
+      "name": "client.lifecycle.cancelTrainingStudy",
+      "signature": "client.lifecycle.cancelTrainingStudy(owner: VersionedResource, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CancelTrainingStudy"
+    },
+    {
+      "name": "client.lifecycle.cancelPredictionRun",
+      "signature": "client.lifecycle.cancelPredictionRun(owner: VersionedResource, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CancelPredictionRun"
+    },
+    {
+      "name": "client.lifecycle.cancelGraphSnapshot",
+      "signature": "client.lifecycle.cancelGraphSnapshot(owner: VersionedResource, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CancelGraphSnapshot"
+    },
+    {
+      "name": "client.lifecycle.cancelTableSnapshot",
+      "signature": "client.lifecycle.cancelTableSnapshot(owner: VersionedResource, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CancelTableSnapshot"
+    },
+    {
+      "name": "client.lifecycle.cancelSnapshotPreparation",
+      "signature": "client.lifecycle.cancelSnapshotPreparation(owner: VersionedResource, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CancelSnapshotPreparation"
+    },
+    {
+      "name": "client.lifecycle.cancelSnapshotBuild",
+      "signature": "client.lifecycle.cancelSnapshotBuild(owner: VersionedResource, opts?: RequestOptions): Promise<{ resource: Resource; $typeName: \"prokrust.api.v1alpha1.CancelBuildResponse\"; $unknown?: UnknownField[] | undefined; disposition: CancellationDisposition; }>",
+      "rpc": "CancelSnapshotBuild"
+    },
+    {
+      "name": "client.lifecycle.retrySnapshot",
+      "signature": "client.lifecycle.retrySnapshot(kind: \"TableSnapshot\" | \"GraphSnapshot\", owner: ResourceIdentity & Partial<Pick<Resource, \"deletionTimestamp\">>, retry: SnapshotRetry, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "RetrySnapshot"
+    },
+    {
+      "name": "client.lifecycle.retrySnapshotPreparation",
+      "signature": "client.lifecycle.retrySnapshotPreparation(owner: VersionedResource, command: PreparationRetry, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "RetrySnapshotPreparation"
+    },
+    {
+      "name": "client.lifecycle.reviewDeletion",
+      "signature": "client.lifecycle.reviewDeletion(kind: ReviewKind, owner: ResourceIdentity, opts?: RequestOptions): Promise<DeletionReview>",
+      "rpc": "ReviewDeletion"
+    },
+    {
+      "name": "client.lifecycle.deleteTable",
+      "signature": "client.lifecycle.deleteTable(owner: VersionedResource, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeleteTable"
+    },
+    {
+      "name": "client.lifecycle.deleteGraph",
+      "signature": "client.lifecycle.deleteGraph(owner: VersionedResource, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeleteGraph"
+    },
+    {
+      "name": "client.lifecycle.deleteSnapshotBuild",
+      "signature": "client.lifecycle.deleteSnapshotBuild(owner: VersionedResource, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeleteSnapshotBuild"
+    },
+    {
+      "name": "client.lifecycle.deleteSnapshotPreparation",
+      "signature": "client.lifecycle.deleteSnapshotPreparation(owner: VersionedResource, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeleteSnapshotPreparation"
+    },
+    {
+      "name": "client.lifecycle.deleteTableSnapshot",
+      "signature": "client.lifecycle.deleteTableSnapshot(owner: VersionedResource, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeleteTableSnapshot"
+    },
+    {
+      "name": "client.lifecycle.deleteGraphSnapshot",
+      "signature": "client.lifecycle.deleteGraphSnapshot(owner: VersionedResource, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeleteGraphSnapshot"
+    },
+    {
+      "name": "client.lifecycle.deleteArtifactStore",
+      "signature": "client.lifecycle.deleteArtifactStore(owner: VersionedResource, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeleteArtifactStore"
+    },
+    {
+      "name": "client.lifecycle.deleteBallistaCluster",
+      "signature": "client.lifecycle.deleteBallistaCluster(owner: VersionedResource, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeleteBallistaCluster"
+    },
+    {
+      "name": "client.lifecycle.deleteProkrustPolicy",
+      "signature": "client.lifecycle.deleteProkrustPolicy(owner: VersionedResource, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeleteProkrustPolicy"
+    },
+    {
+      "name": "client.lifecycle.deletePredictionQuery",
+      "signature": "client.lifecycle.deletePredictionQuery(owner: VersionedResource, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeletePredictionQuery"
+    },
+    {
+      "name": "client.lifecycle.deleteTrainingRun",
+      "signature": "client.lifecycle.deleteTrainingRun(owner: VersionedResource, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeleteTrainingRun"
+    },
+    {
+      "name": "client.lifecycle.deleteTrainingStudy",
+      "signature": "client.lifecycle.deleteTrainingStudy(owner: VersionedResource, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeleteTrainingStudy"
+    },
+    {
+      "name": "client.lifecycle.deleteModel",
+      "signature": "client.lifecycle.deleteModel(owner: VersionedResource, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeleteModel"
+    },
+    {
+      "name": "client.lifecycle.deletePredictionRun",
+      "signature": "client.lifecycle.deletePredictionRun(owner: VersionedResource, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeletePredictionRun"
+    },
+    {
+      "name": "client.lifecycle.deleteInferenceEndpoint",
+      "signature": "client.lifecycle.deleteInferenceEndpoint(owner: VersionedResource, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeleteInferenceEndpoint"
+    },
+    {
+      "name": "client.lifecycle.deleteSourceConnection",
+      "signature": "client.lifecycle.deleteSourceConnection(type: ConnectionType, owner: VersionedResource, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeleteSourceConnection"
+    },
+    {
+      "name": "client.lifecycle.deletePredictionQueryCascade",
+      "signature": "client.lifecycle.deletePredictionQueryCascade(review: DeletionReview, requestId: string, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeletePredictionQuery"
+    },
+    {
+      "name": "client.lifecycle.deleteTrainingStudyWithChildren",
+      "signature": "client.lifecycle.deleteTrainingStudyWithChildren(review: DeletionReview, requestId: string, opts?: RequestOptions): Promise<DeleteResourceResponse>",
+      "rpc": "DeleteTrainingStudy"
+    },
+    {
+      "name": "client.connections.create",
+      "signature": "client.connections.create<K extends ConnectorKind>(type: ConnectorType<K>, name: string, spec: ConnectorSpecs[NoInfer<K>], opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CreateSourceConnection"
+    },
+    {
+      "name": "client.connections.get",
+      "signature": "client.connections.get(type: ConnectionType, name: string, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "GetSourceConnection"
+    },
+    {
+      "name": "client.connections.list",
+      "signature": "client.connections.list(type: ConnectionType, opts?: RequestOptions & { pageSize?: number; }): AsyncGenerator<Resource>",
+      "rpc": "ListSourceConnections"
+    },
+    {
+      "name": "client.connections.probe",
+      "signature": "client.connections.probe(type: ConnectionType, resource: ResourceIdentity & Partial<Pick<Resource, \"deletionTimestamp\">>, opts?: RequestOptions): Promise<ConnectorDiscoveryResponse>",
+      "rpc": "ProbeSourceConnection"
+    },
+    {
+      "name": "client.connections.browse",
+      "signature": "client.connections.browse<K extends ConnectorKind>(type: ConnectorType<K>, resource: ResourceIdentity & Partial<Pick<Resource, \"deletionTimestamp\">>, opts?: BrowseOptions<NoInfer<K>>): Promise<{ responseJson: Uint8Array<ArrayBufferLike>; entries: SourceEntry<K>[]; nextPageToken: Uint8Array<ArrayBuffer>; }>",
+      "rpc": "BrowseConnectorSources"
+    },
+    {
+      "name": "client.connections.inspect",
+      "signature": "client.connections.inspect<K extends ConnectorKind>(type: ConnectorType<K>, resource: ResourceIdentity & Partial<Pick<Resource, \"deletionTimestamp\">>, source: Selector<NoInfer<K>>, opts?: RequestOptions): Promise<ConnectorDiscoveryResponse>",
+      "rpc": "InspectConnectorSource"
+    },
+    {
+      "name": "client.tables.create",
+      "signature": "client.tables.create(name: string, spec: TableSpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CreateTable"
+    },
+    {
+      "name": "client.tables.get",
+      "signature": "client.tables.get(name: string, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "GetTable"
+    },
+    {
+      "name": "client.tables.list",
+      "signature": "client.tables.list(options?: RequestOptions & { pageSize?: number; }): AsyncGenerator<Resource, void, unknown>",
+      "rpc": "ListTables"
+    },
+    {
+      "name": "client.graphs.create",
+      "signature": "client.graphs.create(name: string, spec: GraphSpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CreateGraph"
+    },
+    {
+      "name": "client.graphs.get",
+      "signature": "client.graphs.get(name: string, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "GetGraph"
+    },
+    {
+      "name": "client.graphs.list",
+      "signature": "client.graphs.list(options?: RequestOptions & { pageSize?: number; }): AsyncGenerator<Resource, void, unknown>",
+      "rpc": "ListGraphs"
+    },
+    {
+      "name": "client.createPredictionQuery",
+      "signature": "client.createPredictionQuery(name: string, spec: PredictionQuerySpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CreatePredictionQuery"
+    },
+    {
+      "name": "client.previewSnapshotPreparation",
+      "signature": "client.previewSnapshotPreparation(name: string, spec: SnapshotPreparationSpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "PreviewSnapshotPreparation"
+    },
+    {
+      "name": "client.createSnapshotPreparation",
+      "signature": "client.createSnapshotPreparation(name: string, spec: SnapshotPreparationSpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CreateSnapshotPreparation"
+    },
+    {
+      "name": "client.training.create",
+      "signature": "client.training.create(name: string, spec: TrainingRunSpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CreateTrainingRun"
+    },
+    {
+      "name": "client.training.get",
+      "signature": "client.training.get(name: string, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "GetTrainingRun"
+    },
+    {
+      "name": "client.training.list",
+      "signature": "client.training.list(options?: RequestOptions & { pageSize?: number; }): AsyncGenerator<Resource, void, unknown>",
+      "rpc": "ListTrainingRuns"
+    },
+    {
+      "name": "client.training.wait",
+      "signature": "client.training.wait(run: Run, opts?: WaitOptions): Promise<Resource>",
+      "description": "Poll the run by UID. A timeout stops the wait without cancelling the run."
+    },
+    {
+      "name": "client.training.report",
+      "signature": "client.training.report(run: Run, opts?: RequestOptions): Promise<TrainingReportResponse>",
+      "rpc": "GetTrainingRunReport"
+    },
+    {
+      "name": "client.training.logTargets",
+      "signature": "client.training.logTargets(owner: ResourceIdentity, opts?: RequestOptions): Promise<LogTarget[]>",
+      "rpc": "ListTrainingRunLogTargets"
+    },
+    {
+      "name": "client.training.logs",
+      "signature": "client.training.logs(owner: ResourceIdentity, target: Pick<LogTarget, \"podName\" | \"container\">, opts?: LogOptions): AsyncGenerator<StreamLogsResponse, void, unknown>",
+      "rpc": "StreamTrainingRunLogs"
+    },
+    {
+      "name": "client.training.diagnostics.summary",
+      "signature": "client.training.diagnostics.summary(owner: ResourceIdentity & Partial<Pick<Resource, \"spec\">>, opts?: SummaryOptions): Promise<TrainingDiagnosticsSummaryResponse>",
+      "rpc": "GetTrainingDiagnosticsSummary"
+    },
+    {
+      "name": "client.training.diagnostics.metrics",
+      "signature": "client.training.diagnostics.metrics(owner: ResourceIdentity, opts: MetricOptions): Promise<TrainingMetricSeriesResponse>",
+      "rpc": "GetTrainingMetricSeries"
+    },
+    {
+      "name": "client.training.diagnostics.events",
+      "signature": "client.training.diagnostics.events(owner: ResourceIdentity, opts: DiagnosticPageOptions & { limit?: number; }): Promise<TrainingDiagnosticEventsResponse>",
+      "rpc": "GetTrainingDiagnosticEvents"
+    },
+    {
+      "name": "client.training.diagnostics.export",
+      "signature": "client.training.diagnostics.export(owner: ResourceIdentity, opts: DiagnosticPageOptions & { expectedRevision?: bigint; }): Promise<TrainingDiagnosticsExportResponse>",
+      "rpc": "ExportTrainingDiagnostics"
+    },
+    {
+      "name": "client.training.watch",
+      "signature": "client.training.watch(owner: ResourceIdentity | string, options?: RequestOptions): AsyncGenerator<WatchEvent>",
+      "rpc": "WatchTrainingRun"
+    },
+    {
+      "name": "client.predictions.preview",
+      "signature": "client.predictions.preview(owner: ResourceIdentity, entry: PublishedFile, opts?: RequestOptions & { rowLimit?: number; rowOffset?: bigint; maxBytes?: number; }): Promise<PreviewArtifactResponse>",
+      "rpc": "PreviewPredictionRun"
+    },
+    {
+      "name": "client.predictions.files",
+      "signature": "client.predictions.files(owner: ResourceIdentity, opts?: RequestOptions & { pageSize?: number; }): AsyncGenerator<PublishedFile>",
+      "rpc": "ListPredictionRunFiles"
+    },
+    {
+      "name": "client.predictions.download",
+      "signature": "client.predictions.download(owner: ResourceIdentity, entry: PublishedFile, opts?: RequestOptions): Promise<Uint8Array>",
+      "rpc": "DownloadPredictionRunFile"
+    },
+    {
+      "name": "client.predictions.logTargets",
+      "signature": "client.predictions.logTargets(owner: ResourceIdentity, opts?: RequestOptions): Promise<LogTarget[]>",
+      "rpc": "ListPredictionRunLogTargets"
+    },
+    {
+      "name": "client.predictions.logs",
+      "signature": "client.predictions.logs(owner: ResourceIdentity, target: Pick<LogTarget, \"podName\" | \"container\">, opts?: LogOptions): AsyncGenerator<StreamLogsResponse, void, unknown>",
+      "rpc": "StreamPredictionRunLogs"
+    },
+    {
+      "name": "client.predictions.create",
+      "signature": "client.predictions.create(name: string, spec: PredictionRunSpec, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "CreatePredictionRun"
+    },
+    {
+      "name": "client.predictions.get",
+      "signature": "client.predictions.get(name: string, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "GetPredictionRun"
+    },
+    {
+      "name": "client.predictions.list",
+      "signature": "client.predictions.list(options?: RequestOptions & { pageSize?: number; }): AsyncGenerator<Resource, void, unknown>",
+      "rpc": "ListPredictionRuns"
+    },
+    {
+      "name": "client.predictions.wait",
+      "signature": "client.predictions.wait(run: Run, opts?: WaitOptions): Promise<Resource>",
+      "description": "Poll the run by UID. A timeout stops the wait without cancelling the run."
+    },
+    {
+      "name": "client.predictions.watch",
+      "signature": "client.predictions.watch(owner: ResourceIdentity | string, options?: RequestOptions): AsyncGenerator<WatchEvent>",
+      "rpc": "WatchPredictionRun"
+    },
+    {
+      "name": "client.getNamespaceSetup",
+      "signature": "client.getNamespaceSetup(opts?: RequestOptions): Promise<GetNamespaceSetupResponse>",
+      "rpc": "GetNamespaceSetup"
+    },
+    {
+      "name": "client.listConnectorProviders",
+      "signature": "client.listConnectorProviders(opts?: RequestOptions): Promise<ListConnectorProvidersResponse>",
+      "rpc": "ListConnectorProviders"
+    },
+    {
+      "name": "client.getPredictionQuery",
+      "signature": "client.getPredictionQuery(name: string, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "GetPredictionQuery"
+    },
+    {
+      "name": "client.getSnapshotPreparation",
+      "signature": "client.getSnapshotPreparation(name: string, opts?: RequestOptions): Promise<Resource>",
+      "rpc": "GetSnapshotPreparation"
+    },
+    {
+      "name": "Client",
+      "signature": "new Client(options: Options)",
+      "description": "Create a workspace client with a token file or a token callback."
+    },
+    {
+      "name": "readSpec",
+      "signature": "readSpec<K extends SpecName>(name: K, resource: Pick<Resource, \"spec\">): ModelMap[K]",
+      "description": "Validate and return a detached copy of a resource spec for editing."
+    }
+  ],
+  "types": [
+    {
+      "name": "Options",
+      "definition": "type Options = {\n  origin: string;\n  namespace: string;\n  timeoutMs?: number;\n} & ({\n  ksaTokenFile: string;\n  ksaToken?: never;\n} | {\n  ksaToken: () => string | Promise<string>;\n  ksaTokenFile?: never;\n});"
+    },
+    {
+      "name": "RequestOptions",
+      "definition": "type RequestOptions = Pick<CallOptions, \"signal\" | \"timeoutMs\">;"
+    },
+    {
+      "name": "WaitOptions",
+      "definition": "type WaitOptions = RequestOptions & {\n  intervalMs?: number;\n};"
+    },
+    {
+      "name": "ResourceIdentity",
+      "definition": "type ResourceIdentity = Pick<Resource, \"namespace\" | \"name\" | \"uid\">;"
+    },
+    {
+      "name": "Run",
+      "definition": "type Run = ResourceIdentity;"
+    },
+    {
+      "name": "PublishedFile",
+      "definition": "type PublishedFile = {\n  manifestDigest: string;\n  file: ArtifactFile;\n};"
+    },
+    {
+      "name": "RunError",
+      "definition": "class RunError extends Error {\n  readonly resource: Resource;\n  constructor(message: string, resource: Resource);\n}"
+    },
+    {
+      "name": "VersionedResource",
+      "definition": "type VersionedResource = ResourceIdentity & Pick<Resource, \"resourceVersion\"> & Partial<Pick<Resource, \"deletionTimestamp\">>;"
+    },
+    {
+      "name": "TitleKind",
+      "definition": "type TitleKind = \"PredictionQuery\" | \"TrainingRun\" | \"TrainingStudy\" | \"Model\" | \"PredictionRun\" | \"InferenceEndpoint\" | \"Table\" | \"Graph\" | \"TableSnapshot\" | \"GraphSnapshot\";"
+    },
+    {
+      "name": "ReviewKind",
+      "definition": "type ReviewKind = \"PredictionQuery\" | \"TrainingRun\" | \"TrainingStudy\" | \"Model\" | \"PredictionRun\" | \"InferenceEndpoint\" | \"Table\" | \"Graph\" | \"TableSnapshot\" | \"GraphSnapshot\" | \"SnapshotBuild\" | \"SnapshotPreparation\" | \"ArtifactStore\" | \"ProkrustPolicy\" | \"BallistaCluster\";"
+    },
+    {
+      "name": "DeletionReview",
+      "definition": "type Frozen<T> = T extends Resource ? Readonly<T> : T extends object ? {\n  readonly [K in keyof T]: Frozen<T[K]>;\n} : T;\n\ntype DeletionReview = Frozen<ReviewDeletionResponse & {\n  kind: ReviewKind;\n  resource: Resource;\n}>;",
+      "description": "Keep the frozen review unchanged and submit it on the client that produced it."
+    },
+    {
+      "name": "SnapshotRetry",
+      "definition": "type SnapshotRetry = {\n  requestId: string;\n  resources?: RetryResources;\n  placementTemplateRef?: {\n    name: string;\n  };\n};"
+    },
+    {
+      "name": "PreparationRetry",
+      "definition": "type PreparationRetry = {\n  commandId: string;\n  sequence: bigint;\n  failedBuildRefs: readonly Pick<BuildAttemptReference, \"name\" | \"uid\" | \"ordinal\">[];\n  resourceOverrides?: Record<string, RetryResources>;\n};"
+    },
+    {
+      "name": "ConnectionType",
+      "definition": "type ConnectionType = { apiVersion: string; kind: string };"
+    },
+    {
+      "name": "SourceEntry",
+      "definition": "type SourceEntry<K extends ConnectorKind = ConnectorKind> = {\n  displayName: string;\n  category: string;\n  selectable: boolean;\n  canBrowseChildren?: boolean;\n  selector?: Selector<K>;\n};"
+    },
+    {
+      "name": "BrowseOptions",
+      "definition": "type BrowseOptions<K extends ConnectorKind = ConnectorKind> = RequestOptions & {\n  parent?: Selector<K>;\n  pageSize?: number;\n  pageToken?: Uint8Array;\n};"
+    },
+    {
+      "name": "ActivityRef",
+      "definition": "type ActivityRef = ResourceIdentity & {\n  kind: string;\n};"
+    },
+    {
+      "name": "HistoryOptions",
+      "definition": "type HistoryOptions = PageOptions & ({\n  parentName: string;\n  orphanedOnly?: false;\n} | {\n  orphanedOnly: true;\n  parentName?: never;\n});"
+    },
+    {
+      "name": "PageOptions",
+      "definition": "type PageOptions = RequestOptions & {\n  pageSize?: number;\n  pageToken?: string;\n};"
+    },
+    {
+      "name": "WatchEvent",
+      "definition": "type WatchEvent = WatchResourceResponse & {\n  resource: Resource;\n};"
+    },
+    {
+      "name": "LogOptions",
+      "definition": "type LogOptions = RequestOptions & {\n  tailLines?: number;\n  follow?: boolean;\n};"
+    },
+    {
+      "name": "SummaryOptions",
+      "definition": "type SummaryOptions = RequestOptions & {\n  attemptUid?: string;\n  ifRevision?: bigint;\n  ifStateToken?: string;\n};"
+    },
+    {
+      "name": "DiagnosticPageOptions",
+      "definition": "type DiagnosticPageOptions = RequestOptions & {\n  attemptUid: string;\n  cursor?: string;\n};"
+    },
+    {
+      "name": "MetricOptions",
+      "definition": "type MetricOptions = DiagnosticPageOptions & {\n  metricKeys: readonly string[];\n  axis: \"step\" | \"epoch\" | \"elapsed\";\n  from?: bigint;\n  to?: bigint;\n  maxPoints?: number;\n};"
+    },
+    {
+      "name": "LicenseOptions",
+      "definition": "type LicenseOptions = RequestOptions & {\n  scope: LicenseReportScope.NAMESPACE | LicenseReportScope.INSTALLATION;\n};"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthBackend",
+      "definition": "type ArtifactStoreBallistaAuthBackend = \"S3\" | \"GCS\";"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthGcsFederationConfigMapRef",
+      "definition": "type ArtifactStoreBallistaAuthGcsFederationConfigMapRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthGcsFederation",
+      "definition": "type ArtifactStoreBallistaAuthGcsFederation = {\n  audience: string;\n  configKey: string;\n  configMapRef: ArtifactStoreBallistaAuthGcsFederationConfigMapRef;\n};"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthGcs",
+      "definition": "type ArtifactStoreBallistaAuthGcs = {\n  federation?: ArtifactStoreBallistaAuthGcsFederation | null;\n};"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthS3SecretRef",
+      "definition": "type ArtifactStoreBallistaAuthS3SecretRef = {\n  accessKeyIdKey: string;\n  name: string;\n  secretAccessKeyKey: string;\n  sessionTokenKey?: string | null;\n};"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthS3Type",
+      "definition": "type ArtifactStoreBallistaAuthS3Type = \"Secret\" | \"WorkloadIdentity\";"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthS3WorkloadIdentityProvider",
+      "definition": "type ArtifactStoreBallistaAuthS3WorkloadIdentityProvider = \"IRSA\" | \"EKSPodIdentity\";"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthS3WorkloadIdentity",
+      "definition": "type ArtifactStoreBallistaAuthS3WorkloadIdentity = {\n  provider: ArtifactStoreBallistaAuthS3WorkloadIdentityProvider;\n  roleArn: string;\n};"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuthS3",
+      "definition": "type ArtifactStoreBallistaAuthS3 = {\n  secretRef?: ArtifactStoreBallistaAuthS3SecretRef | null;\n  type: ArtifactStoreBallistaAuthS3Type;\n  workloadIdentity?: ArtifactStoreBallistaAuthS3WorkloadIdentity | null;\n};"
+    },
+    {
+      "name": "ArtifactStoreBallistaAuth",
+      "definition": "type ArtifactStoreBallistaAuth = {\n  backend: ArtifactStoreBallistaAuthBackend;\n  gcs?: ArtifactStoreBallistaAuthGcs | null;\n  s3?: ArtifactStoreBallistaAuthS3 | null;\n};"
+    },
+    {
+      "name": "PlacementTemplateRef",
+      "definition": "type PlacementTemplateRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "ResourceRequirements",
+      "definition": "type ResourceRequirements = {\n  limits?: Record<string, string> | null;\n  requests: Record<string, string>;\n};"
+    },
+    {
+      "name": "ArtifactStorePublication",
+      "definition": "type ArtifactStorePublication = \"ManifestLast\";"
+    },
+    {
+      "name": "ArtifactStoreRetentionPolicy",
+      "definition": "type ArtifactStoreRetentionPolicy = \"Retain\";"
+    },
+    {
+      "name": "ArtifactStoreStorageBackend",
+      "definition": "type ArtifactStoreStorageBackend = \"S3\" | \"GCS\";"
+    },
+    {
+      "name": "ArtifactStoreStorageGcsAuthFederationConfigMapRef",
+      "definition": "type ArtifactStoreStorageGcsAuthFederationConfigMapRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "ArtifactStoreStorageGcsAuthFederation",
+      "definition": "type ArtifactStoreStorageGcsAuthFederation = {\n  audience: string;\n  configKey: string;\n  configMapRef: ArtifactStoreStorageGcsAuthFederationConfigMapRef;\n};"
+    },
+    {
+      "name": "ArtifactStoreStorageGcsAuth",
+      "definition": "type ArtifactStoreStorageGcsAuth = {\n  federation?: ArtifactStoreStorageGcsAuthFederation | null;\n};"
+    },
+    {
+      "name": "ArtifactStoreStorageGcs",
+      "definition": "type ArtifactStoreStorageGcs = {\n  auth?: ArtifactStoreStorageGcsAuth;\n  bucket: string;\n  prefix: string;\n  probeResources?: ResourceRequirements | null;\n  serviceAccountName?: string | null;\n};"
+    },
+    {
+      "name": "ArtifactStoreStorageS3AuthSecretRef",
+      "definition": "type ArtifactStoreStorageS3AuthSecretRef = {\n  accessKeyIdKey: string;\n  name: string;\n  secretAccessKeyKey: string;\n  sessionTokenKey?: string | null;\n};"
+    },
+    {
+      "name": "ArtifactStoreStorageS3AuthType",
+      "definition": "type ArtifactStoreStorageS3AuthType = \"Secret\" | \"WorkloadIdentity\";"
+    },
+    {
+      "name": "ArtifactStoreStorageS3AuthWorkloadIdentityProvider",
+      "definition": "type ArtifactStoreStorageS3AuthWorkloadIdentityProvider = \"IRSA\" | \"EKSPodIdentity\";"
+    },
+    {
+      "name": "ArtifactStoreStorageS3AuthWorkloadIdentity",
+      "definition": "type ArtifactStoreStorageS3AuthWorkloadIdentity = {\n  provider: ArtifactStoreStorageS3AuthWorkloadIdentityProvider;\n  roleArn: string;\n};"
+    },
+    {
+      "name": "ArtifactStoreStorageS3Auth",
+      "definition": "type ArtifactStoreStorageS3Auth = {\n  secretRef?: ArtifactStoreStorageS3AuthSecretRef | null;\n  type: ArtifactStoreStorageS3AuthType;\n  workloadIdentity?: ArtifactStoreStorageS3AuthWorkloadIdentity | null;\n};"
+    },
+    {
+      "name": "ArtifactStoreStorageS3TlsCaBundleSecretRef",
+      "definition": "type ArtifactStoreStorageS3TlsCaBundleSecretRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "ArtifactStoreStorageS3Tls",
+      "definition": "type ArtifactStoreStorageS3Tls = {\n  caBundleSecretRef?: ArtifactStoreStorageS3TlsCaBundleSecretRef | null;\n  verify: boolean;\n};"
+    },
+    {
+      "name": "ArtifactStoreStorageS3",
+      "definition": "type ArtifactStoreStorageS3 = {\n  auth: ArtifactStoreStorageS3Auth;\n  bucket: string;\n  endpoint?: string | null;\n  forcePathStyle: boolean;\n  prefix: string;\n  probeResources?: ResourceRequirements | null;\n  region: string;\n  serviceAccountName?: string | null;\n  tls: ArtifactStoreStorageS3Tls;\n};"
+    },
+    {
+      "name": "ArtifactStoreStorage",
+      "definition": "type ArtifactStoreStorage = {\n  backend: ArtifactStoreStorageBackend;\n  gcs?: ArtifactStoreStorageGcs | null;\n  s3?: ArtifactStoreStorageS3 | null;\n};"
+    },
+    {
+      "name": "ArtifactStoreSpec",
+      "definition": "type ArtifactStoreSpec = {\n  ballistaAuth?: ArtifactStoreBallistaAuth | null;\n  probePlacementTemplateRef?: PlacementTemplateRef | null;\n  probeResources?: ResourceRequirements | null;\n  publication: ArtifactStorePublication;\n  retentionPolicy: ArtifactStoreRetentionPolicy;\n  storage: ArtifactStoreStorage;\n};"
+    },
+    {
+      "name": "BallistaClusterArtifactStoreRef",
+      "definition": "type BallistaClusterArtifactStoreRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "BallistaClusterCapacityMode",
+      "definition": "type BallistaClusterCapacityMode = \"AlwaysOn\" | \"OnDemand\";"
+    },
+    {
+      "name": "BallistaClusterCapacity",
+      "definition": "type BallistaClusterCapacity = {\n  idleTimeoutSeconds?: number;\n  mode?: BallistaClusterCapacityMode;\n};"
+    },
+    {
+      "name": "BallistaClusterExecutor",
+      "definition": "type BallistaClusterExecutor = {\n  memoryPool: string;\n  resources: ResourceRequirements;\n  vcores: number;\n};"
+    },
+    {
+      "name": "BallistaClusterSpec",
+      "definition": "type BallistaClusterSpec = {\n  artifactStoreRef: BallistaClusterArtifactStoreRef;\n  capacity?: BallistaClusterCapacity | null;\n  executor: BallistaClusterExecutor;\n  executorImage: string;\n  executorPlacementTemplateRef?: PlacementTemplateRef | null;\n  executorReplicas: number;\n  maxConcurrentProducers: number;\n  probePlacementTemplateRef?: PlacementTemplateRef | null;\n  probeResources?: ResourceRequirements | null;\n  release: string;\n  schedulerImage: string;\n  schedulerPlacementTemplateRef?: PlacementTemplateRef | null;\n  schedulerResources?: ResourceRequirements | null;\n  targetPartitions: number;\n};"
+    },
+    {
+      "name": "BigQueryConnectionAuthMode",
+      "definition": "type BigQueryConnectionAuthMode = \"serviceAccountKey\" | \"impersonation\" | \"federation\";"
+    },
+    {
+      "name": "BigQueryConnectionCredentialsSecretRef",
+      "definition": "type BigQueryConnectionCredentialsSecretRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "BigQueryConnectionSpec",
+      "definition": "type BigQueryConnectionSpec = {\n  authMode?: BigQueryConnectionAuthMode;\n  billingProject: string;\n  credentialsSecretRef?: BigQueryConnectionCredentialsSecretRef;\n  datasets: Array<string>;\n  expectedServiceAccountEmail: string;\n  federationAudience?: string;\n  location: string;\n  placementTemplateRef?: PlacementTemplateRef;\n  project: string;\n};"
+    },
+    {
+      "name": "BigQuerySelectorKind",
+      "definition": "type BigQuerySelectorKind = \"dataset\" | \"table\";"
+    },
+    {
+      "name": "BigQuerySelector",
+      "definition": "type BigQuerySelector = {\n  dataset: string;\n  kind: BigQuerySelectorKind;\n  table?: string;\n};"
+    },
+    {
+      "name": "GCSConnectionAuthMode",
+      "definition": "type GCSConnectionAuthMode = \"serviceAccountKey\" | \"impersonation\";"
+    },
+    {
+      "name": "GCSConnectionCredentialsSecretRef",
+      "definition": "type GCSConnectionCredentialsSecretRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "GCSConnectionSpec",
+      "definition": "type GCSConnectionSpec = {\n  authMode?: GCSConnectionAuthMode;\n  bucket: string;\n  bucketProjectNumber: string;\n  credentialsSecretRef?: GCSConnectionCredentialsSecretRef;\n  expectedServiceAccountEmail: string;\n  placementTemplateRef?: PlacementTemplateRef;\n  prefix: string;\n};"
+    },
+    {
+      "name": "GCSSelectorKind",
+      "definition": "type GCSSelectorKind = \"prefix\" | \"object\";"
+    },
+    {
+      "name": "GCSSelector",
+      "definition": "type GCSSelector = {\n  kind: GCSSelectorKind;\n  path: string;\n};"
+    },
+    {
+      "name": "GraphSnapshotDataGraphRef",
+      "definition": "type GraphSnapshotDataGraphRef = {\n  generation: number;\n  name: string;\n  semanticDigest: string;\n  uid: string;\n};"
+    },
+    {
+      "name": "GraphSnapshotDataTableSnapshots",
+      "definition": "type GraphSnapshotDataTableSnapshots = {\n  artifactDigest: string;\n  dataIdentity: string;\n  name: string;\n  uid: string;\n};"
+    },
+    {
+      "name": "GraphSnapshotData",
+      "definition": "type GraphSnapshotData = {\n  expectedGraphDigest: string;\n  formatVersion: string;\n  graphRef: GraphSnapshotDataGraphRef;\n  samplerVersion: string;\n  tableSnapshots: Record<string, GraphSnapshotDataTableSnapshots>;\n};"
+    },
+    {
+      "name": "GraphSnapshotSpec",
+      "definition": "type GraphSnapshotSpec = {\n  data: GraphSnapshotData;\n};"
+    },
+    {
+      "name": "GraphRelationDestination",
+      "definition": "type GraphRelationDestination = {\n  column: string;\n  table: string;\n};"
+    },
+    {
+      "name": "GraphRelationMissingDestination",
+      "definition": "type GraphRelationMissingDestination = \"Warning\" | \"Error\";"
+    },
+    {
+      "name": "GraphRelationSource",
+      "definition": "type GraphRelationSource = {\n  column: string;\n  table: string;\n};"
+    },
+    {
+      "name": "GraphRelation",
+      "definition": "type GraphRelation = {\n  destination: GraphRelationDestination;\n  missingDestination: GraphRelationMissingDestination;\n  name: string;\n  source: GraphRelationSource;\n};"
+    },
+    {
+      "name": "GraphTablesTableRef",
+      "definition": "type GraphTablesTableRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "GraphTables",
+      "definition": "type GraphTables = {\n  tableRef: GraphTablesTableRef;\n};"
+    },
+    {
+      "name": "GraphSpec",
+      "definition": "type GraphSpec = {\n  relations: Array<GraphRelation>;\n  tables: Record<string, GraphTables>;\n};"
+    },
+    {
+      "name": "IcebergConnectionCatalogAuth",
+      "definition": "type IcebergConnectionCatalogAuth = \"anonymous\" | \"bearer\";"
+    },
+    {
+      "name": "IcebergConnectionCatalog",
+      "definition": "type IcebergConnectionCatalog = {\n  allowedNamespaces: Array<Array<string>>;\n  auth: IcebergConnectionCatalogAuth;\n  endpoint: string;\n  policyRef: string;\n};"
+    },
+    {
+      "name": "IcebergConnectionCredentialsSecretRef",
+      "definition": "type IcebergConnectionCredentialsSecretRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "IcebergConnectionStorageBackend",
+      "definition": "type IcebergConnectionStorageBackend = \"s3\" | \"gcs\";"
+    },
+    {
+      "name": "IcebergConnectionStorage",
+      "definition": "type IcebergConnectionStorage = {\n  backend: IcebergConnectionStorageBackend;\n  bucket: string;\n  expectedPrincipal: string;\n  prefix: string;\n  region?: string;\n};"
+    },
+    {
+      "name": "IcebergConnectionSpec",
+      "definition": "type IcebergConnectionSpec = {\n  catalog?: IcebergConnectionCatalog;\n  credentialsSecretRef: IcebergConnectionCredentialsSecretRef;\n  metadataPath?: string;\n  placementTemplateRef?: PlacementTemplateRef;\n  storage: IcebergConnectionStorage;\n};"
+    },
+    {
+      "name": "IcebergSelector",
+      "definition": "type IcebergSelector = {\n  namespace?: Array<string>;\n  snapshotId?: string;\n  table?: string;\n  tag?: string;\n};"
+    },
+    {
+      "name": "InferenceEndpointDeploymentMode",
+      "definition": "type InferenceEndpointDeploymentMode = \"Standard\";"
+    },
+    {
+      "name": "GraphSnapshotSourceExpectedOutput",
+      "definition": "type GraphSnapshotSourceExpectedOutput = {\n  artifactDigest?: string | null;\n  dataIdentity?: string | null;\n  uid?: string | null;\n};"
+    },
+    {
+      "name": "GraphSnapshotSourceExpected",
+      "definition": "type GraphSnapshotSourceExpected = {\n  output?: GraphSnapshotSourceExpectedOutput | null;\n  producerUid?: string | null;\n};"
+    },
+    {
+      "name": "GraphSnapshotSourceKind",
+      "definition": "type GraphSnapshotSourceKind = \"SnapshotPreparation\" | \"GraphSnapshot\";"
+    },
+    {
+      "name": "GraphSnapshotSource",
+      "definition": "type GraphSnapshotSource = {\n  expected?: GraphSnapshotSourceExpected | null;\n  kind: GraphSnapshotSourceKind;\n  name: string;\n};"
+    },
+    {
+      "name": "ModelSourceExpectedOutput",
+      "definition": "type ModelSourceExpectedOutput = {\n  artifactDigest?: string | null;\n  uid?: string | null;\n};"
+    },
+    {
+      "name": "ModelSourceExpected",
+      "definition": "type ModelSourceExpected = {\n  output?: ModelSourceExpectedOutput | null;\n  producerUid?: string | null;\n};"
+    },
+    {
+      "name": "ModelSourceKind",
+      "definition": "type ModelSourceKind = \"TrainingStudy\" | \"TrainingRun\" | \"Model\";"
+    },
+    {
+      "name": "ModelSource",
+      "definition": "type ModelSource = {\n  expected?: ModelSourceExpected | null;\n  kind: ModelSourceKind;\n  name: string;\n};"
+    },
+    {
+      "name": "InferenceEndpointReplicas",
+      "definition": "type InferenceEndpointReplicas = {\n  max: number;\n  min: number;\n};"
+    },
+    {
+      "name": "InferenceEndpointRequestContextTable",
+      "definition": "type InferenceEndpointRequestContextTable = {\n  alias: string;\n  maxRows: number;\n};"
+    },
+    {
+      "name": "InferenceEndpointRequestContext",
+      "definition": "type InferenceEndpointRequestContext = {\n  excludeContextCandidates?: boolean | null;\n  maxBytes: number;\n  maxStalenessSeconds?: number | null;\n  tables: Array<InferenceEndpointRequestContextTable>;\n};"
+    },
+    {
+      "name": "InferenceEndpointSpec",
+      "definition": "type InferenceEndpointSpec = {\n  deploymentMode: InferenceEndpointDeploymentMode;\n  graphSnapshotSource: GraphSnapshotSource;\n  maxBatchSize: number;\n  modelSource: ModelSource;\n  placementTemplateRef?: PlacementTemplateRef | null;\n  replicas: InferenceEndpointReplicas;\n  requestContext?: InferenceEndpointRequestContext | null;\n  resources: ResourceRequirements;\n  timeoutSeconds: number;\n};"
+    },
+    {
+      "name": "ModelArtifact",
+      "definition": "type ModelArtifact = {\n  digest: string;\n  mediaType: string;\n  sizeBytes: number;\n  uri: string;\n};"
+    },
+    {
+      "name": "ModelTask",
+      "definition": "type ModelTask = \"Regression\" | \"BinaryClassification\" | \"MulticlassClassification\" | \"MultilabelClassification\" | \"CategoryRanking\" | \"StaticLinkPrediction\" | \"TemporalLinkPrediction\" | \"Forecast\";"
+    },
+    {
+      "name": "ModelTrainingRunRef",
+      "definition": "type ModelTrainingRunRef = {\n  name: string;\n  uid: string;\n};"
+    },
+    {
+      "name": "ModelSpec",
+      "definition": "type ModelSpec = {\n  artifact: ModelArtifact;\n  formatVersion: string;\n  graphSnapshotDigest: string;\n  queryDigest: string;\n  task: ModelTask;\n  trainingInputDigest: string;\n  trainingResultDigest: string;\n  trainingRunRef: ModelTrainingRunRef;\n};"
+    },
+    {
+      "name": "PaimonConnectionCatalogAuth",
+      "definition": "type PaimonConnectionCatalogAuth = \"anonymous\" | \"bearer\";"
+    },
+    {
+      "name": "PaimonConnectionCatalog",
+      "definition": "type PaimonConnectionCatalog = {\n  allowedNamespaces: Array<Array<string>>;\n  auth: PaimonConnectionCatalogAuth;\n  endpoint: string;\n  policyRef: string;\n};"
+    },
+    {
+      "name": "PaimonConnectionCredentialsSecretRef",
+      "definition": "type PaimonConnectionCredentialsSecretRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "PaimonConnectionStorageBackend",
+      "definition": "type PaimonConnectionStorageBackend = \"s3\" | \"gcs\";"
+    },
+    {
+      "name": "PaimonConnectionStorage",
+      "definition": "type PaimonConnectionStorage = {\n  backend: PaimonConnectionStorageBackend;\n  bucket: string;\n  expectedPrincipal: string;\n  prefix: string;\n  region?: string;\n};"
+    },
+    {
+      "name": "PaimonConnectionSpec",
+      "definition": "type PaimonConnectionSpec = {\n  catalog?: PaimonConnectionCatalog;\n  credentialsSecretRef: PaimonConnectionCredentialsSecretRef;\n  placementTemplateRef?: PlacementTemplateRef;\n  storage: PaimonConnectionStorage;\n  warehousePath?: string;\n};"
+    },
+    {
+      "name": "PaimonSelector",
+      "definition": "type PaimonSelector = {\n  database: string;\n  snapshotId?: string;\n  table?: string;\n  tag?: string;\n};"
+    },
+    {
+      "name": "PredictionQueryGraphRef",
+      "definition": "type PredictionQueryGraphRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "PredictionQuerySpec",
+      "definition": "type PredictionQuerySpec = {\n  graphRef: PredictionQueryGraphRef;\n  pql: string;\n};"
+    },
+    {
+      "name": "PredictionRunExpertOverrides",
+      "definition": "type PredictionRunExpertOverrides = {\n  discovery?: number;\n  repeat?: number;\n  seasonality?: number;\n};"
+    },
+    {
+      "name": "PredictionRunOutputDestinationConnectionRef",
+      "definition": "type PredictionRunOutputDestinationConnectionRef = {\n  apiVersion: string;\n  kind: string;\n  name: string;\n};"
+    },
+    {
+      "name": "PredictionRunOutputDestinationStagingConnectionRef",
+      "definition": "type PredictionRunOutputDestinationStagingConnectionRef = {\n  apiVersion: string;\n  kind: string;\n  name: string;\n};"
+    },
+    {
+      "name": "PredictionRunOutputDestinationType",
+      "definition": "type PredictionRunOutputDestinationType = \"S3\" | \"GCS\" | \"BigQuery\";"
+    },
+    {
+      "name": "PredictionRunOutputDestinationWriteMode",
+      "definition": "type PredictionRunOutputDestinationWriteMode = \"WriteIfEmpty\" | \"Append\" | \"Overwrite\";"
+    },
+    {
+      "name": "PredictionRunOutputDestination",
+      "definition": "type PredictionRunOutputDestination = {\n  connectionRef: PredictionRunOutputDestinationConnectionRef;\n  dataset?: string | null;\n  prefix?: string | null;\n  stagingConnectionRef?: PredictionRunOutputDestinationStagingConnectionRef | null;\n  table?: string | null;\n  type: PredictionRunOutputDestinationType;\n  writeMode?: PredictionRunOutputDestinationWriteMode | null;\n};"
+    },
+    {
+      "name": "PredictionRunOutputFormat",
+      "definition": "type PredictionRunOutputFormat = \"Parquet\" | \"Csv\" | \"Tsv\";"
+    },
+    {
+      "name": "PredictionRunOutput",
+      "definition": "type PredictionRunOutput = {\n  destination?: PredictionRunOutputDestination | null;\n  format: PredictionRunOutputFormat;\n  partitionCount: number;\n};"
+    },
+    {
+      "name": "PredictionRunPopulation",
+      "definition": "type PredictionRunPopulation = \"GeneratedMissing\" | \"AllEligible\";"
+    },
+    {
+      "name": "PredictionRunQueryRef",
+      "definition": "type PredictionRunQueryRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "PredictionRunSpec",
+      "definition": "type PredictionRunSpec = {\n  anchorTime?: string | null;\n  expertOverrides?: PredictionRunExpertOverrides;\n  graphSnapshotSource: GraphSnapshotSource;\n  materializationPlacementTemplateRef?: PlacementTemplateRef | null;\n  modelSource: ModelSource;\n  output: PredictionRunOutput;\n  placementTemplateRef?: PlacementTemplateRef | null;\n  population?: PredictionRunPopulation | null;\n  predictorResources?: ResourceRequirements | null;\n  queryRef?: PredictionRunQueryRef | null;\n  resources: ResourceRequirements;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAdmissionGraphShards",
+      "definition": "type ProkrustPolicyAdmissionGraphShards = {\n  arrowBufferBytesMax: number;\n  destinationNodesMax: number;\n  edgesMax: number;\n  nodeRowsMax: number;\n  objectBytesMax: number;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAdmissionGraph",
+      "definition": "type ProkrustPolicyAdmissionGraph = {\n  edgesMax: number;\n  nodesMax: number;\n  shards: ProkrustPolicyAdmissionGraphShards;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAdmissionPrediction",
+      "definition": "type ProkrustPolicyAdmissionPrediction = {\n  outputPartitionsMax: number;\n  outputPartitionsMin: number;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAdmissionServing",
+      "definition": "type ProkrustPolicyAdmissionServing = {\n  maxBatchSize: number;\n  maxReplicas: number;\n  maxTimeoutSeconds: number;\n  minReplicas: number;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAdmissionTrainingModel",
+      "definition": "type ProkrustPolicyAdmissionTrainingModel = {\n  batchSizeMax: number;\n  batchSizeMin: number;\n  dropoutMaxExclusive: number;\n  dropoutMin: number;\n  earlyStoppingPatienceMax: number;\n  earlyStoppingPatienceMin: number;\n  fanoutPerLayerMax: number;\n  fanoutPerLayerMin: number;\n  hiddenDimensionMax: number;\n  hiddenDimensionMin: number;\n  layersMax: number;\n  layersMin: number;\n  learningRateMax: number;\n  learningRateMinExclusive: number;\n  maxEpochsMax: number;\n  maxEpochsMin: number;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAdmissionTraining",
+      "definition": "type ProkrustPolicyAdmissionTraining = {\n  maxNullLabelRatio: number;\n  model: ProkrustPolicyAdmissionTrainingModel;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAdmission",
+      "definition": "type ProkrustPolicyAdmission = {\n  graph: ProkrustPolicyAdmissionGraph;\n  prediction: ProkrustPolicyAdmissionPrediction;\n  serving: ProkrustPolicyAdmissionServing;\n  training: ProkrustPolicyAdmissionTraining;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionProfile",
+      "definition": "type ProkrustPolicyAuthorizationConnectionProfile = \"seaweedfs\" | \"aws\" | \"gcp-s3-compatible\";"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsCatalogRuleBearerSecretRef",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsCatalogRuleBearerSecretRef = {\n  key: string;\n  name: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsCatalogRuleEndpoint",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsCatalogRuleEndpoint = {\n  allowRedirects: boolean;\n  allowedResolvedCidrs: Array<string>;\n  denyCidrs: Array<string>;\n  origin: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsCatalogRule",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsCatalogRule = {\n  allowedNamespaces: Array<Array<string>>;\n  allowedTables?: Array<string>;\n  bearerSecretRefs?: Array<ProkrustPolicyAuthorizationConnectionsCatalogRuleBearerSecretRef>;\n  connectionName: string;\n  endpoint: ProkrustPolicyAuthorizationConnectionsCatalogRuleEndpoint;\n  serviceAccounts?: Array<string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsGcpRuleBigQueryWriteMode",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsGcpRuleBigQueryWriteMode = \"WriteIfEmpty\" | \"Append\" | \"Overwrite\";"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsGcpRuleConnectionKind",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsGcpRuleConnectionKind = \"S3Connection\" | \"GCSConnection\" | \"BigQueryConnection\";"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsGcpRulePurpose",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsGcpRulePurpose = \"Source\" | \"Artifact\" | \"Destination\";"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsGcpRule",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsGcpRule = {\n  allowedPrefixes?: Array<string>;\n  bigQueryWriteModes?: Array<ProkrustPolicyAuthorizationConnectionsGcpRuleBigQueryWriteMode>;\n  bucket?: string | null;\n  connectionKind: ProkrustPolicyAuthorizationConnectionsGcpRuleConnectionKind;\n  connectionName: string;\n  datasets?: Array<string>;\n  federationAudiences?: Array<string>;\n  federationConfigMaps?: Array<string>;\n  jobProjects?: Array<string>;\n  locations?: Array<string>;\n  project?: string | null;\n  purpose: ProkrustPolicyAuthorizationConnectionsGcpRulePurpose;\n  serviceAccounts: Array<string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsRuleAuthSecretRef",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsRuleAuthSecretRef = {\n  accessKeyIdKey: string;\n  name: string;\n  secretAccessKeyKey: string;\n  sessionTokenKey?: string | null;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBindingProvider",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBindingProvider = \"IRSA\" | \"EKSPodIdentity\";"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBinding",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBinding = {\n  namespace?: string | null;\n  provider: ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBindingProvider;\n  roleArn: string;\n  serviceAccount: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsRuleAuth",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsRuleAuth = {\n  secretRefs: Array<ProkrustPolicyAuthorizationConnectionsRuleAuthSecretRef>;\n  serviceAccounts?: Array<string>;\n  workloadIdentityBindings?: Array<ProkrustPolicyAuthorizationConnectionsRuleAuthWorkloadIdentityBinding>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsRuleEndpoint",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsRuleEndpoint = {\n  allowRedirects: boolean;\n  allowedResolvedCidrs: Array<string>;\n  denyCidrs: Array<string>;\n  origin: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsRulePurpose",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsRulePurpose = \"Source\" | \"Artifact\" | \"Destination\";"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnectionsRule",
+      "definition": "type ProkrustPolicyAuthorizationConnectionsRule = {\n  allowedPrefixes: Array<string>;\n  auth: ProkrustPolicyAuthorizationConnectionsRuleAuth;\n  bucket: string;\n  connectionName: string;\n  endpoint: ProkrustPolicyAuthorizationConnectionsRuleEndpoint;\n  forcePathStyle: boolean;\n  purpose: ProkrustPolicyAuthorizationConnectionsRulePurpose;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAuthorizationConnections",
+      "definition": "type ProkrustPolicyAuthorizationConnections = {\n  catalogRules?: Array<ProkrustPolicyAuthorizationConnectionsCatalogRule>;\n  gcpRules?: Array<ProkrustPolicyAuthorizationConnectionsGcpRule>;\n  rules: Array<ProkrustPolicyAuthorizationConnectionsRule>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyAuthorization",
+      "definition": "type ProkrustPolicyAuthorization = {\n  connectionProfile: ProkrustPolicyAuthorizationConnectionProfile;\n  connections: ProkrustPolicyAuthorizationConnections;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionBallistaCrateVersions",
+      "definition": "type ProkrustPolicyExecutionBallistaCrateVersions = {\n  arrow: string;\n  ballista: string;\n  datafusion: string;\n  objectStore: string;\n  parquet: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionBallistaPorts",
+      "definition": "type ProkrustPolicyExecutionBallistaPorts = {\n  executorFlight: number;\n  executorShuffle: number;\n  workflowGrpc: number;\n  workflowRest: number;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionBallistaServiceAccounts",
+      "definition": "type ProkrustPolicyExecutionBallistaServiceAccounts = {\n  executor: string;\n  scheduler: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionBallista",
+      "definition": "type ProkrustPolicyExecutionBallista = {\n  clusterName: string;\n  configurationDigest: string;\n  crateVersions: ProkrustPolicyExecutionBallistaCrateVersions;\n  maxConcurrentProducers: number;\n  ports: ProkrustPolicyExecutionBallistaPorts;\n  release: string;\n  serviceAccounts: ProkrustPolicyExecutionBallistaServiceAccounts;\n  upstreamCommit: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionController",
+      "definition": "type ProkrustPolicyExecutionController = {\n  artifactStoreProbeTtlSeconds?: number;\n  cancellationGraceSeconds?: number;\n  connectionProbeTtlSeconds?: number;\n  conversionParallelism?: number | null;\n  conversionWorkerDeadlineSeconds?: number | null;\n  workflowActiveDeadlineSeconds?: number | null;\n  workflowRecoveryLimit?: number;\n  workflowTtlAfterTerminalSeconds?: number;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionEventsProfileRequestCoverage",
+      "definition": "type ProkrustPolicyExecutionEventsProfileRequestCoverage = {\n  completeFrom?: string | null;\n  completeThrough: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionEventsProfileRequestTable",
+      "definition": "type ProkrustPolicyExecutionEventsProfileRequestTable = {\n  expectedDigest: string;\n  name: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionEventsProfileRequest",
+      "definition": "type ProkrustPolicyExecutionEventsProfileRequest = {\n  coverage: ProkrustPolicyExecutionEventsProfileRequestCoverage;\n  table: ProkrustPolicyExecutionEventsProfileRequestTable;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionEventsProfileTransportAws",
+      "definition": "type ProkrustPolicyExecutionEventsProfileTransportAws = {\n  queueArn: string;\n  queueUrl: string;\n  region: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionEventsProfileTransport",
+      "definition": "type ProkrustPolicyExecutionEventsProfileTransport = {\n  aws: ProkrustPolicyExecutionEventsProfileTransportAws;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionEventsProfileTrigger",
+      "definition": "type ProkrustPolicyExecutionEventsProfileTrigger = {\n  bucket: string;\n  readyKeyPrefix: string;\n  readyObjectSuffix: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionEventsProfile",
+      "definition": "type ProkrustPolicyExecutionEventsProfile = {\n  name: string;\n  request: ProkrustPolicyExecutionEventsProfileRequest;\n  transport: ProkrustPolicyExecutionEventsProfileTransport;\n  trigger: ProkrustPolicyExecutionEventsProfileTrigger;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionEvents",
+      "definition": "type ProkrustPolicyExecutionEvents = {\n  eventBusName: string;\n  profiles: Array<ProkrustPolicyExecutionEventsProfile>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionIdentities",
+      "definition": "type ProkrustPolicyExecutionIdentities = {\n  argoEventSource?: string | null;\n  argoSensor?: string | null;\n  artifactStoreProbe: string;\n  artifactWriter: string;\n  ballistaClusterController: string;\n  ballistaHealthProbe: string;\n  batchPredictor: string;\n  connectionProbe: string;\n  controllerManager: string;\n  graphMaterializer: string;\n  kserveRuntime: string;\n  predictionMaterializer: string;\n  tableMaterializer: string;\n  tableStaging: string;\n  trainer: string;\n  trainingMaterializer: string;\n  workflowExecutor: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionImages",
+      "definition": "type ProkrustPolicyExecutionImages = {\n  ballistaExecutor: string;\n  ballistaScheduler: string;\n  batchPredictor: string;\n  batchPredictorCuda?: string | null;\n  dataJob: string;\n  modelServer: string;\n  operator: string;\n  trainer: string;\n  trainerCuda?: string | null;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsArtifactStoreProbe",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsArtifactStoreProbe = {\n  name: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsBallistaExecutor",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsBallistaExecutor = {\n  name: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsBallistaProbe",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsBallistaProbe = {\n  name: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsBallistaScheduler",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsBallistaScheduler = {\n  name: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsConnectorProbe",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsConnectorProbe = {\n  name: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsConnectorRuntime",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsConnectorRuntime = {\n  name: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsMaterialization",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsMaterialization = {\n  name: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsPredictor",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsPredictor = {\n  name: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsServing",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsServing = {\n  name: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsSnapshotGraph",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsSnapshotGraph = {\n  name: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsSnapshotTable",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsSnapshotTable = {\n  name: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaultsTrainer",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaultsTrainer = {\n  name: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementDefaults",
+      "definition": "type ProkrustPolicyExecutionPlacementDefaults = {\n  artifactStoreProbe?: ProkrustPolicyExecutionPlacementDefaultsArtifactStoreProbe;\n  ballistaExecutor?: ProkrustPolicyExecutionPlacementDefaultsBallistaExecutor;\n  ballistaProbe?: ProkrustPolicyExecutionPlacementDefaultsBallistaProbe;\n  ballistaScheduler?: ProkrustPolicyExecutionPlacementDefaultsBallistaScheduler;\n  connectorProbe?: ProkrustPolicyExecutionPlacementDefaultsConnectorProbe;\n  connectorRuntime?: ProkrustPolicyExecutionPlacementDefaultsConnectorRuntime;\n  materialization?: ProkrustPolicyExecutionPlacementDefaultsMaterialization;\n  predictor?: ProkrustPolicyExecutionPlacementDefaultsPredictor;\n  serving?: ProkrustPolicyExecutionPlacementDefaultsServing;\n  snapshotGraph?: ProkrustPolicyExecutionPlacementDefaultsSnapshotGraph;\n  snapshotTable?: ProkrustPolicyExecutionPlacementDefaultsSnapshotTable;\n  trainer?: ProkrustPolicyExecutionPlacementDefaultsTrainer;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreferenceMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreferenceMatchExpression = {\n  key: string;\n  operator: string;\n  values?: Array<string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreferenceMatchField",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreferenceMatchField = {\n  key: string;\n  operator: string;\n  values?: Array<string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreference",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreference = {\n  matchExpressions?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreferenceMatchExpression>;\n  matchFields?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreferenceMatchField>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem = {\n  preference: ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPreference;\n  weight: number;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchExpression = {\n  key: string;\n  operator: string;\n  values?: Array<string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchField",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchField = {\n  key: string;\n  operator: string;\n  values?: Array<string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTerm",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTerm = {\n  matchExpressions?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchExpression>;\n  matchFields?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTermMatchField>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecution",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecution = {\n  nodeSelectorTerms: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecutionNodeSelectorTerm>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinity",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinity = {\n  preferredDuringSchedulingIgnoredDuringExecution?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem>;\n  requiredDuringSchedulingIgnoredDuringExecution?: ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinityRequiredDuringSchedulingIgnoredDuringExecution;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelectorMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelectorMatchExpression = {\n  key: string;\n  operator: string;\n  values?: Array<string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelector",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelector = {\n  matchExpressions?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelectorMatchExpression>;\n  matchLabels?: Record<string, string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelectorMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelectorMatchExpression = {\n  key: string;\n  operator: string;\n  values?: Array<string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelector",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelector = {\n  matchExpressions?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelectorMatchExpression>;\n  matchLabels?: Record<string, string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTerm",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTerm = {\n  labelSelector?: ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelector;\n  matchLabelKeys?: Array<string>;\n  mismatchLabelKeys?: Array<string>;\n  namespaceSelector?: ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelector;\n  namespaces?: Array<string>;\n  topologyKey: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem = {\n  podAffinityTerm: ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTerm;\n  weight: number;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelectorMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelectorMatchExpression = {\n  key: string;\n  operator: string;\n  values?: Array<string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelector",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelector = {\n  matchExpressions?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelectorMatchExpression>;\n  matchLabels?: Record<string, string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelectorMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelectorMatchExpression = {\n  key: string;\n  operator: string;\n  values?: Array<string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelector",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelector = {\n  matchExpressions?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelectorMatchExpression>;\n  matchLabels?: Record<string, string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItem",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItem = {\n  labelSelector?: ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelector;\n  matchLabelKeys?: Array<string>;\n  mismatchLabelKeys?: Array<string>;\n  namespaceSelector?: ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelector;\n  namespaces?: Array<string>;\n  topologyKey: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinity",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinity = {\n  preferredDuringSchedulingIgnoredDuringExecution?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem>;\n  requiredDuringSchedulingIgnoredDuringExecution?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinityRequiredDuringSchedulingIgnoredDuringExecutionItem>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelectorMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelectorMatchExpression = {\n  key: string;\n  operator: string;\n  values?: Array<string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelector",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelector = {\n  matchExpressions?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelectorMatchExpression>;\n  matchLabels?: Record<string, string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelectorMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelectorMatchExpression = {\n  key: string;\n  operator: string;\n  values?: Array<string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelector",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelector = {\n  matchExpressions?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelectorMatchExpression>;\n  matchLabels?: Record<string, string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTerm",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTerm = {\n  labelSelector?: ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermLabelSelector;\n  matchLabelKeys?: Array<string>;\n  mismatchLabelKeys?: Array<string>;\n  namespaceSelector?: ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTermNamespaceSelector;\n  namespaces?: Array<string>;\n  topologyKey: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem = {\n  podAffinityTerm: ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItemPodAffinityTerm;\n  weight: number;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelectorMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelectorMatchExpression = {\n  key: string;\n  operator: string;\n  values?: Array<string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelector",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelector = {\n  matchExpressions?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelectorMatchExpression>;\n  matchLabels?: Record<string, string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelectorMatchExpression",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelectorMatchExpression = {\n  key: string;\n  operator: string;\n  values?: Array<string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelector",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelector = {\n  matchExpressions?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelectorMatchExpression>;\n  matchLabels?: Record<string, string>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItem",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItem = {\n  labelSelector?: ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemLabelSelector;\n  matchLabelKeys?: Array<string>;\n  mismatchLabelKeys?: Array<string>;\n  namespaceSelector?: ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItemNamespaceSelector;\n  namespaces?: Array<string>;\n  topologyKey: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinity",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinity = {\n  preferredDuringSchedulingIgnoredDuringExecution?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityPreferredDuringSchedulingIgnoredDuringExecutionItem>;\n  requiredDuringSchedulingIgnoredDuringExecution?: Array<ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinityRequiredDuringSchedulingIgnoredDuringExecutionItem>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAffinity",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAffinity = {\n  nodeAffinity?: ProkrustPolicyExecutionPlacementTemplatesAffinityNodeAffinity;\n  podAffinity?: ProkrustPolicyExecutionPlacementTemplatesAffinityPodAffinity;\n  podAntiAffinity?: ProkrustPolicyExecutionPlacementTemplatesAffinityPodAntiAffinity;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesAllowedRole",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesAllowedRole = \"trainer\" | \"materialization\" | \"predictor\" | \"snapshotTable\" | \"snapshotGraph\" | \"serving\" | \"ballistaScheduler\" | \"ballistaExecutor\" | \"ballistaProbe\" | \"artifactStoreProbe\" | \"connectorRuntime\" | \"connectorProbe\";"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplatesToleration",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplatesToleration = {\n  effect?: string;\n  key?: string;\n  operator?: string;\n  tolerationSeconds?: number;\n  value?: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPlacementTemplates",
+      "definition": "type ProkrustPolicyExecutionPlacementTemplates = {\n  affinity?: ProkrustPolicyExecutionPlacementTemplatesAffinity | null;\n  allowedRoles: Array<ProkrustPolicyExecutionPlacementTemplatesAllowedRole>;\n  nodeSelector?: Record<string, string>;\n  tolerations?: Array<ProkrustPolicyExecutionPlacementTemplatesToleration>;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionProgramsGraphSnapshot",
+      "definition": "type ProkrustPolicyExecutionProgramsGraphSnapshot = {\n  programId: string;\n  version: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionProgramsPredictionRun",
+      "definition": "type ProkrustPolicyExecutionProgramsPredictionRun = {\n  programId: string;\n  version: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionProgramsTableSnapshot",
+      "definition": "type ProkrustPolicyExecutionProgramsTableSnapshot = {\n  programId: string;\n  version: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionProgramsTrainingRun",
+      "definition": "type ProkrustPolicyExecutionProgramsTrainingRun = {\n  programId: string;\n  version: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionPrograms",
+      "definition": "type ProkrustPolicyExecutionPrograms = {\n  graphSnapshot: ProkrustPolicyExecutionProgramsGraphSnapshot;\n  predictionRun: ProkrustPolicyExecutionProgramsPredictionRun;\n  tableSnapshot: ProkrustPolicyExecutionProgramsTableSnapshot;\n  trainingRun: ProkrustPolicyExecutionProgramsTrainingRun;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionReleaseLock",
+      "definition": "type ProkrustPolicyExecutionReleaseLock = {\n  digest: string;\n  uri: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionReleaseMode",
+      "definition": "type ProkrustPolicyExecutionReleaseMode = \"Qualification\" | \"Qualified\";"
+    },
+    {
+      "name": "ProkrustPolicyExecutionReleasePromotion",
+      "definition": "type ProkrustPolicyExecutionReleasePromotion = {\n  digest: string;\n  uri: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionRelease",
+      "definition": "type ProkrustPolicyExecutionRelease = {\n  lock: ProkrustPolicyExecutionReleaseLock;\n  mode: ProkrustPolicyExecutionReleaseMode;\n  promotion?: ProkrustPolicyExecutionReleasePromotion | null;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionServingAutoscalerClass",
+      "definition": "type ProkrustPolicyExecutionServingAutoscalerClass = \"HPA\";"
+    },
+    {
+      "name": "ProkrustPolicyExecutionServingDeploymentMode",
+      "definition": "type ProkrustPolicyExecutionServingDeploymentMode = \"Standard\";"
+    },
+    {
+      "name": "ProkrustPolicyExecutionServingRuntime",
+      "definition": "type ProkrustPolicyExecutionServingRuntime = {\n  name: string;\n  specDigest: string;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecutionServing",
+      "definition": "type ProkrustPolicyExecutionServing = {\n  autoscalerClass?: ProkrustPolicyExecutionServingAutoscalerClass;\n  clusterLocal?: boolean;\n  deploymentMode?: ProkrustPolicyExecutionServingDeploymentMode;\n  runtime: ProkrustPolicyExecutionServingRuntime;\n  storageHelperDisabled?: boolean;\n};"
+    },
+    {
+      "name": "ProkrustPolicyExecution",
+      "definition": "type ProkrustPolicyExecution = {\n  ballista: ProkrustPolicyExecutionBallista;\n  contractVersion?: string;\n  controller: ProkrustPolicyExecutionController;\n  events?: ProkrustPolicyExecutionEvents | null;\n  identities: ProkrustPolicyExecutionIdentities;\n  images: ProkrustPolicyExecutionImages;\n  placementDefaults?: ProkrustPolicyExecutionPlacementDefaults;\n  placementTemplates?: Record<string, ProkrustPolicyExecutionPlacementTemplates>;\n  programs: ProkrustPolicyExecutionPrograms;\n  release: ProkrustPolicyExecutionRelease;\n  serving: ProkrustPolicyExecutionServing;\n};"
+    },
+    {
+      "name": "ProkrustPolicySpec",
+      "definition": "type ProkrustPolicySpec = {\n  admission: ProkrustPolicyAdmission;\n  authorization: ProkrustPolicyAuthorization;\n  execution: ProkrustPolicyExecution;\n};"
+    },
+    {
+      "name": "S3ConnectionCredentialsSecretRef",
+      "definition": "type S3ConnectionCredentialsSecretRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "S3ConnectionSpec",
+      "definition": "type S3ConnectionSpec = {\n  bucket: string;\n  bucketOwner: string;\n  credentialsSecretRef: S3ConnectionCredentialsSecretRef;\n  expectedPrincipalArn: string;\n  placementTemplateRef?: PlacementTemplateRef;\n  prefix: string;\n  region: string;\n};"
+    },
+    {
+      "name": "S3SelectorKind",
+      "definition": "type S3SelectorKind = \"prefix\" | \"object\";"
+    },
+    {
+      "name": "S3Selector",
+      "definition": "type S3Selector = {\n  kind: S3SelectorKind;\n  path: string;\n};"
+    },
+    {
+      "name": "SnapshotBuildControl",
+      "definition": "type SnapshotBuildControl = {\n  cancelRequested?: boolean;\n};"
+    },
+    {
+      "name": "SnapshotBuildRequestPreparation",
+      "definition": "type SnapshotBuildRequestPreparation = {\n  commandId: string;\n  name: string;\n  sequence: number;\n  step: string;\n  uid: string;\n};"
+    },
+    {
+      "name": "SnapshotBuildRequestSnapshotRef",
+      "definition": "type SnapshotBuildRequestSnapshotRef = {\n  kind: string;\n  name: string;\n  uid: string;\n};"
+    },
+    {
+      "name": "SnapshotBuildRequest",
+      "definition": "type SnapshotBuildRequest = {\n  dataRequestDigest: string;\n  ordinal: number;\n  placementTemplateRef?: PlacementTemplateRef | null;\n  preparation?: SnapshotBuildRequestPreparation | null;\n  requestId: string;\n  resources?: ResourceRequirements | null;\n  snapshotRef: SnapshotBuildRequestSnapshotRef;\n  sourceResolutionDigest?: string | null;\n};"
+    },
+    {
+      "name": "SnapshotBuildSpec",
+      "definition": "type SnapshotBuildSpec = {\n  control?: SnapshotBuildControl;\n  request: SnapshotBuildRequest;\n};"
+    },
+    {
+      "name": "SnapshotPreparationControlRetryFailedBuildRef",
+      "definition": "type SnapshotPreparationControlRetryFailedBuildRef = {\n  name: string;\n  ordinal: number;\n  uid: string;\n};"
+    },
+    {
+      "name": "SnapshotPreparationControlRetry",
+      "definition": "type SnapshotPreparationControlRetry = {\n  commandId: string;\n  failedBuildRefs: Array<SnapshotPreparationControlRetryFailedBuildRef>;\n  resourceOverrides?: Record<string, ResourceRequirements>;\n  sequence: number;\n};"
+    },
+    {
+      "name": "SnapshotPreparationControl",
+      "definition": "type SnapshotPreparationControl = {\n  cancelRequested?: boolean;\n  retry?: SnapshotPreparationControlRetry | null;\n};"
+    },
+    {
+      "name": "SnapshotPreparationCoverage",
+      "definition": "type SnapshotPreparationCoverage = {\n  completeFrom?: string | null;\n  completeThrough: string;\n};"
+    },
+    {
+      "name": "SnapshotPreparationExecutionRetryPolicy",
+      "definition": "type SnapshotPreparationExecutionRetryPolicy = {\n  maxAttempts?: number;\n};"
+    },
+    {
+      "name": "SnapshotPreparationExecution",
+      "definition": "type SnapshotPreparationExecution = {\n  graphPlacementTemplateRef?: PlacementTemplateRef | null;\n  graphResources?: ResourceRequirements | null;\n  maxConcurrentTableBuilds?: number;\n  placementTemplateRef?: PlacementTemplateRef | null;\n  retryPolicy?: SnapshotPreparationExecutionRetryPolicy;\n  tableResources?: ResourceRequirements | null;\n};"
+    },
+    {
+      "name": "SnapshotPreparationGraphRefExpected",
+      "definition": "type SnapshotPreparationGraphRefExpected = {\n  semanticDigest?: string | null;\n  uid?: string | null;\n};"
+    },
+    {
+      "name": "SnapshotPreparationGraphRef",
+      "definition": "type SnapshotPreparationGraphRef = {\n  expected?: SnapshotPreparationGraphRefExpected | null;\n  name: string;\n};"
+    },
+    {
+      "name": "SnapshotPreparationTablesSnapshotRefExpected",
+      "definition": "type SnapshotPreparationTablesSnapshotRefExpected = {\n  artifactDigest?: string | null;\n  dataIdentity?: string | null;\n  uid?: string | null;\n};"
+    },
+    {
+      "name": "SnapshotPreparationTablesSnapshotRef",
+      "definition": "type SnapshotPreparationTablesSnapshotRef = {\n  expected?: SnapshotPreparationTablesSnapshotRefExpected | null;\n  name: string;\n};"
+    },
+    {
+      "name": "SnapshotPreparationTablesSnapshotTemplate",
+      "definition": "type SnapshotPreparationTablesSnapshotTemplate = {\n  resources?: ResourceRequirements | null;\n};"
+    },
+    {
+      "name": "SnapshotPreparationTables",
+      "definition": "type SnapshotPreparationTables = {\n  placementTemplateRef?: PlacementTemplateRef | null;\n  snapshotRef?: SnapshotPreparationTablesSnapshotRef | null;\n  snapshotTemplate?: SnapshotPreparationTablesSnapshotTemplate | null;\n};"
+    },
+    {
+      "name": "SnapshotPreparationSpec",
+      "definition": "type SnapshotPreparationSpec = {\n  control?: SnapshotPreparationControl;\n  coverage: SnapshotPreparationCoverage;\n  execution?: SnapshotPreparationExecution;\n  graphRef: SnapshotPreparationGraphRef;\n  tables: Record<string, SnapshotPreparationTables>;\n};"
+    },
+    {
+      "name": "SyntheticConnectionSpec",
+      "definition": "type SyntheticConnectionSpec = {\n  partitions: number;\n  placementTemplateRef?: PlacementTemplateRef;\n  rowsPerPartition: number;\n  seed: number;\n};"
+    },
+    {
+      "name": "SyntheticSelectorDataset",
+      "definition": "type SyntheticSelectorDataset = \"events\";"
+    },
+    {
+      "name": "SyntheticSelector",
+      "definition": "type SyntheticSelector = {\n  dataset: SyntheticSelectorDataset;\n};"
+    },
+    {
+      "name": "TableSnapshotDataCoverage",
+      "definition": "type TableSnapshotDataCoverage = {\n  completeFrom?: string | null;\n  completeThrough: string;\n};"
+    },
+    {
+      "name": "TableSnapshotDataSourceMode",
+      "definition": "type TableSnapshotDataSourceMode = \"ResolveCurrent\" | \"Manifest\";"
+    },
+    {
+      "name": "TableSnapshotDataSource",
+      "definition": "type TableSnapshotDataSource = {\n  digest?: string | null;\n  etag?: string | null;\n  key?: string | null;\n  mode: TableSnapshotDataSourceMode;\n  sizeBytes?: number | null;\n  versionId?: string | null;\n};"
+    },
+    {
+      "name": "TableSnapshotDataTableRef",
+      "definition": "type TableSnapshotDataTableRef = {\n  generation: number;\n  name: string;\n  semanticDigest: string;\n  uid: string;\n};"
+    },
+    {
+      "name": "TableSnapshotData",
+      "definition": "type TableSnapshotData = {\n  coverage: TableSnapshotDataCoverage;\n  expectedTableDigest: string;\n  source: TableSnapshotDataSource;\n  tableRef: TableSnapshotDataTableRef;\n};"
+    },
+    {
+      "name": "TableSnapshotSpec",
+      "definition": "type TableSnapshotSpec = {\n  data: TableSnapshotData;\n};"
+    },
+    {
+      "name": "TableColumnPhysicalType",
+      "definition": "type TableColumnPhysicalType = \"Boolean\" | \"Int64\" | \"Float64\" | \"Utf8\" | \"TimestampNanosecondUtc\" | \"ListBoolean\" | \"ListInt64\" | \"ListUtf8\";"
+    },
+    {
+      "name": "TableColumnSemanticType",
+      "definition": "type TableColumnSemanticType = \"Id\" | \"Timestamp\" | \"Numerical\" | \"Categorical\" | \"Text\" | \"Multicategorical\" | \"Ignored\";"
+    },
+    {
+      "name": "TableColumn",
+      "definition": "type TableColumn = {\n  feature: boolean;\n  multicategoricalDelimiter?: string | null;\n  name: string;\n  physicalType: TableColumnPhysicalType;\n  semanticType: TableColumnSemanticType;\n};"
+    },
+    {
+      "name": "TableFeatureTimePolicy",
+      "definition": "type TableFeatureTimePolicy = \"RowEventTime\" | \"Static\";"
+    },
+    {
+      "name": "TableIngestionColumnBinaryEncoding",
+      "definition": "type TableIngestionColumnBinaryEncoding = \"Base64\";"
+    },
+    {
+      "name": "TableIngestionColumnBoolean",
+      "definition": "type TableIngestionColumnBoolean = {\n  falseValues: Array<string>;\n  trueValues: Array<string>;\n};"
+    },
+    {
+      "name": "TableIngestionColumnNumber",
+      "definition": "type TableIngestionColumnNumber = {\n  decimalSeparator?: string | null;\n  groupingSeparator?: string | null;\n};"
+    },
+    {
+      "name": "TableIngestionColumnSourceCompositeItemBinaryEncoding",
+      "definition": "type TableIngestionColumnSourceCompositeItemBinaryEncoding = \"Base64\";"
+    },
+    {
+      "name": "TableIngestionColumnSourceCompositeItemBoolean",
+      "definition": "type TableIngestionColumnSourceCompositeItemBoolean = {\n  falseValues: Array<string>;\n  trueValues: Array<string>;\n};"
+    },
+    {
+      "name": "TableIngestionColumnSourceCompositeItemNumber",
+      "definition": "type TableIngestionColumnSourceCompositeItemNumber = {\n  decimalSeparator?: string | null;\n  groupingSeparator?: string | null;\n};"
+    },
+    {
+      "name": "TableIngestionColumnSourceCompositeItemPhysicalType",
+      "definition": "type TableIngestionColumnSourceCompositeItemPhysicalType = \"Boolean\" | \"Int64\" | \"Float64\" | \"Utf8\" | \"TimestampNanosecondUtc\" | \"ListBoolean\" | \"ListInt64\" | \"ListUtf8\";"
+    },
+    {
+      "name": "TableIngestionColumnSourceCompositeItemTimestampEpochUnit",
+      "definition": "type TableIngestionColumnSourceCompositeItemTimestampEpochUnit = \"Second\" | \"Millisecond\" | \"Microsecond\" | \"Nanosecond\";"
+    },
+    {
+      "name": "TableIngestionColumnSourceCompositeItemTimestamp",
+      "definition": "type TableIngestionColumnSourceCompositeItemTimestamp = {\n  epochUnit?: TableIngestionColumnSourceCompositeItemTimestampEpochUnit | null;\n  format?: string | null;\n  naiveTimezone?: string | null;\n};"
+    },
+    {
+      "name": "TableIngestionColumnSourceCompositeItem",
+      "definition": "type TableIngestionColumnSourceCompositeItem = {\n  allowFloatApproximation?: boolean;\n  binaryEncoding?: TableIngestionColumnSourceCompositeItemBinaryEncoding | null;\n  boolean?: TableIngestionColumnSourceCompositeItemBoolean | null;\n  emptyIsNull?: boolean | null;\n  name?: string | null;\n  nullTokens?: Array<string>;\n  number?: TableIngestionColumnSourceCompositeItemNumber | null;\n  partition?: string | null;\n  physicalType: TableIngestionColumnSourceCompositeItemPhysicalType;\n  position?: number | null;\n  timestamp?: TableIngestionColumnSourceCompositeItemTimestamp | null;\n};"
+    },
+    {
+      "name": "TableIngestionColumnSource",
+      "definition": "type TableIngestionColumnSource = {\n  composite?: Array<TableIngestionColumnSourceCompositeItem> | null;\n  generatedRowId?: boolean | null;\n  name?: string | null;\n  partition?: string | null;\n  position?: number | null;\n};"
+    },
+    {
+      "name": "TableIngestionColumnTimestampEpochUnit",
+      "definition": "type TableIngestionColumnTimestampEpochUnit = \"Second\" | \"Millisecond\" | \"Microsecond\" | \"Nanosecond\";"
+    },
+    {
+      "name": "TableIngestionColumnTimestamp",
+      "definition": "type TableIngestionColumnTimestamp = {\n  epochUnit?: TableIngestionColumnTimestampEpochUnit | null;\n  format?: string | null;\n  naiveTimezone?: string | null;\n};"
+    },
+    {
+      "name": "TableIngestionColumn",
+      "definition": "type TableIngestionColumn = {\n  allowFloatApproximation?: boolean;\n  binaryEncoding?: TableIngestionColumnBinaryEncoding | null;\n  boolean?: TableIngestionColumnBoolean | null;\n  emptyIsNull?: boolean | null;\n  name: string;\n  nullTokens?: Array<string>;\n  number?: TableIngestionColumnNumber | null;\n  source: TableIngestionColumnSource;\n  timestamp?: TableIngestionColumnTimestamp | null;\n};"
+    },
+    {
+      "name": "TableIngestionLimits",
+      "definition": "type TableIngestionLimits = {\n  batchRows: number;\n  maxBatchBytes: number;\n  maxColumns: number;\n  maxDecompressedBytes: number;\n  maxFieldBytes: number;\n  maxParquetFooterBytes: number;\n  maxParquetRowGroupBytes: number;\n  maxRecordBytes: number;\n};"
+    },
+    {
+      "name": "TableIngestionReadOptionsCompression",
+      "definition": "type TableIngestionReadOptionsCompression = \"Auto\" | \"Uncompressed\" | \"Gzip\";"
+    },
+    {
+      "name": "TableIngestionReadOptions",
+      "definition": "type TableIngestionReadOptions = {\n  compression?: TableIngestionReadOptionsCompression;\n  delimiter?: string | null;\n  doubleQuote?: boolean;\n  escape?: string | null;\n  header?: boolean;\n  quote?: string;\n};"
+    },
+    {
+      "name": "TableIngestion",
+      "definition": "type TableIngestion = {\n  columns?: Array<TableIngestionColumn>;\n  contractVersion?: string;\n  limits?: TableIngestionLimits;\n  maxParallelWorkers?: number;\n  naiveTimezone?: string | null;\n  partitionRoot?: string | null;\n  percentDecodePartitionValues?: boolean;\n  readOptions?: TableIngestionReadOptions;\n};"
+    },
+    {
+      "name": "TableSpec",
+      "definition": "type TableSpec = {\n  candidateEndTime?: string | null;\n  columns: Array<TableColumn>;\n  eventTime?: string | null;\n  featureTimePolicy: TableFeatureTimePolicy;\n  ingestion?: TableIngestion | null;\n  primaryKey: string;\n  source: TableSource;\n};"
+    },
+    {
+      "name": "TrainingRunAnchorsEvent",
+      "definition": "type TrainingRunAnchorsEvent = {\n  entityRelation: string;\n  table: string;\n};"
+    },
+    {
+      "name": "TrainingRunAnchors",
+      "definition": "type TrainingRunAnchors = {\n  end: string;\n  event?: TrainingRunAnchorsEvent | null;\n  start: string;\n  step?: string | null;\n};"
+    },
+    {
+      "name": "TrainingRunEvaluationMode",
+      "definition": "type TrainingRunEvaluationMode = \"Full\" | \"ValidationOnly\";"
+    },
+    {
+      "name": "TrainingRunForecast",
+      "definition": "type TrainingRunForecast = {\n  forecastLength?: number | null;\n  lagTimesteps?: number | null;\n  yearOverYear?: boolean | null;\n};"
+    },
+    {
+      "name": "TrainingModelFamily",
+      "definition": "type TrainingModelFamily = \"HeteroCountTimeV2\" | \"IndependentTemporalV1\";"
+    },
+    {
+      "name": "TrainingModelFanoutByEdgeItem",
+      "definition": "type TrainingModelFanoutByEdgeItem = {\n  edgeTypeId: number;\n  fanout: Array<number>;\n};"
+    },
+    {
+      "name": "TrainingModelLinkTrainingExperts",
+      "definition": "type TrainingModelLinkTrainingExperts = {\n  contextWeight?: number;\n  discovery?: number;\n  discoveryWeight?: number;\n  peerWeight?: number;\n  recencyScale?: number;\n  repeat?: number;\n  repeatWeight?: number;\n  seasonality?: number;\n};"
+    },
+    {
+      "name": "TrainingModelLinkTrainingLoss",
+      "definition": "type TrainingModelLinkTrainingLoss = \"BinaryCrossEntropyWithLogits\" | \"BprWithBce\";"
+    },
+    {
+      "name": "TrainingModelLinkTrainingNegativeSampling",
+      "definition": "type TrainingModelLinkTrainingNegativeSampling = \"Uniform\" | \"MixedHard\" | \"UniformEligible\" | \"Stratified\";"
+    },
+    {
+      "name": "TrainingModelLinkTrainingPairFeatures",
+      "definition": "type TrainingModelLinkTrainingPairFeatures = \"HistoryV1\";"
+    },
+    {
+      "name": "TrainingModelLinkTraining",
+      "definition": "type TrainingModelLinkTraining = {\n  excludeSeen?: boolean;\n  experts?: TrainingModelLinkTrainingExperts | null;\n  hardPoolSize?: number | null;\n  loss?: TrainingModelLinkTrainingLoss | null;\n  negativeSampling?: TrainingModelLinkTrainingNegativeSampling | null;\n  pairFeatures?: TrainingModelLinkTrainingPairFeatures | null;\n};"
+    },
+    {
+      "name": "TrainingModelRelationVisibilityTargetRelation",
+      "definition": "type TrainingModelRelationVisibilityTargetRelation = \"Masked\" | \"HistoricalOnly\";"
+    },
+    {
+      "name": "TrainingModelRelationVisibility",
+      "definition": "type TrainingModelRelationVisibility = {\n  targetRelation: TrainingModelRelationVisibilityTargetRelation;\n};"
+    },
+    {
+      "name": "TrainingModelTemporalStrategy",
+      "definition": "type TrainingModelTemporalStrategy = \"Uniform\" | \"Last\";"
+    },
+    {
+      "name": "TrainingModelValidationMetric",
+      "definition": "type TrainingModelValidationMetric = \"TaskLoss\" | \"Mae\" | \"NdcgAtK\" | \"RecallAtK\";"
+    },
+    {
+      "name": "TrainingModel",
+      "definition": "type TrainingModel = {\n  batchSize: number;\n  dropout: number;\n  earlyStoppingMinDelta?: number | null;\n  earlyStoppingPatience: number;\n  family?: TrainingModelFamily;\n  fanout: Array<number>;\n  fanoutByEdge?: Array<TrainingModelFanoutByEdgeItem> | null;\n  hiddenDimension: number;\n  layers: number;\n  learningRate: number;\n  linkTraining?: TrainingModelLinkTraining | null;\n  maxEpochs: number;\n  relationVisibility?: TrainingModelRelationVisibility | null;\n  reportRankingMetrics?: boolean | null;\n  temporalStrategy: TrainingModelTemporalStrategy;\n  validationIntervalSteps?: number | null;\n  validationMetric?: TrainingModelValidationMetric | null;\n};"
+    },
+    {
+      "name": "TrainingRunQueryRef",
+      "definition": "type TrainingRunQueryRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "TrainingSplitType",
+      "definition": "type TrainingSplitType = \"TemporalRatio\" | \"HashRatio\";"
+    },
+    {
+      "name": "TrainingSplit",
+      "definition": "type TrainingSplit = {\n  test: number;\n  train: number;\n  type: TrainingSplitType;\n  validation: number;\n};"
+    },
+    {
+      "name": "TrainingRunSpec",
+      "definition": "type TrainingRunSpec = {\n  anchors?: TrainingRunAnchors | null;\n  cpuWorkers?: number | null;\n  evaluationMode?: TrainingRunEvaluationMode | null;\n  forecast?: TrainingRunForecast | null;\n  graphSnapshotSource: GraphSnapshotSource;\n  materializationPlacementTemplateRef?: PlacementTemplateRef | null;\n  model: TrainingModel;\n  placementTemplateRef?: PlacementTemplateRef | null;\n  queryRef: TrainingRunQueryRef;\n  resources: ResourceRequirements;\n  seed: string;\n  split: TrainingSplit;\n};"
+    },
+    {
+      "name": "TrainingStudyConstraintBaseline",
+      "definition": "type TrainingStudyConstraintBaseline = \"PersonalFrequency\";"
+    },
+    {
+      "name": "TrainingStudyConstraintMetric",
+      "definition": "type TrainingStudyConstraintMetric = \"ValidationNdcgAtK\" | \"ValidationRepeatRecallAtK\" | \"ValidationDiscoveryRecallAtK\" | \"ValidationRepeatPrecisionAtK\" | \"ValidationDiscoveryPrecisionAtK\" | \"ValidationRepeatShareAtK\" | \"ValidationDiscoveryShareAtK\";"
+    },
+    {
+      "name": "TrainingStudyConstraint",
+      "definition": "type TrainingStudyConstraint = {\n  baseline?: TrainingStudyConstraintBaseline | null;\n  max?: number | null;\n  metric: TrainingStudyConstraintMetric;\n  min?: number | null;\n  minRatio?: number | null;\n};"
+    },
+    {
+      "name": "TrainingStudyControlDeleteChildrenChildrenItem",
+      "definition": "type TrainingStudyControlDeleteChildrenChildrenItem = {\n  name: string;\n  uid: string;\n};"
+    },
+    {
+      "name": "TrainingStudyControlDeleteChildren",
+      "definition": "type TrainingStudyControlDeleteChildren = {\n  children: Array<TrainingStudyControlDeleteChildrenChildrenItem>;\n  requestId: string;\n  reviewedResourceVersion: string;\n  studyUid: string;\n};"
+    },
+    {
+      "name": "TrainingStudyControl",
+      "definition": "type TrainingStudyControl = {\n  deleteChildren: TrainingStudyControlDeleteChildren;\n};"
+    },
+    {
+      "name": "TrainingStudyGridExpertPlan",
+      "definition": "type TrainingStudyGridExpertPlan = {\n  contextWeight?: number;\n  discovery?: number;\n  discoveryWeight?: number;\n  peerWeight?: number;\n  recencyScale?: number;\n  repeat?: number;\n  repeatWeight?: number;\n  seasonality?: number;\n};"
+    },
+    {
+      "name": "TrainingStudyGridSamplingPlanFanoutByEdgeItem",
+      "definition": "type TrainingStudyGridSamplingPlanFanoutByEdgeItem = {\n  edgeTypeId: number;\n  fanout: Array<number>;\n};"
+    },
+    {
+      "name": "TrainingStudyGridSamplingPlan",
+      "definition": "type TrainingStudyGridSamplingPlan = {\n  fanout: Array<number>;\n  fanoutByEdge?: Array<TrainingStudyGridSamplingPlanFanoutByEdgeItem> | null;\n  layers: number;\n};"
+    },
+    {
+      "name": "TrainingStudyGridTemporalStrategie",
+      "definition": "type TrainingStudyGridTemporalStrategie = \"Uniform\" | \"Last\";"
+    },
+    {
+      "name": "TrainingStudyGridValidationMetric",
+      "definition": "type TrainingStudyGridValidationMetric = \"TaskLoss\" | \"Mae\" | \"NdcgAtK\" | \"RecallAtK\";"
+    },
+    {
+      "name": "TrainingStudyGrid",
+      "definition": "type TrainingStudyGrid = {\n  batchSizes?: Array<number>;\n  dropouts?: Array<number>;\n  earlyStoppingPatiences?: Array<number>;\n  expertPlans?: Array<TrainingStudyGridExpertPlan>;\n  hiddenDimensions?: Array<number>;\n  learningRates?: Array<number>;\n  maxEpochs?: Array<number>;\n  samplingPlans?: Array<TrainingStudyGridSamplingPlan>;\n  temporalStrategies?: Array<TrainingStudyGridTemporalStrategie>;\n  validationMetrics?: Array<TrainingStudyGridValidationMetric>;\n};"
+    },
+    {
+      "name": "TrainingStudyObjective",
+      "definition": "type TrainingStudyObjective = \"ValidationMae\" | \"ValidationMse\" | \"ValidationLoss\" | \"ValidationAccuracy\" | \"ValidationNdcgAtK\" | \"ValidationRecallAtK\" | \"ValidationRepeatRecallAtK\" | \"ValidationDiscoveryRecallAtK\" | \"ValidationRepeatPrecisionAtK\" | \"ValidationDiscoveryPrecisionAtK\" | \"ValidationRepeatShareAtK\" | \"ValidationDiscoveryShareAtK\";"
+    },
+    {
+      "name": "TrainingStudyTemplateAnchorsEvent",
+      "definition": "type TrainingStudyTemplateAnchorsEvent = {\n  entityRelation: string;\n  table: string;\n};"
+    },
+    {
+      "name": "TrainingStudyTemplateAnchors",
+      "definition": "type TrainingStudyTemplateAnchors = {\n  end: string;\n  event?: TrainingStudyTemplateAnchorsEvent | null;\n  start: string;\n  step?: string | null;\n};"
+    },
+    {
+      "name": "TrainingStudyTemplateForecast",
+      "definition": "type TrainingStudyTemplateForecast = {\n  forecastLength?: number | null;\n  lagTimesteps?: number | null;\n  yearOverYear?: boolean | null;\n};"
+    },
+    {
+      "name": "TrainingStudyTemplateQueryRef",
+      "definition": "type TrainingStudyTemplateQueryRef = {\n  name: string;\n};"
+    },
+    {
+      "name": "TrainingStudyTemplate",
+      "definition": "type TrainingStudyTemplate = {\n  anchors?: TrainingStudyTemplateAnchors | null;\n  cpuWorkers?: number | null;\n  forecast?: TrainingStudyTemplateForecast | null;\n  graphSnapshotSource: GraphSnapshotSource;\n  materializationPlacementTemplateRef?: PlacementTemplateRef | null;\n  model: TrainingModel;\n  placementTemplateRef?: PlacementTemplateRef | null;\n  queryRef: TrainingStudyTemplateQueryRef;\n  resources: ResourceRequirements;\n  split: TrainingSplit;\n};"
+    },
+    {
+      "name": "TrainingStudySpec",
+      "definition": "type TrainingStudySpec = {\n  constraints?: Array<TrainingStudyConstraint>;\n  control?: TrainingStudyControl | null;\n  grid: TrainingStudyGrid;\n  maxConcurrentTrials?: number;\n  maxTrials: number;\n  objective: TrainingStudyObjective;\n  seeds: Array<string>;\n  template: TrainingStudyTemplate;\n};"
+    },
+    {
+      "name": "RetryResources",
+      "definition": "type RetryResources = {\n  limits?: Record<string, string>;\n  requests?: Record<string, string>;\n};"
+    },
+    {
+      "name": "ModelMap",
+      "definition": "type ModelMap = {\n  ArtifactStoreSpec: ArtifactStoreSpec;\n  BallistaClusterSpec: BallistaClusterSpec;\n  BigQueryConnectionSpec: BigQueryConnectionSpec;\n  BigQuerySelector: BigQuerySelector;\n  GCSConnectionSpec: GCSConnectionSpec;\n  GCSSelector: GCSSelector;\n  GraphSnapshotSpec: GraphSnapshotSpec;\n  GraphSpec: GraphSpec;\n  IcebergConnectionSpec: IcebergConnectionSpec;\n  IcebergSelector: IcebergSelector;\n  InferenceEndpointSpec: InferenceEndpointSpec;\n  ModelSpec: ModelSpec;\n  PaimonConnectionSpec: PaimonConnectionSpec;\n  PaimonSelector: PaimonSelector;\n  PredictionQuerySpec: PredictionQuerySpec;\n  PredictionRunSpec: PredictionRunSpec;\n  ProkrustPolicySpec: ProkrustPolicySpec;\n  S3ConnectionSpec: S3ConnectionSpec;\n  S3Selector: S3Selector;\n  SnapshotBuildSpec: SnapshotBuildSpec;\n  SnapshotPreparationSpec: SnapshotPreparationSpec;\n  SyntheticConnectionSpec: SyntheticConnectionSpec;\n  SyntheticSelector: SyntheticSelector;\n  TableSnapshotSpec: TableSnapshotSpec;\n  TableSpec: TableSpec;\n  TrainingRunSpec: TrainingRunSpec;\n  TrainingStudySpec: TrainingStudySpec;\n  RetryResources: RetryResources;\n};"
+    },
+    {
+      "name": "SpecName",
+      "definition": "type SpecName = \"ArtifactStoreSpec\" | \"BallistaClusterSpec\" | \"BigQueryConnectionSpec\" | \"GCSConnectionSpec\" | \"GraphSnapshotSpec\" | \"GraphSpec\" | \"IcebergConnectionSpec\" | \"InferenceEndpointSpec\" | \"ModelSpec\" | \"PaimonConnectionSpec\" | \"PredictionQuerySpec\" | \"PredictionRunSpec\" | \"ProkrustPolicySpec\" | \"S3ConnectionSpec\" | \"SnapshotBuildSpec\" | \"SnapshotPreparationSpec\" | \"SyntheticConnectionSpec\" | \"TableSnapshotSpec\" | \"TableSpec\" | \"TrainingRunSpec\" | \"TrainingStudySpec\";"
+    },
+    {
+      "name": "ConnectorSpecs",
+      "definition": "type ConnectorSpecs = {\n  BigQueryConnection: BigQueryConnectionSpec;\n  GCSConnection: GCSConnectionSpec;\n  IcebergConnection: IcebergConnectionSpec;\n  PaimonConnection: PaimonConnectionSpec;\n  S3Connection: S3ConnectionSpec;\n  SyntheticConnection: SyntheticConnectionSpec;\n};"
+    },
+    {
+      "name": "SelectorConfigs",
+      "definition": "type SelectorConfigs = {\n  BigQueryConnection: BigQuerySelector;\n  GCSConnection: GCSSelector;\n  IcebergConnection: IcebergSelector;\n  PaimonConnection: PaimonSelector;\n  S3Connection: S3Selector;\n  SyntheticConnection: SyntheticSelector;\n};"
+    },
+    {
+      "name": "ConnectorKind",
+      "definition": "type ConnectorKind = keyof ConnectorSpecs;"
+    },
+    {
+      "name": "connectors",
+      "definition": "const connectors: {\n    readonly bigquery: {\n        readonly kind: \"BigQueryConnection\";\n        readonly apiVersion: \"google.sources.prokrust.ai/v1beta1\";\n    };\n    readonly gcs: {\n        readonly kind: \"GCSConnection\";\n        readonly apiVersion: \"google.sources.prokrust.ai/v1beta1\";\n    };\n    readonly iceberg: {\n        readonly kind: \"IcebergConnection\";\n        readonly apiVersion: \"apache.sources.prokrust.ai/v1beta1\";\n    };\n    readonly paimon: {\n        readonly kind: \"PaimonConnection\";\n        readonly apiVersion: \"apache.sources.prokrust.ai/v1beta1\";\n    };\n    readonly s3: {\n        readonly kind: \"S3Connection\";\n        readonly apiVersion: \"aws.sources.prokrust.ai/v1beta1\";\n    };\n    readonly synthetic: {\n        readonly kind: \"SyntheticConnection\";\n        readonly apiVersion: \"sources.prokrust.ai/v1beta1\";\n    };\n};"
+    },
+    {
+      "name": "ConnectorType",
+      "definition": "type ConnectorType<K extends ConnectorKind = ConnectorKind> = {\n  kind: K;\n  apiVersion: {\n    BigQueryConnection: \"google.sources.prokrust.ai/v1beta1\";\n    GCSConnection: \"google.sources.prokrust.ai/v1beta1\";\n    IcebergConnection: \"apache.sources.prokrust.ai/v1beta1\";\n    PaimonConnection: \"apache.sources.prokrust.ai/v1beta1\";\n    S3Connection: \"aws.sources.prokrust.ai/v1beta1\";\n    SyntheticConnection: \"sources.prokrust.ai/v1beta1\";\n  }[K];\n};",
+      "description": "The SDK selects the API and selector schema versions for the connector kind. Use the matching member of connectors."
+    },
+    {
+      "name": "Selector",
+      "definition": "type Selector<K extends ConnectorKind = ConnectorKind> = {\n  schemaVersion: {\n    BigQueryConnection: \"v1\";\n    GCSConnection: \"v1\";\n    IcebergConnection: \"v1\";\n    PaimonConnection: \"v1\";\n    S3Connection: \"v1\";\n    SyntheticConnection: \"v1\";\n  }[K];\n  config: SelectorConfigs[K];\n};",
+      "description": "The SDK selects the API and selector schema versions for the connector kind. Use the matching member of connectors."
+    },
+    {
+      "name": "TableSource",
+      "definition": "type TableSource = {\n  [K in ConnectorKind]: {\n    connectionRef: ConnectorType<K> & {\n      name: string;\n    };\n    selector: Selector<K>;\n  };\n}[ConnectorKind];"
+    },
+    {
+      "name": "Resource",
+      "definition": "type Resource = Message<\"prokrust.api.v1alpha1.Resource\"> & {\n  namespace: string;\n  name: string;\n  uid: string;\n  resourceVersion: string;\n  generation: bigint;\n  spec?: JsonObject | undefined;\n  status?: JsonObject | undefined;\n  labels: {\n    [key: string]: string;\n  };\n  annotations: {\n    [key: string]: string;\n  };\n  creationTimestamp: string;\n  deletionTimestamp: string;\n};"
+    },
+    {
+      "name": "DeleteResourceResponse",
+      "definition": "type DeleteResourceResponse = Message<\"prokrust.api.v1alpha1.DeleteResourceResponse\"> & {\n  resource?: Resource | undefined;\n  deletionRequested: boolean;\n};"
+    },
+    {
+      "name": "LogTarget",
+      "definition": "type LogTarget = Message<\"prokrust.api.v1alpha1.LogTarget\"> & {\n  podName: string;\n  container: string;\n  phase: string;\n};"
+    },
+    {
+      "name": "StreamLogsResponse",
+      "definition": "type StreamLogsResponse = Message<\"prokrust.api.v1alpha1.StreamLogsResponse\"> & {\n  podName: string;\n  container: string;\n  line: string;\n};"
+    },
+    {
+      "name": "ArtifactFile",
+      "definition": "type ArtifactFile = Message<\"prokrust.api.v1alpha1.ArtifactFile\"> & {\n  index: number;\n  filename: string;\n  mediaType: string;\n  sizeBytes: bigint;\n  digest: string;\n};"
+    },
+    {
+      "name": "WatchEventType",
+      "definition": "enum WatchEventType {\n  UNSPECIFIED = 0,\n  SNAPSHOT = 1,\n  MODIFIED = 2,\n  DELETED = 3\n}"
+    },
+    {
+      "name": "CancellationDisposition",
+      "definition": "enum CancellationDisposition {\n  UNSPECIFIED = 0,\n  REQUESTED = 1,\n  ALREADY_TERMINAL = 2,\n  TOO_LATE = 3\n}"
+    },
+    {
+      "name": "ActivityEdgeKind",
+      "definition": "enum ActivityEdgeKind {\n  UNSPECIFIED = 0,\n  OWNS = 1,\n  DEPENDS_ON = 2,\n  REUSED_INPUT = 3\n}"
+    },
+    {
+      "name": "LicenseReportScope",
+      "definition": "enum LicenseReportScope {\n  UNSPECIFIED = 0,\n  NAMESPACE = 1,\n  INSTALLATION = 2\n}"
+    },
+    {
+      "name": "LicenseReportState",
+      "definition": "enum LicenseReportState {\n  UNSPECIFIED = 0,\n  PENDING = 1,\n  ACTIVE = 2,\n  EXPIRED = 3,\n  UNAVAILABLE = 4\n}"
+    },
+    {
+      "name": "LicenseWorkloadClass",
+      "definition": "enum LicenseWorkloadClass {\n  UNSPECIFIED = 0,\n  TRAINING = 1,\n  PREDICTION = 2,\n  SERVING = 3\n}"
+    },
+    {
+      "name": "LicenseReportConditionKind",
+      "definition": "enum LicenseReportConditionKind {\n  UNSPECIFIED = 0,\n  ACTIVATION = 1,\n  RENEWAL = 2,\n  COLLECTION = 3\n}"
+    }
+  ]
+}

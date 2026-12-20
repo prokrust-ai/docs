@@ -1,27 +1,37 @@
-import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
-import {parse, parseAllDocuments} from 'yaml';
+import {mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {parse} from 'yaml';
+import {syntheticResources} from './synthetic-example.mjs';
 
 const dir = 'static/examples';
-const [connection, table] = parseAllDocuments(readFileSync(dir + '/synthetic-table.yaml', 'utf8'));
-const requests = {};
+const services = {
+  SyntheticConnection: 'ProviderCatalogService',
+  Table: 'CatalogService',
+  Graph: 'CatalogService',
+  PredictionQuery: 'CatalogService',
+  SnapshotPreparation: 'CatalogService',
+  TrainingRun: 'TrainingService',
+  PredictionRun: 'PredictionService',
+};
 mkdirSync(dir + '/generated', {recursive: true});
-for (const doc of [connection, table]) {
-  if (doc.errors.length) throw doc.errors[0];
-  const {apiVersion, kind, metadata, spec} = doc.toJS();
-  const request = {namespace: '${WORKSPACE}', name: metadata.name};
-  if (kind === 'SyntheticConnection') {
-    request.type = {apiVersion, kind};
-    request.specJson = Buffer.from(JSON.stringify(spec), 'utf8').toString('base64');
-  } else if (kind === 'Table') {
-    request.spec = spec;
-  } else {
-    throw Error('Unexpected resource kind: ' + kind);
-  }
-  writeFileSync(dir + '/generated/' + metadata.name + '.yaml', doc.toString().replace(/^---\n/, ''));
-  requests[metadata.name] = request;
+for (const doc of syntheticResources) {
+  const {apiVersion, kind, metadata, spec} = doc;
+  const {name} = metadata;
+  const service = services[kind];
+  if (!service) throw Error('Unexpected quickstart resource: ' + name);
+  const resource = kind === 'SyntheticConnection' ? 'SourceConnection' : kind;
+  const request = kind === 'SyntheticConnection'
+    ? {name, type: {apiVersion, kind}, specJson: Buffer.from(JSON.stringify(spec)).toString('base64')}
+    : {name, spec};
+  writeFileSync(dir + '/generated/' + name + '.json',
+    JSON.stringify({service, resource, request}, null, 2) + '\n');
 }
-writeFileSync(dir + '/generated/requests.json', JSON.stringify(requests, null, 2) + '\n');
 
 const template = parse(readFileSync('docs/user/_table-template.yaml', 'utf8'));
 const createRequest = {namespace: '<workspace>', name: template.metadata.name, spec: template.spec};
 writeFileSync(dir + '/generated/create-table-template.json', JSON.stringify(createRequest, null, 2) + '\n');
+
+// Match each SDK example to its Kubernetes resource by name and kind.
+const guides = readdirSync(dir + '/guides').filter(file => file.endsWith('.yaml')).sort()
+  .map(file => parse(readFileSync(dir + '/guides/' + file, 'utf8')));
+const manifests = Object.fromEntries([...syntheticResources, ...guides].map(doc => [doc.metadata.name, doc]));
+writeFileSync(dir + '/generated/sdk-manifests.json', JSON.stringify(manifests, null, 2) + '\n');

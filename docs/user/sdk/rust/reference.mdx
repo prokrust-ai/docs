@@ -1,0 +1,19 @@
+---
+title: Rust SDK reference
+sidebar_label: Reference
+description: Find Prokrust Rust client methods, parameters, return types, resource specs and enum values.
+hide_table_of_contents: true
+---
+
+import SdkReference from '@site/src/components/SdkReference';
+import data from '@site/contracts/sdk/rust.json';
+
+[Set up the Rust SDK](../rust.mdx) or see how to [create a training study](/user/how-to/tune-a-model/#start-and-inspect-the-study).
+
+Create a `prokrust::Client` with a `TokenSource`. Use `.await?` on asynchronous calls to propagate errors. For a `ResponseStream`, use `TryStreamExt::try_next` to read one message at a time until you receive `None`.
+
+Import specs from `prokrust::models`. An `Option<T>` field takes `Some(value)` or `None`. To read a saved study, call `TrainingStudySpec::from_resource(&resource)?`.
+
+Inspect the `Error` variant to distinguish invalid input from a failed request. Protocol messages live in `prokrust::v1alpha1`.
+
+<SdkReference language="rust" data={data} />

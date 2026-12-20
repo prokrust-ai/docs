@@ -1,0 +1,135 @@
+---
+title: Train a model
+description: Choose a prediction task and a graph snapshot, configure a training run, and find the published model.
+---
+
+import ActionTabs, {SdkResource, SdkCode} from '@site/src/components/ActionTabs';
+import CodeBlock from '@theme/CodeBlock';
+import next_products_final from '!!raw-loader!@site/static/examples/guides/next-products-final.yaml';
+import TabItem from '@theme/TabItem';
+
+Use a `TrainingRun` to fit one model and evaluate it. When the run succeeds, it publishes a `Model` in your workspace.
+
+**If you plan to tune settings**, start with a [validation study](./tune-a-model.mdx). A study reserves the test partition and scores candidates on validation data. Use the full run on this page after you choose the settings.
+
+## Check your inputs
+
+Ask your operator for [permission to submit training runs](../../operator/configuration/rbac.md#allow-training-and-batch-predictions) and read their results. Select two resources in the same workspace.
+
+- A `PredictionQuery` in the `Ready` phase defines the entity, target, and task. Check `status.task` and `status.mode` before choosing a metric.
+- A `GraphSnapshot` supplies the graph data. You can also select a `SnapshotPreparation` that publishes the snapshot. Use a [snapshot of the graph](./build-a-snapshot.mdx) in the query.
+
+Check which model and study settings your cluster supports.
+
+```bash
+kubectl explain trainingrun.spec.model --api-version=ml.prokrust.ai/v1beta1
+kubectl explain trainingstudy.spec.grid --api-version=ml.prokrust.ai/v1beta1
+```
+
+## Choose the prediction task
+
+| What you want to predict | Start with | What to check |
+| --- | --- | --- |
+| A number, such as a delivery time | Regression | Mean absolute error in the units you care about |
+| One class, such as a renewal decision | Binary or multiclass classification | Loss and accuracy against a majority-class baseline |
+| Several labels for one entity | Multilabel classification | Loss and micro-F1, which pools label decisions |
+| Ordered categories or links between entities | Category ranking or link prediction | NDCG for order, recall for coverage of relevant results |
+| A sequence of future values | Forecast | Error at each forecast step against a simple last-value or seasonal baseline |
+
+The query determines the task. Changing a training metric does not change the target. For a static task, omit `anchors` and use `HashRatio`. For a temporal task, use `TemporalRatio` and supply observation times. If a user action triggers each prediction, [train at event times](./predict-after-an-event.mdx#train-at-order-times).
+
+## Configure one run
+
+Suppose each customer sees five recommendations. The following PQL predicts which products each customer will purchase in the next seven days.
+
+```sql
+PREDICT LIST_DISTINCT(invoice_lines.product_id, 0, 7, days)
+RANK TOP 5 FOR EACH customers.id
+```
+
+Use the aliases and columns from your graph. Here, `invoice_lines.product_id` identifies a product and `customers.id` identifies the customer. The target window starts immediately after the observation and extends through day seven. `RANK TOP 5` sets the ranking depth for training and evaluation.
+
+Use an existing query with this shape, or adapt the example to your task. Save the following as `run.yaml` for Kubernetes. For an SDK, edit the typed spec in your language tab. Set `queryRef.name` and `graphSnapshotSource.name` to your query and snapshot. Adjust the dates and choose an unused run name. These values are a starting point for a small CPU run.
+
+<CodeBlock language="yaml" title="run.yaml">{next_products_final.trim()}</CodeBlock>
+
+- `apiVersion` and `kind` select the training API. `metadata.name` identifies this run. Create a new run to change its settings.
+- [Inputs and time ranges](./set-model-parameters.md#inputs-and-time-ranges) explain `queryRef`, `graphSnapshotSource`, `anchors`, and `split`. Here the seven-day spacing matches the horizon. Make sure the snapshot covers the last target window in January 2025.
+- [Graph settings](./set-model-parameters.md#graph-settings) explain the model family, width, two sampling hops, and neighbor choice. This baseline masks the target relation. [Allow historical links](./tune-link-ranking.md#choose-what-the-model-can-see) when past purchases are useful.
+- [Optimization and checkpoints](./set-model-parameters.md#optimization-and-checkpoints) explain every remaining model field. The run checks NDCG@5 after each epoch. Three checks without enough improvement stop fitting.
+- [Evaluation and compute](./set-model-parameters.md#evaluation-and-compute) explain the seed, evaluation mode, CPU workers, and resource budget. `Full` scores the held-out test partition.
+
+### Train on the retail export
+
+If you followed [Create a graph](./create-a-graph.mdx), use the [14-day query](./write-a-prediction-query.mdx#save-the-query) and the [retail snapshot](./build-a-snapshot.mdx#find-the-published-snapshot). Change these inputs in the Web form, the manifest or the SDK program.
+
+| Input | Retail value | Reason |
+| --- | --- | --- |
+| `queryRef.name` | `next-products-14d` | Rank five products over the following 14 days. |
+| `graphSnapshotSource` | Kind `SnapshotPreparation`, name `retail-history` | Use the graph snapshot this preparation published. |
+| `anchors.start` and `anchors.end` | `2010-01-01T00:00:00Z` and `2011-10-31T00:00:00Z` | Leave historical purchases before the first observation and room for the last label window. |
+| `anchors.step` | `14d` | Space the observations one target window apart. |
+
+Use an unused run name, such as `retail-final`. Use that name when you read the report or select the model. The purchase example on November 25 falls after the last training and evaluation window.
+
+## Start the run
+
+Choose one method. Use the same workspace throughout. Creating a run starts work against your workspace quota.
+
+Use the same run name for creation and all status checks. Use it again to read the training report.
+
+<ActionTabs>
+<TabItem value="web" label="Web">
+
+1. Sign in and open **Training** in your workspace. Select **New training** and **Single run**.
+2. Enter the run name. Select **Query** and **Training graph input**.
+3. Enter one **Seed**. Set the split to 70, 15, and 15 percent. Enter the UTC dates and step for your query. Use `7d` for the weekly example or `14d` for retail.
+4. Open **Model settings and compute budget**. Use `16, 4` for **Fanout per layer**. The form derives two layers. Set **Dropout** to 0.1, **Maximum epochs** to 10, **Early stopping patience** to 3, and **CPU workers** to 2. Match the other settings to the example. Select **NDCG@K** as the checkpoint metric.
+5. Select **Review training**. Check the values and the CPU budget. Select **Create TrainingRun**. Open the run to follow its progress.
+
+The single-run form uses `Full`. Use **Validation study** to compare settings without evaluating the test partition.
+
+</TabItem>
+<TabItem value="kubernetes" label="Kubernetes">
+
+Use a Kubernetes context for your installation. Set `NS` to your workspace namespace. Check the manifest on the server before you create it.
+
+```bash
+export NS=analytics
+kubectl -n "$NS" create --dry-run=server -f run.yaml
+kubectl -n "$NS" create -f run.yaml
+kubectl -n "$NS" get -f run.yaml -w
+```
+
+Stop the watch after the run reaches a terminal phase. Read the model name and any failure details.
+
+```bash
+kubectl -n "$NS" get -f run.yaml -o json \
+  | jq '.status | {phase, model: .outputs.model.name, failure}'
+```
+
+</TabItem>
+<TabItem value="sdk">
+
+<SdkResource name="next-products-final">
+
+In `TrainingRunSpec`, set the query, snapshot, dates and budget from [Configure one run](#configure-one-run). Replace `next-products-final` in all three programs with your run name.
+
+</SdkResource>
+
+After `Succeeded`, check the generation and model name. Run `export RUN_UID=your-uid` with the UID recorded at creation. Read the [training report](/reference/api/training-service/get-training-run-report/) for that run.
+
+<SdkCode action="report" name="next-products-final" title="Read the training report" />
+
+</TabItem>
+</ActionTabs>
+
+## Verify the result
+
+Check that `status.observedGeneration` matches the current generation. Look for `status.phase: Succeeded` and a model name in `status.outputs.model.name`. Use that name to [run batch predictions](./run-batch-predictions.mdx) or [serve the model](./serve-a-model.mdx). To bind a downstream workload to the producer, use `modelSource.kind: TrainingRun` and the run name instead.
+
+In the training report, compare the selected checkpoint's training and validation scores. Read the test score only for the final configuration. A run can succeed even when the model performs poorly. Compare with a simple baseline on the same entities and time window.
+
+For the example, read `validation.taskMetrics.ndcgAtK` and `validation.taskMetrics.recallAtK`. Both use five places. Check `selectedEpoch` to see which checkpoint won. With step-based validation, also read `selectedOptimizerStep`. If recall improves while NDCG falls, check whether more relevant items moved to the bottom of the list.
+
+If the run fails, read `status.failure.message` and `status.failure.suggestedAction`. For a capacity wait, check the requested resources and placement with your operator. For an empty partition, check the available observation times and label coverage before changing the model.

@@ -1,29 +1,27 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 import Ajv from 'ajv';
-import {parse, parseAllDocuments} from 'yaml';
+import {parse} from 'yaml';
 import {chartInventory, gvk} from './resource-reference.mjs';
+import {parseExamples, program, specification} from '../src/components/sdk/program.mjs';
+import {syntheticResources} from './synthetic-example.mjs';
 
 const read = (path) => readFileSync(path, 'utf8');
-const exampleDocs = parseAllDocuments(read('static/examples/synthetic-table.yaml'));
-assert.equal(exampleDocs.length, 2);
-const [connection, table] = exampleDocs.map(d => {
-  assert.deepEqual(d.errors, []);
-  return d.toJS();
-});
+const [connection, table, reference, graph, query, preparation, training, prediction] = syntheticResources;
 const ajv = new Ajv({strict: false, validateFormats: false, allErrors: true});
 function check(schema, object, label) {
   const valid = ajv.compile(schema);
   assert.ok(valid(object), label + ': ' + ajv.errorsText(valid.errors));
 }
 const resources = chartInventory('contracts/kubernetes');
-for (const [kind, object] of [['SyntheticConnection', connection], ['Table', table]]) {
-  assert.equal(object.kind, kind);
+function checkResource(object) {
   const id = gvk(object.apiVersion, object.kind);
   assert.ok(resources.has(id), 'Unknown served resource ' + id);
-  check(resources.get(id).version.schema.openAPIV3Schema, object, object.kind);
+  check(resources.get(id).version.schema.openAPIV3Schema, object, object.metadata.name);
 }
+assert.equal(connection.kind, 'SyntheticConnection');
+assert.equal(table.kind, 'Table');
 const {version, schemas} = JSON.parse(read('contracts/releases.json')).synthetic;
 for (const [file, object] of [
   ['connection-v1.json', connection.spec],
@@ -35,12 +33,125 @@ for (const [file, object] of [
 }
 assert.deepEqual(table.spec.source.connectionRef, {apiVersion: connection.apiVersion, kind: connection.kind, name: connection.metadata.name});
 assert.equal(table.spec.source.selector.schemaVersion, 'v1');
-const generated = JSON.parse(read('static/examples/generated/requests.json'));
-assert.deepEqual(JSON.parse(Buffer.from(generated.fixture.specJson, 'base64').toString()), connection.spec);
-assert.deepEqual(generated.events.spec, table.spec);
+// Check nested connection types in both request and response examples against the served CRD.
+function checkConnectionType(value, method) {
+  if (!value || typeof value !== 'object') return;
+  if (value.kind === connection.kind) {
+    assert.equal(value.apiVersion, connection.apiVersion, method + ' uses a different connection API');
+  }
+  for (const child of Object.values(value)) checkConnectionType(child, method);
+}
+const api = JSON.parse(read('contracts/rpc-reference.json'));
+for (const service of api.services) {
+  for (const method of service.methods) checkConnectionType(method.examples, method.name);
+}
+
+const methods = new Set(api.services.flatMap(service =>
+  service.methods.map(method => service.name.split('.').at(-1) + '/' + method.name)));
+for (const doc of syntheticResources) {
+  checkResource(doc);
+  const {service, resource, request} = JSON.parse(read('static/examples/generated/' + doc.metadata.name + '.json'));
+  for (const verb of ['Create', 'Get']) assert.ok(methods.has(service + '/' + verb + resource), verb + resource);
+  assert.equal(request.name, doc.metadata.name);
+  if (doc === connection) {
+    assert.equal(resource, 'SourceConnection');
+    assert.deepEqual(request.type, {kind: doc.kind, apiVersion: doc.apiVersion});
+    assert.deepEqual(JSON.parse(Buffer.from(request.specJson, 'base64')), doc.spec);
+    continue;
+  }
+  assert.equal(resource, doc.kind);
+  assert.deepEqual(request.spec, doc.spec);
+}
+assert.deepEqual(connection.spec, {seed: 42, partitions: 2, rowsPerPartition: 64});
+assert.equal(table.spec.ingestion.columns.find(c => c.name === 'reading').source.name, 'value');
+assert.deepEqual(reference.spec.source, table.spec.source);
+for (const doc of [table, reference]) {
+  const alias = doc.metadata.name;
+  assert.equal(graph.spec.tables[alias].tableRef.name, alias);
+  assert.ok(preparation.spec.tables[alias].snapshotTemplate);
+}
+assert.equal(query.spec.pql, 'PREDICT events.reading FOR EACH events.event_id');
+assert.equal(table.spec.columns.find(c => c.name === 'reading').feature, false);
+assert.equal(reference.spec.columns.find(c => c.name === 'day').feature, true);
+assert.equal(reference.spec.ingestion.columns.find(c => c.name === 'day').source.name, 'event_time');
+for (const doc of [query, preparation]) assert.equal(doc.spec.graphRef.name, graph.metadata.name);
+assert.equal(training.spec.queryRef.name, query.metadata.name);
+for (const doc of [training, prediction]) {
+  assert.deepEqual(doc.spec.graphSnapshotSource, {kind: preparation.kind, name: preparation.metadata.name});
+}
+assert.deepEqual(prediction.spec.modelSource, {kind: training.kind, name: training.metadata.name});
+assert.equal(prediction.spec.population, 'AllEligible');
 
 const template = parse(read('docs/user/_table-template.yaml'));
 const createRequest = JSON.parse(read('static/examples/generated/create-table-template.json'));
 assert.deepEqual(createRequest, {namespace: '<workspace>', name: template.metadata.name, spec: template.spec});
 
-console.log('The quickstart matches the pinned schemas. Kubernetes and curl examples use the same table specs.');
+// Check every language offline, including tabs that are only rendered on selection.
+const manifests = JSON.parse(read('static/examples/generated/sdk-manifests.json'));
+// Validate the source, graph, snapshot and scoring guides against the bundled schemas.
+const guideKinds = new Set(['S3Connection', 'Table', 'Graph', 'SnapshotPreparation', 'PredictionRun', 'InferenceEndpoint']);
+const actions = [['report', 'next-products-final'], ['preview', 'event-scores'], ['preview', 'next-products-batch'], ['cleanup']];
+for (const dir of ['synthetic', 'guides']) {
+  for (const file of readdirSync('static/examples/' + dir).filter(name => name.endsWith('.yaml'))) {
+    const doc = parse(read('static/examples/' + dir + '/' + file));
+    assert.equal(doc.metadata.name + '.yaml', file);
+    assert.deepEqual(manifests[doc.metadata.name], doc, file);
+    if (dir === 'guides' && guideKinds.has(doc.kind)) checkResource(doc);
+    const kind = doc.kind.endsWith('Connection') ? 'SourceConnection' : doc.kind;
+    actions.push(['create' + kind, doc.metadata.name], ['get' + kind, doc.metadata.name]);
+  }
+}
+// Follow the retail example from an S3 object to the aliases used in PQL.
+const retail = manifests['uci-retail'].spec;
+const source = manifests['uci-retail-s3'];
+const history = manifests['retail-history'].spec;
+const tables = new Map();
+for (const [alias, {tableRef}] of Object.entries(retail.tables)) {
+  const {spec} = manifests[tableRef.name];
+  const {connectionRef, selector} = spec.source;
+  assert.deepEqual(connectionRef, {name: source.metadata.name, kind: source.kind, apiVersion: source.apiVersion});
+  assert.equal(selector.config.kind, 'object');
+  assert.ok(selector.config.path.startsWith(source.spec.prefix));
+  const columns = new Map(spec.columns.map(c => [c.name, c]));
+  assert.equal(columns.size, spec.columns.length);
+  assert.equal(columns.get(spec.primaryKey).semanticType, 'Id');
+  assert.equal(columns.get(spec.eventTime).semanticType, 'Timestamp');
+  for (const col of spec.columns) {
+    if (col.feature) assert.ok(['Numerical', 'Categorical'].includes(col.semanticType), col.name);
+  }
+  tables.set(alias, {columns, primaryKey: spec.primaryKey});
+}
+for (const {source: from, destination: to} of retail.relations) {
+  const key = tables.get(from.table).columns.get(from.column);
+  const parent = tables.get(to.table);
+  assert.equal(key.semanticType, 'Id');
+  assert.equal(to.column, parent.primaryKey);
+  assert.equal(key.physicalType, parent.columns.get(to.column).physicalType);
+}
+assert.deepEqual(new Set(Object.keys(history.tables)), new Set(tables.keys()));
+assert.equal(history.graphRef.name, 'uci-retail');
+assert.deepEqual(history.graphRef, manifests['next-products-14d'].spec.graphRef);
+for (const name of ['next-products-live', 'next-products-batch']) {
+  assert.deepEqual(manifests[name].spec.modelSource, {kind: 'TrainingRun', name: 'next-products-final'});
+  assert.deepEqual(manifests[name].spec.graphSnapshotSource, manifests['next-products-final'].spec.graphSnapshotSource);
+}
+for (const file of ['example.py', 'example.mts', 'main.go', 'Example.java', 'main.rs']) {
+  const examples = parseExamples(read('src/components/sdk/' + file + '.txt'));
+  for (const [action, name] of actions) {
+    const label = [file, action, name].join(' ');
+    const snippet = program(examples, action, name, false);
+    const full = program(examples, action, name, true);
+    assert.ok(full.includes('PROKRUST_TOKEN_FILE'), label);
+    assert.ok(full.replace(/^[ \t]+/gm, '').includes(snippet.replace(/^[ \t]+/gm, '')), label);
+    assert.doesNotMatch(full, /(?:#|\/\/) (?:ACTION|IMPORTS|SPEC|CONNECTION)|RESOURCE_NAME|\.json["']|undefined/, label);
+    if (name) assert.ok(snippet.includes('"' + name + '"'), label);
+    if (action.startsWith('create')) {
+      const spec = specification(examples, name);
+      assert.ok(spec.includes(manifests[name].kind + 'Spec'), label);
+      assert.ok(snippet.includes(spec), label);
+    } else {
+      assert.doesNotMatch(snippet, /(?:create|Create)[_(A-Z]/, label);
+    }
+  }
+}
+console.log('Verified quickstart schemas and typed SDK examples in all five languages.');

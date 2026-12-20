@@ -1,0 +1,19 @@
+---
+title: Python SDK reference
+sidebar_label: Reference
+description: Find Prokrust Python client methods, parameters, return types, resource specs and enum values.
+hide_table_of_contents: true
+---
+
+import SdkReference from '@site/src/components/SdkReference';
+import data from '@site/contracts/sdk/python.json';
+
+[Set up the Python SDK](../python.mdx) or see how to [create a training study](/user/how-to/tune-a-model/#start-and-inspect-the-study).
+
+Use `Client` as a context manager for blocking calls. For asynchronous code, open `AsyncClient` with `async with`. Use `await` for a single result and `async for` for an `AsyncIterator`. Timeouts are in seconds.
+
+Import `models` from `prokrust` to construct a spec. A field with `= ...` can be omitted. Pass `None` only if the type allows it. For example, `models.TrainingStudySpec.from_resource(resource)` reads a saved study.
+
+On a failed request, compare `ConnectError.code` with a member of `Code`. If a wait raises `RunError`, inspect `error.resource` for the run's status.
+
+<SdkReference language="python" data={data} />

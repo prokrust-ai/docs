@@ -1,0 +1,19 @@
+---
+title: Go SDK reference
+sidebar_label: Reference
+description: Find Prokrust Go client methods, parameters, return types, resource specs and enum values.
+hide_table_of_contents: true
+---
+
+import SdkReference from '@site/src/components/SdkReference';
+import data from '@site/contracts/sdk/go.json';
+
+[Set up the Go SDK](../go.mdx) or see how to [create a training study](/user/how-to/tune-a-model/#start-and-inspect-the-study).
+
+Create a client with `prokrust.New`. Pass a `context.Context` to set a deadline or cancel a request. Check the returned error before using a result. When ranging over `iter.Seq2`, check the second value for an error on each iteration.
+
+Import `github.com/prokrust-ai/prokrust-go/model` for specs. Use `model.Ptr(false)` to set an optional Boolean explicitly. To read a saved study, call `model.Decode[model.TrainingStudySpec](resource)`.
+
+In signatures, `api` stands for `github.com/prokrust-ai/prokrust-go/gen/prokrust/api/v1alpha1`. Follow a message link for its fields.
+
+<SdkReference language="go" data={data} />

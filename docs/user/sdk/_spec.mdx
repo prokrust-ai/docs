@@ -1,0 +1,11 @@
+import {SdkSpec} from '@site/src/components/ActionTabs';
+
+A **spec** describes the resource you want to create. If you start from a Kubernetes manifest, use the fields under `spec` to build the corresponding SDK type.
+
+{props.children}
+
+The [Synthetic quickstart](/user/synthetic-table/#ask-for-one-number-per-event) uses this spec to predict a reading for each event in `event-graph`.
+
+<SdkSpec language={props.language} name="predict-reading" />
+
+Building the spec makes no API call. When you create the query, pass its name (`predict-reading`) separately. This name corresponds to `metadata.name` in the manifest.

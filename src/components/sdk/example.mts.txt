@@ -1,0 +1,668 @@
+// --- setup
+import * as prokrust from "@prokrust-ai/sdk";
+
+const client = new prokrust.Client({
+  origin: process.env.PROKRUST_URL!,
+  namespace: process.env.PROKRUST_NAMESPACE!,
+  ksaTokenFile: process.env.PROKRUST_TOKEN_FILE!,
+});
+
+// ACTION
+
+// --- createSourceConnection
+// CONNECTION
+// SPEC
+const created = await client.connections.create(
+  kind, "RESOURCE_NAME", spec,
+);
+console.log(created.name, created.uid);
+
+// --- getSourceConnection
+// CONNECTION
+const saved = await client.connections.get(
+  kind, "RESOURCE_NAME",
+);
+console.dir(saved, { depth: null });
+
+// --- createTable
+// SPEC
+const created = await client.tables.create("RESOURCE_NAME", spec);
+console.log(created.name, created.uid);
+
+// --- getTable
+const saved = await client.tables.get("RESOURCE_NAME");
+console.dir(saved, { depth: null });
+
+// --- createGraph
+// SPEC
+const created = await client.graphs.create("RESOURCE_NAME", spec);
+console.log(created.name, created.uid);
+
+// --- getGraph
+const saved = await client.graphs.get("RESOURCE_NAME");
+console.dir(saved, { depth: null });
+
+// --- createPredictionQuery
+// SPEC
+const created = await client.createPredictionQuery("RESOURCE_NAME", spec);
+console.log(created.name, created.uid);
+
+// --- getPredictionQuery
+const saved = await client.getPredictionQuery("RESOURCE_NAME");
+console.dir(saved, { depth: null });
+
+// --- createSnapshotPreparation
+// SPEC
+const created = await client.createSnapshotPreparation("RESOURCE_NAME", spec);
+console.log(created.name, created.uid);
+
+// --- getSnapshotPreparation
+const saved = await client.getSnapshotPreparation("RESOURCE_NAME");
+console.dir(saved, { depth: null });
+
+// --- createTrainingRun
+// SPEC
+const created = await client.training.create("RESOURCE_NAME", spec);
+console.log(created.name, created.uid);
+
+// --- getTrainingRun
+const saved = await client.training.get("RESOURCE_NAME");
+console.dir(saved, { depth: null });
+
+// --- createPredictionRun
+// SPEC
+const created = await client.predictions.create("RESOURCE_NAME", spec);
+console.log(created.name, created.uid);
+
+// --- getPredictionRun
+const saved = await client.predictions.get("RESOURCE_NAME");
+console.dir(saved, { depth: null });
+
+// --- createTrainingStudy
+// SPEC
+const created = await client.trainingStudies.create("RESOURCE_NAME", spec);
+console.log(created.name, created.uid);
+
+// --- getTrainingStudy
+const saved = await client.trainingStudies.get("RESOURCE_NAME");
+console.dir(saved, { depth: null });
+
+// --- createInferenceEndpoint
+// SPEC
+const created = await client.inferenceEndpoints.create("RESOURCE_NAME", spec);
+console.log(created.name, created.uid);
+
+// --- getInferenceEndpoint
+const saved = await client.inferenceEndpoints.get("RESOURCE_NAME");
+console.dir(saved, { depth: null });
+
+// --- report
+const run = await client.training.get("RESOURCE_NAME");
+if (run.uid !== process.env.RUN_UID || run.generation < 1n ||
+    run.status?.phase !== "Succeeded" ||
+    run.status.observedGeneration !== Number(run.generation)) {
+  throw new Error("Check the run UID, phase and generation");
+}
+const report = await client.training.report(run);
+console.log(report.reportJson);
+
+// --- preview
+const run = await client.predictions.get("RESOURCE_NAME");
+if (run.uid !== process.env.RUN_UID || run.generation < 1n ||
+    run.status?.phase !== "Succeeded" ||
+    run.status.observedGeneration !== Number(run.generation)) {
+  throw new Error("Check the run UID, phase and generation");
+}
+const first = await client.predictions.files(run).next();
+if (first.done) throw new Error("No published files");
+const page = await client.predictions.preview(run, first.value, { rowLimit: 5 });
+console.log("File rows:", page.totalRows.toString());
+console.log(page.columns.map(column => column.name));
+for (const row of page.rows) console.dir(row.values, { depth: null });
+
+// --- cleanup
+console.dir(await client.getSnapshotPreparation("event-data"), { depth: null });
+console.dir(await client.training.get("event-model"), { depth: null });
+console.dir(await client.predictions.get("event-scores"), { depth: null });
+
+// --- connection_fixture
+const kind = prokrust.connectors.synthetic;
+
+// --- connection_uci_retail_s3
+const kind = prokrust.connectors.s3;
+
+// --- spec_fixture
+const spec: prokrust.SyntheticConnectionSpec = {
+  seed: 42,
+  partitions: 2,
+  rowsPerPartition: 64,
+};
+
+// --- spec_events
+const spec: prokrust.TableSpec = {
+  source: {
+    connectionRef: { ...prokrust.connectors.synthetic, name: "fixture" },
+    selector: { schemaVersion: "v1", config: { dataset: "events" } },
+  },
+  columns: [
+    {
+      name: "event_id",
+      physicalType: "Utf8",
+      semanticType: "Id",
+      feature: false,
+    },
+    {
+      name: "reading",
+      physicalType: "Float64",
+      semanticType: "Numerical",
+      feature: false,
+    },
+  ],
+  primaryKey: "event_id",
+  featureTimePolicy: "Static",
+  ingestion: { columns: [{ name: "reading", source: { name: "value" } }] },
+};
+
+// --- spec_reference
+const spec: prokrust.TableSpec = {
+  source: {
+    connectionRef: { ...prokrust.connectors.synthetic, name: "fixture" },
+    selector: { schemaVersion: "v1", config: { dataset: "events" } },
+  },
+  columns: [
+    {
+      name: "event_id",
+      physicalType: "Utf8",
+      semanticType: "Id",
+      feature: false,
+    },
+    {
+      name: "day",
+      physicalType: "Utf8",
+      semanticType: "Categorical",
+      feature: true,
+    },
+  ],
+  primaryKey: "event_id",
+  featureTimePolicy: "Static",
+  ingestion: { columns: [{ name: "day", source: { name: "event_time" } }] },
+};
+
+// --- spec_event_graph
+const spec: prokrust.GraphSpec = {
+  tables: {
+    events: { tableRef: { name: "events" } },
+    reference: { tableRef: { name: "reference" } },
+  },
+  relations: [
+    {
+      name: "events-reference",
+      source: { table: "events", column: "event_id" },
+      destination: { table: "reference", column: "event_id" },
+      missingDestination: "Error",
+    },
+  ],
+};
+
+// --- spec_predict_reading
+const spec: prokrust.PredictionQuerySpec = {
+  graphRef: { name: "event-graph" },
+  pql: "PREDICT events.reading FOR EACH events.event_id",
+};
+
+// --- spec_event_data
+const spec: prokrust.SnapshotPreparationSpec = {
+  graphRef: { name: "event-graph" },
+  coverage: { completeThrough: "2026-02-01T00:00:00Z" },
+  tables: {
+    events: { snapshotTemplate: {} },
+    reference: { snapshotTemplate: {} },
+  },
+  execution: {
+    maxConcurrentTableBuilds: 1,
+    tableResources: {
+      requests: { cpu: "250m", memory: "512Mi", "ephemeral-storage": "512Mi" },
+      limits: { cpu: "1", memory: "2Gi", "ephemeral-storage": "2Gi" },
+    },
+    graphResources: {
+      requests: { cpu: "250m", memory: "512Mi", "ephemeral-storage": "512Mi" },
+      limits: { cpu: "1", memory: "2Gi", "ephemeral-storage": "2Gi" },
+    },
+  },
+};
+
+// --- spec_event_model
+const spec: prokrust.TrainingRunSpec = {
+  queryRef: { name: "predict-reading" },
+  graphSnapshotSource: { kind: "SnapshotPreparation", name: "event-data" },
+  split: { type: "HashRatio", train: 0.7, validation: 0.15, test: 0.15 },
+  model: {
+    family: "HeteroCountTimeV2",
+    hiddenDimension: 4,
+    layers: 1,
+    fanout: [2],
+    temporalStrategy: "Last",
+    validationMetric: "Mae",
+    dropout: 0,
+    learningRate: 0.01,
+    batchSize: 16,
+    maxEpochs: 2,
+    earlyStoppingPatience: 1,
+  },
+  seed: "42",
+  evaluationMode: "Full",
+  cpuWorkers: 1,
+  resources: {
+    requests: { cpu: "250m", memory: "512Mi", "ephemeral-storage": "512Mi" },
+    limits: { cpu: "500m", memory: "2Gi", "ephemeral-storage": "2Gi" },
+  },
+};
+
+// --- spec_event_scores
+const spec: prokrust.PredictionRunSpec = {
+  modelSource: { kind: "TrainingRun", name: "event-model" },
+  graphSnapshotSource: { kind: "SnapshotPreparation", name: "event-data" },
+  population: "AllEligible",
+  output: { format: "Parquet", partitionCount: 1 },
+  resources: {
+    requests: { cpu: "250m", memory: "512Mi", "ephemeral-storage": "512Mi" },
+    limits: { cpu: "500m", memory: "2Gi", "ephemeral-storage": "2Gi" },
+  },
+};
+
+// --- spec_compare_width
+const spec: prokrust.TrainingStudySpec = {
+  template: {
+    queryRef: { name: "next-products" },
+    graphSnapshotSource: { kind: "GraphSnapshot", name: "purchase-history" },
+    anchors: {
+      start: "2024-01-01T00:00:00Z",
+      end: "2025-01-01T00:00:00Z",
+      step: "7d",
+    },
+    split: { type: "TemporalRatio", train: 0.7, validation: 0.15, test: 0.15 },
+    model: {
+      family: "HeteroCountTimeV2",
+      hiddenDimension: 32,
+      layers: 2,
+      fanout: [16, 4],
+      temporalStrategy: "Last",
+      dropout: 0.1,
+      learningRate: 0.001,
+      batchSize: 256,
+      maxEpochs: 10,
+      earlyStoppingPatience: 3,
+      validationMetric: "NdcgAtK",
+    },
+    cpuWorkers: 2,
+    resources: {
+      requests: { cpu: "2", memory: "4Gi" },
+      limits: { cpu: "2", memory: "8Gi" },
+    },
+  },
+  objective: "ValidationNdcgAtK",
+  seeds: ["42", "43"],
+  grid: { hiddenDimensions: [64] },
+  maxTrials: 4,
+  maxConcurrentTrials: 1,
+};
+
+// --- spec_next_products_14d
+const spec: prokrust.PredictionQuerySpec = {
+  graphRef: { name: "uci-retail" },
+  pql:
+    "PREDICT LIST_DISTINCT(invoice_lines.product_id, 0, 14, days) " +
+    "RANK TOP 5 " +
+    "FOR EACH customers.id",
+};
+
+// --- spec_next_products_final
+const spec: prokrust.TrainingRunSpec = {
+  queryRef: { name: "next-products" },
+  graphSnapshotSource: { kind: "GraphSnapshot", name: "purchase-history" },
+  anchors: {
+    start: "2024-01-01T00:00:00Z",
+    end: "2025-01-01T00:00:00Z",
+    step: "7d",
+  },
+  split: { type: "TemporalRatio", train: 0.7, validation: 0.15, test: 0.15 },
+  model: {
+    family: "HeteroCountTimeV2",
+    hiddenDimension: 32,
+    layers: 2,
+    fanout: [16, 4],
+    temporalStrategy: "Last",
+    dropout: 0.1,
+    learningRate: 0.001,
+    batchSize: 256,
+    maxEpochs: 10,
+    earlyStoppingPatience: 3,
+    validationMetric: "NdcgAtK",
+  },
+  seed: "42",
+  evaluationMode: "Full",
+  cpuWorkers: 2,
+  resources: {
+    requests: { cpu: "2", memory: "4Gi" },
+    limits: { cpu: "2", memory: "8Gi" },
+  },
+};
+
+// --- spec_post_order_recommendations_14d
+const spec: prokrust.PredictionQuerySpec = {
+  graphRef: { name: "thelook-main" },
+  pql:
+    "PREDICT LIST_DISTINCT(order_items.product_id, 0, 14, days)\n" +
+    "RANK TOP 10\n" +
+    "FOR EACH users.id",
+};
+
+// --- spec_post_order_run
+const spec: prokrust.TrainingRunSpec = {
+  queryRef: { name: "post-order-recommendations-14d" },
+  graphSnapshotSource: { kind: "GraphSnapshot", name: "purchase-history" },
+  anchors: {
+    start: "2025-01-01T00:00:00Z",
+    end: "2026-01-01T00:00:00Z",
+    event: { table: "orders", entityRelation: "orders-user_id-users" },
+  },
+  split: { type: "TemporalRatio", train: 0.7, validation: 0.15, test: 0.15 },
+  model: {
+    relationVisibility: { targetRelation: "HistoricalOnly" },
+    hiddenDimension: 32,
+    layers: 2,
+    fanout: [16, 4],
+    temporalStrategy: "Last",
+    dropout: 0.1,
+    learningRate: 0.001,
+    batchSize: 256,
+    maxEpochs: 10,
+    earlyStoppingPatience: 3,
+    validationMetric: "NdcgAtK",
+  },
+  seed: "42",
+  cpuWorkers: 2,
+  resources: {
+    requests: { cpu: "2", memory: "4Gi" },
+    limits: { cpu: "2", memory: "8Gi" },
+  },
+};
+
+// --- spec_post_order
+const spec: prokrust.InferenceEndpointSpec = {
+  modelSource: { kind: "TrainingRun", name: "post-order-run" },
+  graphSnapshotSource: { kind: "GraphSnapshot", name: "purchase-history" },
+  deploymentMode: "Standard",
+  replicas: { min: 1, max: 1 },
+  timeoutSeconds: 10,
+  maxBatchSize: 1,
+  resources: {
+    requests: { cpu: "2", memory: "4Gi" },
+    limits: { cpu: "2", memory: "8Gi" },
+  },
+  requestContext: {
+    tables: [
+      { alias: "orders", maxRows: 1 },
+      { alias: "order_items", maxRows: 32 },
+    ],
+    maxBytes: 65536,
+    maxStalenessSeconds: 0,
+    excludeContextCandidates: true,
+  },
+};
+
+// --- spec_uci_retail_s3
+const spec: prokrust.S3ConnectionSpec = {
+  bucket: "example-retail-data",
+  region: "us-west-2",
+  prefix: "retail/",
+  bucketOwner: "123456789012",
+  expectedPrincipalArn: "arn:aws:iam::123456789012:role/retail-reader",
+  credentialsSecretRef: { name: "retail-source" },
+};
+
+// --- spec_customers
+const spec: prokrust.TableSpec = {
+  source: {
+    connectionRef: { ...prokrust.connectors.s3, name: "uci-retail-s3" },
+    selector: {
+      schemaVersion: "v1",
+      config: { kind: "object", path: "retail/customers.parquet" },
+    },
+  },
+  primaryKey: "id",
+  eventTime: "created_at",
+  featureTimePolicy: "RowEventTime",
+  columns: [
+    { name: "id", physicalType: "Int64", semanticType: "Id", feature: false },
+    {
+      name: "created_at",
+      physicalType: "TimestampNanosecondUtc",
+      semanticType: "Timestamp",
+      feature: false,
+    },
+    {
+      name: "country",
+      physicalType: "Utf8",
+      semanticType: "Categorical",
+      feature: true,
+    },
+  ],
+};
+
+// --- spec_products
+const spec: prokrust.TableSpec = {
+  source: {
+    connectionRef: { ...prokrust.connectors.s3, name: "uci-retail-s3" },
+    selector: {
+      schemaVersion: "v1",
+      config: { kind: "object", path: "retail/products.parquet" },
+    },
+  },
+  primaryKey: "id",
+  eventTime: "created_at",
+  featureTimePolicy: "RowEventTime",
+  columns: [
+    { name: "id", physicalType: "Int64", semanticType: "Id", feature: false },
+    {
+      name: "created_at",
+      physicalType: "TimestampNanosecondUtc",
+      semanticType: "Timestamp",
+      feature: false,
+    },
+    {
+      name: "stock_code",
+      physicalType: "Utf8",
+      semanticType: "Categorical",
+      feature: true,
+    },
+    {
+      name: "stock_family",
+      physicalType: "Utf8",
+      semanticType: "Categorical",
+      feature: true,
+    },
+    {
+      name: "first_price",
+      physicalType: "Float64",
+      semanticType: "Numerical",
+      feature: true,
+    },
+  ],
+};
+
+// --- spec_invoices
+const spec: prokrust.TableSpec = {
+  source: {
+    connectionRef: { ...prokrust.connectors.s3, name: "uci-retail-s3" },
+    selector: {
+      schemaVersion: "v1",
+      config: { kind: "object", path: "retail/invoices.parquet" },
+    },
+  },
+  primaryKey: "id",
+  eventTime: "created_at",
+  featureTimePolicy: "RowEventTime",
+  columns: [
+    { name: "id", physicalType: "Int64", semanticType: "Id", feature: false },
+    {
+      name: "customer_id",
+      physicalType: "Int64",
+      semanticType: "Id",
+      feature: false,
+    },
+    {
+      name: "created_at",
+      physicalType: "TimestampNanosecondUtc",
+      semanticType: "Timestamp",
+      feature: false,
+    },
+    {
+      name: "line_count",
+      physicalType: "Int64",
+      semanticType: "Numerical",
+      feature: true,
+    },
+  ],
+};
+
+// --- spec_invoice_lines
+const spec: prokrust.TableSpec = {
+  source: {
+    connectionRef: { ...prokrust.connectors.s3, name: "uci-retail-s3" },
+    selector: {
+      schemaVersion: "v1",
+      config: { kind: "object", path: "retail/invoice_lines.parquet" },
+    },
+  },
+  primaryKey: "id",
+  eventTime: "created_at",
+  featureTimePolicy: "RowEventTime",
+  columns: [
+    { name: "id", physicalType: "Int64", semanticType: "Id", feature: false },
+    {
+      name: "invoice_id",
+      physicalType: "Int64",
+      semanticType: "Id",
+      feature: false,
+    },
+    {
+      name: "customer_id",
+      physicalType: "Int64",
+      semanticType: "Id",
+      feature: false,
+    },
+    {
+      name: "product_id",
+      physicalType: "Int64",
+      semanticType: "Id",
+      feature: false,
+    },
+    {
+      name: "created_at",
+      physicalType: "TimestampNanosecondUtc",
+      semanticType: "Timestamp",
+      feature: false,
+    },
+    {
+      name: "quantity",
+      physicalType: "Int64",
+      semanticType: "Numerical",
+      feature: true,
+    },
+    {
+      name: "unit_price",
+      physicalType: "Float64",
+      semanticType: "Numerical",
+      feature: true,
+    },
+  ],
+};
+
+// --- spec_uci_retail
+const spec: prokrust.GraphSpec = {
+  tables: {
+    customers: { tableRef: { name: "customers" } },
+    products: { tableRef: { name: "products" } },
+    invoices: { tableRef: { name: "invoices" } },
+    invoice_lines: { tableRef: { name: "invoice-lines" } },
+  },
+  relations: [
+    {
+      name: "line-customer",
+      source: { table: "invoice_lines", column: "customer_id" },
+      destination: { table: "customers", column: "id" },
+      missingDestination: "Error",
+    },
+    {
+      name: "line-product",
+      source: { table: "invoice_lines", column: "product_id" },
+      destination: { table: "products", column: "id" },
+      missingDestination: "Error",
+    },
+    {
+      name: "line-invoice",
+      source: { table: "invoice_lines", column: "invoice_id" },
+      destination: { table: "invoices", column: "id" },
+      missingDestination: "Error",
+    },
+    {
+      name: "invoice-customer",
+      source: { table: "invoices", column: "customer_id" },
+      destination: { table: "customers", column: "id" },
+      missingDestination: "Error",
+    },
+  ],
+};
+
+// --- spec_retail_history
+const spec: prokrust.SnapshotPreparationSpec = {
+  graphRef: { name: "uci-retail" },
+  coverage: {
+    completeFrom: "2009-12-01T07:45:00Z",
+    completeThrough: "2011-12-09T12:50:00Z",
+  },
+  tables: {
+    customers: { snapshotTemplate: {} },
+    products: { snapshotTemplate: {} },
+    invoices: { snapshotTemplate: {} },
+    invoice_lines: { snapshotTemplate: {} },
+  },
+  execution: {
+    maxConcurrentTableBuilds: 2,
+    tableResources: {
+      requests: { cpu: "1", memory: "2Gi", "ephemeral-storage": "2Gi" },
+      limits: { cpu: "2", memory: "4Gi", "ephemeral-storage": "4Gi" },
+    },
+    graphResources: {
+      requests: { cpu: "2", memory: "4Gi", "ephemeral-storage": "4Gi" },
+      limits: { cpu: "4", memory: "8Gi", "ephemeral-storage": "8Gi" },
+    },
+  },
+};
+
+// --- spec_next_products_batch
+const spec: prokrust.PredictionRunSpec = {
+  modelSource: { kind: "TrainingRun", name: "next-products-final" },
+  graphSnapshotSource: { kind: "GraphSnapshot", name: "purchase-history" },
+  anchorTime: "2025-01-08T00:00:00Z",
+  output: { format: "Parquet", partitionCount: 1 },
+  resources: {
+    requests: { cpu: "2", memory: "4Gi" },
+    limits: { cpu: "2", memory: "8Gi" },
+  },
+};
+
+// --- spec_next_products_live
+const spec: prokrust.InferenceEndpointSpec = {
+  modelSource: { kind: "TrainingRun", name: "next-products-final" },
+  graphSnapshotSource: { kind: "GraphSnapshot", name: "purchase-history" },
+  deploymentMode: "Standard",
+  replicas: { min: 1, max: 1 },
+  timeoutSeconds: 10,
+  maxBatchSize: 1,
+  resources: {
+    requests: { cpu: "2", memory: "4Gi" },
+    limits: { cpu: "2", memory: "8Gi" },
+  },
+};
