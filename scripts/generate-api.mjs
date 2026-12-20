@@ -86,7 +86,7 @@ for (const s of input.services) {
     sections.push('## Request fields',typeLink(m.input),fields(m.input),'## Example request');
     if (headers) {
       if (['CreateTable', 'CreatePredictionQuery', 'CreatePredictionRun'].includes(m.name)) {
-        sections.push('This request illustrates one API call. For matching inputs from source to predictions, follow the [Synthetic quickstart](/user/synthetic-table/).');
+        sections.push('This request illustrates one API call. For matching inputs from source to predictions, follow the [retail quickstart](/user/retail-quickstart/).');
       }
       sections.push('Use Bash with shell tracing off and curl with [`--fail-with-body` support](https://curl.se/docs/manpage.html#--fail-with-body). Set '+code('PROKRUST_URL')+' to the installation’s HTTPS origin and '+code('PROKRUST_TOKEN')+' to your caller token. Replace the sample values with values from your installation.',
         block('bash',["curl --fail-with-body --silent --show-error \\",

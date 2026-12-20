@@ -4,8 +4,8 @@ metadata:
   name: next-products-batch
 spec:
   modelSource: {kind: TrainingRun, name: next-products-final}
-  graphSnapshotSource: {kind: GraphSnapshot, name: purchase-history}
-  anchorTime: "2025-01-08T00:00:00Z"
+  graphSnapshotSource: {kind: SnapshotPreparation, name: retail-history}
+  anchorTime: "2011-11-25T00:00:00Z"
   output: {format: Parquet, partitionCount: 1}
   resources:
     requests: {cpu: "2", memory: 4Gi}

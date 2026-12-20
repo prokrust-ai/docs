@@ -119,6 +119,6 @@ Scoring applies the population `WHERE` and skips `ASSUMING`. For temporal tasks 
 | Static links | Rank eligible candidates after excluding known connections. |
 | Temporal tasks | Supply the scoring observation time. Prokrust uses the available entities and history at that time. |
 
-The static `COUNT(orders.*) > 0` example gives every customer a known answer. The default batch would return no rows. Choose `AllEligible` to score customers with known answers too, as in the [Synthetic quickstart](../../user/synthetic-table.mdx#estimate-all-128-readings).
+The static `COUNT(orders.*) > 0` example gives every customer a known answer. The default batch would return no rows. Choose `AllEligible` to score customers with known answers too. See [batch prediction settings](../../user/how-to/run-batch-predictions.mdx#choose-who-to-score-and-when).
 
 A [batch prediction](/reference/kubernetes/ml.prokrust.ai/v1beta1/predictionrun/#spec) can use a compatible query on the same graph with a different population `WHERE` or `TOP`. Keep the entity, target expression, inner filters, target window, `ASSUMING`, task and candidate source unchanged. Forecast scoring uses the fitted model’s settings.

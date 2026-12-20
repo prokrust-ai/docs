@@ -4,8 +4,8 @@ A **spec** describes the resource you want to create. If you start from a Kubern
 
 {props.children}
 
-The [Synthetic quickstart](/user/synthetic-table/#ask-for-one-number-per-event) uses this spec to predict a reading for each event in `event-graph`.
+The [retail quickstart](/user/retail-quickstart/#rank-five-products) uses this spec to rank five products for each customer in `uci-retail`.
 
-<SdkSpec language={props.language} name="predict-reading" />
+<SdkSpec language={props.language} name="next-products-14d" />
 
-Building the spec makes no API call. When you create the query, pass its name (`predict-reading`) separately. This name corresponds to `metadata.name` in the manifest.
+Building the spec makes no API call. When you create the query, pass its name (`next-products-14d`) separately. This name corresponds to `metadata.name` in the manifest.

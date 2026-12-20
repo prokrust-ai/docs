@@ -70,5 +70,5 @@ Set `feature: false` for keys, timestamps, `Text` and `Multicategorical` columns
 Enter the statement in **Queries** or put it in [`PredictionQuery.spec.pql`](/reference/kubernetes/ml.prokrust.ai/v1beta1/predictionquery/#spec). The `graphRef` selects the graph. Prokrust checks names, relationships and types, then reports the query’s `mode` and `task`.
 
 - [Follow a real UCI Retail purchase](../../user/how-to/write-a-prediction-query.mdx) to save a query with the Web app, Kubernetes or an SDK.
-- [Run the Synthetic quickstart](../../user/synthetic-table.mdx) to go from generated rows to a batch of estimates.
+- [Run the retail quickstart](../../user/retail-quickstart.mdx) to turn purchase histories into product recommendations.
 - [Train a model](../../user/how-to/train-a-model.mdx) to choose the snapshot, observation times, split and evaluation metric.

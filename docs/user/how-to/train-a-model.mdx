@@ -40,37 +40,37 @@ The query determines the task. Changing a training metric does not change the ta
 
 ## Configure one run
 
-Suppose each customer sees five recommendations. The following PQL predicts which products each customer will purchase in the next seven days.
+Suppose each customer sees five recommendations. The following PQL predicts which products each customer will purchase in the next 14 days.
 
 ```sql
-PREDICT LIST_DISTINCT(invoice_lines.product_id, 0, 7, days)
+PREDICT LIST_DISTINCT(invoice_lines.product_id, 0, 14, days)
 RANK TOP 5 FOR EACH customers.id
 ```
 
-Use the aliases and columns from your graph. Here, `invoice_lines.product_id` identifies a product and `customers.id` identifies the customer. The target window starts immediately after the observation and extends through day seven. `RANK TOP 5` sets the ranking depth for training and evaluation.
+Use the aliases and columns from your graph. Here, `invoice_lines.product_id` identifies a product and `customers.id` identifies the customer. The target window starts immediately after the observation and extends through day 14. `RANK TOP 5` sets the ranking depth for training and evaluation.
 
-Use an existing query with this shape, or adapt the example to your task. Save the following as `run.yaml` for Kubernetes. For an SDK, edit the typed spec in your language tab. Set `queryRef.name` and `graphSnapshotSource.name` to your query and snapshot. Adjust the dates and choose an unused run name. These values are a starting point for a small CPU run.
+Use the [retail query](./write-a-prediction-query.mdx#save-the-query) and the [retail snapshot](./build-a-snapshot.mdx#find-the-published-snapshot), or adapt the example to your task. Save the following as `run.yaml` for Kubernetes. For an SDK, edit the typed spec in your language tab. Set `queryRef.name` and `graphSnapshotSource.name` to your query and snapshot. Adjust the dates and choose an unused run name. These values are a starting point for a small CPU run.
 
 <CodeBlock language="yaml" title="run.yaml">{next_products_final.trim()}</CodeBlock>
 
 - `apiVersion` and `kind` select the training API. `metadata.name` identifies this run. Create a new run to change its settings.
-- [Inputs and time ranges](./set-model-parameters.md#inputs-and-time-ranges) explain `queryRef`, `graphSnapshotSource`, `anchors`, and `split`. Here the seven-day spacing matches the horizon. Make sure the snapshot covers the last target window in January 2025.
-- [Graph settings](./set-model-parameters.md#graph-settings) explain the model family, width, two sampling hops, and neighbor choice. This baseline masks the target relation. [Allow historical links](./tune-link-ranking.md#choose-what-the-model-can-see) when past purchases are useful.
-- [Optimization and checkpoints](./set-model-parameters.md#optimization-and-checkpoints) explain every remaining model field. The run checks NDCG@5 after each epoch. Three checks without enough improvement stop fitting.
+- [Inputs and time ranges](./set-model-parameters.md#inputs-and-time-ranges) explain `queryRef`, `graphSnapshotSource`, `anchors`, and `split`. The 14-day step keeps the target windows separate. The snapshot must include the last 14 days of labels.
+- [Graph settings](./set-model-parameters.md#graph-settings) explain the model family, width, two sampling hops, and neighbor choice. With [HistoricalOnly](./tune-link-ranking.md#choose-what-the-model-can-see), earlier purchases can help predict repeat orders.
+- [Optimization and checkpoints](./set-model-parameters.md#optimization-and-checkpoints) explain every remaining model field. The quickstart runs for one epoch and reports NDCG@5. Increase the epoch limit to compare checkpoints. A patience of one stops training after one check without enough improvement.
 - [Evaluation and compute](./set-model-parameters.md#evaluation-and-compute) explain the seed, evaluation mode, CPU workers, and resource budget. `Full` scores the held-out test partition.
 
 ### Train on the retail export
 
-If you followed [Create a graph](./create-a-graph.mdx), use the [14-day query](./write-a-prediction-query.mdx#save-the-query) and the [retail snapshot](./build-a-snapshot.mdx#find-the-published-snapshot). Change these inputs in the Web form, the manifest or the SDK program.
+The example already uses these values. For your own data, change the Web form, manifest or SDK program.
 
 | Input | Retail value | Reason |
 | --- | --- | --- |
 | `queryRef.name` | `next-products-14d` | Rank five products over the following 14 days. |
 | `graphSnapshotSource` | Kind `SnapshotPreparation`, name `retail-history` | Use the graph snapshot this preparation published. |
-| `anchors.start` and `anchors.end` | `2010-01-01T00:00:00Z` and `2011-10-31T00:00:00Z` | Leave historical purchases before the first observation and room for the last label window. |
+| `anchors.start` and `anchors.end` | `2011-06-01T00:00:00Z` and `2011-10-31T00:00:00Z` | Leave historical purchases before the first observation and room for the last label window. |
 | `anchors.step` | `14d` | Space the observations one target window apart. |
 
-Use an unused run name, such as `retail-final`. Use that name when you read the report or select the model. The purchase example on November 25 falls after the last training and evaluation window.
+Use an unused run name, here `next-products-final`. Use that name when you read the report or select the model. The purchase example on November 25 falls after the last training and evaluation window.
 
 ## Start the run
 
@@ -82,9 +82,9 @@ Use the same run name for creation and all status checks. Use it again to read t
 <TabItem value="web" label="Web">
 
 1. Sign in and open **Training** in your workspace. Select **New training** and **Single run**.
-2. Enter the run name. Select **Query** and **Training graph input**.
-3. Enter one **Seed**. Set the split to 70, 15, and 15 percent. Enter the UTC dates and step for your query. Use `7d` for the weekly example or `14d` for retail.
-4. Open **Model settings and compute budget**. Use `16, 4` for **Fanout per layer**. The form derives two layers. Set **Dropout** to 0.1, **Maximum epochs** to 10, **Early stopping patience** to 3, and **CPU workers** to 2. Match the other settings to the example. Select **NDCG@K** as the checkpoint metric.
+2. Enter `next-products-final`. For **Query**, choose `next-products-14d`. For **Training graph input**, select **SnapshotPreparation → retail-history**.
+3. Set **Seed** to `42`. Set the split to 70, 15, and 15 percent. Enter the UTC dates and step for your query. For retail, use the [dates above](#train-on-the-retail-export) and `14d`.
+4. Open **Model settings and compute budget**. Select **Include historical links on the target relation**. Set **Hidden dimension** to 16. Use `8, 3` for **Fanout per layer**. The form derives two layers. Set **Dropout** to 0.1, **Maximum epochs** to 1, **Early stopping patience** to 1, and **CPU workers** to 2. Match the other settings to the example. Select **NDCG@K** as the checkpoint metric.
 5. Select **Review training**. Check the values and the CPU budget. Select **Create TrainingRun**. Open the run to follow its progress.
 
 The single-run form uses `Full`. Use **Validation study** to compare settings without evaluating the test partition.
@@ -97,7 +97,7 @@ Use a Kubernetes context for your installation. Set `NS` to your workspace names
 ```bash
 export NS=analytics
 kubectl -n "$NS" create --dry-run=server -f run.yaml
-kubectl -n "$NS" create -f run.yaml
+kubectl -n "$NS" create -f run.yaml -o json | jq -r .metadata.uid
 kubectl -n "$NS" get -f run.yaml -w
 ```
 

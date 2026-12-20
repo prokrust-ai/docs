@@ -105,15 +105,9 @@ page = client.predictions.preview(run, entry, row_limit=5)
 print(MessageToJson(page))
 
 # --- cleanup
-print(MessageToJson(client.get_snapshot_preparation("event-data")))
-print(MessageToJson(client.training.get("event-model")))
-print(MessageToJson(client.predictions.get("event-scores")))
-
-# --- connection_fixture
-kind = ConnectionType(
-    api_version="sources.prokrust.ai/v1beta1",
-    kind="SyntheticConnection",
-)
+print(MessageToJson(client.get_snapshot_preparation("retail-history")))
+print(MessageToJson(client.training.get("next-products-final")))
+print(MessageToJson(client.predictions.get("next-products-batch")))
 
 # --- connection_uci_retail_s3
 kind = ConnectionType(
@@ -121,212 +115,16 @@ kind = ConnectionType(
     kind="S3Connection",
 )
 
-# --- spec_fixture
-spec = m.SyntheticConnectionSpec(
-    seed=42,
-    partitions=2,
-    rows_per_partition=64,
-)
-
-# --- spec_events
-spec = m.TableSpec(
-    source=m.TableSource(
-        connection_ref=m.TableSourceConnectionRef(
-            api_version="sources.prokrust.ai/v1beta1",
-            kind="SyntheticConnection",
-            name="fixture",
-        ),
-        selector=m.SourceSelector(
-            schema_version="v1",
-            config=m.SyntheticSelector(dataset=m.SyntheticSelectorDataset.EVENTS),
-        ),
-    ),
-    columns=[
-        m.TableColumn(
-            name="event_id",
-            physical_type=m.TableColumnPhysicalType.UTF8,
-            semantic_type=m.TableColumnSemanticType.ID,
-            feature=False,
-        ),
-        m.TableColumn(
-            name="reading",
-            physical_type=m.TableColumnPhysicalType.FLOAT64,
-            semantic_type=m.TableColumnSemanticType.NUMERICAL,
-            feature=False,
-        ),
-    ],
-    primary_key="event_id",
-    feature_time_policy=m.TableFeatureTimePolicy.STATIC,
-    ingestion=m.TableIngestion(
-        columns=[
-            m.TableIngestionColumn(
-                name="reading", source=m.TableIngestionColumnSource(name="value")
-            )
-        ]
-    ),
-)
-
-# --- spec_reference
-spec = m.TableSpec(
-    source=m.TableSource(
-        connection_ref=m.TableSourceConnectionRef(
-            api_version="sources.prokrust.ai/v1beta1",
-            kind="SyntheticConnection",
-            name="fixture",
-        ),
-        selector=m.SourceSelector(
-            schema_version="v1",
-            config=m.SyntheticSelector(dataset=m.SyntheticSelectorDataset.EVENTS),
-        ),
-    ),
-    columns=[
-        m.TableColumn(
-            name="event_id",
-            physical_type=m.TableColumnPhysicalType.UTF8,
-            semantic_type=m.TableColumnSemanticType.ID,
-            feature=False,
-        ),
-        m.TableColumn(
-            name="day",
-            physical_type=m.TableColumnPhysicalType.UTF8,
-            semantic_type=m.TableColumnSemanticType.CATEGORICAL,
-            feature=True,
-        ),
-    ],
-    primary_key="event_id",
-    feature_time_policy=m.TableFeatureTimePolicy.STATIC,
-    ingestion=m.TableIngestion(
-        columns=[
-            m.TableIngestionColumn(
-                name="day", source=m.TableIngestionColumnSource(name="event_time")
-            )
-        ]
-    ),
-)
-
-# --- spec_event_graph
-spec = m.GraphSpec(
-    tables={
-        "events": m.GraphTable(table_ref=m.ResourceRef(name="events")),
-        "reference": m.GraphTable(table_ref=m.ResourceRef(name="reference")),
-    },
-    relations=[
-        m.GraphRelation(
-            name="events-reference",
-            source=m.GraphRelationSource(table="events", column="event_id"),
-            destination=m.GraphRelationDestination(
-                table="reference", column="event_id"
-            ),
-            missing_destination=m.GraphRelationMissingDestination.ERROR,
-        )
-    ],
-)
-
-# --- spec_predict_reading
-spec = m.PredictionQuerySpec(
-    graph_ref=m.ResourceRef(name="event-graph"),
-    pql="PREDICT events.reading FOR EACH events.event_id",
-)
-
-# --- spec_event_data
-spec = m.SnapshotPreparationSpec(
-    graph_ref=m.SnapshotPreparationGraphRef(name="event-graph"),
-    coverage=m.SnapshotPreparationCoverage(
-        complete_through="2026-02-01T00:00:00Z"
-    ),
-    tables={
-        "events": m.SnapshotPreparationTable(
-            snapshot_template=m.SnapshotPreparationTableSnapshotTemplate()
-        ),
-        "reference": m.SnapshotPreparationTable(
-            snapshot_template=m.SnapshotPreparationTableSnapshotTemplate()
-        ),
-    },
-    execution=m.SnapshotPreparationExecution(
-        max_concurrent_table_builds=1,
-        table_resources=m.ResourceRequirements(
-            requests={
-                "cpu": "250m",
-                "memory": "512Mi",
-                "ephemeral-storage": "512Mi",
-            },
-            limits={"cpu": "1", "memory": "2Gi", "ephemeral-storage": "2Gi"},
-        ),
-        graph_resources=m.ResourceRequirements(
-            requests={
-                "cpu": "250m",
-                "memory": "512Mi",
-                "ephemeral-storage": "512Mi",
-            },
-            limits={"cpu": "1", "memory": "2Gi", "ephemeral-storage": "2Gi"},
-        ),
-    ),
-)
-
-# --- spec_event_model
-spec = m.TrainingRunSpec(
-    query_ref=m.ResourceRef(name="predict-reading"),
-    graph_snapshot_source=m.TrainingRunGraphSnapshotSource(
-        kind=m.TrainingRunGraphSnapshotSourceKind.SNAPSHOT_PREPARATION,
-        name="event-data",
-    ),
-    split=m.TrainingRunSplit(
-        type=m.TrainingRunSplitType.HASH_RATIO,
-        train=0.7,
-        validation=0.15,
-        test=0.15,
-    ),
-    model=m.TrainingRunModel(
-        family=m.TrainingRunModelFamily.HETERO_COUNT_TIME_V2,
-        hidden_dimension=4,
-        layers=1,
-        fanout=[2],
-        temporal_strategy=m.TrainingRunModelTemporalStrategy.LAST,
-        validation_metric=m.TrainingRunModelValidationMetric.MAE,
-        dropout=0.0,
-        learning_rate=0.01,
-        batch_size=16,
-        max_epochs=2,
-        early_stopping_patience=1,
-    ),
-    seed="42",
-    evaluation_mode=m.TrainingRunEvaluationMode.FULL,
-    cpu_workers=1,
-    resources=m.ResourceRequirements(
-        requests={"cpu": "250m", "memory": "512Mi", "ephemeral-storage": "512Mi"},
-        limits={"cpu": "500m", "memory": "2Gi", "ephemeral-storage": "2Gi"},
-    ),
-)
-
-# --- spec_event_scores
-spec = m.PredictionRunSpec(
-    model_source=m.PredictionRunModelSource(
-        kind=m.PredictionRunModelSourceKind.TRAINING_RUN, name="event-model"
-    ),
-    graph_snapshot_source=m.PredictionRunGraphSnapshotSource(
-        kind=m.PredictionRunGraphSnapshotSourceKind.SNAPSHOT_PREPARATION,
-        name="event-data",
-    ),
-    population=m.PredictionRunPopulation.ALL_ELIGIBLE,
-    output=m.PredictionRunOutput(
-        format=m.PredictionRunOutputFormat.PARQUET, partition_count=1
-    ),
-    resources=m.ResourceRequirements(
-        requests={"cpu": "250m", "memory": "512Mi", "ephemeral-storage": "512Mi"},
-        limits={"cpu": "500m", "memory": "2Gi", "ephemeral-storage": "2Gi"},
-    ),
-)
-
 # --- spec_compare_width
 spec = m.TrainingStudySpec(
     template=m.TrainingStudyTemplate(
-        query_ref=m.ResourceRef(name="next-products"),
+        query_ref=m.ResourceRef(name="next-products-14d"),
         graph_snapshot_source=m.TrainingStudyTemplateGraphSnapshotSource(
-            kind=m.TrainingStudyTemplateGraphSnapshotSourceKind.GRAPH_SNAPSHOT,
-            name="purchase-history",
+            kind=m.TrainingStudyTemplateGraphSnapshotSourceKind.SNAPSHOT_PREPARATION,
+            name="retail-history",
         ),
         anchors=m.TrainingStudyTemplateAnchors(
-            start="2024-01-01T00:00:00Z", end="2025-01-01T00:00:00Z", step="7d"
+            start="2011-06-01T00:00:00Z", end="2011-10-31T00:00:00Z", step="14d"
         ),
         split=m.TrainingStudyTemplateSplit(
             type=m.TrainingStudyTemplateSplitType.TEMPORAL_RATIO,
@@ -372,13 +170,13 @@ spec = m.PredictionQuerySpec(
 
 # --- spec_next_products_final
 spec = m.TrainingRunSpec(
-    query_ref=m.ResourceRef(name="next-products"),
+    query_ref=m.ResourceRef(name="next-products-14d"),
     graph_snapshot_source=m.TrainingRunGraphSnapshotSource(
-        kind=m.TrainingRunGraphSnapshotSourceKind.GRAPH_SNAPSHOT,
-        name="purchase-history",
+        kind=m.TrainingRunGraphSnapshotSourceKind.SNAPSHOT_PREPARATION,
+        name="retail-history",
     ),
     anchors=m.TrainingRunAnchors(
-        start="2024-01-01T00:00:00Z", end="2025-01-01T00:00:00Z", step="7d"
+        start="2011-06-01T00:00:00Z", end="2011-10-31T00:00:00Z", step="14d"
     ),
     split=m.TrainingRunSplit(
         type=m.TrainingRunSplitType.TEMPORAL_RATIO,
@@ -388,15 +186,18 @@ spec = m.TrainingRunSpec(
     ),
     model=m.TrainingRunModel(
         family=m.TrainingRunModelFamily.HETERO_COUNT_TIME_V2,
-        hidden_dimension=32,
+        relation_visibility=m.TrainingRunModelRelationVisibility(
+            target_relation=m.TrainingRunModelRelationVisibilityTargetRelation.HISTORICAL_ONLY
+        ),
+        hidden_dimension=16,
         layers=2,
-        fanout=[16, 4],
+        fanout=[8, 3],
         temporal_strategy=m.TrainingRunModelTemporalStrategy.LAST,
         dropout=0.1,
         learning_rate=0.001,
         batch_size=256,
-        max_epochs=10,
-        early_stopping_patience=3,
+        max_epochs=1,
+        early_stopping_patience=1,
         validation_metric=m.TrainingRunModelValidationMetric.NDCG_AT_K,
     ),
     seed="42",
@@ -793,10 +594,10 @@ spec = m.PredictionRunSpec(
         name="next-products-final",
     ),
     graph_snapshot_source=m.PredictionRunGraphSnapshotSource(
-        kind=m.PredictionRunGraphSnapshotSourceKind.GRAPH_SNAPSHOT,
-        name="purchase-history",
+        kind=m.PredictionRunGraphSnapshotSourceKind.SNAPSHOT_PREPARATION,
+        name="retail-history",
     ),
-    anchor_time="2025-01-08T00:00:00Z",
+    anchor_time="2011-11-25T00:00:00Z",
     output=m.PredictionRunOutput(
         format=m.PredictionRunOutputFormat.PARQUET, partition_count=1
     ),
@@ -813,8 +614,8 @@ spec = m.InferenceEndpointSpec(
         name="next-products-final",
     ),
     graph_snapshot_source=m.InferenceEndpointGraphSnapshotSource(
-        kind=m.InferenceEndpointGraphSnapshotSourceKind.GRAPH_SNAPSHOT,
-        name="purchase-history",
+        kind=m.InferenceEndpointGraphSnapshotSourceKind.SNAPSHOT_PREPARATION,
+        name="retail-history",
     ),
     deployment_mode=m.InferenceEndpointDeploymentMode.STANDARD,
     replicas=m.InferenceEndpointReplicas(min=1, max=1),

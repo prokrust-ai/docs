@@ -14,11 +14,11 @@ You need [permission to submit a batch run](../../operator/configuration/rbac.md
 
 ## Choose who to score and when
 
-The [training example](./train-a-model.mdx#configure-one-run) predicts up to five products each customer will buy in the next seven days. Check that `next-products-final` reached `Succeeded` and published a model in `status.outputs.model`.
+The [training example](./train-a-model.mdx#configure-one-run) predicts up to five products each customer will buy in the next 14 days. Check that `next-products-final` reached `Succeeded` and published a model in `status.outputs.model`.
 
-Use the published graph snapshot `purchase-history` or a newer compatible snapshot of the same graph. This example scores customers at **midnight UTC on January 8, 2025**. The snapshot must cover that instant and any history the query needs. You can score customers before the following week's orders exist.
+Select the same `retail-history` preparation as the training run. This example scores customers at **midnight UTC on November 25, 2011**. The snapshot must cover that instant and any history the query needs. You can score customers before the next orders arrive.
 
-Replace the example names and time with yours. For the [retail training run](./train-a-model.mdx#train-on-the-retail-export), set `modelSource.name` to `retail-final` and use the graph snapshot published by `retail-history`. Set `anchorTime` to `2011-11-25T00:00:00Z`. Compare the ranking for customer `4472` with [the next 14 days of purchases](./write-a-prediction-query.mdx#check-a-recommendation).
+The [retail training run](./train-a-model.mdx#train-on-the-retail-export) leaves the November 25 observation out of fitting and evaluation. Compare the ranking for customer `4472` with [the next 14 days of purchases](./write-a-prediction-query.mdx#check-a-recommendation).
 
 | Task | What to set |
 | --- | --- |
@@ -36,7 +36,7 @@ This example writes one Parquet partition to working storage. For Kubernetes, sa
 
 - `apiVersion` and `kind` select the batch API. Choose an unused `metadata.name`. Create a new run for each scoring date.
 - `spec.modelSource` uses the model published by the named `TrainingRun`. If you have the published model name, choose `kind: Model` and use that name instead.
-- `spec.graphSnapshotSource` names the graph data to score. Select `kind: SnapshotPreparation` and the preparation name to use its published snapshot. `spec.anchorTime` sets the cutoff within this data.
+- `spec.graphSnapshotSource` names the graph data to score. Use `kind: GraphSnapshot` with the published snapshot name to refer to it directly. `spec.anchorTime` sets the cutoff within this data.
 - `spec.output.format` keeps the product rankings in a nested Parquet column. Increase `spec.output.partitionCount` for smaller files. To export to S3, GCS or BigQuery, configure an [output destination](/reference/kubernetes/ml.prokrust.ai/v1beta1/predictionrun/#output) with a connection permitted to write there.
 - `spec.resources.requests` reserves two CPUs and 4 GiB of memory. `spec.resources.limits` caps usage at two CPUs and 8 GiB. Size these for the workload and workspace quota. By default, preparation and scoring use the same budget.
 
@@ -48,8 +48,8 @@ Choose one method. Keep the run's UID so you can distinguish it from a later run
 <TabItem value="web" label="Web">
 
 1. Open **Predictions → New prediction → Batch prediction**. Set **Name** to `next-products-batch`.
-2. Select **TrainingRun → next-products-final** for **Model input** and **GraphSnapshot → purchase-history** for **Scoring graph input**.
-3. Leave **Optional scoring query** empty. Enter `2025-01-08T00:00:00Z` for **Anchor time**. The static population setting does not apply here.
+2. Select **TrainingRun → next-products-final** for **Model input** and **SnapshotPreparation → retail-history** for **Scoring graph input**.
+3. Leave **Optional scoring query** empty. Enter `2011-11-25T00:00:00Z` for **Anchor time**. The static population setting does not apply here.
 4. Set **Output partitions** to `1` and **Save results to** to **Working storage**. Set **Compute budget** to match the example.
 5. Select **Review batch prediction → Create PredictionRun**. Open the run under **Batch runs**. Select **Details** if available and record the **Identity**.
 
@@ -127,7 +127,7 @@ Expect one row per eligible customer, even when the customer has several recomme
 | Parquet column | What to check |
 | --- | --- |
 | `entity_key` | Match this value to `customers.id`. |
-| `observation_time` | Confirm the cutoff. The preview can show UTC nanoseconds, such as `1736294400000000000` for the example time. |
+| `observation_time` | Confirm the cutoff. The preview can show UTC nanoseconds, such as `1322179200000000000` for the example time. |
 | `candidates` | Each item has a `candidate_key`, `score` and `rank`, in that order. Match the key to the product ID. Rank 1 is the first recommendation. |
 
 In a raw SDK preview, the candidate list and each record use nested `items`. Read scalar values from `text`. A short list can mean that fewer than five products qualified. If a successful run has no rows, check the query's population filter and the available customers at the cutoff.

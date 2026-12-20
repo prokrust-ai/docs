@@ -16,24 +16,49 @@ Check **Connections** in the Web app or ask your workspace administrator which c
 
 | Your source | Connection | What each table selects |
 | --- | --- | --- |
+| Public GitHub files | [GitHubConnection](/reference/connectors/github/) | One CSV or Parquet file from a pinned commit |
 | Amazon S3 | [S3Connection](/reference/kubernetes/aws.sources.prokrust.ai/v1beta1/s3connection/#spec) | An object or prefix |
 | Google Cloud Storage | [GCSConnection](/reference/kubernetes/google.sources.prokrust.ai/v1beta1/gcsconnection/#spec) | An object or prefix |
 | Google BigQuery | [BigQueryConnection](/reference/kubernetes/google.sources.prokrust.ai/v1beta1/bigqueryconnection/#spec) | A dataset and table |
 | Apache Iceberg | [IcebergConnection](/reference/kubernetes/apache.sources.prokrust.ai/v1beta1/icebergconnection/#spec) | A table in the catalog |
 | Apache Paimon | [PaimonConnection](/reference/kubernetes/apache.sources.prokrust.ai/v1beta1/paimonconnection/#spec) | A table in the warehouse |
-| Generated sample data | [SyntheticConnection](/reference/kubernetes/sources.prokrust.ai/v1beta1/syntheticconnection/#spec) | A dataset such as `events` |
 
-If a type is missing, ask your operator to [enable its provider for the workspace](/operator/installation/connector-providers/#configure-workspace-access). For a first run without external storage, use the [Synthetic quickstart](/user/synthetic-table/).
+If a type is missing, ask your operator to [enable the provider for the workspace](/operator/installation/connector-providers/#configure-workspace-access).
+
+**To try Prokrust with public data**, open the [retail quickstart](/user/retail-quickstart/#connect-to-github) if your operator has installed a trusted GitHub provider. The source needs no token. If your installation uses S3, follow the steps below. Both paths lead to the same graph and prediction query.
 
 ## Prepare the retail files
 
-The example uses four Parquet files from [UCI Online Retail II](https://doi.org/10.24432/C5CG6D). You can substitute your own files. For the retail example, use a bucket with versioning enabled **before** you upload the files. The S3 connector needs an object version for every selected file.
+The [public export](https://github.com/prokrust-ai/datasets/tree/e78434217f72860a6c3c2ba698de0693d5b42c9a/uci-retail/v1) contains four Parquet files from [UCI Online Retail II](https://doi.org/10.24432/C5CG6D). To read these files through S3, copy them into a bucket with versioning enabled **before** upload. Each selected file needs an object version. Keep the versions available through the snapshot build.
 
-1. Download the [retail preparation script](https://github.com/prokrust-ai/demo-cd/blob/main/scripts/prepare_uci.py). From its directory, run `uv run prepare_uci.py retail`. Choose a new output directory. The script downloads the workbook, filters purchases and writes one file per table.
-2. To add your own calculations, [prepare the feature columns](/user/create-a-table/#add-a-calculated-feature) before upload.
-3. Upload `customers.parquet`, `products.parquet`, `invoices.parquet` and `invoice_lines.parquet` to the `retail/` prefix in your bucket. If you added `line_total`, upload `invoice_lines_enriched.parquet` in place of `invoice_lines.parquet`. Keep the object versions available through the snapshot build. Keep the export manifest outside the data prefix.
+In an empty directory, run this Bash block with `curl`, `jq` and `shasum`. It downloads 5.5 MiB and compares each file with the [manifest](https://github.com/prokrust-ai/datasets/blob/e78434217f72860a6c3c2ba698de0693d5b42c9a/uci-retail/v1/manifest.json).
 
-Each file has a different schema. Later, select **one object per table**. A prefix selector would include all four files.
+```bash
+(
+  set -euo pipefail
+  base=https://raw.githubusercontent.com/prokrust-ai/datasets/e78434217f72860a6c3c2ba698de0693d5b42c9a/uci-retail/v1
+  curl -fsS "$base/manifest.json" -o manifest.json
+  for table in customers products invoices invoice_lines; do
+    file=$table.parquet
+    curl -fsS "$base/$file" -o "$file"
+    digest=$(jq -er --arg t "$table" '.tables[$t].sha256' manifest.json)
+    printf '%s  %s\n' "$digest" "$file" | shasum -a 256 -c -
+  done
+)
+```
+
+Expect four `OK` results. If any check fails, stop before uploading. For your own changes, [calculate additional features](/user/create-a-table/#add-a-calculated-feature) now and update your selectors to match.
+
+Use an empty `retail/` prefix. Replace the bucket name and use an authorized AWS CLI session. The uploader needs permission to write the objects. The connector only needs read access.
+
+```bash
+export BUCKET=example-retail-data
+for file in customers.parquet products.parquet invoices.parquet invoice_lines.parquet; do
+  aws s3 cp "$file" "s3://$BUCKET/retail/$file" || break
+done
+```
+
+Leave the manifest outside the data prefix. Select **one object per table**. Each file has a different schema.
 
 ## Configure the S3 reader
 

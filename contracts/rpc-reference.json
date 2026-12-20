@@ -10,7 +10,7 @@
         "prokrust.api.v1alpha1.ProviderCatalogService",
         "prokrust.api.v1alpha1.TrainingService"
       ],
-      "sha256": "1ba9998d5962709fb5687686b18fbc4d5c9daf4ed9c39db1d1efb72d8d025d9b"
+      "sha256": "fa1446a7254724d5afffc829277bebffca336c553440833efa527fc975409b44"
     },
     {
       "module": "protocol",
@@ -18,7 +18,7 @@
         "prokrust.connector.v1.ConnectorService",
         "prokrust.profile.v1.TableProfileService"
       ],
-      "sha256": "1c29ef57eb1f3151d9771426c0c72e0e19e3d5ef16b556c8e789a711bbbf71a4"
+      "sha256": "a597a15a8c6144e59bc5bbc7dca589dc04fc13032a18eea0770e7a7736098328"
     },
     {
       "module": "license",
@@ -35,6 +35,39 @@
       "description": "Manage workspace definitions, storage setup, snapshots, and activity in a customer cluster.\nCalls use the caller’s Kubernetes identity and workspace permissions. Some compatibility\nmethods authenticate and then return unimplemented.",
       "methods": [
         {
+          "name": "SetResourceTitle",
+          "description": "Set or clear a resource display title using the caller’s Kubernetes patch permission.\nThe operation checks UID and resource version. Manage namespace titles through GitOps.",
+          "input": "prokrust.api.v1alpha1.SetResourceTitleRequest",
+          "output": "prokrust.api.v1alpha1.Resource",
+          "examples": {
+            "request": {
+              "kind": "PredictionQuery",
+              "namespace": "analytics",
+              "name": "price-query",
+              "uid": "3001a61c-1c61-5f69-8131-1930387b24b2",
+              "resourceVersion": "42",
+              "title": "Estimate the first listed price"
+            },
+            "response": {
+              "namespace": "analytics",
+              "name": "price-query",
+              "uid": "3001a61c-1c61-5f69-8131-1930387b24b2",
+              "resourceVersion": "43",
+              "generation": "1",
+              "creationTimestamp": "2026-05-12T10:00:00Z",
+              "annotations": {
+                "prokrust.ai/title": "Estimate the first listed price"
+              },
+              "spec": {
+                "graphRef": {
+                  "name": "products-graph"
+                },
+                "pql": "PREDICT products.first_price FOR EACH products.id"
+              }
+            }
+          }
+        },
+        {
           "name": "CreateSnapshotBuild",
           "description": "Create a SnapshotBuild in the workspace from its complete Kubernetes spec. Copy the target\nUID and data request digest from the snapshot. Choose the ordinal for this build attempt.",
           "input": "prokrust.api.v1alpha1.CreateResourceRequest",
@@ -42,14 +75,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "build-events",
+              "name": "build-products",
               "spec": {
                 "request": {
                   "requestId": "retry-001",
                   "ordinal": 1,
                   "snapshotRef": {
                     "kind": "TableSnapshot",
-                    "name": "events-snapshot",
+                    "name": "products-snapshot",
                     "uid": "f5d66dad-e2ca-5db3-8ea8-7569d0eaa226"
                   },
                   "dataRequestDigest": "sha256:fda8e2881d694c1a37a2bd187acc3c9b1e0b31fd202c091901ba7ce1c8a5e93b"
@@ -58,7 +91,7 @@
             },
             "response": {
               "namespace": "analytics",
-              "name": "build-events",
+              "name": "build-products",
               "uid": "7ed5f1f4-990e-51f4-a2d4-2397f01135e6",
               "resourceVersion": "42",
               "generation": "1",
@@ -69,7 +102,7 @@
                   "ordinal": 1,
                   "snapshotRef": {
                     "kind": "TableSnapshot",
-                    "name": "events-snapshot",
+                    "name": "products-snapshot",
                     "uid": "f5d66dad-e2ca-5db3-8ea8-7569d0eaa226"
                   },
                   "dataRequestDigest": "sha256:fda8e2881d694c1a37a2bd187acc3c9b1e0b31fd202c091901ba7ce1c8a5e93b"
@@ -86,11 +119,11 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "build-events"
+              "name": "build-products"
             },
             "response": {
               "namespace": "analytics",
-              "name": "build-events",
+              "name": "build-products",
               "uid": "7ed5f1f4-990e-51f4-a2d4-2397f01135e6",
               "resourceVersion": "42",
               "generation": "1",
@@ -101,7 +134,7 @@
                   "ordinal": 1,
                   "snapshotRef": {
                     "kind": "TableSnapshot",
-                    "name": "events-snapshot",
+                    "name": "products-snapshot",
                     "uid": "f5d66dad-e2ca-5db3-8ea8-7569d0eaa226"
                   },
                   "dataRequestDigest": "sha256:fda8e2881d694c1a37a2bd187acc3c9b1e0b31fd202c091901ba7ce1c8a5e93b"
@@ -124,7 +157,7 @@
               "resources": [
                 {
                   "namespace": "analytics",
-                  "name": "build-events",
+                  "name": "build-products",
                   "uid": "7ed5f1f4-990e-51f4-a2d4-2397f01135e6",
                   "resourceVersion": "42",
                   "generation": "1",
@@ -135,7 +168,7 @@
                       "ordinal": 1,
                       "snapshotRef": {
                         "kind": "TableSnapshot",
-                        "name": "events-snapshot",
+                        "name": "products-snapshot",
                         "uid": "f5d66dad-e2ca-5db3-8ea8-7569d0eaa226"
                       },
                       "dataRequestDigest": "sha256:fda8e2881d694c1a37a2bd187acc3c9b1e0b31fd202c091901ba7ce1c8a5e93b"
@@ -156,14 +189,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "build-events",
+              "name": "build-products",
               "uid": "7ed5f1f4-990e-51f4-a2d4-2397f01135e6"
             },
             "response": {
               "type": "WATCH_EVENT_TYPE_SNAPSHOT",
               "resource": {
                 "namespace": "analytics",
-                "name": "build-events",
+                "name": "build-products",
                 "uid": "7ed5f1f4-990e-51f4-a2d4-2397f01135e6",
                 "resourceVersion": "42",
                 "generation": "1",
@@ -174,7 +207,7 @@
                     "ordinal": 1,
                     "snapshotRef": {
                       "kind": "TableSnapshot",
-                      "name": "events-snapshot",
+                      "name": "products-snapshot",
                       "uid": "f5d66dad-e2ca-5db3-8ea8-7569d0eaa226"
                     },
                     "dataRequestDigest": "sha256:fda8e2881d694c1a37a2bd187acc3c9b1e0b31fd202c091901ba7ce1c8a5e93b"
@@ -192,14 +225,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "build-events",
+              "name": "build-products",
               "uid": "7ed5f1f4-990e-51f4-a2d4-2397f01135e6",
               "resourceVersion": "42"
             },
             "response": {
               "resource": {
                 "namespace": "analytics",
-                "name": "build-events",
+                "name": "build-products",
                 "uid": "7ed5f1f4-990e-51f4-a2d4-2397f01135e6",
                 "resourceVersion": "43",
                 "generation": "1",
@@ -210,7 +243,7 @@
                     "ordinal": 1,
                     "snapshotRef": {
                       "kind": "TableSnapshot",
-                      "name": "events-snapshot",
+                      "name": "products-snapshot",
                       "uid": "f5d66dad-e2ca-5db3-8ea8-7569d0eaa226"
                     },
                     "dataRequestDigest": "sha256:fda8e2881d694c1a37a2bd187acc3c9b1e0b31fd202c091901ba7ce1c8a5e93b"
@@ -232,14 +265,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "build-events",
+              "name": "build-products",
               "uid": "7ed5f1f4-990e-51f4-a2d4-2397f01135e6",
               "resourceVersion": "42"
             },
             "response": {
               "resource": {
                 "namespace": "analytics",
-                "name": "build-events",
+                "name": "build-products",
                 "uid": "7ed5f1f4-990e-51f4-a2d4-2397f01135e6",
                 "resourceVersion": "42",
                 "generation": "1",
@@ -250,7 +283,7 @@
                     "ordinal": 1,
                     "snapshotRef": {
                       "kind": "TableSnapshot",
-                      "name": "events-snapshot",
+                      "name": "products-snapshot",
                       "uid": "f5d66dad-e2ca-5db3-8ea8-7569d0eaa226"
                     },
                     "dataRequestDigest": "sha256:fda8e2881d694c1a37a2bd187acc3c9b1e0b31fd202c091901ba7ce1c8a5e93b"
@@ -269,7 +302,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "build-events",
+              "name": "build-products",
               "uid": "7ed5f1f4-990e-51f4-a2d4-2397f01135e6"
             },
             "response": {
@@ -292,7 +325,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "build-events",
+              "name": "build-products",
               "uid": "7ed5f1f4-990e-51f4-a2d4-2397f01135e6",
               "podName": "worker-0",
               "container": "main",
@@ -314,7 +347,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-snapshot",
+              "name": "products-snapshot",
               "uid": "db607470-6181-53ce-91b8-615446c4e0fa",
               "kind": "TableSnapshot",
               "requestId": "retry-001"
@@ -332,7 +365,7 @@
                   "ordinal": 1,
                   "snapshotRef": {
                     "kind": "TableSnapshot",
-                    "name": "events-snapshot",
+                    "name": "products-snapshot",
                     "uid": "f5d66dad-e2ca-5db3-8ea8-7569d0eaa226"
                   },
                   "dataRequestDigest": "sha256:fda8e2881d694c1a37a2bd187acc3c9b1e0b31fd202c091901ba7ce1c8a5e93b"
@@ -349,26 +382,27 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "prepare-events",
+              "name": "prepare-products",
               "uid": "31ac6f19-054f-5aae-b389-794e31eaf935",
               "resourceVersion": "42"
             },
             "response": {
               "namespace": "analytics",
-              "name": "prepare-events",
+              "name": "prepare-products",
               "uid": "31ac6f19-054f-5aae-b389-794e31eaf935",
               "resourceVersion": "43",
               "generation": "1",
               "creationTimestamp": "2026-05-12T10:00:00Z",
               "spec": {
                 "graphRef": {
-                  "name": "events-graph"
+                  "name": "products-graph"
                 },
                 "coverage": {
-                  "completeThrough": "2026-05-12T10:00:00Z"
+                  "completeFrom": "2009-12-01T07:45:00Z",
+                  "completeThrough": "2011-12-09T12:50:00Z"
                 },
                 "tables": {
-                  "events": {
+                  "products": {
                     "snapshotTemplate": {}
                   }
                 },
@@ -395,11 +429,11 @@
             "response": {
               "roots": [
                 {
-                  "id": "analytics/TrainingRun/train-values/91c90b29-d618-5dbf-bc4b-391c5aababcd",
+                  "id": "analytics/TrainingRun/train-prices/91c90b29-d618-5dbf-bc4b-391c5aababcd",
                   "resourceRef": {
                     "namespace": "analytics",
                     "kind": "TrainingRun",
-                    "name": "train-values",
+                    "name": "train-prices",
                     "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd"
                   },
                   "resourceVersion": "42",
@@ -422,7 +456,7 @@
               "rootRef": {
                 "namespace": "analytics",
                 "kind": "TrainingRun",
-                "name": "train-values",
+                "name": "train-prices",
                 "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd"
               },
               "pageSize": 10
@@ -430,11 +464,11 @@
             "response": {
               "nodes": [
                 {
-                  "id": "analytics/TrainingRun/train-values/91c90b29-d618-5dbf-bc4b-391c5aababcd",
+                  "id": "analytics/TrainingRun/train-prices/91c90b29-d618-5dbf-bc4b-391c5aababcd",
                   "resourceRef": {
                     "namespace": "analytics",
                     "kind": "TrainingRun",
-                    "name": "train-values",
+                    "name": "train-prices",
                     "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd"
                   },
                   "resourceVersion": "42",
@@ -456,7 +490,7 @@
               "ownerRef": {
                 "namespace": "analytics",
                 "kind": "TrainingRun",
-                "name": "train-values",
+                "name": "train-prices",
                 "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd"
               },
               "pageSize": 10
@@ -474,19 +508,19 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-snapshot",
+              "name": "products-snapshot",
               "uid": "db607470-6181-53ce-91b8-615446c4e0fa"
             },
             "response": {
               "snapshotRef": {
                 "namespace": "analytics",
                 "kind": "TableSnapshot",
-                "name": "events-snapshot",
+                "name": "products-snapshot",
                 "uid": "db607470-6181-53ce-91b8-615446c4e0fa"
               },
               "scope": "FullSnapshot",
               "manifestDigest": "sha256:05b3abf2579a5eb66403cd78be557fd860633a1fe2103c7642030defe32c657f",
-              "rowCount": "128",
+              "rowCount": "4619",
               "publishedArtifactDigest": "sha256:c7c5c1d70c5dec4416ab6158afd0b223ef40c29b1dc1f97ed9428b94d4cadb1c"
             }
           }
@@ -500,14 +534,14 @@
             "request": {
               "namespace": "analytics",
               "snapshotKind": "TableSnapshot",
-              "parentName": "events",
+              "parentName": "products",
               "pageSize": 10
             },
             "response": {
               "resources": [
                 {
                   "namespace": "analytics",
-                  "name": "events-snapshot",
+                  "name": "products-snapshot",
                   "uid": "db607470-6181-53ce-91b8-615446c4e0fa",
                   "resourceVersion": "42",
                   "generation": "1",
@@ -515,14 +549,15 @@
                   "spec": {
                     "data": {
                       "tableRef": {
-                        "name": "events",
+                        "name": "products",
                         "uid": "17bfeac6-baf4-5465-ae61-1fcd073ab5f2",
                         "generation": 1,
                         "semanticDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6"
                       },
                       "expectedTableDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6",
                       "coverage": {
-                        "completeThrough": "2026-05-12T10:00:00Z"
+                        "completeFrom": "2009-12-01T07:45:00Z",
+                        "completeThrough": "2011-12-09T12:50:00Z"
                       },
                       "source": {
                         "mode": "ResolveCurrent"
@@ -876,14 +911,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events",
+              "name": "products",
               "uid": "a577ec80-2558-5740-88b6-155296d2e599",
               "resourceVersion": "42"
             },
             "response": {
               "resource": {
                 "namespace": "analytics",
-                "name": "events",
+                "name": "products",
                 "uid": "a577ec80-2558-5740-88b6-155296d2e599",
                 "resourceVersion": "42",
                 "generation": "1",
@@ -892,32 +927,51 @@
                   "source": {
                     "connectionRef": {
                       "apiVersion": "sources.prokrust.ai/v1beta1",
-                      "kind": "SyntheticConnection",
-                      "name": "source"
+                      "kind": "GitHubConnection",
+                      "name": "uci-retail-github"
                     },
                     "selector": {
                       "schemaVersion": "v1",
                       "config": {
-                        "dataset": "events"
+                        "path": "uci-retail/v1/products.parquet"
                       }
                     }
                   },
+                  "primaryKey": "id",
+                  "eventTime": "created_at",
+                  "featureTimePolicy": "RowEventTime",
                   "columns": [
                     {
-                      "name": "event_id",
-                      "physicalType": "Utf8",
+                      "name": "id",
+                      "physicalType": "Int64",
                       "semanticType": "Id",
                       "feature": false
                     },
                     {
-                      "name": "value",
+                      "name": "created_at",
+                      "physicalType": "TimestampNanosecondUtc",
+                      "semanticType": "Timestamp",
+                      "feature": false
+                    },
+                    {
+                      "name": "stock_code",
+                      "physicalType": "Utf8",
+                      "semanticType": "Categorical",
+                      "feature": true
+                    },
+                    {
+                      "name": "stock_family",
+                      "physicalType": "Utf8",
+                      "semanticType": "Categorical",
+                      "feature": true
+                    },
+                    {
+                      "name": "first_price",
                       "physicalType": "Float64",
                       "semanticType": "Numerical",
-                      "feature": true
+                      "feature": false
                     }
-                  ],
-                  "primaryKey": "event_id",
-                  "featureTimePolicy": "Static"
+                  ]
                 }
               },
               "deletionRequested": true
@@ -932,23 +986,23 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-graph",
+              "name": "products-graph",
               "uid": "21668e0d-cd17-5cdd-bd22-6c0b584b21a9",
               "resourceVersion": "42"
             },
             "response": {
               "resource": {
                 "namespace": "analytics",
-                "name": "events-graph",
+                "name": "products-graph",
                 "uid": "21668e0d-cd17-5cdd-bd22-6c0b584b21a9",
                 "resourceVersion": "42",
                 "generation": "1",
                 "creationTimestamp": "2026-05-12T10:00:00Z",
                 "spec": {
                   "tables": {
-                    "events": {
+                    "products": {
                       "tableRef": {
-                        "name": "events"
+                        "name": "products"
                       }
                     }
                   },
@@ -967,14 +1021,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-snapshot",
+              "name": "products-snapshot",
               "uid": "db607470-6181-53ce-91b8-615446c4e0fa",
               "resourceVersion": "42"
             },
             "response": {
               "resource": {
                 "namespace": "analytics",
-                "name": "events-snapshot",
+                "name": "products-snapshot",
                 "uid": "db607470-6181-53ce-91b8-615446c4e0fa",
                 "resourceVersion": "42",
                 "generation": "1",
@@ -982,14 +1036,15 @@
                 "spec": {
                   "data": {
                     "tableRef": {
-                      "name": "events",
+                      "name": "products",
                       "uid": "17bfeac6-baf4-5465-ae61-1fcd073ab5f2",
                       "generation": 1,
                       "semanticDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6"
                     },
                     "expectedTableDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6",
                     "coverage": {
-                      "completeThrough": "2026-05-12T10:00:00Z"
+                      "completeFrom": "2009-12-01T07:45:00Z",
+                      "completeThrough": "2011-12-09T12:50:00Z"
                     },
                     "source": {
                       "mode": "ResolveCurrent"
@@ -1009,14 +1064,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-graph-snapshot",
+              "name": "products-graph-snapshot",
               "uid": "6b0df018-5f6c-5e46-84ef-4fcb307f82b2",
               "resourceVersion": "42"
             },
             "response": {
               "resource": {
                 "namespace": "analytics",
-                "name": "events-graph-snapshot",
+                "name": "products-graph-snapshot",
                 "uid": "6b0df018-5f6c-5e46-84ef-4fcb307f82b2",
                 "resourceVersion": "42",
                 "generation": "1",
@@ -1024,7 +1079,7 @@
                 "spec": {
                   "data": {
                     "graphRef": {
-                      "name": "events-graph",
+                      "name": "products-graph",
                       "uid": "07a43e9d-0b29-5681-a27f-3eeb77e209be",
                       "generation": 1,
                       "semanticDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6"
@@ -1033,8 +1088,8 @@
                     "formatVersion": "prokrust.graph/v2",
                     "samplerVersion": "prokrust.sampler/v1",
                     "tableSnapshots": {
-                      "events": {
-                        "name": "events-snapshot",
+                      "products": {
+                        "name": "products-snapshot",
                         "uid": "f5d66dad-e2ca-5db3-8ea8-7569d0eaa226",
                         "artifactDigest": "sha256:a24f9f019381d4c071608fa7ed700a44ea2879f0d1ae614069668671e13af510",
                         "dataIdentity": "sha256:8a2144119702b4ffb0b24b311c4667ce8e22cdcc420c24b8abe5b7f0d87099ad"
@@ -1055,23 +1110,23 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "value-query",
+              "name": "price-query",
               "uid": "3001a61c-1c61-5f69-8131-1930387b24b2",
               "resourceVersion": "42"
             },
             "response": {
               "resource": {
                 "namespace": "analytics",
-                "name": "value-query",
+                "name": "price-query",
                 "uid": "3001a61c-1c61-5f69-8131-1930387b24b2",
                 "resourceVersion": "42",
                 "generation": "1",
                 "creationTimestamp": "2026-05-12T10:00:00Z",
                 "spec": {
                   "graphRef": {
-                    "name": "events-graph"
+                    "name": "products-graph"
                   },
-                  "pql": "PREDICT events.value FOR EACH events.event_id"
+                  "pql": "PREDICT products.first_price FOR EACH products.id"
                 }
               },
               "deletionRequested": true
@@ -1086,27 +1141,28 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "prepare-events",
+              "name": "prepare-products",
               "uid": "31ac6f19-054f-5aae-b389-794e31eaf935",
               "resourceVersion": "42"
             },
             "response": {
               "resource": {
                 "namespace": "analytics",
-                "name": "prepare-events",
+                "name": "prepare-products",
                 "uid": "31ac6f19-054f-5aae-b389-794e31eaf935",
                 "resourceVersion": "42",
                 "generation": "1",
                 "creationTimestamp": "2026-05-12T10:00:00Z",
                 "spec": {
                   "graphRef": {
-                    "name": "events-graph"
+                    "name": "products-graph"
                   },
                   "coverage": {
-                    "completeThrough": "2026-05-12T10:00:00Z"
+                    "completeFrom": "2009-12-01T07:45:00Z",
+                    "completeThrough": "2011-12-09T12:50:00Z"
                   },
                   "tables": {
-                    "events": {
+                    "products": {
                       "snapshotTemplate": {}
                     }
                   }
@@ -1124,14 +1180,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events",
+              "name": "products",
               "uid": "a577ec80-2558-5740-88b6-155296d2e599",
               "kind": "Table"
             },
             "response": {
               "resource": {
                 "namespace": "analytics",
-                "name": "events",
+                "name": "products",
                 "uid": "a577ec80-2558-5740-88b6-155296d2e599",
                 "resourceVersion": "42",
                 "generation": "1",
@@ -1140,32 +1196,51 @@
                   "source": {
                     "connectionRef": {
                       "apiVersion": "sources.prokrust.ai/v1beta1",
-                      "kind": "SyntheticConnection",
-                      "name": "source"
+                      "kind": "GitHubConnection",
+                      "name": "uci-retail-github"
                     },
                     "selector": {
                       "schemaVersion": "v1",
                       "config": {
-                        "dataset": "events"
+                        "path": "uci-retail/v1/products.parquet"
                       }
                     }
                   },
+                  "primaryKey": "id",
+                  "eventTime": "created_at",
+                  "featureTimePolicy": "RowEventTime",
                   "columns": [
                     {
-                      "name": "event_id",
-                      "physicalType": "Utf8",
+                      "name": "id",
+                      "physicalType": "Int64",
                       "semanticType": "Id",
                       "feature": false
                     },
                     {
-                      "name": "value",
+                      "name": "created_at",
+                      "physicalType": "TimestampNanosecondUtc",
+                      "semanticType": "Timestamp",
+                      "feature": false
+                    },
+                    {
+                      "name": "stock_code",
+                      "physicalType": "Utf8",
+                      "semanticType": "Categorical",
+                      "feature": true
+                    },
+                    {
+                      "name": "stock_family",
+                      "physicalType": "Utf8",
+                      "semanticType": "Categorical",
+                      "feature": true
+                    },
+                    {
+                      "name": "first_price",
                       "physicalType": "Float64",
                       "semanticType": "Numerical",
-                      "feature": true
+                      "feature": false
                     }
-                  ],
-                  "primaryKey": "event_id",
-                  "featureTimePolicy": "Static"
+                  ]
                 }
               },
               "allowed": false,
@@ -1173,7 +1248,7 @@
               "dependants": [
                 {
                   "kind": "Graph",
-                  "name": "events-graph",
+                  "name": "products-graph",
                   "uid": "21668e0d-cd17-5cdd-bd22-6c0b584b21a9"
                 }
               ]
@@ -1188,16 +1263,17 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "prepare-events",
+              "name": "prepare-products",
               "spec": {
                 "graphRef": {
-                  "name": "events-graph"
+                  "name": "products-graph"
                 },
                 "coverage": {
-                  "completeThrough": "2026-05-12T10:00:00Z"
+                  "completeFrom": "2009-12-01T07:45:00Z",
+                  "completeThrough": "2011-12-09T12:50:00Z"
                 },
                 "tables": {
-                  "events": {
+                  "products": {
                     "snapshotTemplate": {}
                   }
                 }
@@ -1205,16 +1281,17 @@
             },
             "response": {
               "namespace": "analytics",
-              "name": "prepare-events",
+              "name": "prepare-products",
               "spec": {
                 "graphRef": {
-                  "name": "events-graph"
+                  "name": "products-graph"
                 },
                 "coverage": {
-                  "completeThrough": "2026-05-12T10:00:00Z"
+                  "completeFrom": "2009-12-01T07:45:00Z",
+                  "completeThrough": "2011-12-09T12:50:00Z"
                 },
                 "tables": {
-                  "events": {
+                  "products": {
                     "snapshotTemplate": {}
                   }
                 }
@@ -1222,7 +1299,7 @@
               "status": {
                 "advisory": true,
                 "prospectiveTables": {
-                  "events": {
+                  "products": {
                     "snapshotTemplate": {}
                   }
                 },
@@ -1242,16 +1319,17 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "prepare-events",
+              "name": "prepare-products",
               "spec": {
                 "graphRef": {
-                  "name": "events-graph"
+                  "name": "products-graph"
                 },
                 "coverage": {
-                  "completeThrough": "2026-05-12T10:00:00Z"
+                  "completeFrom": "2009-12-01T07:45:00Z",
+                  "completeThrough": "2011-12-09T12:50:00Z"
                 },
                 "tables": {
-                  "events": {
+                  "products": {
                     "snapshotTemplate": {}
                   }
                 }
@@ -1259,20 +1337,21 @@
             },
             "response": {
               "namespace": "analytics",
-              "name": "prepare-events",
+              "name": "prepare-products",
               "uid": "31ac6f19-054f-5aae-b389-794e31eaf935",
               "resourceVersion": "42",
               "generation": "1",
               "creationTimestamp": "2026-05-12T10:00:00Z",
               "spec": {
                 "graphRef": {
-                  "name": "events-graph"
+                  "name": "products-graph"
                 },
                 "coverage": {
-                  "completeThrough": "2026-05-12T10:00:00Z"
+                  "completeFrom": "2009-12-01T07:45:00Z",
+                  "completeThrough": "2011-12-09T12:50:00Z"
                 },
                 "tables": {
-                  "events": {
+                  "products": {
                     "snapshotTemplate": {}
                   }
                 }
@@ -1288,24 +1367,25 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "prepare-events"
+              "name": "prepare-products"
             },
             "response": {
               "namespace": "analytics",
-              "name": "prepare-events",
+              "name": "prepare-products",
               "uid": "31ac6f19-054f-5aae-b389-794e31eaf935",
               "resourceVersion": "42",
               "generation": "1",
               "creationTimestamp": "2026-05-12T10:00:00Z",
               "spec": {
                 "graphRef": {
-                  "name": "events-graph"
+                  "name": "products-graph"
                 },
                 "coverage": {
-                  "completeThrough": "2026-05-12T10:00:00Z"
+                  "completeFrom": "2009-12-01T07:45:00Z",
+                  "completeThrough": "2011-12-09T12:50:00Z"
                 },
                 "tables": {
-                  "events": {
+                  "products": {
                     "snapshotTemplate": {}
                   }
                 }
@@ -1327,20 +1407,21 @@
               "resources": [
                 {
                   "namespace": "analytics",
-                  "name": "prepare-events",
+                  "name": "prepare-products",
                   "uid": "31ac6f19-054f-5aae-b389-794e31eaf935",
                   "resourceVersion": "42",
                   "generation": "1",
                   "creationTimestamp": "2026-05-12T10:00:00Z",
                   "spec": {
                     "graphRef": {
-                      "name": "events-graph"
+                      "name": "products-graph"
                     },
                     "coverage": {
-                      "completeThrough": "2026-05-12T10:00:00Z"
+                      "completeFrom": "2009-12-01T07:45:00Z",
+                      "completeThrough": "2011-12-09T12:50:00Z"
                     },
                     "tables": {
-                      "events": {
+                      "products": {
                         "snapshotTemplate": {}
                       }
                     }
@@ -1359,14 +1440,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "prepare-events",
+              "name": "prepare-products",
               "uid": "31ac6f19-054f-5aae-b389-794e31eaf935",
               "resourceVersion": "42",
               "commandId": "retry-001",
               "sequence": "1",
               "failedBuildRefs": [
                 {
-                  "name": "build-events",
+                  "name": "build-products",
                   "uid": "7ed5f1f4-990e-51f4-a2d4-2397f01135e6",
                   "ordinal": 1
                 }
@@ -1374,20 +1455,21 @@
             },
             "response": {
               "namespace": "analytics",
-              "name": "prepare-events",
+              "name": "prepare-products",
               "uid": "31ac6f19-054f-5aae-b389-794e31eaf935",
               "resourceVersion": "43",
               "generation": "1",
               "creationTimestamp": "2026-05-12T10:00:00Z",
               "spec": {
                 "graphRef": {
-                  "name": "events-graph"
+                  "name": "products-graph"
                 },
                 "coverage": {
-                  "completeThrough": "2026-05-12T10:00:00Z"
+                  "completeFrom": "2009-12-01T07:45:00Z",
+                  "completeThrough": "2011-12-09T12:50:00Z"
                 },
                 "tables": {
-                  "events": {
+                  "products": {
                     "snapshotTemplate": {}
                   }
                 },
@@ -1397,7 +1479,7 @@
                     "sequence": 1,
                     "failedBuildRefs": [
                       {
-                        "name": "build-events",
+                        "name": "build-products",
                         "uid": "7ed5f1f4-990e-51f4-a2d4-2397f01135e6",
                         "ordinal": 1
                       }
@@ -2008,7 +2090,7 @@
         },
         {
           "name": "GetProkrustPolicy",
-          "description": "Read the named ProkrustPolicy in one workspace. Compare generation with\nstatus.observedGeneration when interpreting a controller result. The response example uses\nsynthetic image digests and identities. Use the values resolved in your installation.",
+          "description": "Read the named ProkrustPolicy in one workspace. Compare generation with\nstatus.observedGeneration when interpreting a controller result. The response example uses\nillustrative image digests and identities. Use the values resolved in your installation.",
           "input": "prokrust.api.v1alpha1.GetResourceRequest",
           "output": "prokrust.api.v1alpha1.Resource",
           "examples": {
@@ -2679,48 +2761,67 @@
         },
         {
           "name": "CreateTable",
-          "description": "Create a Table in the workspace from its complete Kubernetes spec. Copy the connection’s\napiVersion, kind and name into connectionRef. Choose a selector schemaVersion from\nListConnectorProviders and supply a config that matches that schema. The selector version\nis independent of the Kubernetes API version.",
+          "description": "Create a Table from its complete Kubernetes spec. Copy the connection's API version,\nkind and name into connectionRef. Use a selector supported by that provider.\nThe example selects one Parquet file from a public GitHub repository. You need\npermission to read the connection and create tables in the workspace.\nThe price query uses first_price as its target, so the table excludes that column\nfrom the input features.",
           "input": "prokrust.api.v1alpha1.CreateResourceRequest",
           "output": "prokrust.api.v1alpha1.Resource",
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events",
+              "name": "products",
               "spec": {
                 "source": {
                   "connectionRef": {
                     "apiVersion": "sources.prokrust.ai/v1beta1",
-                    "kind": "SyntheticConnection",
-                    "name": "source"
+                    "kind": "GitHubConnection",
+                    "name": "uci-retail-github"
                   },
                   "selector": {
                     "schemaVersion": "v1",
                     "config": {
-                      "dataset": "events"
+                      "path": "uci-retail/v1/products.parquet"
                     }
                   }
                 },
+                "primaryKey": "id",
+                "eventTime": "created_at",
+                "featureTimePolicy": "RowEventTime",
                 "columns": [
                   {
-                    "name": "event_id",
-                    "physicalType": "Utf8",
+                    "name": "id",
+                    "physicalType": "Int64",
                     "semanticType": "Id",
                     "feature": false
                   },
                   {
-                    "name": "value",
+                    "name": "created_at",
+                    "physicalType": "TimestampNanosecondUtc",
+                    "semanticType": "Timestamp",
+                    "feature": false
+                  },
+                  {
+                    "name": "stock_code",
+                    "physicalType": "Utf8",
+                    "semanticType": "Categorical",
+                    "feature": true
+                  },
+                  {
+                    "name": "stock_family",
+                    "physicalType": "Utf8",
+                    "semanticType": "Categorical",
+                    "feature": true
+                  },
+                  {
+                    "name": "first_price",
                     "physicalType": "Float64",
                     "semanticType": "Numerical",
-                    "feature": true
+                    "feature": false
                   }
-                ],
-                "primaryKey": "event_id",
-                "featureTimePolicy": "Static"
+                ]
               }
             },
             "response": {
               "namespace": "analytics",
-              "name": "events",
+              "name": "products",
               "uid": "a577ec80-2558-5740-88b6-155296d2e599",
               "resourceVersion": "42",
               "generation": "1",
@@ -2729,32 +2830,51 @@
                 "source": {
                   "connectionRef": {
                     "apiVersion": "sources.prokrust.ai/v1beta1",
-                    "kind": "SyntheticConnection",
-                    "name": "source"
+                    "kind": "GitHubConnection",
+                    "name": "uci-retail-github"
                   },
                   "selector": {
                     "schemaVersion": "v1",
                     "config": {
-                      "dataset": "events"
+                      "path": "uci-retail/v1/products.parquet"
                     }
                   }
                 },
+                "primaryKey": "id",
+                "eventTime": "created_at",
+                "featureTimePolicy": "RowEventTime",
                 "columns": [
                   {
-                    "name": "event_id",
-                    "physicalType": "Utf8",
+                    "name": "id",
+                    "physicalType": "Int64",
                     "semanticType": "Id",
                     "feature": false
                   },
                   {
-                    "name": "value",
+                    "name": "created_at",
+                    "physicalType": "TimestampNanosecondUtc",
+                    "semanticType": "Timestamp",
+                    "feature": false
+                  },
+                  {
+                    "name": "stock_code",
+                    "physicalType": "Utf8",
+                    "semanticType": "Categorical",
+                    "feature": true
+                  },
+                  {
+                    "name": "stock_family",
+                    "physicalType": "Utf8",
+                    "semanticType": "Categorical",
+                    "feature": true
+                  },
+                  {
+                    "name": "first_price",
                     "physicalType": "Float64",
                     "semanticType": "Numerical",
-                    "feature": true
+                    "feature": false
                   }
-                ],
-                "primaryKey": "event_id",
-                "featureTimePolicy": "Static"
+                ]
               }
             }
           }
@@ -2767,44 +2887,63 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events",
+              "name": "products",
               "uid": "a577ec80-2558-5740-88b6-155296d2e599",
               "resourceVersion": "42",
               "spec": {
                 "source": {
                   "connectionRef": {
                     "apiVersion": "sources.prokrust.ai/v1beta1",
-                    "kind": "SyntheticConnection",
-                    "name": "source"
+                    "kind": "GitHubConnection",
+                    "name": "uci-retail-github"
                   },
                   "selector": {
                     "schemaVersion": "v1",
                     "config": {
-                      "dataset": "events"
+                      "path": "uci-retail/v1/products.parquet"
                     }
                   }
                 },
+                "primaryKey": "id",
+                "eventTime": "created_at",
+                "featureTimePolicy": "RowEventTime",
                 "columns": [
                   {
-                    "name": "event_id",
-                    "physicalType": "Utf8",
+                    "name": "id",
+                    "physicalType": "Int64",
                     "semanticType": "Id",
                     "feature": false
                   },
                   {
-                    "name": "value",
+                    "name": "created_at",
+                    "physicalType": "TimestampNanosecondUtc",
+                    "semanticType": "Timestamp",
+                    "feature": false
+                  },
+                  {
+                    "name": "stock_code",
+                    "physicalType": "Utf8",
+                    "semanticType": "Categorical",
+                    "feature": false
+                  },
+                  {
+                    "name": "stock_family",
+                    "physicalType": "Utf8",
+                    "semanticType": "Categorical",
+                    "feature": true
+                  },
+                  {
+                    "name": "first_price",
                     "physicalType": "Float64",
                     "semanticType": "Numerical",
                     "feature": false
                   }
-                ],
-                "primaryKey": "event_id",
-                "featureTimePolicy": "Static"
+                ]
               }
             },
             "response": {
               "namespace": "analytics",
-              "name": "events",
+              "name": "products",
               "uid": "a577ec80-2558-5740-88b6-155296d2e599",
               "resourceVersion": "43",
               "generation": "2",
@@ -2813,32 +2952,51 @@
                 "source": {
                   "connectionRef": {
                     "apiVersion": "sources.prokrust.ai/v1beta1",
-                    "kind": "SyntheticConnection",
-                    "name": "source"
+                    "kind": "GitHubConnection",
+                    "name": "uci-retail-github"
                   },
                   "selector": {
                     "schemaVersion": "v1",
                     "config": {
-                      "dataset": "events"
+                      "path": "uci-retail/v1/products.parquet"
                     }
                   }
                 },
+                "primaryKey": "id",
+                "eventTime": "created_at",
+                "featureTimePolicy": "RowEventTime",
                 "columns": [
                   {
-                    "name": "event_id",
-                    "physicalType": "Utf8",
+                    "name": "id",
+                    "physicalType": "Int64",
                     "semanticType": "Id",
                     "feature": false
                   },
                   {
-                    "name": "value",
+                    "name": "created_at",
+                    "physicalType": "TimestampNanosecondUtc",
+                    "semanticType": "Timestamp",
+                    "feature": false
+                  },
+                  {
+                    "name": "stock_code",
+                    "physicalType": "Utf8",
+                    "semanticType": "Categorical",
+                    "feature": false
+                  },
+                  {
+                    "name": "stock_family",
+                    "physicalType": "Utf8",
+                    "semanticType": "Categorical",
+                    "feature": true
+                  },
+                  {
+                    "name": "first_price",
                     "physicalType": "Float64",
                     "semanticType": "Numerical",
                     "feature": false
                   }
-                ],
-                "primaryKey": "event_id",
-                "featureTimePolicy": "Static"
+                ]
               }
             }
           }
@@ -2857,11 +3015,11 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events"
+              "name": "products"
             },
             "response": {
               "namespace": "analytics",
-              "name": "events",
+              "name": "products",
               "uid": "a577ec80-2558-5740-88b6-155296d2e599",
               "resourceVersion": "42",
               "generation": "1",
@@ -2870,32 +3028,51 @@
                 "source": {
                   "connectionRef": {
                     "apiVersion": "sources.prokrust.ai/v1beta1",
-                    "kind": "SyntheticConnection",
-                    "name": "source"
+                    "kind": "GitHubConnection",
+                    "name": "uci-retail-github"
                   },
                   "selector": {
                     "schemaVersion": "v1",
                     "config": {
-                      "dataset": "events"
+                      "path": "uci-retail/v1/products.parquet"
                     }
                   }
                 },
+                "primaryKey": "id",
+                "eventTime": "created_at",
+                "featureTimePolicy": "RowEventTime",
                 "columns": [
                   {
-                    "name": "event_id",
-                    "physicalType": "Utf8",
+                    "name": "id",
+                    "physicalType": "Int64",
                     "semanticType": "Id",
                     "feature": false
                   },
                   {
-                    "name": "value",
+                    "name": "created_at",
+                    "physicalType": "TimestampNanosecondUtc",
+                    "semanticType": "Timestamp",
+                    "feature": false
+                  },
+                  {
+                    "name": "stock_code",
+                    "physicalType": "Utf8",
+                    "semanticType": "Categorical",
+                    "feature": true
+                  },
+                  {
+                    "name": "stock_family",
+                    "physicalType": "Utf8",
+                    "semanticType": "Categorical",
+                    "feature": true
+                  },
+                  {
+                    "name": "first_price",
                     "physicalType": "Float64",
                     "semanticType": "Numerical",
-                    "feature": true
+                    "feature": false
                   }
-                ],
-                "primaryKey": "event_id",
-                "featureTimePolicy": "Static"
+                ]
               }
             }
           }
@@ -2914,7 +3091,7 @@
               "resources": [
                 {
                   "namespace": "analytics",
-                  "name": "events",
+                  "name": "products",
                   "uid": "a577ec80-2558-5740-88b6-155296d2e599",
                   "resourceVersion": "42",
                   "generation": "1",
@@ -2923,32 +3100,51 @@
                     "source": {
                       "connectionRef": {
                         "apiVersion": "sources.prokrust.ai/v1beta1",
-                        "kind": "SyntheticConnection",
-                        "name": "source"
+                        "kind": "GitHubConnection",
+                        "name": "uci-retail-github"
                       },
                       "selector": {
                         "schemaVersion": "v1",
                         "config": {
-                          "dataset": "events"
+                          "path": "uci-retail/v1/products.parquet"
                         }
                       }
                     },
+                    "primaryKey": "id",
+                    "eventTime": "created_at",
+                    "featureTimePolicy": "RowEventTime",
                     "columns": [
                       {
-                        "name": "event_id",
-                        "physicalType": "Utf8",
+                        "name": "id",
+                        "physicalType": "Int64",
                         "semanticType": "Id",
                         "feature": false
                       },
                       {
-                        "name": "value",
+                        "name": "created_at",
+                        "physicalType": "TimestampNanosecondUtc",
+                        "semanticType": "Timestamp",
+                        "feature": false
+                      },
+                      {
+                        "name": "stock_code",
+                        "physicalType": "Utf8",
+                        "semanticType": "Categorical",
+                        "feature": true
+                      },
+                      {
+                        "name": "stock_family",
+                        "physicalType": "Utf8",
+                        "semanticType": "Categorical",
+                        "feature": true
+                      },
+                      {
+                        "name": "first_price",
                         "physicalType": "Float64",
                         "semanticType": "Numerical",
-                        "feature": true
+                        "feature": false
                       }
-                    ],
-                    "primaryKey": "event_id",
-                    "featureTimePolicy": "Static"
+                    ]
                   }
                 }
               ],
@@ -2965,7 +3161,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events",
+              "name": "products",
               "uid": "a577ec80-2558-5740-88b6-155296d2e599",
               "resourceVersion": "42"
             },
@@ -3003,18 +3199,19 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-snapshot",
+              "name": "products-snapshot",
               "spec": {
                 "data": {
                   "tableRef": {
-                    "name": "events",
+                    "name": "products",
                     "uid": "17bfeac6-baf4-5465-ae61-1fcd073ab5f2",
                     "generation": 1,
                     "semanticDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6"
                   },
                   "expectedTableDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6",
                   "coverage": {
-                    "completeThrough": "2026-05-12T10:00:00Z"
+                    "completeFrom": "2009-12-01T07:45:00Z",
+                    "completeThrough": "2011-12-09T12:50:00Z"
                   },
                   "source": {
                     "mode": "ResolveCurrent"
@@ -3024,7 +3221,7 @@
             },
             "response": {
               "namespace": "analytics",
-              "name": "events-snapshot",
+              "name": "products-snapshot",
               "uid": "db607470-6181-53ce-91b8-615446c4e0fa",
               "resourceVersion": "42",
               "generation": "1",
@@ -3032,14 +3229,15 @@
               "spec": {
                 "data": {
                   "tableRef": {
-                    "name": "events",
+                    "name": "products",
                     "uid": "17bfeac6-baf4-5465-ae61-1fcd073ab5f2",
                     "generation": 1,
                     "semanticDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6"
                   },
                   "expectedTableDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6",
                   "coverage": {
-                    "completeThrough": "2026-05-12T10:00:00Z"
+                    "completeFrom": "2009-12-01T07:45:00Z",
+                    "completeThrough": "2011-12-09T12:50:00Z"
                   },
                   "source": {
                     "mode": "ResolveCurrent"
@@ -3057,11 +3255,11 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-snapshot"
+              "name": "products-snapshot"
             },
             "response": {
               "namespace": "analytics",
-              "name": "events-snapshot",
+              "name": "products-snapshot",
               "uid": "db607470-6181-53ce-91b8-615446c4e0fa",
               "resourceVersion": "42",
               "generation": "1",
@@ -3069,14 +3267,15 @@
               "spec": {
                 "data": {
                   "tableRef": {
-                    "name": "events",
+                    "name": "products",
                     "uid": "17bfeac6-baf4-5465-ae61-1fcd073ab5f2",
                     "generation": 1,
                     "semanticDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6"
                   },
                   "expectedTableDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6",
                   "coverage": {
-                    "completeThrough": "2026-05-12T10:00:00Z"
+                    "completeFrom": "2009-12-01T07:45:00Z",
+                    "completeThrough": "2011-12-09T12:50:00Z"
                   },
                   "source": {
                     "mode": "ResolveCurrent"
@@ -3100,7 +3299,7 @@
               "resources": [
                 {
                   "namespace": "analytics",
-                  "name": "events-snapshot",
+                  "name": "products-snapshot",
                   "uid": "db607470-6181-53ce-91b8-615446c4e0fa",
                   "resourceVersion": "42",
                   "generation": "1",
@@ -3108,14 +3307,15 @@
                   "spec": {
                     "data": {
                       "tableRef": {
-                        "name": "events",
+                        "name": "products",
                         "uid": "17bfeac6-baf4-5465-ae61-1fcd073ab5f2",
                         "generation": 1,
                         "semanticDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6"
                       },
                       "expectedTableDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6",
                       "coverage": {
-                        "completeThrough": "2026-05-12T10:00:00Z"
+                        "completeFrom": "2009-12-01T07:45:00Z",
+                        "completeThrough": "2011-12-09T12:50:00Z"
                       },
                       "source": {
                         "mode": "ResolveCurrent"
@@ -3137,14 +3337,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-snapshot",
+              "name": "products-snapshot",
               "uid": "db607470-6181-53ce-91b8-615446c4e0fa"
             },
             "response": {
               "type": "WATCH_EVENT_TYPE_SNAPSHOT",
               "resource": {
                 "namespace": "analytics",
-                "name": "events-snapshot",
+                "name": "products-snapshot",
                 "uid": "db607470-6181-53ce-91b8-615446c4e0fa",
                 "resourceVersion": "42",
                 "generation": "1",
@@ -3152,14 +3352,15 @@
                 "spec": {
                   "data": {
                     "tableRef": {
-                      "name": "events",
+                      "name": "products",
                       "uid": "17bfeac6-baf4-5465-ae61-1fcd073ab5f2",
                       "generation": 1,
                       "semanticDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6"
                     },
                     "expectedTableDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6",
                     "coverage": {
-                      "completeThrough": "2026-05-12T10:00:00Z"
+                      "completeFrom": "2009-12-01T07:45:00Z",
+                      "completeThrough": "2011-12-09T12:50:00Z"
                     },
                     "source": {
                       "mode": "ResolveCurrent"
@@ -3178,13 +3379,13 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-snapshot",
+              "name": "products-snapshot",
               "uid": "db607470-6181-53ce-91b8-615446c4e0fa",
               "resourceVersion": "42"
             },
             "response": {
               "namespace": "analytics",
-              "name": "events-snapshot",
+              "name": "products-snapshot",
               "uid": "db607470-6181-53ce-91b8-615446c4e0fa",
               "resourceVersion": "42",
               "generation": "1",
@@ -3192,14 +3393,15 @@
               "spec": {
                 "data": {
                   "tableRef": {
-                    "name": "events",
+                    "name": "products",
                     "uid": "17bfeac6-baf4-5465-ae61-1fcd073ab5f2",
                     "generation": 1,
                     "semanticDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6"
                   },
                   "expectedTableDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6",
                   "coverage": {
-                    "completeThrough": "2026-05-12T10:00:00Z"
+                    "completeFrom": "2009-12-01T07:45:00Z",
+                    "completeThrough": "2011-12-09T12:50:00Z"
                   },
                   "source": {
                     "mode": "ResolveCurrent"
@@ -3217,7 +3419,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-snapshot",
+              "name": "products-snapshot",
               "uid": "db607470-6181-53ce-91b8-615446c4e0fa"
             },
             "response": {
@@ -3240,7 +3442,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-snapshot",
+              "name": "products-snapshot",
               "uid": "db607470-6181-53ce-91b8-615446c4e0fa",
               "podName": "worker-0",
               "container": "main",
@@ -3262,7 +3464,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-snapshot",
+              "name": "products-snapshot",
               "uid": "db607470-6181-53ce-91b8-615446c4e0fa",
               "pageSize": 10
             },
@@ -3289,7 +3491,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-snapshot",
+              "name": "products-snapshot",
               "uid": "db607470-6181-53ce-91b8-615446c4e0fa",
               "manifestDigest": "sha256:c687d66a4fa16752ac849be49935d560250318839e5e350e3aa129c2d732a103",
               "fileIndex": 0,
@@ -3307,7 +3509,27 @@
               },
               "columns": [
                 {
-                  "name": "value",
+                  "name": "id",
+                  "dataType": "int64",
+                  "nullable": false
+                },
+                {
+                  "name": "created_at",
+                  "dataType": "timestamp_ns_utc",
+                  "nullable": false
+                },
+                {
+                  "name": "stock_code",
+                  "dataType": "utf8",
+                  "nullable": false
+                },
+                {
+                  "name": "stock_family",
+                  "dataType": "utf8",
+                  "nullable": false
+                },
+                {
+                  "name": "first_price",
                   "dataType": "float64",
                   "nullable": false
                 }
@@ -3316,13 +3538,45 @@
                 {
                   "values": [
                     {
-                      "text": "12.5"
+                      "text": "1"
+                    },
+                    {
+                      "text": "1259653500000000000"
+                    },
+                    {
+                      "text": "21232"
+                    },
+                    {
+                      "text": "212"
+                    },
+                    {
+                      "text": "1.25"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "text": "2"
+                    },
+                    {
+                      "text": "1259653500000000000"
+                    },
+                    {
+                      "text": "21523"
+                    },
+                    {
+                      "text": "215"
+                    },
+                    {
+                      "text": "5.95"
                     }
                   ]
                 }
               ],
-              "totalRows": "1",
-              "nextRowOffset": "1"
+              "totalRows": "4619",
+              "nextRowOffset": "2",
+              "hasMore": true
             }
           }
         },
@@ -3334,16 +3588,16 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-snapshot",
+              "name": "products-snapshot",
               "uid": "db607470-6181-53ce-91b8-615446c4e0fa",
               "manifestDigest": "sha256:c687d66a4fa16752ac849be49935d560250318839e5e350e3aa129c2d732a103",
               "reportIndex": 0
             },
             "response": {
               "manifestDigest": "sha256:c687d66a4fa16752ac849be49935d560250318839e5e350e3aa129c2d732a103",
-              "reportDigest": "sha256:a6b345e5e70e15b2fc0f0ff12ee71a924bb2bf5cb188f7e4ddd777439158fbc3",
+              "reportDigest": "sha256:090960af65b96997c6346653055b9da481ea96736f4c24dade3ffceb97e45548",
               "totalReports": 1,
-              "reportJson": "{\"approximatedValues\":0,\"completedWorkUnits\":1,\"contractVersion\":\"prokrust.normalization-report/v1\",\"executionDigest\":\"sha256:c00852418ca9e497cc9d5476f60cfb1904913e3776b3afe7cd72707ce3f9ec20\",\"maxRowBytes\":32,\"normalizerVersion\":\"v1\",\"nullCounts\":{\"value\":1},\"omittedColumnCount\":0,\"omittedColumns\":[],\"omittedColumnsTruncated\":false,\"plan\":{\"digest\":\"sha256:7e4c5af2ebf1c7a0d9216f38873d6532edde5ca58f19471ecf3cc96c0b3238ae\",\"mediaType\":\"application/vnd.prokrust.conversion-plan.v1+json\",\"sizeBytes\":512,\"uri\":\"s3://analytics-artifacts/conversion/plan.json\"},\"rowCount\":128,\"timezoneDatabaseVersion\":\"2026a\",\"unitReports\":[{\"digest\":\"sha256:376cf378769b0646d2a87aaab7938bc0ae9d559aca19eff610390edb0ffa88bc\",\"mediaType\":\"application/vnd.prokrust.normalization-report.v1+json\",\"sizeBytes\":128,\"uri\":\"s3://analytics-artifacts/conversion/unit-report.json\"}],\"workUnits\":1}"
+              "reportJson": "{\"approximatedValues\":0,\"completedWorkUnits\":1,\"contractVersion\":\"prokrust.normalization-report/v1\",\"executionDigest\":\"sha256:c00852418ca9e497cc9d5476f60cfb1904913e3776b3afe7cd72707ce3f9ec20\",\"maxRowBytes\":32,\"normalizerVersion\":\"v1\",\"nullCounts\":{\"created_at\":0,\"first_price\":0,\"id\":0,\"stock_code\":0,\"stock_family\":0},\"omittedColumnCount\":0,\"omittedColumns\":[],\"omittedColumnsTruncated\":false,\"plan\":{\"digest\":\"sha256:7e4c5af2ebf1c7a0d9216f38873d6532edde5ca58f19471ecf3cc96c0b3238ae\",\"mediaType\":\"application/vnd.prokrust.conversion-plan.v1+json\",\"sizeBytes\":512,\"uri\":\"s3://analytics-artifacts/conversion/plan.json\"},\"rowCount\":4619,\"timezoneDatabaseVersion\":\"2026a\",\"unitReports\":[{\"digest\":\"sha256:376cf378769b0646d2a87aaab7938bc0ae9d559aca19eff610390edb0ffa88bc\",\"mediaType\":\"application/vnd.prokrust.normalization-report.v1+json\",\"sizeBytes\":128,\"uri\":\"s3://analytics-artifacts/conversion/unit-report.json\"}],\"workUnits\":1}"
             }
           }
         },
@@ -3356,7 +3610,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-snapshot",
+              "name": "products-snapshot",
               "uid": "db607470-6181-53ce-91b8-615446c4e0fa",
               "manifestDigest": "sha256:c687d66a4fa16752ac849be49935d560250318839e5e350e3aa129c2d732a103",
               "fileIndex": 0
@@ -3383,12 +3637,12 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-graph",
+              "name": "products-graph",
               "spec": {
                 "tables": {
-                  "events": {
+                  "products": {
                     "tableRef": {
-                      "name": "events"
+                      "name": "products"
                     }
                   }
                 },
@@ -3397,16 +3651,16 @@
             },
             "response": {
               "namespace": "analytics",
-              "name": "events-graph",
+              "name": "products-graph",
               "uid": "21668e0d-cd17-5cdd-bd22-6c0b584b21a9",
               "resourceVersion": "42",
               "generation": "1",
               "creationTimestamp": "2026-05-12T10:00:00Z",
               "spec": {
                 "tables": {
-                  "events": {
+                  "products": {
                     "tableRef": {
-                      "name": "events"
+                      "name": "products"
                     }
                   }
                 },
@@ -3423,14 +3677,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-graph",
+              "name": "products-graph",
               "uid": "21668e0d-cd17-5cdd-bd22-6c0b584b21a9",
               "resourceVersion": "42",
               "spec": {
                 "tables": {
-                  "events": {
+                  "products": {
                     "tableRef": {
-                      "name": "archived-events"
+                      "name": "archived-products"
                     }
                   }
                 },
@@ -3439,16 +3693,16 @@
             },
             "response": {
               "namespace": "analytics",
-              "name": "events-graph",
+              "name": "products-graph",
               "uid": "21668e0d-cd17-5cdd-bd22-6c0b584b21a9",
               "resourceVersion": "43",
               "generation": "2",
               "creationTimestamp": "2026-05-12T10:00:00Z",
               "spec": {
                 "tables": {
-                  "events": {
+                  "products": {
                     "tableRef": {
-                      "name": "archived-events"
+                      "name": "archived-products"
                     }
                   }
                 },
@@ -3465,20 +3719,20 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-graph"
+              "name": "products-graph"
             },
             "response": {
               "namespace": "analytics",
-              "name": "events-graph",
+              "name": "products-graph",
               "uid": "21668e0d-cd17-5cdd-bd22-6c0b584b21a9",
               "resourceVersion": "42",
               "generation": "1",
               "creationTimestamp": "2026-05-12T10:00:00Z",
               "spec": {
                 "tables": {
-                  "events": {
+                  "products": {
                     "tableRef": {
-                      "name": "events"
+                      "name": "products"
                     }
                   }
                 },
@@ -3501,16 +3755,16 @@
               "resources": [
                 {
                   "namespace": "analytics",
-                  "name": "events-graph",
+                  "name": "products-graph",
                   "uid": "21668e0d-cd17-5cdd-bd22-6c0b584b21a9",
                   "resourceVersion": "42",
                   "generation": "1",
                   "creationTimestamp": "2026-05-12T10:00:00Z",
                   "spec": {
                     "tables": {
-                      "events": {
+                      "products": {
                         "tableRef": {
-                          "name": "events"
+                          "name": "products"
                         }
                       }
                     },
@@ -3530,11 +3784,11 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-graph-snapshot",
+              "name": "products-graph-snapshot",
               "spec": {
                 "data": {
                   "graphRef": {
-                    "name": "events-graph",
+                    "name": "products-graph",
                     "uid": "07a43e9d-0b29-5681-a27f-3eeb77e209be",
                     "generation": 1,
                     "semanticDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6"
@@ -3543,8 +3797,8 @@
                   "formatVersion": "prokrust.graph/v2",
                   "samplerVersion": "prokrust.sampler/v1",
                   "tableSnapshots": {
-                    "events": {
-                      "name": "events-snapshot",
+                    "products": {
+                      "name": "products-snapshot",
                       "uid": "f5d66dad-e2ca-5db3-8ea8-7569d0eaa226",
                       "artifactDigest": "sha256:a24f9f019381d4c071608fa7ed700a44ea2879f0d1ae614069668671e13af510",
                       "dataIdentity": "sha256:8a2144119702b4ffb0b24b311c4667ce8e22cdcc420c24b8abe5b7f0d87099ad"
@@ -3555,7 +3809,7 @@
             },
             "response": {
               "namespace": "analytics",
-              "name": "events-graph-snapshot",
+              "name": "products-graph-snapshot",
               "uid": "6b0df018-5f6c-5e46-84ef-4fcb307f82b2",
               "resourceVersion": "42",
               "generation": "1",
@@ -3563,7 +3817,7 @@
               "spec": {
                 "data": {
                   "graphRef": {
-                    "name": "events-graph",
+                    "name": "products-graph",
                     "uid": "07a43e9d-0b29-5681-a27f-3eeb77e209be",
                     "generation": 1,
                     "semanticDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6"
@@ -3572,8 +3826,8 @@
                   "formatVersion": "prokrust.graph/v2",
                   "samplerVersion": "prokrust.sampler/v1",
                   "tableSnapshots": {
-                    "events": {
-                      "name": "events-snapshot",
+                    "products": {
+                      "name": "products-snapshot",
                       "uid": "f5d66dad-e2ca-5db3-8ea8-7569d0eaa226",
                       "artifactDigest": "sha256:a24f9f019381d4c071608fa7ed700a44ea2879f0d1ae614069668671e13af510",
                       "dataIdentity": "sha256:8a2144119702b4ffb0b24b311c4667ce8e22cdcc420c24b8abe5b7f0d87099ad"
@@ -3592,11 +3846,11 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-graph-snapshot"
+              "name": "products-graph-snapshot"
             },
             "response": {
               "namespace": "analytics",
-              "name": "events-graph-snapshot",
+              "name": "products-graph-snapshot",
               "uid": "6b0df018-5f6c-5e46-84ef-4fcb307f82b2",
               "resourceVersion": "42",
               "generation": "1",
@@ -3604,7 +3858,7 @@
               "spec": {
                 "data": {
                   "graphRef": {
-                    "name": "events-graph",
+                    "name": "products-graph",
                     "uid": "07a43e9d-0b29-5681-a27f-3eeb77e209be",
                     "generation": 1,
                     "semanticDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6"
@@ -3613,8 +3867,8 @@
                   "formatVersion": "prokrust.graph/v2",
                   "samplerVersion": "prokrust.sampler/v1",
                   "tableSnapshots": {
-                    "events": {
-                      "name": "events-snapshot",
+                    "products": {
+                      "name": "products-snapshot",
                       "uid": "f5d66dad-e2ca-5db3-8ea8-7569d0eaa226",
                       "artifactDigest": "sha256:a24f9f019381d4c071608fa7ed700a44ea2879f0d1ae614069668671e13af510",
                       "dataIdentity": "sha256:8a2144119702b4ffb0b24b311c4667ce8e22cdcc420c24b8abe5b7f0d87099ad"
@@ -3639,7 +3893,7 @@
               "resources": [
                 {
                   "namespace": "analytics",
-                  "name": "events-graph-snapshot",
+                  "name": "products-graph-snapshot",
                   "uid": "6b0df018-5f6c-5e46-84ef-4fcb307f82b2",
                   "resourceVersion": "42",
                   "generation": "1",
@@ -3647,7 +3901,7 @@
                   "spec": {
                     "data": {
                       "graphRef": {
-                        "name": "events-graph",
+                        "name": "products-graph",
                         "uid": "07a43e9d-0b29-5681-a27f-3eeb77e209be",
                         "generation": 1,
                         "semanticDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6"
@@ -3656,8 +3910,8 @@
                       "formatVersion": "prokrust.graph/v2",
                       "samplerVersion": "prokrust.sampler/v1",
                       "tableSnapshots": {
-                        "events": {
-                          "name": "events-snapshot",
+                        "products": {
+                          "name": "products-snapshot",
                           "uid": "f5d66dad-e2ca-5db3-8ea8-7569d0eaa226",
                           "artifactDigest": "sha256:a24f9f019381d4c071608fa7ed700a44ea2879f0d1ae614069668671e13af510",
                           "dataIdentity": "sha256:8a2144119702b4ffb0b24b311c4667ce8e22cdcc420c24b8abe5b7f0d87099ad"
@@ -3680,14 +3934,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-graph-snapshot",
+              "name": "products-graph-snapshot",
               "uid": "6b0df018-5f6c-5e46-84ef-4fcb307f82b2"
             },
             "response": {
               "type": "WATCH_EVENT_TYPE_SNAPSHOT",
               "resource": {
                 "namespace": "analytics",
-                "name": "events-graph-snapshot",
+                "name": "products-graph-snapshot",
                 "uid": "6b0df018-5f6c-5e46-84ef-4fcb307f82b2",
                 "resourceVersion": "42",
                 "generation": "1",
@@ -3695,7 +3949,7 @@
                 "spec": {
                   "data": {
                     "graphRef": {
-                      "name": "events-graph",
+                      "name": "products-graph",
                       "uid": "07a43e9d-0b29-5681-a27f-3eeb77e209be",
                       "generation": 1,
                       "semanticDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6"
@@ -3704,8 +3958,8 @@
                     "formatVersion": "prokrust.graph/v2",
                     "samplerVersion": "prokrust.sampler/v1",
                     "tableSnapshots": {
-                      "events": {
-                        "name": "events-snapshot",
+                      "products": {
+                        "name": "products-snapshot",
                         "uid": "f5d66dad-e2ca-5db3-8ea8-7569d0eaa226",
                         "artifactDigest": "sha256:a24f9f019381d4c071608fa7ed700a44ea2879f0d1ae614069668671e13af510",
                         "dataIdentity": "sha256:8a2144119702b4ffb0b24b311c4667ce8e22cdcc420c24b8abe5b7f0d87099ad"
@@ -3725,13 +3979,13 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-graph-snapshot",
+              "name": "products-graph-snapshot",
               "uid": "6b0df018-5f6c-5e46-84ef-4fcb307f82b2",
               "resourceVersion": "42"
             },
             "response": {
               "namespace": "analytics",
-              "name": "events-graph-snapshot",
+              "name": "products-graph-snapshot",
               "uid": "6b0df018-5f6c-5e46-84ef-4fcb307f82b2",
               "resourceVersion": "42",
               "generation": "1",
@@ -3739,7 +3993,7 @@
               "spec": {
                 "data": {
                   "graphRef": {
-                    "name": "events-graph",
+                    "name": "products-graph",
                     "uid": "07a43e9d-0b29-5681-a27f-3eeb77e209be",
                     "generation": 1,
                     "semanticDigest": "sha256:4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6"
@@ -3748,8 +4002,8 @@
                   "formatVersion": "prokrust.graph/v2",
                   "samplerVersion": "prokrust.sampler/v1",
                   "tableSnapshots": {
-                    "events": {
-                      "name": "events-snapshot",
+                    "products": {
+                      "name": "products-snapshot",
                       "uid": "f5d66dad-e2ca-5db3-8ea8-7569d0eaa226",
                       "artifactDigest": "sha256:a24f9f019381d4c071608fa7ed700a44ea2879f0d1ae614069668671e13af510",
                       "dataIdentity": "sha256:8a2144119702b4ffb0b24b311c4667ce8e22cdcc420c24b8abe5b7f0d87099ad"
@@ -3768,7 +4022,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-graph-snapshot",
+              "name": "products-graph-snapshot",
               "uid": "6b0df018-5f6c-5e46-84ef-4fcb307f82b2"
             },
             "response": {
@@ -3791,7 +4045,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "events-graph-snapshot",
+              "name": "products-graph-snapshot",
               "uid": "6b0df018-5f6c-5e46-84ef-4fcb307f82b2",
               "podName": "worker-0",
               "container": "main",
@@ -3813,26 +4067,26 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "value-query",
+              "name": "price-query",
               "spec": {
                 "graphRef": {
-                  "name": "events-graph"
+                  "name": "products-graph"
                 },
-                "pql": "PREDICT events.value FOR EACH events.event_id"
+                "pql": "PREDICT products.first_price FOR EACH products.id"
               }
             },
             "response": {
               "namespace": "analytics",
-              "name": "value-query",
+              "name": "price-query",
               "uid": "3001a61c-1c61-5f69-8131-1930387b24b2",
               "resourceVersion": "42",
               "generation": "1",
               "creationTimestamp": "2026-05-12T10:00:00Z",
               "spec": {
                 "graphRef": {
-                  "name": "events-graph"
+                  "name": "products-graph"
                 },
-                "pql": "PREDICT events.value FOR EACH events.event_id"
+                "pql": "PREDICT products.first_price FOR EACH products.id"
               }
             }
           }
@@ -3845,19 +4099,19 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "value-query",
+              "name": "price-query",
               "uid": "3001a61c-1c61-5f69-8131-1930387b24b2",
               "resourceVersion": "42",
               "spec": {
                 "graphRef": {
                   "name": "archived-graph"
                 },
-                "pql": "PREDICT events.value FOR EACH events.event_id"
+                "pql": "PREDICT products.first_price FOR EACH products.id"
               }
             },
             "response": {
               "namespace": "analytics",
-              "name": "value-query",
+              "name": "price-query",
               "uid": "3001a61c-1c61-5f69-8131-1930387b24b2",
               "resourceVersion": "43",
               "generation": "2",
@@ -3866,7 +4120,7 @@
                 "graphRef": {
                   "name": "archived-graph"
                 },
-                "pql": "PREDICT events.value FOR EACH events.event_id"
+                "pql": "PREDICT products.first_price FOR EACH products.id"
               }
             }
           }
@@ -3879,20 +4133,20 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "value-query"
+              "name": "price-query"
             },
             "response": {
               "namespace": "analytics",
-              "name": "value-query",
+              "name": "price-query",
               "uid": "3001a61c-1c61-5f69-8131-1930387b24b2",
               "resourceVersion": "42",
               "generation": "1",
               "creationTimestamp": "2026-05-12T10:00:00Z",
               "spec": {
                 "graphRef": {
-                  "name": "events-graph"
+                  "name": "products-graph"
                 },
-                "pql": "PREDICT events.value FOR EACH events.event_id"
+                "pql": "PREDICT products.first_price FOR EACH products.id"
               }
             }
           }
@@ -3911,16 +4165,16 @@
               "resources": [
                 {
                   "namespace": "analytics",
-                  "name": "value-query",
+                  "name": "price-query",
                   "uid": "3001a61c-1c61-5f69-8131-1930387b24b2",
                   "resourceVersion": "42",
                   "generation": "1",
                   "creationTimestamp": "2026-05-12T10:00:00Z",
                   "spec": {
                     "graphRef": {
-                      "name": "events-graph"
+                      "name": "products-graph"
                     },
-                    "pql": "PREDICT events.value FOR EACH events.event_id"
+                    "pql": "PREDICT products.first_price FOR EACH products.id"
                   }
                 }
               ],
@@ -4027,14 +4281,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "predict-values",
+              "name": "predict-prices",
               "uid": "7c787fd5-3835-58e1-8901-bd16ab9dec09",
               "resourceVersion": "42"
             },
             "response": {
               "resource": {
                 "namespace": "analytics",
-                "name": "predict-values",
+                "name": "predict-prices",
                 "uid": "7c787fd5-3835-58e1-8901-bd16ab9dec09",
                 "resourceVersion": "42",
                 "generation": "1",
@@ -4042,11 +4296,11 @@
                 "spec": {
                   "modelSource": {
                     "kind": "TrainingRun",
-                    "name": "train-values"
+                    "name": "train-prices"
                   },
                   "graphSnapshotSource": {
                     "kind": "SnapshotPreparation",
-                    "name": "prepare-events"
+                    "name": "prepare-products"
                   },
                   "resources": {
                     "requests": {
@@ -4063,7 +4317,8 @@
                   "output": {
                     "format": "Parquet",
                     "partitionCount": 1
-                  }
+                  },
+                  "population": "AllEligible"
                 }
               },
               "deletionRequested": true
@@ -4078,14 +4333,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "values-endpoint",
+              "name": "prices-endpoint",
               "uid": "4291cf99-e041-5561-880f-9eb306515b82",
               "resourceVersion": "42"
             },
             "response": {
               "resource": {
                 "namespace": "analytics",
-                "name": "values-endpoint",
+                "name": "prices-endpoint",
                 "uid": "4291cf99-e041-5561-880f-9eb306515b82",
                 "resourceVersion": "42",
                 "generation": "1",
@@ -4093,11 +4348,11 @@
                 "spec": {
                   "modelSource": {
                     "kind": "TrainingRun",
-                    "name": "train-values"
+                    "name": "train-prices"
                   },
                   "graphSnapshotSource": {
                     "kind": "SnapshotPreparation",
-                    "name": "prepare-events"
+                    "name": "prepare-products"
                   },
                   "resources": {
                     "requests": {
@@ -4126,21 +4381,21 @@
         },
         {
           "name": "CreatePredictionRun",
-          "description": "Create a PredictionRun in the workspace from its complete Kubernetes spec. Kubernetes\nadmission validates the spec before the resource is created.",
+          "description": "Create a PredictionRun from its complete Kubernetes spec. This static query estimates\nfirst_price for each product. Every product already has a price, so use AllEligible\nto score those rows. Omit population to score only rows with missing labels.",
           "input": "prokrust.api.v1alpha1.CreateResourceRequest",
           "output": "prokrust.api.v1alpha1.Resource",
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "predict-values",
+              "name": "predict-prices",
               "spec": {
                 "modelSource": {
                   "kind": "TrainingRun",
-                  "name": "train-values"
+                  "name": "train-prices"
                 },
                 "graphSnapshotSource": {
                   "kind": "SnapshotPreparation",
-                  "name": "prepare-events"
+                  "name": "prepare-products"
                 },
                 "resources": {
                   "requests": {
@@ -4157,12 +4412,13 @@
                 "output": {
                   "format": "Parquet",
                   "partitionCount": 1
-                }
+                },
+                "population": "AllEligible"
               }
             },
             "response": {
               "namespace": "analytics",
-              "name": "predict-values",
+              "name": "predict-prices",
               "uid": "7c787fd5-3835-58e1-8901-bd16ab9dec09",
               "resourceVersion": "42",
               "generation": "1",
@@ -4170,11 +4426,11 @@
               "spec": {
                 "modelSource": {
                   "kind": "TrainingRun",
-                  "name": "train-values"
+                  "name": "train-prices"
                 },
                 "graphSnapshotSource": {
                   "kind": "SnapshotPreparation",
-                  "name": "prepare-events"
+                  "name": "prepare-products"
                 },
                 "resources": {
                   "requests": {
@@ -4191,7 +4447,8 @@
                 "output": {
                   "format": "Parquet",
                   "partitionCount": 1
-                }
+                },
+                "population": "AllEligible"
               }
             }
           }
@@ -4204,11 +4461,11 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "predict-values"
+              "name": "predict-prices"
             },
             "response": {
               "namespace": "analytics",
-              "name": "predict-values",
+              "name": "predict-prices",
               "uid": "7c787fd5-3835-58e1-8901-bd16ab9dec09",
               "resourceVersion": "42",
               "generation": "1",
@@ -4216,11 +4473,11 @@
               "spec": {
                 "modelSource": {
                   "kind": "TrainingRun",
-                  "name": "train-values"
+                  "name": "train-prices"
                 },
                 "graphSnapshotSource": {
                   "kind": "SnapshotPreparation",
-                  "name": "prepare-events"
+                  "name": "prepare-products"
                 },
                 "resources": {
                   "requests": {
@@ -4237,7 +4494,8 @@
                 "output": {
                   "format": "Parquet",
                   "partitionCount": 1
-                }
+                },
+                "population": "AllEligible"
               }
             }
           }
@@ -4256,7 +4514,7 @@
               "resources": [
                 {
                   "namespace": "analytics",
-                  "name": "predict-values",
+                  "name": "predict-prices",
                   "uid": "7c787fd5-3835-58e1-8901-bd16ab9dec09",
                   "resourceVersion": "42",
                   "generation": "1",
@@ -4264,11 +4522,11 @@
                   "spec": {
                     "modelSource": {
                       "kind": "TrainingRun",
-                      "name": "train-values"
+                      "name": "train-prices"
                     },
                     "graphSnapshotSource": {
                       "kind": "SnapshotPreparation",
-                      "name": "prepare-events"
+                      "name": "prepare-products"
                     },
                     "resources": {
                       "requests": {
@@ -4285,7 +4543,8 @@
                     "output": {
                       "format": "Parquet",
                       "partitionCount": 1
-                    }
+                    },
+                    "population": "AllEligible"
                   }
                 }
               ],
@@ -4302,14 +4561,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "predict-values",
+              "name": "predict-prices",
               "uid": "7c787fd5-3835-58e1-8901-bd16ab9dec09"
             },
             "response": {
               "type": "WATCH_EVENT_TYPE_SNAPSHOT",
               "resource": {
                 "namespace": "analytics",
-                "name": "predict-values",
+                "name": "predict-prices",
                 "uid": "7c787fd5-3835-58e1-8901-bd16ab9dec09",
                 "resourceVersion": "42",
                 "generation": "1",
@@ -4317,11 +4576,11 @@
                 "spec": {
                   "modelSource": {
                     "kind": "TrainingRun",
-                    "name": "train-values"
+                    "name": "train-prices"
                   },
                   "graphSnapshotSource": {
                     "kind": "SnapshotPreparation",
-                    "name": "prepare-events"
+                    "name": "prepare-products"
                   },
                   "resources": {
                     "requests": {
@@ -4338,7 +4597,8 @@
                   "output": {
                     "format": "Parquet",
                     "partitionCount": 1
-                  }
+                  },
+                  "population": "AllEligible"
                 }
               }
             }
@@ -4352,13 +4612,13 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "predict-values",
+              "name": "predict-prices",
               "uid": "7c787fd5-3835-58e1-8901-bd16ab9dec09",
               "resourceVersion": "42"
             },
             "response": {
               "namespace": "analytics",
-              "name": "predict-values",
+              "name": "predict-prices",
               "uid": "7c787fd5-3835-58e1-8901-bd16ab9dec09",
               "resourceVersion": "43",
               "generation": "1",
@@ -4366,11 +4626,11 @@
               "spec": {
                 "modelSource": {
                   "kind": "TrainingRun",
-                  "name": "train-values"
+                  "name": "train-prices"
                 },
                 "graphSnapshotSource": {
                   "kind": "SnapshotPreparation",
-                  "name": "prepare-events"
+                  "name": "prepare-products"
                 },
                 "resources": {
                   "requests": {
@@ -4387,7 +4647,8 @@
                 "output": {
                   "format": "Parquet",
                   "partitionCount": 1
-                }
+                },
+                "population": "AllEligible"
               },
               "annotations": {
                 "ml.prokrust.ai/cancel": "true"
@@ -4403,7 +4664,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "predict-values",
+              "name": "predict-prices",
               "uid": "7c787fd5-3835-58e1-8901-bd16ab9dec09"
             },
             "response": {
@@ -4426,7 +4687,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "predict-values",
+              "name": "predict-prices",
               "uid": "7c787fd5-3835-58e1-8901-bd16ab9dec09",
               "podName": "worker-0",
               "container": "main",
@@ -4448,7 +4709,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "predict-values",
+              "name": "predict-prices",
               "uid": "7c787fd5-3835-58e1-8901-bd16ab9dec09",
               "pageSize": 10
             },
@@ -4475,7 +4736,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "predict-values",
+              "name": "predict-prices",
               "uid": "7c787fd5-3835-58e1-8901-bd16ab9dec09",
               "manifestDigest": "sha256:c687d66a4fa16752ac849be49935d560250318839e5e350e3aa129c2d732a103",
               "fileIndex": 0,
@@ -4521,7 +4782,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "predict-values",
+              "name": "predict-prices",
               "uid": "7c787fd5-3835-58e1-8901-bd16ab9dec09",
               "manifestDigest": "sha256:c687d66a4fa16752ac849be49935d560250318839e5e350e3aa129c2d732a103",
               "fileIndex": 0
@@ -4548,15 +4809,15 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "values-endpoint",
+              "name": "prices-endpoint",
               "spec": {
                 "modelSource": {
                   "kind": "TrainingRun",
-                  "name": "train-values"
+                  "name": "train-prices"
                 },
                 "graphSnapshotSource": {
                   "kind": "SnapshotPreparation",
-                  "name": "prepare-events"
+                  "name": "prepare-products"
                 },
                 "resources": {
                   "requests": {
@@ -4581,7 +4842,7 @@
             },
             "response": {
               "namespace": "analytics",
-              "name": "values-endpoint",
+              "name": "prices-endpoint",
               "uid": "4291cf99-e041-5561-880f-9eb306515b82",
               "resourceVersion": "42",
               "generation": "1",
@@ -4589,11 +4850,11 @@
               "spec": {
                 "modelSource": {
                   "kind": "TrainingRun",
-                  "name": "train-values"
+                  "name": "train-prices"
                 },
                 "graphSnapshotSource": {
                   "kind": "SnapshotPreparation",
-                  "name": "prepare-events"
+                  "name": "prepare-products"
                 },
                 "resources": {
                   "requests": {
@@ -4626,17 +4887,17 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "values-endpoint",
+              "name": "prices-endpoint",
               "uid": "4291cf99-e041-5561-880f-9eb306515b82",
               "resourceVersion": "42",
               "spec": {
                 "modelSource": {
                   "kind": "TrainingRun",
-                  "name": "train-values"
+                  "name": "train-prices"
                 },
                 "graphSnapshotSource": {
                   "kind": "SnapshotPreparation",
-                  "name": "prepare-events"
+                  "name": "prepare-products"
                 },
                 "resources": {
                   "requests": {
@@ -4661,7 +4922,7 @@
             },
             "response": {
               "namespace": "analytics",
-              "name": "values-endpoint",
+              "name": "prices-endpoint",
               "uid": "4291cf99-e041-5561-880f-9eb306515b82",
               "resourceVersion": "43",
               "generation": "2",
@@ -4669,11 +4930,11 @@
               "spec": {
                 "modelSource": {
                   "kind": "TrainingRun",
-                  "name": "train-values"
+                  "name": "train-prices"
                 },
                 "graphSnapshotSource": {
                   "kind": "SnapshotPreparation",
-                  "name": "prepare-events"
+                  "name": "prepare-products"
                 },
                 "resources": {
                   "requests": {
@@ -4706,11 +4967,11 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "values-endpoint"
+              "name": "prices-endpoint"
             },
             "response": {
               "namespace": "analytics",
-              "name": "values-endpoint",
+              "name": "prices-endpoint",
               "uid": "4291cf99-e041-5561-880f-9eb306515b82",
               "resourceVersion": "42",
               "generation": "1",
@@ -4718,11 +4979,11 @@
               "spec": {
                 "modelSource": {
                   "kind": "TrainingRun",
-                  "name": "train-values"
+                  "name": "train-prices"
                 },
                 "graphSnapshotSource": {
                   "kind": "SnapshotPreparation",
-                  "name": "prepare-events"
+                  "name": "prepare-products"
                 },
                 "resources": {
                   "requests": {
@@ -4761,7 +5022,7 @@
               "resources": [
                 {
                   "namespace": "analytics",
-                  "name": "values-endpoint",
+                  "name": "prices-endpoint",
                   "uid": "4291cf99-e041-5561-880f-9eb306515b82",
                   "resourceVersion": "42",
                   "generation": "1",
@@ -4769,11 +5030,11 @@
                   "spec": {
                     "modelSource": {
                       "kind": "TrainingRun",
-                      "name": "train-values"
+                      "name": "train-prices"
                     },
                     "graphSnapshotSource": {
                       "kind": "SnapshotPreparation",
-                      "name": "prepare-events"
+                      "name": "prepare-products"
                     },
                     "resources": {
                       "requests": {
@@ -4810,14 +5071,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "values-endpoint",
+              "name": "prices-endpoint",
               "uid": "4291cf99-e041-5561-880f-9eb306515b82"
             },
             "response": {
               "type": "WATCH_EVENT_TYPE_SNAPSHOT",
               "resource": {
                 "namespace": "analytics",
-                "name": "values-endpoint",
+                "name": "prices-endpoint",
                 "uid": "4291cf99-e041-5561-880f-9eb306515b82",
                 "resourceVersion": "42",
                 "generation": "1",
@@ -4825,11 +5086,11 @@
                 "spec": {
                   "modelSource": {
                     "kind": "TrainingRun",
-                    "name": "train-values"
+                    "name": "train-prices"
                   },
                   "graphSnapshotSource": {
                     "kind": "SnapshotPreparation",
-                    "name": "prepare-events"
+                    "name": "prepare-products"
                   },
                   "resources": {
                     "requests": {
@@ -4864,7 +5125,7 @@
       "methods": [
         {
           "name": "ListConnectorProviders",
-          "description": "Discover providers visible in a workspace. Choose an enabled provider. Use its connection\ntype for Kubernetes resources and its default selector schema for new source selections.\nThe full response also includes release details, JSON schemas and capabilities.",
+          "description": "Discover providers visible in a workspace. Choose an enabled provider and use its\nconnection type and default selector version. This example shows selected fields.\nThe full descriptor includes schemas and capabilities.",
           "input": "prokrust.api.v1alpha1.ListConnectorProvidersRequest",
           "output": "prokrust.api.v1alpha1.ListConnectorProvidersResponse",
           "examples": {
@@ -4874,15 +5135,15 @@
             "response": {
               "providers": [
                 {
-                  "id": "prokrust.ai/synthetic",
+                  "id": "prokrust.ai/github",
                   "enabled": true,
                   "connections": [
                     {
                       "type": {
                         "apiVersion": "sources.prokrust.ai/v1beta1",
-                        "kind": "SyntheticConnection"
+                        "kind": "GitHubConnection"
                       },
-                      "plural": "syntheticconnections"
+                      "plural": "githubconnections"
                     }
                   ],
                   "selectors": [
@@ -4891,7 +5152,7 @@
                       "defaultForNew": true
                     }
                   ],
-                  "displayName": "Synthetic Events"
+                  "displayName": "GitHub Files"
                 }
               ]
             }
@@ -4899,30 +5160,51 @@
         },
         {
           "name": "CreateSourceConnection",
-          "description": "Create a connection for an enabled provider. Copy the connection type from\nListConnectorProviders and validate the spec against its schema. For ProtoJSON,\nbase64-encode the complete spec as UTF-8 JSON. The response shows the decoded spec.",
+          "description": "Create a connection for an enabled provider. Copy the type from ListConnectorProviders.\nValidate the spec against the connection schema. Encode the complete spec as UTF-8\nJSON, then base64 for ProtoJSON. The response shows the decoded spec.\nThis example requires permission to create githubconnections in the workspace.\nThe GitHub provider reads public files without a GitHub token.",
           "input": "prokrust.api.v1alpha1.CreateSourceConnectionRequest",
           "output": "prokrust.api.v1alpha1.Resource",
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "source",
+              "name": "uci-retail-github",
               "type": {
                 "apiVersion": "sources.prokrust.ai/v1beta1",
-                "kind": "SyntheticConnection"
+                "kind": "GitHubConnection"
               },
-              "specJson": "eyJzZWVkIjo0MiwicGFydGl0aW9ucyI6Miwicm93c1BlclBhcnRpdGlvbiI6NjR9"
+              "specJson": "eyJyZXBvc2l0b3J5IjoicHJva3J1c3QtYWkvZGF0YXNldHMiLCJjb21taXQiOiJlNzg0MzQyMTdmNzI4NjBhNmMzYzJiYTY5OGRlMDY5M2Q1YjQyYzlhIiwiZmlsZXMiOlt7InBhdGgiOiJ1Y2ktcmV0YWlsL3YxL2N1c3RvbWVycy5wYXJxdWV0Iiwic2hhMjU2IjoiNjdiNzNkMjYwNWM1NzM3YjA0ZDRjOWE3ODY4MzAwNGJmZWNkNDA0MjY1Zjg5YWMwMGFkNWY4MjM5MmE0NTIwMSIsImJ5dGVzIjo2ODY5MX0seyJwYXRoIjoidWNpLXJldGFpbC92MS9wcm9kdWN0cy5wYXJxdWV0Iiwic2hhMjU2IjoiOTBjYjg5ZDdiNDYwZjA4NGY0MTFmZTFkMWJmOGJhOWQ3MmZjYzUxYTM5N2MwNjNmN2NhN2VmYmQ4ZDAzYWEyZCIsImJ5dGVzIjo2NDE2MH0seyJwYXRoIjoidWNpLXJldGFpbC92MS9pbnZvaWNlcy5wYXJxdWV0Iiwic2hhMjU2IjoiMGU1OTJiODY4YTI2MjQ2MzdjZDM4ODk2ODQ3NzMyNzUzMDcyOTJlNDlhMzVjOTI2ZDQxOGJjMjAyMGU4YmZjOSIsImJ5dGVzIjo1NDEwNDZ9LHsicGF0aCI6InVjaS1yZXRhaWwvdjEvaW52b2ljZV9saW5lcy5wYXJxdWV0Iiwic2hhMjU2IjoiMTM5OTVmMTczZDIxZDAxZDJmYTU3Mzk1NGNlYjY2ZDhlNTY0YmRmNGZmNTg3N2YzMDgyMWRkYTMwNzdhMDg0YiIsImJ5dGVzIjo1MDk5NTA1fV19"
             },
             "response": {
               "namespace": "analytics",
-              "name": "source",
+              "name": "uci-retail-github",
               "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065",
               "resourceVersion": "42",
               "generation": "1",
               "creationTimestamp": "2026-05-12T10:00:00Z",
               "spec": {
-                "seed": 42,
-                "partitions": 2,
-                "rowsPerPartition": 64
+                "repository": "prokrust-ai/datasets",
+                "commit": "e78434217f72860a6c3c2ba698de0693d5b42c9a",
+                "files": [
+                  {
+                    "path": "uci-retail/v1/customers.parquet",
+                    "sha256": "67b73d2605c5737b04d4c9a78683004bfecd404265f89ac00ad5f82392a45201",
+                    "bytes": 68691
+                  },
+                  {
+                    "path": "uci-retail/v1/products.parquet",
+                    "sha256": "90cb89d7b460f084f411fe1d1bf8ba9d72fcc51a397c063f7ca7efbd8d03aa2d",
+                    "bytes": 64160
+                  },
+                  {
+                    "path": "uci-retail/v1/invoices.parquet",
+                    "sha256": "0e592b868a2624637cd3889684773275307292e49a35c926d418bc2020e8bfc9",
+                    "bytes": 541046
+                  },
+                  {
+                    "path": "uci-retail/v1/invoice_lines.parquet",
+                    "sha256": "13995f173d21d01d2fa573954ceb66d8e564bdf4ff5877f30821dda3077a084b",
+                    "bytes": 5099505
+                  }
+                ]
               }
             }
           }
@@ -4935,23 +5217,44 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "source",
+              "name": "uci-retail-github",
               "type": {
                 "apiVersion": "sources.prokrust.ai/v1beta1",
-                "kind": "SyntheticConnection"
+                "kind": "GitHubConnection"
               }
             },
             "response": {
               "namespace": "analytics",
-              "name": "source",
+              "name": "uci-retail-github",
               "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065",
               "resourceVersion": "42",
               "generation": "1",
               "creationTimestamp": "2026-05-12T10:00:00Z",
               "spec": {
-                "seed": 42,
-                "partitions": 2,
-                "rowsPerPartition": 64
+                "repository": "prokrust-ai/datasets",
+                "commit": "e78434217f72860a6c3c2ba698de0693d5b42c9a",
+                "files": [
+                  {
+                    "path": "uci-retail/v1/customers.parquet",
+                    "sha256": "67b73d2605c5737b04d4c9a78683004bfecd404265f89ac00ad5f82392a45201",
+                    "bytes": 68691
+                  },
+                  {
+                    "path": "uci-retail/v1/products.parquet",
+                    "sha256": "90cb89d7b460f084f411fe1d1bf8ba9d72fcc51a397c063f7ca7efbd8d03aa2d",
+                    "bytes": 64160
+                  },
+                  {
+                    "path": "uci-retail/v1/invoices.parquet",
+                    "sha256": "0e592b868a2624637cd3889684773275307292e49a35c926d418bc2020e8bfc9",
+                    "bytes": 541046
+                  },
+                  {
+                    "path": "uci-retail/v1/invoice_lines.parquet",
+                    "sha256": "13995f173d21d01d2fa573954ceb66d8e564bdf4ff5877f30821dda3077a084b",
+                    "bytes": 5099505
+                  }
+                ]
               }
             }
           }
@@ -4966,7 +5269,7 @@
               "namespace": "analytics",
               "type": {
                 "apiVersion": "sources.prokrust.ai/v1beta1",
-                "kind": "SyntheticConnection"
+                "kind": "GitHubConnection"
               },
               "pageSize": 10
             },
@@ -4974,15 +5277,36 @@
               "connections": [
                 {
                   "namespace": "analytics",
-                  "name": "source",
+                  "name": "uci-retail-github",
                   "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065",
                   "resourceVersion": "42",
                   "generation": "1",
                   "creationTimestamp": "2026-05-12T10:00:00Z",
                   "spec": {
-                    "seed": 42,
-                    "partitions": 2,
-                    "rowsPerPartition": 64
+                    "repository": "prokrust-ai/datasets",
+                    "commit": "e78434217f72860a6c3c2ba698de0693d5b42c9a",
+                    "files": [
+                      {
+                        "path": "uci-retail/v1/customers.parquet",
+                        "sha256": "67b73d2605c5737b04d4c9a78683004bfecd404265f89ac00ad5f82392a45201",
+                        "bytes": 68691
+                      },
+                      {
+                        "path": "uci-retail/v1/products.parquet",
+                        "sha256": "90cb89d7b460f084f411fe1d1bf8ba9d72fcc51a397c063f7ca7efbd8d03aa2d",
+                        "bytes": 64160
+                      },
+                      {
+                        "path": "uci-retail/v1/invoices.parquet",
+                        "sha256": "0e592b868a2624637cd3889684773275307292e49a35c926d418bc2020e8bfc9",
+                        "bytes": 541046
+                      },
+                      {
+                        "path": "uci-retail/v1/invoice_lines.parquet",
+                        "sha256": "13995f173d21d01d2fa573954ceb66d8e564bdf4ff5877f30821dda3077a084b",
+                        "bytes": 5099505
+                      }
+                    ]
                   }
                 }
               ]
@@ -4999,9 +5323,9 @@
               "namespace": "analytics",
               "type": {
                 "apiVersion": "sources.prokrust.ai/v1beta1",
-                "kind": "SyntheticConnection"
+                "kind": "GitHubConnection"
               },
-              "name": "source",
+              "name": "uci-retail-github",
               "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065",
               "resourceVersion": "42"
             },
@@ -5012,7 +5336,7 @@
         },
         {
           "name": "ProbeSourceConnection",
-          "description": "Run the enabled provider’s access probe against the pinned connection. Decode responseJson\nas UTF-8 connector ProtoJSON. The example decodes to a positive usability result. The\nconnection UID must still match the caller-readable object.",
+          "description": "Run the enabled provider’s access probe against the pinned connection. Decode responseJson\nas UTF-8 connector ProtoJSON. The example decodes to a positive usability result. The\ncaller needs permission to read the connection. Use its current UID. The GitHub\nprovider checks the first file. Inspect individual files to check their availability.",
           "input": "prokrust.api.v1alpha1.ProbeSourceConnectionRequest",
           "output": "prokrust.api.v1alpha1.ConnectorDiscoveryResponse",
           "examples": {
@@ -5021,9 +5345,9 @@
               "connection": {
                 "type": {
                   "apiVersion": "sources.prokrust.ai/v1beta1",
-                  "kind": "SyntheticConnection"
+                  "kind": "GitHubConnection"
                 },
-                "name": "source",
+                "name": "uci-retail-github",
                 "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
               }
             },
@@ -5034,7 +5358,7 @@
         },
         {
           "name": "BrowseConnectorSources",
-          "description": "Browse one bounded page of sources. Omit parent to browse the root. Pass a returned token\nback as opaque bytes. The example decodes to a selectable events entry.",
+          "description": "Browse one bounded page of sources. Omit parent to browse the root. Pass a returned token\nback as opaque bytes. The example lists four selectable files at the pinned commit.",
           "input": "prokrust.api.v1alpha1.BrowseConnectorSourcesRequest",
           "output": "prokrust.api.v1alpha1.ConnectorDiscoveryResponse",
           "examples": {
@@ -5043,21 +5367,21 @@
               "connection": {
                 "type": {
                   "apiVersion": "sources.prokrust.ai/v1beta1",
-                  "kind": "SyntheticConnection"
+                  "kind": "GitHubConnection"
                 },
-                "name": "source",
+                "name": "uci-retail-github",
                 "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
               },
               "pageSize": 10
             },
             "response": {
-              "responseJson": "eyJlbnRyaWVzIjpbeyJkaXNwbGF5TmFtZSI6IkV2ZW50cyIsImNhdGVnb3J5IjoiZml4dHVyZSIsInNlbGVjdGFibGUiOnRydWUsInNlbGVjdG9yIjp7InNjaGVtYVZlcnNpb24iOiJ2MSIsImNhbm9uaWNhbEpzb24iOiJleUprWVhSaGMyVjBJam9pWlhabGJuUnpJbjA9In19XX0="
+              "responseJson": "eyJlbnRyaWVzIjpbeyJjYXRlZ29yeSI6ImZpbGUiLCJkaXNwbGF5TmFtZSI6InVjaS1yZXRhaWwvdjEvY3VzdG9tZXJzLnBhcnF1ZXQiLCJzZWxlY3RhYmxlIjp0cnVlLCJzZWxlY3RvciI6eyJjYW5vbmljYWxKc29uIjoiZXlKd1lYUm9Jam9pZFdOcExYSmxkR0ZwYkM5Mk1TOWpkWE4wYjIxbGNuTXVjR0Z5Y1hWbGRDSjkiLCJzY2hlbWFWZXJzaW9uIjoidjEifX0seyJjYXRlZ29yeSI6ImZpbGUiLCJkaXNwbGF5TmFtZSI6InVjaS1yZXRhaWwvdjEvcHJvZHVjdHMucGFycXVldCIsInNlbGVjdGFibGUiOnRydWUsInNlbGVjdG9yIjp7ImNhbm9uaWNhbEpzb24iOiJleUp3WVhSb0lqb2lkV05wTFhKbGRHRnBiQzkyTVM5d2NtOWtkV04wY3k1d1lYSnhkV1YwSW4wPSIsInNjaGVtYVZlcnNpb24iOiJ2MSJ9fSx7ImNhdGVnb3J5IjoiZmlsZSIsImRpc3BsYXlOYW1lIjoidWNpLXJldGFpbC92MS9pbnZvaWNlcy5wYXJxdWV0Iiwic2VsZWN0YWJsZSI6dHJ1ZSwic2VsZWN0b3IiOnsiY2Fub25pY2FsSnNvbiI6ImV5SndZWFJvSWpvaWRXTnBMWEpsZEdGcGJDOTJNUzlwYm5admFXTmxjeTV3WVhKeGRXVjBJbjA9Iiwic2NoZW1hVmVyc2lvbiI6InYxIn19LHsiY2F0ZWdvcnkiOiJmaWxlIiwiZGlzcGxheU5hbWUiOiJ1Y2ktcmV0YWlsL3YxL2ludm9pY2VfbGluZXMucGFycXVldCIsInNlbGVjdGFibGUiOnRydWUsInNlbGVjdG9yIjp7ImNhbm9uaWNhbEpzb24iOiJleUp3WVhSb0lqb2lkV05wTFhKbGRHRnBiQzkyTVM5cGJuWnZhV05sWDJ4cGJtVnpMbkJoY25GMVpYUWlmUT09Iiwic2NoZW1hVmVyc2lvbiI6InYxIn19XX0="
             }
           }
         },
         {
           "name": "InspectConnectorSource",
-          "description": "Inspect one source using the selector version and configuration advertised by the enabled\nprovider. The example decodes to selected metadata from the Synthetic connector.",
+          "description": "Inspect one source using the selector version and configuration advertised by the enabled\nprovider. The example selects uci-retail/v1/customers.parquet and returns its size.",
           "input": "prokrust.api.v1alpha1.InspectConnectorSourceRequest",
           "output": "prokrust.api.v1alpha1.ConnectorDiscoveryResponse",
           "examples": {
@@ -5066,18 +5390,18 @@
               "connection": {
                 "type": {
                   "apiVersion": "sources.prokrust.ai/v1beta1",
-                  "kind": "SyntheticConnection"
+                  "kind": "GitHubConnection"
                 },
-                "name": "source",
+                "name": "uci-retail-github",
                 "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
               },
               "selector": {
                 "schemaVersion": "v1",
-                "configJson": "eyJkYXRhc2V0IjoiZXZlbnRzIn0="
+                "configJson": "eyJwYXRoIjoidWNpLXJldGFpbC92MS9jdXN0b21lcnMucGFycXVldCJ9"
               }
             },
             "response": {
-              "responseJson": "eyJkZXRlY3RlZEZvcm1hdHMiOlsiY3N2Il0sIm1ldGFkYXRhIjp7ImVzdGltYXRlZFJvd3MiOiIxMjgiLCJlc3RpbWF0ZWRPYmplY3RzIjoiMiIsImJhc2lzIjoic3ludGhldGljLWdlbmVyYXRvci1tZXRhZGF0YSJ9fQ=="
+              "responseJson": "eyJkZXRlY3RlZEZvcm1hdHMiOlsicGFycXVldCJdLCJtZXRhZGF0YSI6eyJiYXNpcyI6ImdpdGh1Yi1waW5uZWQtZmlsZSIsImVzdGltYXRlZEJ5dGVzIjoiNjg2OTEiLCJlc3RpbWF0ZWRPYmplY3RzIjoiMSIsIm9ic2VydmVkQXQiOiIyMDI2LTAzLTEwVDEyOjAwOjAwWiJ9fQ=="
             }
           }
         }
@@ -5096,25 +5420,25 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "train-values",
+              "name": "train-prices",
               "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd",
               "resourceVersion": "42"
             },
             "response": {
               "resource": {
                 "namespace": "analytics",
-                "name": "train-values",
+                "name": "train-prices",
                 "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd",
                 "resourceVersion": "42",
                 "generation": "1",
                 "creationTimestamp": "2026-05-12T10:00:00Z",
                 "spec": {
                   "queryRef": {
-                    "name": "value-query"
+                    "name": "price-query"
                   },
                   "graphSnapshotSource": {
                     "kind": "SnapshotPreparation",
-                    "name": "prepare-events"
+                    "name": "prepare-products"
                   },
                   "split": {
                     "type": "HashRatio",
@@ -5181,11 +5505,11 @@
                 "spec": {
                   "template": {
                     "queryRef": {
-                      "name": "value-query"
+                      "name": "price-query"
                     },
                     "graphSnapshotSource": {
                       "kind": "SnapshotPreparation",
-                      "name": "prepare-events"
+                      "name": "prepare-products"
                     },
                     "split": {
                       "type": "HashRatio",
@@ -5269,7 +5593,7 @@
                 "creationTimestamp": "2026-05-12T10:00:00Z",
                 "spec": {
                   "trainingRunRef": {
-                    "name": "train-values",
+                    "name": "train-prices",
                     "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd"
                   },
                   "trainingInputDigest": "sha256:3687160df24be8c71552288897860d810047857e4968c55c565c3e07c4c5dca6",
@@ -5298,14 +5622,14 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "train-values",
+              "name": "train-prices",
               "spec": {
                 "queryRef": {
-                  "name": "value-query"
+                  "name": "price-query"
                 },
                 "graphSnapshotSource": {
                   "kind": "SnapshotPreparation",
-                  "name": "prepare-events"
+                  "name": "prepare-products"
                 },
                 "split": {
                   "type": "HashRatio",
@@ -5347,18 +5671,18 @@
             },
             "response": {
               "namespace": "analytics",
-              "name": "train-values",
+              "name": "train-prices",
               "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd",
               "resourceVersion": "42",
               "generation": "1",
               "creationTimestamp": "2026-05-12T10:00:00Z",
               "spec": {
                 "queryRef": {
-                  "name": "value-query"
+                  "name": "price-query"
                 },
                 "graphSnapshotSource": {
                   "kind": "SnapshotPreparation",
-                  "name": "prepare-events"
+                  "name": "prepare-products"
                 },
                 "split": {
                   "type": "HashRatio",
@@ -5408,22 +5732,22 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "train-values"
+              "name": "train-prices"
             },
             "response": {
               "namespace": "analytics",
-              "name": "train-values",
+              "name": "train-prices",
               "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd",
               "resourceVersion": "42",
               "generation": "1",
               "creationTimestamp": "2026-05-12T10:00:00Z",
               "spec": {
                 "queryRef": {
-                  "name": "value-query"
+                  "name": "price-query"
                 },
                 "graphSnapshotSource": {
                   "kind": "SnapshotPreparation",
-                  "name": "prepare-events"
+                  "name": "prepare-products"
                 },
                 "split": {
                   "type": "HashRatio",
@@ -5479,18 +5803,18 @@
               "resources": [
                 {
                   "namespace": "analytics",
-                  "name": "train-values",
+                  "name": "train-prices",
                   "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd",
                   "resourceVersion": "42",
                   "generation": "1",
                   "creationTimestamp": "2026-05-12T10:00:00Z",
                   "spec": {
                     "queryRef": {
-                      "name": "value-query"
+                      "name": "price-query"
                     },
                     "graphSnapshotSource": {
                       "kind": "SnapshotPreparation",
-                      "name": "prepare-events"
+                      "name": "prepare-products"
                     },
                     "split": {
                       "type": "HashRatio",
@@ -5544,25 +5868,25 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "train-values",
+              "name": "train-prices",
               "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd"
             },
             "response": {
               "type": "WATCH_EVENT_TYPE_SNAPSHOT",
               "resource": {
                 "namespace": "analytics",
-                "name": "train-values",
+                "name": "train-prices",
                 "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd",
                 "resourceVersion": "42",
                 "generation": "1",
                 "creationTimestamp": "2026-05-12T10:00:00Z",
                 "spec": {
                   "queryRef": {
-                    "name": "value-query"
+                    "name": "price-query"
                   },
                   "graphSnapshotSource": {
                     "kind": "SnapshotPreparation",
-                    "name": "prepare-events"
+                    "name": "prepare-products"
                   },
                   "split": {
                     "type": "HashRatio",
@@ -5613,24 +5937,24 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "train-values",
+              "name": "train-prices",
               "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd",
               "resourceVersion": "42"
             },
             "response": {
               "namespace": "analytics",
-              "name": "train-values",
+              "name": "train-prices",
               "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd",
               "resourceVersion": "43",
               "generation": "1",
               "creationTimestamp": "2026-05-12T10:00:00Z",
               "spec": {
                 "queryRef": {
-                  "name": "value-query"
+                  "name": "price-query"
                 },
                 "graphSnapshotSource": {
                   "kind": "SnapshotPreparation",
-                  "name": "prepare-events"
+                  "name": "prepare-products"
                 },
                 "split": {
                   "type": "HashRatio",
@@ -5683,7 +6007,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "train-values",
+              "name": "train-prices",
               "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd"
             },
             "response": {
@@ -5706,7 +6030,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "train-values",
+              "name": "train-prices",
               "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd",
               "podName": "worker-0",
               "container": "main",
@@ -5728,7 +6052,7 @@
           "examples": {
             "request": {
               "namespace": "analytics",
-              "name": "train-values",
+              "name": "train-prices",
               "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd"
             },
             "response": {
@@ -5751,7 +6075,7 @@
               "scope": {
                 "resourceKind": "TrainingRun",
                 "namespace": "analytics",
-                "name": "train-values",
+                "name": "train-prices",
                 "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd"
               }
             },
@@ -5784,7 +6108,7 @@
               "scope": {
                 "resourceKind": "TrainingRun",
                 "namespace": "analytics",
-                "name": "train-values",
+                "name": "train-prices",
                 "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd",
                 "attemptUid": "02c42918-e4a6-5009-a3fd-cf5ec3ec60cd"
               },
@@ -5825,7 +6149,7 @@
               "scope": {
                 "resourceKind": "TrainingRun",
                 "namespace": "analytics",
-                "name": "train-values",
+                "name": "train-prices",
                 "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd",
                 "attemptUid": "02c42918-e4a6-5009-a3fd-cf5ec3ec60cd"
               },
@@ -5858,7 +6182,7 @@
               "scope": {
                 "resourceKind": "TrainingRun",
                 "namespace": "analytics",
-                "name": "train-values",
+                "name": "train-prices",
                 "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd",
                 "attemptUid": "02c42918-e4a6-5009-a3fd-cf5ec3ec60cd"
               }
@@ -5883,11 +6207,11 @@
               "spec": {
                 "template": {
                   "queryRef": {
-                    "name": "value-query"
+                    "name": "price-query"
                   },
                   "graphSnapshotSource": {
                     "kind": "SnapshotPreparation",
-                    "name": "prepare-events"
+                    "name": "prepare-products"
                   },
                   "split": {
                     "type": "HashRatio",
@@ -5955,11 +6279,11 @@
               "spec": {
                 "template": {
                   "queryRef": {
-                    "name": "value-query"
+                    "name": "price-query"
                   },
                   "graphSnapshotSource": {
                     "kind": "SnapshotPreparation",
-                    "name": "prepare-events"
+                    "name": "prepare-products"
                   },
                   "split": {
                     "type": "HashRatio",
@@ -6039,11 +6363,11 @@
               "spec": {
                 "template": {
                   "queryRef": {
-                    "name": "value-query"
+                    "name": "price-query"
                   },
                   "graphSnapshotSource": {
                     "kind": "SnapshotPreparation",
-                    "name": "prepare-events"
+                    "name": "prepare-products"
                   },
                   "split": {
                     "type": "HashRatio",
@@ -6125,11 +6449,11 @@
                   "spec": {
                     "template": {
                       "queryRef": {
-                        "name": "value-query"
+                        "name": "price-query"
                       },
                       "graphSnapshotSource": {
                         "kind": "SnapshotPreparation",
-                        "name": "prepare-events"
+                        "name": "prepare-products"
                       },
                       "split": {
                         "type": "HashRatio",
@@ -6216,11 +6540,11 @@
                 "spec": {
                   "template": {
                     "queryRef": {
-                      "name": "value-query"
+                      "name": "price-query"
                     },
                     "graphSnapshotSource": {
                       "kind": "SnapshotPreparation",
-                      "name": "prepare-events"
+                      "name": "prepare-products"
                     },
                     "split": {
                       "type": "HashRatio",
@@ -6303,11 +6627,11 @@
               "spec": {
                 "template": {
                   "queryRef": {
-                    "name": "value-query"
+                    "name": "price-query"
                   },
                   "graphSnapshotSource": {
                     "kind": "SnapshotPreparation",
-                    "name": "prepare-events"
+                    "name": "prepare-products"
                   },
                   "split": {
                     "type": "HashRatio",
@@ -6389,7 +6713,7 @@
               "creationTimestamp": "2026-05-12T10:00:00Z",
               "spec": {
                 "trainingRunRef": {
-                  "name": "train-values",
+                  "name": "train-prices",
                   "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd"
                 },
                 "trainingInputDigest": "sha256:3687160df24be8c71552288897860d810047857e4968c55c565c3e07c4c5dca6",
@@ -6450,7 +6774,7 @@
                   "creationTimestamp": "2026-05-12T10:00:00Z",
                   "spec": {
                     "trainingRunRef": {
-                      "name": "train-values",
+                      "name": "train-prices",
                       "uid": "91c90b29-d618-5dbf-bc4b-391c5aababcd"
                     },
                     "trainingInputDigest": "sha256:3687160df24be8c71552288897860d810047857e4968c55c565c3e07c4c5dca6",
@@ -6477,7 +6801,7 @@
     {
       "name": "prokrust.connector.v1.ConnectorService",
       "audience": "provider",
-      "description": "Implement this service in a provider’s connection runtime. Prokrust calls it over Connect\nwith mutual TLS, using a workspace planner or executor identity. The Web API handles\ncustomer access to connections. Examples use one synthetic connection, illustrative\nartifact bindings and sample deadlines. Actual scan calls copy the IDs, references,\nlimits and selectors issued by the platform.",
+      "description": "Implement this service in a provider’s connection runtime. Prokrust calls it over Connect\nwith mutual TLS, using a workspace planner or executor identity. The Web API handles\ncustomer access to connections. Examples use the public Retail files on GitHub.\nReplace the sample runtime details, artifact references, identities and deadlines with\nthe values from your installation. Use the selectors issued by the platform.",
       "methods": [
         {
           "name": "GetRuntimeInfo",
@@ -6491,14 +6815,14 @@
                 "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
                 "connection": {
                   "apiVersion": "sources.prokrust.ai/v1beta1",
-                  "kind": "SyntheticConnection",
+                  "kind": "GitHubConnection",
                   "namespace": "analytics",
-                  "name": "fixture",
-                  "uid": "00000000-0000-4000-8000-000000000003"
+                  "name": "uci-retail-github",
+                  "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
                 },
-                "providerId": "prokrust.ai/synthetic",
+                "providerId": "prokrust.ai/github",
                 "providerMajor": 1,
-                "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+                "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
               }
             },
             "response": {
@@ -6508,17 +6832,17 @@
                   "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
                   "connection": {
                     "apiVersion": "sources.prokrust.ai/v1beta1",
-                    "kind": "SyntheticConnection",
+                    "kind": "GitHubConnection",
                     "namespace": "analytics",
-                    "name": "fixture",
-                    "uid": "00000000-0000-4000-8000-000000000003"
+                    "name": "uci-retail-github",
+                    "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
                   },
-                  "providerId": "prokrust.ai/synthetic",
+                  "providerId": "prokrust.ai/github",
                   "providerMajor": 1,
-                  "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+                  "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
                 },
                 "observedGeneration": "1",
-                "releaseVersion": "1.1.0-rc.1",
+                "releaseVersion": "1.0.0",
                 "imageDigest": "sha256:6105d6cc76af400325e94d588ce511be5bfdbb73b437dc51eca43917d7a43e3d",
                 "descriptorDigest": "sha256:194b520dc30384b3fc233e123778835e2adc362d91c6e33015ed3db2379d7ea1",
                 "capabilities": [
@@ -6529,13 +6853,12 @@
                   "atomic-source-snapshot",
                   "source-byte-budget",
                   "staged-byte-budget",
-                  "source-request-budget",
-                  "source-row-budget"
+                  "source-request-budget"
                 ],
                 "selectorSchemaVersions": [
                   "v1"
                 ],
-                "partitionConcurrency": 2,
+                "partitionConcurrency": 4,
                 "acceptsNewScans": true,
                 "acceptsPartitions": true,
                 "admissionEpoch": "1"
@@ -6555,14 +6878,14 @@
                 "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
                 "connection": {
                   "apiVersion": "sources.prokrust.ai/v1beta1",
-                  "kind": "SyntheticConnection",
+                  "kind": "GitHubConnection",
                   "namespace": "analytics",
-                  "name": "fixture",
-                  "uid": "00000000-0000-4000-8000-000000000003"
+                  "name": "uci-retail-github",
+                  "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
                 },
-                "providerId": "prokrust.ai/synthetic",
+                "providerId": "prokrust.ai/github",
                 "providerMajor": 1,
-                "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+                "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
               },
               "budget": {
                 "deadline": "2026-03-10T12:02:00Z",
@@ -6582,7 +6905,7 @@
                   "certainty": "USAGE_CERTAINTY_EXACT"
                 },
                 "sourceRequests": {
-                  "value": "0",
+                  "value": "1",
                   "certainty": "USAGE_CERTAINTY_EXACT"
                 },
                 "final": true,
@@ -6603,14 +6926,14 @@
                 "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
                 "connection": {
                   "apiVersion": "sources.prokrust.ai/v1beta1",
-                  "kind": "SyntheticConnection",
+                  "kind": "GitHubConnection",
                   "namespace": "analytics",
-                  "name": "fixture",
-                  "uid": "00000000-0000-4000-8000-000000000003"
+                  "name": "uci-retail-github",
+                  "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
                 },
-                "providerId": "prokrust.ai/synthetic",
+                "providerId": "prokrust.ai/github",
                 "providerMajor": 1,
-                "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+                "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
               },
               "nonce": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
               "control": {
@@ -6657,14 +6980,14 @@
                 "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
                 "connection": {
                   "apiVersion": "sources.prokrust.ai/v1beta1",
-                  "kind": "SyntheticConnection",
+                  "kind": "GitHubConnection",
                   "namespace": "analytics",
-                  "name": "fixture",
-                  "uid": "00000000-0000-4000-8000-000000000003"
+                  "name": "uci-retail-github",
+                  "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
                 },
-                "providerId": "prokrust.ai/synthetic",
+                "providerId": "prokrust.ai/github",
                 "providerMajor": 1,
-                "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+                "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
               },
               "pageSize": 20,
               "budget": {
@@ -6676,18 +6999,45 @@
             "response": {
               "entries": [
                 {
-                  "displayName": "Events",
-                  "category": "fixture",
+                  "displayName": "uci-retail/v1/customers.parquet",
+                  "category": "file",
                   "selector": {
                     "schemaVersion": "v1",
-                    "canonicalJson": "eyJkYXRhc2V0IjoiZXZlbnRzIn0="
+                    "canonicalJson": "eyJwYXRoIjoidWNpLXJldGFpbC92MS9jdXN0b21lcnMucGFycXVldCJ9"
+                  },
+                  "selectable": true
+                },
+                {
+                  "displayName": "uci-retail/v1/products.parquet",
+                  "category": "file",
+                  "selector": {
+                    "schemaVersion": "v1",
+                    "canonicalJson": "eyJwYXRoIjoidWNpLXJldGFpbC92MS9wcm9kdWN0cy5wYXJxdWV0In0="
+                  },
+                  "selectable": true
+                },
+                {
+                  "displayName": "uci-retail/v1/invoices.parquet",
+                  "category": "file",
+                  "selector": {
+                    "schemaVersion": "v1",
+                    "canonicalJson": "eyJwYXRoIjoidWNpLXJldGFpbC92MS9pbnZvaWNlcy5wYXJxdWV0In0="
+                  },
+                  "selectable": true
+                },
+                {
+                  "displayName": "uci-retail/v1/invoice_lines.parquet",
+                  "category": "file",
+                  "selector": {
+                    "schemaVersion": "v1",
+                    "canonicalJson": "eyJwYXRoIjoidWNpLXJldGFpbC92MS9pbnZvaWNlX2xpbmVzLnBhcnF1ZXQifQ=="
                   },
                   "selectable": true
                 }
               ],
               "usage": {
                 "sourceBytes": {
-                  "value": "20",
+                  "value": "0",
                   "certainty": "USAGE_CERTAINTY_EXACT"
                 },
                 "stagedBytes": {
@@ -6706,7 +7056,7 @@
         },
         {
           "name": "InspectSource",
-          "description": "Ask the provider for available schema, formats and estimates before staging rows. The\nexample inspects the synthetic events dataset. Compare source observation time with\ncollection time.",
+          "description": "Ask the provider for available schema, formats and estimates before staging rows. The\nexample checks the customers file at the pinned GitHub commit. The connector reports\nits size and format. It does not read rows during inspection.",
           "input": "prokrust.connector.v1.InspectSourceRequest",
           "output": "prokrust.connector.v1.InspectSourceResponse",
           "examples": {
@@ -6716,18 +7066,18 @@
                 "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
                 "connection": {
                   "apiVersion": "sources.prokrust.ai/v1beta1",
-                  "kind": "SyntheticConnection",
+                  "kind": "GitHubConnection",
                   "namespace": "analytics",
-                  "name": "fixture",
-                  "uid": "00000000-0000-4000-8000-000000000003"
+                  "name": "uci-retail-github",
+                  "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
                 },
-                "providerId": "prokrust.ai/synthetic",
+                "providerId": "prokrust.ai/github",
                 "providerMajor": 1,
-                "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+                "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
               },
               "selector": {
                 "schemaVersion": "v1",
-                "canonicalJson": "eyJkYXRhc2V0IjoiZXZlbnRzIn0="
+                "canonicalJson": "eyJwYXRoIjoidWNpLXJldGFpbC92MS9jdXN0b21lcnMucGFycXVldCJ9"
               },
               "budget": {
                 "deadline": "2026-03-10T12:02:00Z",
@@ -6737,18 +7087,17 @@
             },
             "response": {
               "detectedFormats": [
-                "csv"
+                "parquet"
               ],
               "metadata": {
-                "estimatedRows": "128",
-                "estimatedBytes": "7092",
-                "estimatedObjects": "2",
+                "estimatedBytes": "68691",
+                "estimatedObjects": "1",
                 "observedAt": "2026-03-10T12:00:00Z",
-                "basis": "synthetic-generator-metadata"
+                "basis": "github-pinned-file"
               },
               "usage": {
                 "sourceBytes": {
-                  "value": "145",
+                  "value": "0",
                   "certainty": "USAGE_CERTAINTY_EXACT"
                 },
                 "stagedBytes": {
@@ -6756,7 +7105,7 @@
                   "certainty": "USAGE_CERTAINTY_EXACT"
                 },
                 "sourceRequests": {
-                  "value": "0",
+                  "value": "1",
                   "certainty": "USAGE_CERTAINTY_EXACT"
                 },
                 "final": true,
@@ -6779,14 +7128,14 @@
                 "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
                 "connection": {
                   "apiVersion": "sources.prokrust.ai/v1beta1",
-                  "kind": "SyntheticConnection",
+                  "kind": "GitHubConnection",
                   "namespace": "analytics",
-                  "name": "fixture",
-                  "uid": "00000000-0000-4000-8000-000000000003"
+                  "name": "uci-retail-github",
+                  "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
                 },
-                "providerId": "prokrust.ai/synthetic",
+                "providerId": "prokrust.ai/github",
                 "providerMajor": 1,
-                "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+                "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
               },
               "runUid": "00000000-0000-4000-8000-000000000008",
               "planningAttemptId": "plan-1",
@@ -6805,7 +7154,7 @@
               },
               "selector": {
                 "schemaVersion": "v1",
-                "canonicalJson": "eyJkYXRhc2V0IjoiZXZlbnRzIn0="
+                "canonicalJson": "eyJwYXRoIjoidWNpLXJldGFpbC92MS9jdXN0b21lcnMucGFycXVldCJ9"
               },
               "acceptedConsistency": [
                 "CONSISTENCY_ATOMIC_SOURCE_SNAPSHOT"
@@ -6856,14 +7205,14 @@
                 "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
                 "connection": {
                   "apiVersion": "sources.prokrust.ai/v1beta1",
-                  "kind": "SyntheticConnection",
+                  "kind": "GitHubConnection",
                   "namespace": "analytics",
-                  "name": "fixture",
-                  "uid": "00000000-0000-4000-8000-000000000003"
+                  "name": "uci-retail-github",
+                  "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
                 },
-                "providerId": "prokrust.ai/synthetic",
+                "providerId": "prokrust.ai/github",
                 "providerMajor": 1,
-                "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+                "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
               },
               "adoptedScan": {
                 "store": {
@@ -6894,9 +7243,8 @@
               "partition": {
                 "ordinal": "0",
                 "partitionId": "p-0000000000000000",
-                "readDescriptor": "eyJvcmRpbmFsIjowLCJyb3dzIjo2NCwidmVyc2lvbiI6ImFlYWUzOTBjYWYyMTM5YTMyNmI2OGQ5MDRkNTdmNDdhNDM4ZWIwYmJkMGEwZjQ0MDhiYWNhNTg0YzUzYWZkNTgifQ==",
-                "estimatedSourceBytes": "3546",
-                "estimatedSourceRows": "64"
+                "readDescriptor": "dWNpLXJldGFpbC92MS9jdXN0b21lcnMucGFycXVldA==",
+                "estimatedSourceBytes": "68691"
               },
               "partitionManifest": {
                 "store": {
@@ -6970,14 +7318,14 @@
                 "workspaceNamespaceUid": "00000000-0000-4000-8000-000000000002",
                 "connection": {
                   "apiVersion": "sources.prokrust.ai/v1beta1",
-                  "kind": "SyntheticConnection",
+                  "kind": "GitHubConnection",
                   "namespace": "analytics",
-                  "name": "fixture",
-                  "uid": "00000000-0000-4000-8000-000000000003"
+                  "name": "uci-retail-github",
+                  "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
                 },
-                "providerId": "prokrust.ai/synthetic",
+                "providerId": "prokrust.ai/github",
                 "providerMajor": 1,
-                "configDigest": "sha256:b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc"
+                "configDigest": "sha256:ecac5c318c9b98e0aa6e29b224451c3d2d76635361eabc84c98f46fa7c7c28f2"
               },
               "executionInput": {
                 "store": {
@@ -7149,7 +7497,7 @@
       "methods": [
         {
           "name": "StartTableProfile",
-          "description": "Start profiling a Table recipe in the caller’s workspace. The example inspects metadata\nfor a synthetic events connection and uses event_id as the primary key. Use the actual\nconnection UID, a freshly dated idempotency key and a future deadline within ten\nminutes. ProtoJSON encodes selector and recipe JSON bytes in base64. An identical retry\nwith the same key returns the original profile UID.",
+          "description": "Start profiling a Table recipe in the caller’s workspace. The example inspects metadata\nfor the GitHub customers file. Its key is id and its event time is created_at. Use the actual\nconnection UID, a freshly dated idempotency key and a future deadline within ten\nminutes. ProtoJSON encodes selector and recipe JSON bytes in base64. An identical retry\nwith the same key returns the original profile UID.",
           "input": "prokrust.profile.v1.StartTableProfileRequest",
           "output": "prokrust.profile.v1.StartTableProfileResponse",
           "examples": {
@@ -7159,16 +7507,17 @@
               "definition": {
                 "connection": {
                   "apiVersion": "sources.prokrust.ai/v1beta1",
-                  "kind": "SyntheticConnection",
+                  "kind": "GitHubConnection",
                   "namespace": "analytics",
-                  "name": "fixture",
-                  "uid": "00000000-0000-4000-8000-000000000003"
+                  "name": "uci-retail-github",
+                  "uid": "5cd3c9cd-1f14-51be-8e21-45591e3e0065"
                 },
                 "selector": {
                   "schemaVersion": "v1",
-                  "canonicalJson": "eyJkYXRhc2V0IjoiZXZlbnRzIn0="
+                  "canonicalJson": "eyJwYXRoIjoidWNpLXJldGFpbC92MS9jdXN0b21lcnMucGFycXVldCJ9"
                 },
-                "canonicalRecipeJson": "eyJjb2x1bW5zIjpbeyJuYW1lIjoiZXZlbnRfaWQiLCJwaHlzaWNhbFR5cGUiOiJVdGY4Iiwic2VtYW50aWNUeXBlIjoiSWQiLCJmZWF0dXJlIjpmYWxzZX1dLCJwcmltYXJ5S2V5IjoiZXZlbnRfaWQiLCJmZWF0dXJlVGltZVBvbGljeSI6IlN0YXRpYyJ9"
+                "canonicalRecipeJson": "eyJjb2x1bW5zIjpbeyJmZWF0dXJlIjpmYWxzZSwibmFtZSI6ImlkIiwicGh5c2ljYWxUeXBlIjoiSW50NjQiLCJzZW1hbnRpY1R5cGUiOiJJZCJ9LHsiZmVhdHVyZSI6ZmFsc2UsIm5hbWUiOiJjcmVhdGVkX2F0IiwicGh5c2ljYWxUeXBlIjoiVGltZXN0YW1wTmFub3NlY29uZFV0YyIsInNlbWFudGljVHlwZSI6IlRpbWVzdGFtcCJ9LHsiZmVhdHVyZSI6dHJ1ZSwibmFtZSI6ImNvdW50cnkiLCJwaHlzaWNhbFR5cGUiOiJVdGY4Iiwic2VtYW50aWNUeXBlIjoiQ2F0ZWdvcmljYWwifV0sImV2ZW50VGltZSI6ImNyZWF0ZWRfYXQiLCJmZWF0dXJlVGltZVBvbGljeSI6IlJvd0V2ZW50VGltZSIsInByaW1hcnlLZXkiOiJpZCJ9",
+                "eventTimeColumn": "created_at"
               },
               "mode": "PROFILE_MODE_METADATA",
               "budget": {
@@ -7689,7 +8038,7 @@
           "protoName": "kind",
           "number": 2,
           "description": "Case-sensitive Kubernetes kind of the resource to resolve.",
-          "example": "SyntheticConnection",
+          "example": "GitHubConnection",
           "type": "string"
         }
       ]
@@ -7868,7 +8217,7 @@
           "protoName": "spec_json",
           "number": 4,
           "description": "UTF-8 bytes containing the complete JSON spec for the registered connection kind.\nBase64-encode the bytes for ProtoJSON. Kubernetes admission enforces immutable\nconfiguration.",
-          "example": "eyJzZWVkIjo0MiwicGFydGl0aW9ucyI6Miwicm93c1BlclBhcnRpdGlvbiI6NjR9",
+          "example": "eyJyZXBvc2l0b3J5IjoicHJva3J1c3QtYWkvZGF0YXNldHMiLCJjb21taXQiOiJlNzg0MzQyMTdmNzI4NjBhNmMzYzJiYTY5OGRlMDY5M2Q1YjQyYzlhIiwiZmlsZXMiOlt7InBhdGgiOiJ1Y2ktcmV0YWlsL3YxL2N1c3RvbWVycy5wYXJxdWV0Iiwic2hhMjU2IjoiNjdiNzNkMjYwNWM1NzM3YjA0ZDRjOWE3ODY4MzAwNGJmZWNkNDA0MjY1Zjg5YWMwMGFkNWY4MjM5MmE0NTIwMSIsImJ5dGVzIjo2ODY5MX0seyJwYXRoIjoidWNpLXJldGFpbC92MS9wcm9kdWN0cy5wYXJxdWV0Iiwic2hhMjU2IjoiOTBjYjg5ZDdiNDYwZjA4NGY0MTFmZTFkMWJmOGJhOWQ3MmZjYzUxYTM5N2MwNjNmN2NhN2VmYmQ4ZDAzYWEyZCIsImJ5dGVzIjo2NDE2MH0seyJwYXRoIjoidWNpLXJldGFpbC92MS9pbnZvaWNlcy5wYXJxdWV0Iiwic2hhMjU2IjoiMGU1OTJiODY4YTI2MjQ2MzdjZDM4ODk2ODQ3NzMyNzUzMDcyOTJlNDlhMzVjOTI2ZDQxOGJjMjAyMGU4YmZjOSIsImJ5dGVzIjo1NDEwNDZ9LHsicGF0aCI6InVjaS1yZXRhaWwvdjEvaW52b2ljZV9saW5lcy5wYXJxdWV0Iiwic2hhMjU2IjoiMTM5OTVmMTczZDIxZDAxZDJmYTU3Mzk1NGNlYjY2ZDhlNTY0YmRmNGZmNTg3N2YzMDgyMWRkYTMwNzdhMDg0YiIsImJ5dGVzIjo1MDk5NTA1fV19",
           "type": "bytes"
         }
       ]
@@ -7912,6 +8261,13 @@
           "number": 5,
           "description": "TrainingStudy only. Absent preserves child TrainingRuns.",
           "type": "prokrust.api.v1alpha1.StudyChildDeletionRequest"
+        },
+        {
+          "name": "queryCascade",
+          "protoName": "query_cascade",
+          "number": 6,
+          "description": "PredictionQuery only. Omit to require that the query has no dependants.\nNever combine this with study_children.",
+          "type": "prokrust.api.v1alpha1.QueryCascadeRequest"
         }
       ]
     },
@@ -8488,7 +8844,7 @@
           "protoName": "name",
           "number": 2,
           "description": "Name of the object to read. For ArtifactStore, BallistaCluster, and ProkrustPolicy use\ndefault.",
-          "example": "events",
+          "example": "products",
           "type": "string"
         }
       ]
@@ -10310,6 +10666,79 @@
       ]
     },
     {
+      "name": "prokrust.api.v1alpha1.QueryCascadeRequest",
+      "description": "Explicit consent to cancel active work and delete an exact set of query resources.",
+      "kind": "message",
+      "fields": [
+        {
+          "name": "requestId",
+          "protoName": "request_id",
+          "number": 1,
+          "description": "Use the same identifier on retries. Supply between 8 and 64 characters.",
+          "type": "string"
+        },
+        {
+          "name": "children",
+          "protoName": "children",
+          "number": 2,
+          "description": "Copy all reviewed children, including their UIDs, from query_cascade in\nReviewDeletionResponse. Changes to the inventory require another review.",
+          "type": "prokrust.api.v1alpha1.ResourceReference",
+          "repeated": true
+        }
+      ]
+    },
+    {
+      "name": "prokrust.api.v1alpha1.QueryCascadeReview",
+      "description": "Preview deletion of a prediction query and the workloads and models bound to it.\nSnapshots and externally stored artifact bytes are retained.",
+      "kind": "message",
+      "fields": [
+        {
+          "name": "children",
+          "protoName": "children",
+          "number": 1,
+          "description": "Exact runs, studies and models in this namespace. Each trial appears once.",
+          "type": "prokrust.api.v1alpha1.ResourceReference",
+          "repeated": true
+        },
+        {
+          "name": "activeCount",
+          "protoName": "active_count",
+          "number": 2,
+          "description": "Runs that may require cancellation or cleanup before removal.",
+          "type": "uint32"
+        },
+        {
+          "name": "allowed",
+          "protoName": "allowed",
+          "number": 3,
+          "description": "True only when this complete inventory can be submitted for deletion.",
+          "type": "bool"
+        },
+        {
+          "name": "permissionsKnown",
+          "protoName": "permissions_known",
+          "number": 4,
+          "description": "False when authorization checks could not be completed.",
+          "type": "bool"
+        },
+        {
+          "name": "reason",
+          "protoName": "reason",
+          "number": 5,
+          "description": "Explanation of a blocked or incomplete review and what to resolve.",
+          "type": "string"
+        },
+        {
+          "name": "blockers",
+          "protoName": "blockers",
+          "number": 6,
+          "description": "Resources that prevent deletion, including consumers outside the query.",
+          "type": "prokrust.api.v1alpha1.ResourceReference",
+          "repeated": true
+        }
+      ]
+    },
+    {
       "name": "prokrust.api.v1alpha1.Resource",
       "description": "Projection of a Kubernetes resource. Spec and status use the JSON field names from its CRD.\nCompare metadata generation with status.observedGeneration before using a controller result.",
       "kind": "message",
@@ -10648,6 +11077,13 @@
           "number": 9,
           "description": "Present for TrainingStudy. Child removal requires separate explicit consent.",
           "type": "prokrust.api.v1alpha1.StudyChildDeletionReview"
+        },
+        {
+          "name": "queryCascade",
+          "protoName": "query_cascade",
+          "number": 10,
+          "description": "Present for a PredictionQuery when the server can review a cascade. Permission\nto delete the query alone is independent of permission to remove its children.",
+          "type": "prokrust.api.v1alpha1.QueryCascadeReview"
         }
       ]
     },
@@ -10676,6 +11112,56 @@
           "number": 3,
           "description": "UTF-8 JSON Schema bytes. ProtoJSON encodes bytes as base64. Decode to validate the\ncorresponding configuration.",
           "type": "bytes"
+        }
+      ]
+    },
+    {
+      "name": "prokrust.api.v1alpha1.SetResourceTitleRequest",
+      "description": "Change the display title on one namespaced resource while preserving its identity and spec.",
+      "kind": "message",
+      "fields": [
+        {
+          "name": "kind",
+          "protoName": "kind",
+          "number": 1,
+          "description": "Kubernetes kind. Choose PredictionQuery, TrainingRun, TrainingStudy, Model, PredictionRun,\nInferenceEndpoint, Table, Graph, TableSnapshot, or GraphSnapshot.",
+          "type": "string"
+        },
+        {
+          "name": "namespace",
+          "protoName": "namespace",
+          "number": 2,
+          "description": "Workspace namespace containing the resource.",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "protoName": "name",
+          "number": 3,
+          "description": "Kubernetes metadata.name of the resource. Keep this name when following references.",
+          "type": "string"
+        },
+        {
+          "name": "uid",
+          "protoName": "uid",
+          "number": 4,
+          "description": "Current UID from a read of the selected resource. A replacement requires a new review.",
+          "type": "string"
+        },
+        {
+          "name": "resourceVersion",
+          "protoName": "resource_version",
+          "number": 5,
+          "description": "Opaque Kubernetes resource version from the same read. Refresh after a conflict.",
+          "type": "string"
+        },
+        {
+          "name": "title",
+          "protoName": "title",
+          "number": 6,
+          "description": "Single-line plain text for prokrust.ai/title. Supply this field explicitly. Leading and\ntrailing whitespace is trimmed. Send an empty string to clear the annotation.",
+          "type": "string",
+          "optional": true
         }
       ]
     },
@@ -10865,7 +11351,7 @@
           "protoName": "config_json",
           "number": 2,
           "description": "UTF-8 JSON bytes conforming to this selector version. Encode the bytes as base64 in\nProtoJSON.",
-          "example": "eyJkYXRhc2V0IjoiZXZlbnRzIn0=",
+          "example": "eyJwYXRoIjoidWNpLXJldGFpbC92MS9jdXN0b21lcnMucGFycXVldCJ9",
           "type": "bytes"
         }
       ]

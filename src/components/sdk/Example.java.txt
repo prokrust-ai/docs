@@ -124,172 +124,14 @@ show(client.previewPredictionRun(run, files.getManifestDigest(),
         files.getFiles(0).getIndex(), 0, 5));
 
 // --- cleanup
-show(client.getSnapshotPreparation("event-data").getStatus());
-show(client.getTrainingRun("event-model").getStatus());
-show(client.getPredictionRun("event-scores").getStatus());
-
-// --- connection_fixture
-var type = ConnectionType.newBuilder()
-        .setApiVersion("sources.prokrust.ai/v1beta1")
-        .setKind("SyntheticConnection").build();
+show(client.getSnapshotPreparation("retail-history").getStatus());
+show(client.getTrainingRun("next-products-final").getStatus());
+show(client.getPredictionRun("next-products-batch").getStatus());
 
 // --- connection_uci_retail_s3
 var type = ConnectionType.newBuilder()
         .setApiVersion("aws.sources.prokrust.ai/v1beta1")
         .setKind("S3Connection").build();
-
-// --- spec_fixture
-var spec = SyntheticConnectionSpec.builder()
-        .seed(42)
-        .partitions(2)
-        .rowsPerPartition(64)
-        .build();
-
-// --- spec_events
-var selector = new SyntheticSelector(SyntheticSelector.Dataset.EVENTS);
-var connection = new TableSpec.Source.ConnectionRef(
-        selector.apiVersion(), selector.connectionKind(), "fixture");
-var source = new TableSpec.Source(connection,
-        new ConnectorSelector(selector.schemaVersion(), selector));
-var id = TableSpec.Column.builder().name("event_id")
-        .physicalType(TableSpec.Column.PhysicalType.UTF8)
-        .semanticType(TableSpec.Column.SemanticType.ID)
-        .feature(false).build();
-var reading = TableSpec.Column.builder().name("reading")
-        .physicalType(TableSpec.Column.PhysicalType.FLOAT64)
-        .semanticType(TableSpec.Column.SemanticType.NUMERICAL)
-        .feature(false).build();
-var mapping = TableSpec.Ingestion.Column.builder().name("reading")
-        .source(TableSpec.Ingestion.Column.Source.builder().name("value").build())
-        .build();
-var spec = TableSpec.builder()
-        .source(source)
-        .columns(List.of(id, reading))
-        .primaryKey("event_id")
-        .featureTimePolicy(TableSpec.FeatureTimePolicy.STATIC)
-        .ingestion(TableSpec.Ingestion.builder().columns(List.of(mapping)).build())
-        .build();
-
-// --- spec_reference
-var selector = new SyntheticSelector(SyntheticSelector.Dataset.EVENTS);
-var connection = new TableSpec.Source.ConnectionRef(
-        selector.apiVersion(), selector.connectionKind(), "fixture");
-var source = new TableSpec.Source(connection,
-        new ConnectorSelector(selector.schemaVersion(), selector));
-var id = TableSpec.Column.builder().name("event_id")
-        .physicalType(TableSpec.Column.PhysicalType.UTF8)
-        .semanticType(TableSpec.Column.SemanticType.ID)
-        .feature(false).build();
-var day = TableSpec.Column.builder().name("day")
-        .physicalType(TableSpec.Column.PhysicalType.UTF8)
-        .semanticType(TableSpec.Column.SemanticType.CATEGORICAL)
-        .feature(true).build();
-var mapping = TableSpec.Ingestion.Column.builder().name("day")
-        .source(TableSpec.Ingestion.Column.Source.builder().name("event_time").build())
-        .build();
-var spec = TableSpec.builder()
-        .source(source)
-        .columns(List.of(id, day))
-        .primaryKey("event_id")
-        .featureTimePolicy(TableSpec.FeatureTimePolicy.STATIC)
-        .ingestion(TableSpec.Ingestion.builder().columns(List.of(mapping)).build())
-        .build();
-
-// --- spec_event_graph
-var events = new GraphSpec.Table(new GraphSpec.Table.TableRef("events"));
-var reference = new GraphSpec.Table(new GraphSpec.Table.TableRef("reference"));
-var relation = GraphSpec.Relation.builder()
-        .name("events-reference")
-        .source(new GraphSpec.Relation.Source("event_id", "events"))
-        .destination(new GraphSpec.Relation.Destination("event_id", "reference"))
-        .missingDestination(GraphSpec.Relation.MissingDestination.ERROR)
-        .build();
-var spec = GraphSpec.builder()
-        .tables(Map.of("events", events, "reference", reference))
-        .relations(List.of(relation))
-        .build();
-
-// --- spec_predict_reading
-var spec = new PredictionQuerySpec(
-        new PredictionQuerySpec.GraphRef("event-graph"),
-        "PREDICT events.reading FOR EACH events.event_id");
-
-// --- spec_event_data
-var resources = ResourceRequirements.builder()
-        .requests(Map.of("cpu", "250m", "memory", "512Mi",
-                "ephemeral-storage", "512Mi"))
-        .limits(Map.of("cpu", "1", "memory", "2Gi",
-                "ephemeral-storage", "2Gi"))
-        .build();
-var table = SnapshotPreparationSpec.Table.builder()
-        .snapshotTemplate(SnapshotPreparationSpec.Table.SnapshotTemplate.builder().build())
-        .build();
-var execution = SnapshotPreparationSpec.Execution.builder()
-        .maxConcurrentTableBuilds(1L)
-        .tableResources(resources)
-        .graphResources(resources)
-        .build();
-var spec = SnapshotPreparationSpec.builder()
-        .graphRef(SnapshotPreparationSpec.GraphRef.builder().name("event-graph").build())
-        .coverage(SnapshotPreparationSpec.Coverage.builder()
-                .completeThrough("2026-02-01T00:00:00Z").build())
-        .tables(Map.of("events", table, "reference", table))
-        .execution(execution)
-        .build();
-
-// --- spec_event_model
-var resources = ResourceRequirements.builder()
-        .requests(Map.of("cpu", "250m", "memory", "512Mi",
-                "ephemeral-storage", "512Mi"))
-        .limits(Map.of("cpu", "500m", "memory", "2Gi",
-                "ephemeral-storage", "2Gi"))
-        .build();
-var graphSnapshotSource = TrainingRunSpec.GraphSnapshotSource.builder()
-        .kind(TrainingRunSpec.GraphSnapshotSource.Kind.SNAPSHOT_PREPARATION)
-        .name("event-data").build();
-var split = TrainingRunSpec.Split.builder()
-        .type(TrainingRunSpec.Split.Type.HASH_RATIO)
-        .train(0.7).validation(0.15).test(0.15).build();
-var model = TrainingRunSpec.Model.builder()
-        .family(TrainingRunSpec.Model.Family.HETERO_COUNT_TIME_V2)
-        .hiddenDimension(4).layers(1)
-        .fanout(List.of(2))
-        .temporalStrategy(TrainingRunSpec.Model.TemporalStrategy.LAST)
-        .validationMetric(TrainingRunSpec.Model.ValidationMetric.MAE)
-        .dropout(0.0).learningRate(0.01)
-        .batchSize(16).maxEpochs(2)
-        .earlyStoppingPatience(1).build();
-var spec = TrainingRunSpec.builder()
-        .queryRef(new TrainingRunSpec.QueryRef("predict-reading"))
-        .graphSnapshotSource(graphSnapshotSource)
-        .split(split).model(model)
-        .seed("42")
-        .evaluationMode(TrainingRunSpec.EvaluationMode.FULL)
-        .cpuWorkers(1L).resources(resources)
-        .build();
-
-// --- spec_event_scores
-var resources = ResourceRequirements.builder()
-        .requests(Map.of("cpu", "250m", "memory", "512Mi",
-                "ephemeral-storage", "512Mi"))
-        .limits(Map.of("cpu", "500m", "memory", "2Gi",
-                "ephemeral-storage", "2Gi"))
-        .build();
-var modelSource = PredictionRunSpec.ModelSource.builder()
-        .kind(PredictionRunSpec.ModelSource.Kind.TRAINING_RUN)
-        .name("event-model").build();
-var graphSnapshotSource = PredictionRunSpec.GraphSnapshotSource.builder()
-        .kind(PredictionRunSpec.GraphSnapshotSource.Kind.SNAPSHOT_PREPARATION)
-        .name("event-data").build();
-var spec = PredictionRunSpec.builder()
-        .modelSource(modelSource)
-        .graphSnapshotSource(graphSnapshotSource)
-        .population(PredictionRunSpec.Population.ALL_ELIGIBLE)
-        .output(PredictionRunSpec.Output.builder()
-                .format(PredictionRunSpec.Output.Format.PARQUET)
-                .partitionCount(1).build())
-        .resources(resources)
-        .build();
 
 // --- spec_compare_width
 var resources = ResourceRequirements.builder()
@@ -297,11 +139,11 @@ var resources = ResourceRequirements.builder()
         .limits(Map.of("cpu", "2", "memory", "8Gi"))
         .build();
 var graphSnapshotSource = Template.GraphSnapshotSource.builder()
-        .kind(Template.GraphSnapshotSource.Kind.GRAPH_SNAPSHOT)
-        .name("purchase-history").build();
+        .kind(Template.GraphSnapshotSource.Kind.SNAPSHOT_PREPARATION)
+        .name("retail-history").build();
 var anchors = Template.Anchors.builder()
-        .start("2024-01-01T00:00:00Z").end("2025-01-01T00:00:00Z")
-        .step("7d").build();
+        .start("2011-06-01T00:00:00Z").end("2011-10-31T00:00:00Z")
+        .step("14d").build();
 var split = Template.Split.builder()
         .type(Template.Split.Type.TEMPORAL_RATIO)
         .train(0.7).validation(0.15).test(0.15).build();
@@ -315,7 +157,7 @@ var model = Template.Model.builder()
         .batchSize(256).maxEpochs(10)
         .earlyStoppingPatience(3).build();
 var template = Template.builder()
-        .queryRef(new Template.QueryRef("next-products"))
+        .queryRef(new Template.QueryRef("next-products-14d"))
         .graphSnapshotSource(graphSnapshotSource)
         .anchors(anchors)
         .split(split).model(model)
@@ -341,25 +183,28 @@ var resources = ResourceRequirements.builder()
         .limits(Map.of("cpu", "2", "memory", "8Gi"))
         .build();
 var graphSnapshotSource = TrainingRunSpec.GraphSnapshotSource.builder()
-        .kind(TrainingRunSpec.GraphSnapshotSource.Kind.GRAPH_SNAPSHOT)
-        .name("purchase-history").build();
+        .kind(TrainingRunSpec.GraphSnapshotSource.Kind.SNAPSHOT_PREPARATION)
+        .name("retail-history").build();
 var anchors = TrainingRunSpec.Anchors.builder()
-        .start("2024-01-01T00:00:00Z").end("2025-01-01T00:00:00Z")
-        .step("7d").build();
+        .start("2011-06-01T00:00:00Z").end("2011-10-31T00:00:00Z")
+        .step("14d").build();
 var split = TrainingRunSpec.Split.builder()
         .type(TrainingRunSpec.Split.Type.TEMPORAL_RATIO)
         .train(0.7).validation(0.15).test(0.15).build();
+var visibility = new TrainingRunSpec.Model.RelationVisibility(
+        TrainingRunSpec.Model.RelationVisibility.TargetRelation.HISTORICAL_ONLY);
 var model = TrainingRunSpec.Model.builder()
+        .relationVisibility(visibility)
         .family(TrainingRunSpec.Model.Family.HETERO_COUNT_TIME_V2)
-        .hiddenDimension(32).layers(2)
-        .fanout(List.of(16, 4))
+        .hiddenDimension(16).layers(2)
+        .fanout(List.of(8, 3))
         .temporalStrategy(TrainingRunSpec.Model.TemporalStrategy.LAST)
         .validationMetric(TrainingRunSpec.Model.ValidationMetric.NDCG_AT_K)
         .dropout(0.1).learningRate(0.001)
-        .batchSize(256).maxEpochs(10)
-        .earlyStoppingPatience(3).build();
+        .batchSize(256).maxEpochs(1)
+        .earlyStoppingPatience(1).build();
 var spec = TrainingRunSpec.builder()
-        .queryRef(new TrainingRunSpec.QueryRef("next-products"))
+        .queryRef(new TrainingRunSpec.QueryRef("next-products-14d"))
         .graphSnapshotSource(graphSnapshotSource)
         .anchors(anchors)
         .split(split).model(model)
@@ -648,12 +493,12 @@ var modelSource = PredictionRunSpec.ModelSource.builder()
         .kind(PredictionRunSpec.ModelSource.Kind.TRAINING_RUN)
         .name("next-products-final").build();
 var graphSnapshotSource = PredictionRunSpec.GraphSnapshotSource.builder()
-        .kind(PredictionRunSpec.GraphSnapshotSource.Kind.GRAPH_SNAPSHOT)
-        .name("purchase-history").build();
+        .kind(PredictionRunSpec.GraphSnapshotSource.Kind.SNAPSHOT_PREPARATION)
+        .name("retail-history").build();
 var spec = PredictionRunSpec.builder()
         .modelSource(modelSource)
         .graphSnapshotSource(graphSnapshotSource)
-        .anchorTime("2025-01-08T00:00:00Z")
+        .anchorTime("2011-11-25T00:00:00Z")
         .output(PredictionRunSpec.Output.builder()
                 .format(PredictionRunSpec.Output.Format.PARQUET)
                 .partitionCount(1).build())
@@ -669,8 +514,8 @@ var modelSource = InferenceEndpointSpec.ModelSource.builder()
         .kind(InferenceEndpointSpec.ModelSource.Kind.TRAINING_RUN)
         .name("next-products-final").build();
 var graphSnapshotSource = InferenceEndpointSpec.GraphSnapshotSource.builder()
-        .kind(InferenceEndpointSpec.GraphSnapshotSource.Kind.GRAPH_SNAPSHOT)
-        .name("purchase-history").build();
+        .kind(InferenceEndpointSpec.GraphSnapshotSource.Kind.SNAPSHOT_PREPARATION)
+        .name("retail-history").build();
 var spec = InferenceEndpointSpec.builder()
         .modelSource(modelSource)
         .graphSnapshotSource(graphSnapshotSource)

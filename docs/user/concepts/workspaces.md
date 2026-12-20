@@ -23,4 +23,4 @@ A reader might see a table definition but lack permission to build a snapshot. I
 
 The workspace has an **artifact store** for snapshots, trained models and prediction results. The [shared System](/architecture/#the-trusted-system) can access artifacts across all its enrolled workspaces. Each user’s access depends on their own permissions.
 
-Once you have access, [connect a data source](/user/how-to/connect-a-data-source/) or try the [Synthetic quickstart](/user/synthetic-table/) with generated data.
+Once you have access, [connect a data source](/user/how-to/connect-a-data-source/) or try the [retail quickstart](/user/retail-quickstart/) with public purchase data.

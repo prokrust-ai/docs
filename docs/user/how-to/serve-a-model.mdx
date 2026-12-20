@@ -13,12 +13,10 @@ Use an `InferenceEndpoint` when your application needs a prediction for an indiv
 ## Check access and inputs
 
 - Ask your operator to [enable serving](../../operator/configuration/model-serving.md). You need permission to create and read endpoints and read their inputs in the workspace. Your application also needs network access to the serving route.
-- Start with the [seven-day recommendation model](./train-a-model.mdx#configure-one-run). Check that the training run `next-products-final` succeeded and published a model in `status.outputs.model`.
-- Use the **exact graph snapshot used for training**, `purchase-history` here. This rule applies to link prediction, forecasting and any endpoint that accepts request context. See [snapshot compatibility](../../operator/configuration/model-serving.md#choose-the-endpoint-snapshot) for other tasks.
+- Start with the [14-day retail recommendation model](./train-a-model.mdx#configure-one-run). Check that the training run `next-products-final` succeeded and published a model in `status.outputs.model`.
+- Use the **exact graph snapshot used for training**, published by `retail-history` here. This rule applies to link prediction, forecasting and any endpoint that accepts request context. See [snapshot compatibility](../../operator/configuration/model-serving.md#choose-the-endpoint-snapshot) for other tasks.
 
-Choose a customer whose key exists at the observation time. For a reproducible test, use a customer and cutoff from a [batch result](./run-batch-predictions.mdx#read-a-customer-ranking) with the same model and snapshot. The example assumes customer `42` existed at midnight UTC on January 8, 2025 and that the snapshot covers that time. Substitute your own keys and dates.
-
-For the [retail training run](./train-a-model.mdx#train-on-the-retail-export), select `retail-final` and the exact graph snapshot published by `retail-history`. To check the same [customer as the batch example](./run-batch-predictions.mdx#choose-who-to-score-and-when), send `4472` for `entity_id` and `1322179200000000000` for `timestamp_ns`. This is November 25, 2011 at midnight UTC.
+Choose a customer whose key exists at the observation time. For a reproducible test, use a customer and cutoff from a [batch result](./run-batch-predictions.mdx#read-a-customer-ranking) with the same model and snapshot. The [retail example](./write-a-prediction-query.mdx#follow-one-customer) uses customer `4472` at midnight UTC on November 25, 2011, or `1322179200000000000` nanoseconds since the Unix epoch. Use the same `retail-history` preparation and `next-products-final` run.
 
 ## Configure the endpoint
 
@@ -40,7 +38,7 @@ This endpoint scores against the snapshot alone. To include an order that arrive
 <TabItem value="web" label="Web">
 
 1. Open **Predictions → New prediction → Online endpoint**. Set **Name** to `next-products-live`.
-2. For **Model input**, choose **TrainingRun → next-products-final**. For **Scoring graph input**, choose **GraphSnapshot → purchase-history**.
+2. For **Model input**, choose **TrainingRun → next-products-final**. For **Scoring graph input**, choose **SnapshotPreparation → retail-history**.
 3. Under **Serving**, set minimum and maximum replicas to `1`, **Timeout seconds** to `10` and **Maximum batch size** to `1`. Leave **Allow request context** off.
 4. Under **Compute budget**, enter the replica requests and limits. Select **Review endpoint → Create InferenceEndpoint**.
 5. Open the endpoint under **Endpoints** and check its status.
@@ -103,8 +101,8 @@ Save this body as `request.json`. Replace the customer ID and observation time w
 {
   "id": "shop-test",
   "inputs": [
-    {"name": "entity_id", "datatype": "INT64", "shape": [1], "data": ["42"]},
-    {"name": "timestamp_ns", "datatype": "INT64", "shape": [1], "data": ["1736294400000000000"]}
+    {"name": "entity_id", "datatype": "INT64", "shape": [1], "data": ["4472"]},
+    {"name": "timestamp_ns", "datatype": "INT64", "shape": [1], "data": ["1322179200000000000"]}
   ]
 }
 ```

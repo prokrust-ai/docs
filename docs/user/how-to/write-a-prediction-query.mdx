@@ -73,13 +73,13 @@ The [public demo study](https://github.com/prokrust-ai/demo-cd/blob/45c941c10c4d
 
 ## Check a recommendation
 
-Suppose the model recommends the bags and the doormat plus three other items, but misses the popcorn holder. It found two of the three products the customer bought. Its **recall at five** for this customer is `2 ÷ 3`, about 67%. This ranking is illustrative. The purchases above are real.
+A [local CPU run](../retail-quickstart.mdx#check-the-result) ranked products `106`, `2988`, `149`, `377` and `31` for customer `4472`. The bags and popcorn holder appear at ranks three and four. The model found two of the three products the customer bought, so its **recall at five** for this customer is `2 ÷ 3`, about 67%.
 
 If you care about the order of the five recommendations, [check the ranking metrics](./tune-link-ranking.md#read-the-ranking-report). A correct recommendation in first place can matter more than one in fifth.
 
 ## Save the query
 
-You need a `Ready` graph named `uci-retail` with the aliases and links above. The [public definitions](https://github.com/prokrust-ai/demo-cd/tree/45c941c10c4dc7bcb864c9717ea36751a06efd51/apps/uci-retail/definitions) describe the graph. The demo’s prepared Parquet files are private. To build your own graph, [prepare the public workbook](https://github.com/prokrust-ai/demo-cd/tree/45c941c10c4dc7bcb864c9717ea36751a06efd51/apps/uci-retail#data-and-clock) and [register your tables](../create-a-table.mdx). Then [connect their keys](./create-a-graph.mdx). To run an example without that setup, use the [Synthetic quickstart](../synthetic-table.mdx).
+You need a `Ready` graph named `uci-retail` with the aliases and links above. Use the [retail quickstart](../retail-quickstart.mdx#connect-to-github) to connect to the public Parquet files, register the tables and link their keys. You can also [use your own S3 bucket](./connect-a-data-source.mdx#prepare-the-retail-files).
 
 If you [created the graph in the Web app](./create-a-graph.mdx#save-the-definition) with the alias `lines`, replace `invoice_lines.product_id` with `lines.product_id`.
 

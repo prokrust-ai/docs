@@ -1,8 +1,0 @@
-apiVersion: sources.prokrust.ai/v1beta1
-kind: SyntheticConnection
-metadata:
-  name: fixture
-spec:
-  seed: 42
-  partitions: 2
-  rowsPerPartition: 64
