@@ -1,0 +1,85 @@
+---
+title: Verify standalone connector charts
+sidebar_label: Verify standalone charts
+slug: /reference/connectors/standalone
+description: Verify the CRD and controller chart digests for a standalone warehouse, database or lake provider.
+---
+
+Choose one provider. Its two charts, image and descriptor must come from the same connector release. The System release has its own version. For GitHub, use the [GitHub verification commands](/reference/connectors/github/#verify-the-signed-charts).
+
+| Provider | `PROVIDER` | Chart sources | Release |
+| --- | --- | --- | --- |
+| [Amazon Redshift](/reference/connectors/redshift/1.0.0/) | `redshift` | [CRD](https://github.com/prokrust-ai/connector-redshift/tree/v1.0.0/charts/prokrust-redshift-crds) · [Controller](https://github.com/prokrust-ai/connector-redshift/tree/v1.0.0/charts/connector-redshift) | [v1.0.0](https://github.com/prokrust-ai/connector-redshift/releases/tag/v1.0.0) |
+| [Azure Data Lake Storage Gen2](/reference/connectors/adls/1.0.0/) | `adls` | [CRD](https://github.com/prokrust-ai/connector-adls/tree/v1.0.0/charts/prokrust-adls-crds) · [Controller](https://github.com/prokrust-ai/connector-adls/tree/v1.0.0/charts/connector-adls) | [v1.0.0](https://github.com/prokrust-ai/connector-adls/releases/tag/v1.0.0) |
+| [Databricks SQL](/reference/connectors/databricks/1.0.0/) | `databricks` | [CRD](https://github.com/prokrust-ai/connector-databricks/tree/v1.0.0/charts/prokrust-databricks-crds) · [Controller](https://github.com/prokrust-ai/connector-databricks/tree/v1.0.0/charts/connector-databricks) | [v1.0.0](https://github.com/prokrust-ai/connector-databricks/releases/tag/v1.0.0) |
+| [PostgreSQL](/reference/connectors/postgres/1.0.0/) | `postgres` | [CRD](https://github.com/prokrust-ai/connector-postgres/tree/v1.0.0/charts/prokrust-postgres-crds) · [Controller](https://github.com/prokrust-ai/connector-postgres/tree/v1.0.0/charts/connector-postgres) | [v1.0.0](https://github.com/prokrust-ai/connector-postgres/releases/tag/v1.0.0) |
+| [Snowflake](/reference/connectors/snowflake/1.0.0/) | `snowflake` | [CRD](https://github.com/prokrust-ai/connector-snowflake/tree/v1.0.0/charts/prokrust-snowflake-crds) · [Controller](https://github.com/prokrust-ai/connector-snowflake/tree/v1.0.0/charts/connector-snowflake) | [v1.0.0](https://github.com/prokrust-ai/connector-snowflake/releases/tag/v1.0.0) |
+
+## Verify both signatures
+
+Use Bash with `curl`, `jq`, `shasum` and Cosign. Set `PROVIDER` to one key above, for example `export PROVIDER=postgres`. Run the commands in an empty directory.
+
+The [publishing workflow](https://github.com/prokrust-ai/github-workflows/blob/v1.4.0/.github/workflows/publish.yml) signs both charts. The `workflowCommit` annotation is the Git object ID of the annotated workflow tag. Verify this ID, the connector source commit and the SHA-256 of the image receipt. Use the immutable digests from this check for installation.
+
+```bash
+set -euo pipefail
+case "${PROVIDER:?Choose a provider}" in
+  redshift)
+    SOURCE_GROUP=aws.sources.prokrust.ai
+    SOURCE_COMMIT=89fefc888a981d418e40e86ef0ba2052e30ea000
+    CRD_DIGEST=sha256:8b2a8d5f46bcd7455f8ee53565afd397bf7c0b637a9aa2b5122c22963557e5c7
+    CONTROLLER_DIGEST=sha256:fecd6bfe00d183d98e4118ca65ee96c3251960229c42aa2688f8964bdf3a7b8f
+    ;;
+  adls)
+    SOURCE_GROUP=azure.sources.prokrust.ai
+    SOURCE_COMMIT=c36908bb1f5e600ec00b414fa4af14f361b1dbea
+    CRD_DIGEST=sha256:4da76eba062574b3be8620602d9c3342be10b588bf0a5c086929147cf459304f
+    CONTROLLER_DIGEST=sha256:5762acc166ce21b332eae65281c0408bb5d499b01ac15f4a111d942d1f91ffe4
+    ;;
+  databricks)
+    SOURCE_GROUP=sources.prokrust.ai
+    SOURCE_COMMIT=74f55ef63eb399431418af66b5c10511b4996b46
+    CRD_DIGEST=sha256:31faedcf24f59141bb109e6c060f2b78e357ff4e7c2623fbab6a452db54f2eb9
+    CONTROLLER_DIGEST=sha256:b05ca3fda50a1d9307d8029cfdf3b0c45808d595f9dabfd26745044d4d9c10b9
+    ;;
+  postgres)
+    SOURCE_GROUP=sources.prokrust.ai
+    SOURCE_COMMIT=a9995e8196ba1cd5b9228ad1e2dba764807702b1
+    CRD_DIGEST=sha256:705551b98943afc6993a24cf2ffe5406532628b375e17fd59fefe025e55a4252
+    CONTROLLER_DIGEST=sha256:1cff9aad36648e7d8264d719159e8860dc984806b40ba92b829f38438e288454
+    ;;
+  snowflake)
+    SOURCE_GROUP=sources.prokrust.ai
+    SOURCE_COMMIT=53c91151b520caaf468d0975f7d1a63779e65221
+    CRD_DIGEST=sha256:54e276df5f5af6b69c549aa33ab968a75a014aac1dcc91a8ac7a5ca031515ebd
+    CONTROLLER_DIGEST=sha256:d003f8a7bcd2a741872cb9261fdf8a3c745d66ec649253a18127cd5f4f53d897
+    ;;
+  *) echo "Unknown provider" >&2; exit 1 ;;
+esac
+
+CONNECTOR_VERSION=1.0.0
+REPO="prokrust-ai/connector-$PROVIDER"
+curl -fsSL "https://github.com/$REPO/releases/download/v$CONNECTOR_VERSION/release.json" -o release.json
+jq -e --arg source "${SOURCE_COMMIT:?Set the approved source commit}" \
+  --arg name "connector-$PROVIDER" --arg version "$CONNECTOR_VERSION" \
+  '.sourceCommit == $source and .name == $name and .version == $version' release.json
+RECEIPT_SHA256=$(shasum -a 256 release.json | cut -d' ' -f1)
+
+CRD_CHART="ar.prokrust.io/charts/prokrust-$PROVIDER-crds@$CRD_DIGEST"
+CONTROLLER_CHART="ar.prokrust.io/charts/connector-$PROVIDER@$CONTROLLER_DIGEST"
+cosign verify \
+  --certificate-identity https://github.com/prokrust-ai/github-workflows/.github/workflows/publish.yml@refs/tags/v1.4.0 \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-github-workflow-repository "$REPO" \
+  --certificate-github-workflow-ref "refs/tags/v$CONNECTOR_VERSION" \
+  --certificate-github-workflow-sha "$SOURCE_COMMIT" \
+  -a workflowCommit=37578ba79a7966352d0fe2fbfe1668b4015a59e1 \
+  -a sourceCommit="$SOURCE_COMMIT" \
+  -a version="$CONNECTOR_VERSION" \
+  -a receiptSha256="$RECEIPT_SHA256" \
+  "$CRD_CHART" "$CONTROLLER_CHART"
+```
+
+Stop if either check fails. Keep `PROVIDER`, `SOURCE_GROUP`, `CONNECTOR_VERSION`, `CRD_CHART` and `CONTROLLER_CHART` in this shell for the [standalone installation](/operator/installation/connector-providers/#standalone-sources).
+
+The signed controller chart pins the image and descriptor from `release.json`. Check `image` against your [System runtime evidence](https://github.com/prokrust-ai/helm-charts/blob/main/charts/prokrust-system/README.md). System needs that evidence to authorize the runtime.

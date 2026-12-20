@@ -17,6 +17,11 @@ Check **Connections** in the Web app or ask your workspace administrator which c
 | Your source | Connection | What each table selects |
 | --- | --- | --- |
 | GitHub or GitHub Enterprise | [GitHubConnection](/reference/connectors/github/) | One CSV or Parquet file from a pinned commit |
+| Amazon Redshift | [RedshiftConnection](/reference/connectors/redshift/1.0.0/#connection-fields) | A table on a cluster or Serverless workgroup |
+| Azure Data Lake Storage Gen2 | [AdlsConnection](/reference/connectors/adls/1.0.0/#connection-fields) | One approved CSV or Parquet file |
+| Databricks SQL | [DatabricksConnection](/reference/connectors/databricks/1.0.0/#connection-fields) | A managed Delta table in Unity Catalog |
+| PostgreSQL | [PostgresConnection](/reference/connectors/postgres/1.0.0/#connection-fields) | An ordinary permanent table |
+| Snowflake | [SnowflakeConnection](/reference/connectors/snowflake/1.0.0/#connection-fields) | A native table in an approved schema |
 | Amazon S3 | [S3Connection](/reference/kubernetes/aws.sources.prokrust.ai/v1beta1/s3connection/#spec) | An object or prefix |
 | Google Cloud Storage | [GCSConnection](/reference/kubernetes/google.sources.prokrust.ai/v1beta1/gcsconnection/#spec) | An object or prefix |
 | Google BigQuery | [BigQueryConnection](/reference/kubernetes/google.sources.prokrust.ai/v1beta1/bigqueryconnection/#spec) | A dataset and table |

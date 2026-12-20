@@ -1,0 +1,93 @@
+---
+title: PostgreSQL connector 1.0.0
+id: release-1.0.0
+sidebar_label: '1.0.0'
+slug: /reference/connectors/postgres/1.0.0
+description: Read a PostgreSQL table over TLS with a client certificate or a password and reuse one snapshot per scan.
+---
+
+import connection from '@site/contracts/postgres/1.0.0/connection-v1.json';
+import selector from '@site/contracts/postgres/1.0.0/selector-v1.json';
+
+The standalone `postgres` provider reads ordinary, permanent tables on PostgreSQL 14 or later. Use one server that supports snapshot export and import. A load balancer that sends new sessions to different replicas can break the scan.
+
+[Release and schemas](https://github.com/prokrust-ai/connector-postgres/releases/tag/v1.0.0) · [Controller values](https://github.com/prokrust-ai/connector-postgres/blob/v1.0.0/charts/connector-postgres/README.md) · [Verify the charts](/reference/connectors/standalone/) · [Install the provider](/operator/installation/connector-providers/#standalone-sources)
+
+## Source access
+
+Give a dedicated login `CONNECT` on the database, `USAGE` on each allowed schema and `SELECT` on the required tables. Allow snapshot export. Keep the role free of write privileges.
+
+Create a source Secret in the workspace. Copy `host`, `port`, `database` and `role` from the connection into matching Secret keys. Use a decimal string for the port. Choose one authentication method.
+
+| `spec.authMode` | Additional Secret keys | Server setup |
+| --- | --- | --- |
+| `clientCertificate` | Put the PEM certificate chain in `tls.crt` and its unencrypted PEM private key in `tls.key`. | Configure [certificate authentication](https://www.postgresql.org/docs/current/auth-cert.html) for the login. Protect the private key even though the login needs no password. |
+| `password` | Put the login password in `password`. | Prefer SCRAM-SHA-256. |
+
+The runtime verifies the TLS certificate against the hostname. For a private certificate authority, add the complete PEM trust bundle as `ca.crt`. This replaces the system trust roots. Rotate all Secret fields together.
+
+The installer must allow the database address and TCP port in `egress`. Limit connection creation to approved Secret and host pairs.
+
+## Connection fields
+
+Replace the example identifiers and apply this connection in your workspace. To change the immutable `spec`, create another connection.
+
+```yaml
+apiVersion: sources.prokrust.ai/v1beta1
+kind: PostgresConnection
+metadata:
+  name: retail-postgres
+  namespace: analytics
+spec:
+  host: reader.db.example.org
+  port: 5432
+  database: analytics
+  role: retail_reader
+  schemas:
+    - retail
+  authMode: clientCertificate
+  credentialsSecretRef:
+    name: retail-reader
+```
+
+| Field | How to choose it |
+| --- | --- |
+| `apiVersion`, `kind` | The [provider CRD](https://github.com/prokrust-ai/connector-postgres/blob/v1.0.0/charts/prokrust-postgres-crds/templates/connection.yaml) defines `sources.prokrust.ai/v1beta1` and `PostgresConnection`. |
+| `metadata.namespace`, `metadata.name` | Replace `analytics` with the approved workspace namespace. Choose a unique connection name there. |
+| `spec.host`, `spec.port` | Use the server’s lowercase DNS name and listening port, usually `5432`. |
+| `spec.database`, `spec.role` | Copy the exact database and login role from the server. Each session checks the current user. |
+| `spec.schemas` | Choose 1 to {connection.properties.schemas.maxItems} non-system schemas that the login can read. |
+| `spec.authMode`, `spec.credentialsSecretRef.name` | Choose the [authentication method](#source-access) and name its workspace Secret. Both methods require a Secret. |
+| `spec.placementTemplateRef.name` | Optional. Name an approved workspace placement template if the runtime needs specific node resources. |
+
+## Table selector
+
+Put the following `source` under [`Table.spec`](/user/create-a-table/#source-selector) in the same workspace.
+
+```yaml
+source:
+  connectionRef:
+    apiVersion: sources.prokrust.ai/v1beta1
+    kind: PostgresConnection
+    name: retail-postgres
+  selector:
+    schemaVersion: v1
+    config:
+      kind: table
+      schema: retail
+      table: invoices
+```
+
+Copy the connection’s `apiVersion`, `kind` and `metadata.name` into `source.connectionRef`. Use `source.selector.schemaVersion: v1` for this [selector schema](https://github.com/prokrust-ai/connector-postgres/blob/v1.0.0/descriptor/selector-v1.json). Set `config.kind` to `table`. Choose one allowed `config.schema` and its exact `config.table`. For another table on this connection, change the selector and review the column definitions.
+
+To browse the schema, use `{"kind":"schema","schema":"retail"}` as the selector configuration. Only a table selector can start a scan. Use case-sensitive schema, table and column names up to {selector.properties.table.maxLength} ASCII characters. Start with a letter or underscore. Later characters can also include digits.
+
+## Check the read
+
+Probe the login, then inspect the selected table. Exclude views, foreign tables and tables with inheritance, partitions or row-level security. Project up to 128 supported fields. The [read contract](https://github.com/prokrust-ai/connector-postgres/blob/v1.0.0/README.md#read-contract) limits fixed numeric precision to 38 and variable-width data to 1 MiB per row.
+
+Planning takes an access-share lock and exports a read-only, repeatable-read snapshot. Ordinary writes can continue. The lock can delay schema changes. One partition imports the snapshot and streams rows into Parquet. Retries reuse that snapshot. Replan after five minutes, exporter failure or a server change.
+
+Allow at least seven source requests for planning and eight for staging. Reserve extra requests for retries.
+
+If the source works but staging fails, [check the runtime account and workspace storage](/operator/workspaces/#check-connector-access-after-installation).

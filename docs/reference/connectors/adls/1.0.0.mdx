@@ -1,0 +1,86 @@
+---
+title: Azure Data Lake Storage Gen2 connector 1.0.0
+id: release-1.0.0
+sidebar_label: '1.0.0'
+slug: /reference/connectors/adls/1.0.0
+description: Read one CSV or Parquet file through Microsoft Entra federation or a client secret and detect changes with an ETag.
+---
+
+import connection from '@site/contracts/adls/1.0.0/connection-v1.json';
+import selector from '@site/contracts/adls/1.0.0/selector-v1.json';
+
+The standalone `adls` provider reads exact paths from one filesystem in Azure public cloud. Enable hierarchical namespace on the storage account. Place the files in that filesystem before you create a connection.
+
+[Release and schemas](https://github.com/prokrust-ai/connector-adls/releases/tag/v1.0.0) · [Controller values](https://github.com/prokrust-ai/connector-adls/blob/v1.0.0/charts/connector-adls/README.md) · [Verify the charts](/reference/connectors/standalone/) · [Install the provider](/operator/installation/connector-providers/#standalone-sources)
+
+## Source access
+
+Grant an Entra application or federated managed identity read access to the files. Use Storage Blob Data Reader at filesystem scope if all files are in scope. For narrower access, use file and directory permissions with traversal on each parent. Avoid broader role grants that bypass those permissions.
+
+- For `federation`, configure an Entra federated credential for the cluster issuer and exact runtime ServiceAccount subject. The example uses `system:serviceaccount:analytics:prokrust-connector-runtime-adls`. Set the audience to `api://AzureADTokenExchange`. Use that value in `runtimeSourceTokenAudience` and include it in `runtimeTokenAudiences`. Omit `credentialsSecretRef`. See the [federation values](https://github.com/prokrust-ai/connector-adls/blob/v1.0.0/examples/install-federation.yaml).
+- For `clientSecret`, use the [client secret connection](https://github.com/prokrust-ai/connector-adls/blob/v1.0.0/examples/retail-client-secret.json) and [matching values](https://github.com/prokrust-ai/connector-adls/blob/v1.0.0/examples/install-client-secret.yaml). In the workspace Secret, copy `accountName`, `fileSystem`, `tenantId` and `clientId` from the connection. Put the Entra application secret value in `clientSecret`.
+
+In `providerConfig.bindings`, set `workspace` to the namespace and `spec` to the exact connection spec. Preserve file order and omit `placementTemplateRef`. Allow TCP 443 to `login.microsoftonline.com` and `<accountName>.dfs.core.windows.net`.
+
+## Connection fields
+
+Replace the example identifiers and apply this connection in your workspace. To change the immutable `spec`, create another connection.
+
+```yaml
+apiVersion: azure.sources.prokrust.ai/v1beta1
+kind: AdlsConnection
+metadata:
+  name: retail-federation
+  namespace: analytics
+spec:
+  accountName: exampleretail
+  fileSystem: datasets
+  tenantId: 11111111-1111-4111-8111-111111111111
+  clientId: 22222222-2222-4222-8222-222222222222
+  files:
+    - uci-retail/v1/customers.parquet
+    - uci-retail/v1/products.parquet
+    - uci-retail/v1/invoices.parquet
+    - uci-retail/v1/invoice_lines.parquet
+  authMode: federation
+```
+
+| Field | How to choose it |
+| --- | --- |
+| `apiVersion`, `kind` | The [provider CRD](https://github.com/prokrust-ai/connector-adls/blob/v1.0.0/charts/prokrust-adls-crds/templates/connection.yaml) defines `azure.sources.prokrust.ai/v1beta1` and `AdlsConnection`. |
+| `metadata.namespace`, `metadata.name` | Replace `analytics` with the approved workspace namespace. Choose a unique connection name there. |
+| `spec.accountName`, `spec.fileSystem` | Copy the storage account name and container name. Omit the endpoint suffix and path. |
+| `spec.tenantId`, `spec.clientId` | Use lowercase UUIDs for the Entra tenant and application client ID. |
+| `spec.files` | List 1 to {connection.properties.files.maxItems} unique paths relative to the filesystem root. Use the exact spelling and case. |
+| `spec.authMode`, `spec.credentialsSecretRef.name` | Choose [federation or a client secret](#source-access). Only `clientSecret` requires a Secret name in this workspace. |
+| `spec.placementTemplateRef.name` | Optional. Name an approved workspace placement template if the runtime needs specific node resources. |
+
+## Table selector
+
+Put the following `source` under [`Table.spec`](/user/create-a-table/#source-selector) in the same workspace.
+
+```yaml
+source:
+  connectionRef:
+    apiVersion: azure.sources.prokrust.ai/v1beta1
+    kind: AdlsConnection
+    name: retail-federation
+  selector:
+    schemaVersion: v1
+    config:
+      path: uci-retail/v1/invoices.parquet
+```
+
+Copy the connection’s `apiVersion`, `kind` and `metadata.name` into `source.connectionRef`. Use `source.selector.schemaVersion: v1` for this [selector schema](https://github.com/prokrust-ai/connector-adls/blob/v1.0.0/descriptor/selector-v1.json). Copy one entry in `spec.files` into `source.selector.config.path`. For another file, change the path and review the table columns.
+
+Use up to {selector.properties.path.maxLength} ASCII characters and the lowercase extension `.csv` or `.parquet`. Start each segment with a letter, digit or underscore. Later characters can also include hyphens, dots and equals signs. URLs, directories, wildcards and query strings are invalid.
+
+## Check the read
+
+Browse returns the configured paths. A probe checks only the first file. Inspect each file to confirm its format and size.
+
+Planning records the file’s ETag and byte length. A scan requests the complete file with `If-Match` and checks the returned ETag and length. Staging computes SHA-256 on the original bytes. If the file changes, replan to read the new version.
+
+Allow room in the source byte budget for token exchanges and the full file. This provider cannot project columns or enforce a source row limit.
+
+If the source works but staging fails, [check the runtime account and workspace storage](/operator/workspaces/#check-connector-access-after-installation).

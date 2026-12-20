@@ -74,6 +74,11 @@ Uncomment `connectors`, `enabled`, `connectionResources` and one line per source
 # connectors:
 #   enabled: true
 #   connectionResources:
+#     - {apiGroup: aws.sources.prokrust.ai, resource: redshiftconnections}
+#     - {apiGroup: azure.sources.prokrust.ai, resource: adlsconnections}
+#     - {apiGroup: sources.prokrust.ai, resource: databricksconnections}
+#     - {apiGroup: sources.prokrust.ai, resource: postgresconnections}
+#     - {apiGroup: sources.prokrust.ai, resource: snowflakeconnections}
 #     - {apiGroup: sources.prokrust.ai, resource: githubconnections}
 #     - {apiGroup: google.sources.prokrust.ai, resource: bigqueryconnections}
 #     - {apiGroup: google.sources.prokrust.ai, resource: gcsconnections}
@@ -89,6 +94,8 @@ Uncomment `connectors`, `enabled`, `connectionResources` and one line per source
 #         provider: IRSA
 #         roleArn: arn:aws:iam::123456789012:role/team-connector-stage
 ```
+
+For a [standalone database, warehouse or lake provider](./installation/connector-providers.md#standalone-sources), select its resource above. Replace `github` in the entry key and account name with the provider key. For example, use `connector-postgres` and `prokrust-connector-runtime-postgres` for PostgreSQL.
 
 For the bundled S3 path, select `s3connections`, change the entry to `connector-s3` and set the account name to `prokrust-connector-runtime-s3`. Use the ARN of your staging role for `auth.roleArn`.
 

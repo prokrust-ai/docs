@@ -45,6 +45,31 @@ for (const {spec: {source}} of retailTables) {
   assert.equal(source.selector.schemaVersion, 'v1');
   check(githubSchema('selector'), source.selector.config, 'GitHub selector');
 }
+// Standalone providers ship their own schemas outside the core CRD chart.
+for (const [provider, apiVersion, kind] of [
+  ['adls', 'azure.sources.prokrust.ai/v1beta1', 'AdlsConnection'],
+  ['databricks', 'sources.prokrust.ai/v1beta1', 'DatabricksConnection'],
+  ['postgres', 'sources.prokrust.ai/v1beta1', 'PostgresConnection'],
+  ['redshift', 'aws.sources.prokrust.ai/v1beta1', 'RedshiftConnection'],
+  ['snowflake', 'sources.prokrust.ai/v1beta1', 'SnowflakeConnection'],
+]) {
+  const page = read(`docs/reference/connectors/${provider}/1.0.0.mdx`);
+  const schema = name => JSON.parse(read(`contracts/${provider}/1.0.0/${name}-v1.json`));
+  const [resource, {source}] = [...page.matchAll(/^```yaml\n([\s\S]+?)^```$/gm)].map(([, yaml]) => parse(yaml));
+  assert.equal(resource.apiVersion, apiVersion);
+  assert.equal(resource.kind, kind);
+  check(schema('connection'), resource.spec, kind);
+  assert.deepEqual(source.connectionRef, {apiVersion, kind, name: resource.metadata.name});
+  assert.equal(source.selector.schemaVersion, 'v1');
+  const config = source.selector.config;
+  check(schema('selector'), config, kind + ' selector');
+  if (provider === 'adls') {
+    assert.ok(resource.spec.files.includes(config.path));
+  } else {
+    assert.equal(config.kind, 'table');
+    assert.ok(resource.spec.schemas.includes(config.schema));
+  }
+}
 // Preserve checks for historical release references.
 const {version, schemas} = JSON.parse(read('contracts/releases.json')).synthetic;
 for (const [file, digest] of Object.entries(schemas)) {
