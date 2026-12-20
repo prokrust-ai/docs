@@ -10,9 +10,9 @@ Connectors are optional. Enable one when a team needs to read a source. A **prov
 
 The [retail quickstart](/user/retail-quickstart/) reads four Parquet files from [Prokrust datasets](https://github.com/prokrust-ai/datasets/tree/e78434217f72860a6c3c2ba698de0693d5b42c9a/uci-retail/v1). Use the [standalone GitHub provider](#read-public-github-files) to read them directly. If your System uses only bundled providers, [copy the same files to S3](/user/how-to/connect-a-data-source/) and enable S3 below. Both paths use the same graph and prediction query.
 
-## Read public GitHub files
+## Install the GitHub provider {#read-public-github-files}
 
-The [GitHub connector](/reference/connectors/github/) reads public files at a specific commit. It checks each file's length and SHA-256 digest. Readers need no GitHub token. The runtime still needs access to workspace storage.
+The [GitHub connector](/reference/connectors/github/) reads files at a specific commit and checks their length and SHA-256. Public GitHub.com files need no credentials. For private repositories or custom hosts, [prepare a source Secret](/reference/connectors/github/#authenticate-to-github). Both modes require workspace storage.
 
 GitHub is a standalone provider. The bundled charts have no `features.connectors.github` switch. For a local check without Kubernetes, [verify the retail files from source](https://github.com/prokrust-ai/connector-github#verify-the-retail-files).
 
@@ -57,7 +57,7 @@ helm show values "oci://${GITHUB_CONTROLLER_CHART:?Verify the GitHub charts firs
 
 Save only your [workspace access settings](#configure-workspace-access) in `github.yaml`. Put them at the top level. Omit `controllerImage`, `runtimeImage` and `descriptorDigest` so Helm uses the pins in the signed chart.
 
-Allow [network routes](../configuration/networking.md#choose-the-allowed-routes) for workspace storage and HTTPS to `raw.githubusercontent.com`. The runtime does not call the GitHub API. [Create the workspace namespace](./system.md#when-to-create-a-namespace-in-advance) before installing the controller.
+Allow [network routes](../configuration/networking.md#choose-the-allowed-routes) for workspace storage and [the required GitHub destinations](../configuration/networking.md#github-destinations). [Create the workspace namespace](./system.md#when-to-create-a-namespace-in-advance) before installing the controller.
 
 ```bash
 helm install connector-github "oci://${GITHUB_CONTROLLER_CHART:?Verify the GitHub charts first}" \

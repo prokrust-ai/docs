@@ -23,7 +23,18 @@ function checkResource(object) {
 assert.equal(connection.kind, 'GitHubConnection');
 assert.equal(connection.apiVersion, 'sources.prokrust.ai/v1beta1');
 const githubSchema = file => JSON.parse(read('contracts/examples/github/' + file + '-v1.json'));
-check(githubSchema('connection'), connection.spec, 'GitHub source');
+const githubConnection = githubSchema('connection');
+assert.ok(!('host' in connection.spec) && !('credentialsSecretRef' in connection.spec));
+check(githubConnection, connection.spec, 'Anonymous GitHub source');
+check(githubConnection, {...connection.spec, host: 'github.com'}, 'Explicit public GitHub host');
+const githubAuth = parse(read('docs/reference/connectors/github/_authenticated-source.yaml'));
+check(githubConnection, {...connection.spec, ...githubAuth}, 'Authenticated GitHub source');
+check(githubConnection, {...connection.spec, credentialsSecretRef: githubAuth.credentialsSecretRef}, 'Default GitHub host');
+for (const host of ['retail.ghe.com', 'github.corp.example']) {
+  check(githubConnection, {...connection.spec, ...githubAuth, host}, 'Enterprise source ' + host);
+  assert.equal(ajv.validate(githubConnection, {...connection.spec, host}), false, host + ' requires credentials');
+}
+assert.equal(ajv.validate(githubConnection, {...connection.spec, ...githubAuth, host: 'https://github.corp.example'}), false);
 assert.deepEqual(JSON.parse(read('static/examples/generated/retail-inputs.json')), [connection, ...retailTables]);
 assert.deepEqual(parseAllDocuments(read('static/examples/generated/retail-tables.yaml')).map(doc => doc.toJS()), retailTables);
 const paths = connection.spec.files.map(file => file.path);
