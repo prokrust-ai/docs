@@ -130,7 +130,23 @@ Before installing System, create the [license Secret](../configuration/licensing
 
 Core images under `ar.prokrust.io/prokrust/` require registry access. Stable connector images under `ar.prokrust.io/connectors/` are public. Keep your pull Secrets for core workloads even when all enabled connectors are public.
 
-If the cluster already provides image access, leave `imagePullSecrets` commented out. Otherwise, create a `kubernetes.io/dockerconfigjson` Secret in each namespace that needs it before installing the corresponding chart. Uncomment `global.imagePullSecrets` in that chart's values and replace `registry-credentials` with the local Secret name.
+If the cluster already provides registry access, leave `imagePullSecrets` commented out. Otherwise, open the active license in [My Prokrust](https://my.prokrust.ai/) and select **Download pull secret**. This works for customer and beta licenses before activation. Each organization member gets a separate credential for each license.
+
+Keep `prokrust-pull.json` private. From the download directory, create the Secret in System and each workspace. Create the namespaces first.
+
+```bash
+for namespace in "${SYSTEM_NAMESPACE:?Set SYSTEM_NAMESPACE}" "${WORKSPACE_NAMESPACE:?Set WORKSPACE_NAMESPACE}"; do
+  kubectl create secret generic prokrust-pull \
+    --namespace="$namespace" \
+    --type=kubernetes.io/dockerconfigjson \
+    --from-file=.dockerconfigjson=prokrust-pull.json \
+    --dry-run=client -o yaml | kubectl apply --server-side -f -
+done
+```
+
+Uncomment `global.imagePullSecrets` in the System and Workspace values files. Use `prokrust-pull` as the Secret name. Delete the downloaded file after import. Never commit it or the Kubernetes Secret to source control.
+
+You can download each credential once. If you lose it, select **Replace pull secret** and repeat the command in every affected namespace. Replacement stops new pulls with the previous credential. Check the expiration date in My Prokrust. If a member leaves, switch their installations to another member's credential before removing them.
 
 ## Configure the System chart
 
@@ -184,7 +200,7 @@ Save this example as `system.yaml`. Replace the EKS Region, network addresses an
 global:
   awsRegion: us-west-2  # Region of the EKS cluster.
   # imagePullSecrets:
-  #   - name: registry-credentials  # Optional System pull Secret.
+  #   - name: prokrust-pull  # Optional System pull Secret.
   networkPolicy:
     apiServerEndpoints:    # Where controllers send Kubernetes requests.
       - cidr: 192.0.2.10/32
