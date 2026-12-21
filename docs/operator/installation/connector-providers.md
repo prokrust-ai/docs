@@ -47,7 +47,9 @@ System registers enabled bundled controllers automatically when `connectors.disc
 
 If you also install separate controllers, [enable discovery](#enable-discovery). When discovery is on, `connectors.discovery.providers` must include every trusted separate provider and every enabled bundled provider. Its default list contains only `bigquery`, `gcs`, `iceberg`, `paimon`, `s3` and `synthetic`. Add the other keys you use explicitly.
 
-The release files and Helm charts are public. Controller and runtime images require registry access in System and each workspace. Use cluster credentials or [image pull Secrets](./system.md#image-pull-secrets). Configure licensing and release evidence separately.
+You can pull stable connector controller and runtime images from `ar.prokrust.io/connectors/` without signing in. Leave the connector's `imagePullSecrets` unset for these images. Keep the [pull Secrets for private Prokrust images](./system.md#image-pull-secrets) in System and each workspace. The connector still needs the access required by your data source.
+
+If an older chart pins a connector under `ar.prokrust.io/prokrust/`, keep its registry credentials until you upgrade. Install the signed chart for the new release so the image path and digest match its release evidence.
 
 ## Enable GitHub for the retail quickstart {#read-public-github-files}
 
@@ -181,7 +183,7 @@ The controller runs in System. Its runtime reads the source from your workspace.
 
 | Controller setting | How to choose it |
 | --- | --- |
-| `imagePullSecrets` | Name the controller’s registry Secret in System. Set `global.imagePullSecrets` in the Workspace chart for runtime ServiceAccounts it creates. On separately managed accounts, set `imagePullSecrets` directly. |
+| `imagePullSecrets` | For a private controller image, use the registry Secret in System. For a private runtime image, set `global.imagePullSecrets` in the Workspace chart or `imagePullSecrets` on a separately managed ServiceAccount. Public connector images need neither setting. |
 | `controllerApiServerEndpoints` | Use the Kubernetes API destination `cidr` and `port` that the controller can reach. |
 | `workspaceRbacBindings` | List only workspaces in this System that need the connector. [Create each namespace](./system.md#when-to-create-a-namespace-in-advance) before installing or upgrading System so Helm can create its RoleBinding there. |
 | `runtimeServiceAccountManagers` | When Helm creates the runtime ServiceAccount, list the Workspace installer’s Kubernetes username under its workspace namespace. These users also need Kubernetes RBAC permissions. |

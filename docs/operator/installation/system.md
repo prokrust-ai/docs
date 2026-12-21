@@ -56,7 +56,7 @@ Check that the context points to the right cluster. The install commands use [`-
 
 In this example, the CRD and System releases share the System namespace. The Workspace release uses the team's namespace. Prokrust sets the [workspace labels and annotations](../workspaces.mdx#namespace-labels-and-annotations) automatically during enrollment.
 
-If Helm needs credentials to pull charts, run `helm registry login ar.prokrust.io`.
+You can pull stable charts from `oci://ar.prokrust.io/charts` without signing in. Kubernetes needs separate [access to private images](#image-pull-secrets).
 
 ## Choose a chart release
 
@@ -127,6 +127,8 @@ Before installing System, create the [license Secret](../configuration/licensing
 - **Workspace Secrets.** Create the namespace before adding Secrets for image pulls or [S3 access keys](../configuration/storage.md#amazon-s3-with-access-keys).
 
 ### Image pull Secrets
+
+Core images under `ar.prokrust.io/prokrust/` require registry access. Stable connector images under `ar.prokrust.io/connectors/` are public. Keep your pull Secrets for core workloads even when all enabled connectors are public.
 
 If the cluster already provides image access, leave `imagePullSecrets` commented out. Otherwise, create a `kubernetes.io/dockerconfigjson` Secret in each namespace that needs it before installing the corresponding chart. Uncomment `global.imagePullSecrets` in that chart's values and replace `registry-credentials` with the local Secret name.
 
@@ -229,7 +231,7 @@ The `connector-github` chart uses `github` as its [System values key](./connecto
 
 ## connector-github
 # github:
-#   imagePullSecrets:  # Only if the controller needs a System pull Secret.
+#   imagePullSecrets:  # Only for a private controller image.
 #     - name: registry-credentials
 #   controllerApiServerEndpoints:  # Same API destination as System.
 #     - cidr: 192.0.2.10/32
