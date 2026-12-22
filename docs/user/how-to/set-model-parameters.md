@@ -26,11 +26,11 @@ Your workspace can enforce tighter limits in `ProkrustPolicy.spec.admission.trai
 
 A seven-day prediction made every Monday uses `step: 7d`. If the product needs daily updates, use `1d` and keep the seven-day target in the query. For a post-order prediction, [use an event anchor](./predict-after-an-event.mdx#select-the-observations) instead. Check that the last training labels are available by the validation decision time. Use separate date ranges when labels would cross that boundary.
 
-Use scheduled observations for the independent temporal family. It requires the complete eligible population at each observation time. A stream containing only customers who made a purchase would omit the customers who did nothing.
+Use `anchors.event` with `IndependentTemporalV2` when an event triggers each prediction. Use `anchors.step` to score every eligible source on a schedule. The legacy `IndependentTemporalV1` family requires scheduled observations.
 
 ## Graph settings
 
-Set `model.family` to `HeteroCountTimeV2` for graph learning. This is the default when you omit the field. It supports CPU and CUDA. For temporal links, you can also [fit independent experts](./tune-link-ranking.md#choose-a-model-family).
+Set `model.family` to `HeteroCountTimeV2` for graph learning. This is the default when you omit the field. It supports CPU and CUDA. For temporal links, you can also [fit independent experts](./tune-link-ranking.md#choose-a-model-family). New independent runs and studies in Web use `IndependentTemporalV2` by default. The shared schema still requires valid graph and optimization settings for independent experts. To tune them, [compare expert profiles](./tune-link-ranking.md#compare-expert-profiles).
 
 The following fields are under `model`. The ranges show the standard workspace policy. The Web form can narrow these ranges. For example, it requires positive fanout counts. You must supply each field except `fanoutByEdge`.
 
@@ -126,7 +126,7 @@ For daily demand over the next week, try a length of 7. Compare 7 and 28 lag ste
 | `placementTemplateRef.name` | Select an approved trainer placement template for a particular worker pool. Ask the operator for a name available in your workspace. |
 | `materializationPlacementTemplateRef.name` | Select an approved template for data preparation when its resource or placement needs differ from training. |
 
-For CUDA on the graph family, replace the CPU budget under `spec` with a budget such as this one. Your workspace needs a CUDA Trainer image and compatible NVIDIA nodes.
+CPU is the default. To train `IndependentTemporalV2` on CUDA in Web, open **Model settings and compute budget** and select **Add NVIDIA GPU**. Check [workspace GPU support](../../operator/configuration/compute.md#check-gpu-support) first. For a run, replace the CPU budget under `spec` with the following fields. For a study, replace it under `spec.template`.
 
 ```yaml
 cpuWorkers: 1
@@ -135,6 +135,6 @@ resources:
   limits: {cpu: "4", memory: 16Gi, nvidia.com/gpu: "1"}
 ```
 
-Set `nvidia.com/gpu` to the same positive whole number in requests and limits. Use the number of devices you intend to allocate. Omit both GPU keys for CPU training. A GPU can accelerate fitting while CPU preparation and exact validation still determine elapsed time. Measure each phase before increasing the budget.
+Request and limit one NVIDIA GPU per run. Set `cpuWorkers` to 1 or omit it. Keep CPU and memory available for graph preparation and evaluation. Independent experts require a positive `discovery` strength in every GPU trial. The general graph model also accepts this GPU budget. Omit both `nvidia.com/gpu` keys for CPU training.
 
 Check the selected epoch, validation score, and elapsed time in the completed run. If the new setting costs more without a useful gain, keep the smaller configuration.

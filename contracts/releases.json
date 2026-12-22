@@ -23,5 +23,26 @@
     "paimon": "1.1.0-rc.1",
     "s3": "1.1.0-rc.1",
     "synthetic": "1.1.0-rc.1"
-  }
+  },
+  "coreReferences": [
+    {
+      "chart": "prokrust-crds",
+      "version": "0.49.0",
+      "revision": "0cf9f81ec9d0451774d9d32876945a7cbcf08389",
+      "digest": "sha256:f72ad3ea00abeaf7cee7c859b576ebc09a24aee4a982207ae4c24e82e2010644",
+      "systemChart": {
+        "chart": "prokrust-system",
+        "version": "0.49.0",
+        "revision": "fa517af3326e40815dd965c250cec06a3c101f71",
+        "digest": "sha256:db20a7b755ab31d8862e021c46cf4893a615d135a77b997756c91b391ec1bd13"
+      },
+      "resources": [
+        "ml.prokrust.ai/v1beta1/InferenceEndpoint",
+        "ml.prokrust.ai/v1beta1/PredictionRun",
+        "ml.prokrust.ai/v1beta1/TrainingRun",
+        "ml.prokrust.ai/v1beta1/TrainingStudy",
+        "platform.prokrust.ai/v1beta1/ProkrustPolicy"
+      ]
+    }
+  ]
 }

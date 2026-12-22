@@ -57,7 +57,7 @@ The retail example uses a [training study](./user/how-to/tune-a-model.mdx) to co
 
 Both paths use a published model. The prediction task and the way you serve it determine which graph snapshot you can use.
 
-**Batch predictions for a group of customers.** A [`PredictionRun`](/reference/kubernetes/ml.prokrust.ai/v1beta1/predictionrun/) starts a workflow. You can select a newer compatible snapshot of the same graph to include recent orders without retraining. The batch predictor scores the selected customers. The retail example writes ranked product IDs and scores to Parquet.
+**Batch predictions for a group of customers.** A [`PredictionRun`](/reference/kubernetes/ml.prokrust.ai/v1beta1/predictionrun/) starts a workflow. The general graph model can use a newer compatible snapshot of the same graph to include recent orders. [IndependentTemporalV2](./user/how-to/tune-link-ranking.md#choose-a-model-family) requires the exact training snapshot for both batch and online predictions. The batch predictor scores the selected customers. The retail example writes ranked product IDs and scores to Parquet.
 
 **Online predictions after an order.** An [`InferenceEndpoint`](/reference/kubernetes/ml.prokrust.ai/v1beta1/inferenceendpoint/) deploys the Prokrust model server through KServe. Your application [requests recommendations for one customer](./user/how-to/predict-after-an-event.mdx#send-one-order-to-kserve). The server answers the request without starting a workflow or a Ballista cluster. The endpoint keeps serving its selected model until you update it.
 

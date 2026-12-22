@@ -63,7 +63,9 @@ Save these settings in your existing `system.yaml` and each `workspace.yaml` for
 
 Set `spec.graphSnapshotSource` to the **exact training snapshot** for link prediction, forecasting or any endpoint with `spec.requestContext`. To use a newer base snapshot, train on it and deploy the resulting model with it. [Request context](../../user/how-to/predict-after-an-event.mdx#allow-request-time-graph-context) adds facts for one prediction and leaves the snapshot unchanged.
 
-Other online endpoints and [batch predictions](../../architecture.md#batch-and-online-predictions) can use a newer compatible snapshot of the same graph without retraining.
+Other online endpoints can use a newer compatible snapshot of the same graph. For [batch predictions](../../architecture.md#batch-and-online-predictions), `IndependentTemporalV2` also requires the exact training snapshot.
+
+By default, the server prepares `IndependentTemporalV2` predictions at the end of snapshot coverage before it reports readiness. A [GPU replica](./compute.md#check-gpu-support) also checks discovery on the device. Use observation times at or after the end of calibration. See [request retries](../../user/how-to/predict-after-an-event.mdx#troubleshoot-a-rejected-request) when a client selects another cutoff.
 
 ## Verify the runtime and endpoint
 

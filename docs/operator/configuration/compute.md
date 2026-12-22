@@ -1,6 +1,6 @@
 ---
 title: Compute and capacity
-description: Size the Ballista pool and limit concurrent work.
+description: Size the Ballista pool, check GPU support and limit concurrent work.
 ---
 
 Use the [Workspace chart](../workspaces.mdx#configure-the-workspace-chart) to control how many jobs can run together. Apache Ballista distributes queries across executors. Each executor needs CPU, memory, and local storage in the workspace namespace. Workflow Pods, probes, and model servers share that namespace's quota.
@@ -34,6 +34,25 @@ For a custom pool, use the existing owner of the [`BallistaCluster` specificatio
 - Size [each executor](/reference/kubernetes/platform.prokrust.ai/v1beta1/ballistacluster/#executor) first. Align `vcores` with the CPU budget. Leave memory above `memoryPool` for process overhead. Multiply requests and limits by `executorReplicas`, then add the scheduler, probe, and workflow Pods.
 - Use [`capacity.mode`](/reference/kubernetes/platform.prokrust.ai/v1beta1/ballistacluster/#capacity) to choose between `AlwaysOn` for frequent queries and `OnDemand` for intermittent work. Increase `capacity.idleTimeoutSeconds` to keep the pool warm between bursts.
 - The executor count, executor resources, target partition count, and producer limit are immutable. Plan a drain and cluster replacement to change them. Keep `maxConcurrentProducers` equal in the cluster, policy, and producer semaphore.
+
+## Check GPU support
+
+The workspace can use CPU for every stage. For CUDA, check the workspace license and quota. Use an amd64 node with a compatible NVIDIA GPU, driver, container runtime and device plugin. For example, use an NVIDIA L4 with a driver compatible with CUDA 12.8. Check that the selected placement templates allow these nodes.
+
+Check the [workspace policy](./policy.md#verify-the-policy) for the image used by each stage.
+
+```bash
+kubectl -n "$WORKSPACE_NAMESPACE" get prokrustpolicy/default -o json |
+  jq '.spec.execution.images | {trainerCuda, batchPredictorCuda, modelServerCuda}'
+```
+
+| Stage | Required policy image | Where to request one GPU |
+| --- | --- | --- |
+| [Training](../../user/how-to/set-model-parameters.md#evaluation-and-compute) | `trainerCuda` | `TrainingRun.spec.resources` or `TrainingStudy.spec.template.resources` per trial |
+| [Batch scoring](../../user/how-to/run-batch-predictions.mdx#choose-the-scoring-device) | `batchPredictorCuda` | `PredictionRun.spec.predictorResources` for the predictor |
+| [Online serving](../../user/how-to/serve-a-model.mdx#choose-the-serving-device) | `modelServerCuda` | `InferenceEndpoint.spec.resources` per replica |
+
+Use the image digests from the signed release installed in the workspace. If an image is missing, check the [installed charts](../operations/upgrade.md#keep-the-installed-chart). Set `nvidia.com/gpu` to `"1"` in both requests and limits for each selected stage. Count concurrent training trials and serving replicas separately. Omit both GPU keys on stages that should use CPU.
 
 ## Limit conversions in an existing workspace
 

@@ -1,10 +1,10 @@
 ---
-title: Tune repeat and discovery recommendations
+title: Tune repeat and discovery for temporal links
 sidebar_label: Tune link ranking
 description: Set ranking depth, choose historical evidence, tune the temporal experts, and change the mix for one prediction request.
 ---
 
-Use this guide when the same entity can form a link again. A customer can buy the same product twice. A reader can return to a familiar author. The same settings also work when the product must show only new results.
+Use a temporal link query to rank the destinations a source will connect to next. A member can revisit a project or visit another project for the first time. A **repeat** predicts a familiar destination. A **discovery** predicts a new one for that source.
 
 Start with a [temporal link query and a training run](./train-a-model.mdx#configure-one-run). Use a compatible prediction service to override expert strengths.
 
@@ -29,18 +29,25 @@ Set `model.relationVisibility.targetRelation` according to the evidence availabl
 
 Visibility controls input evidence. It does not exclude previously linked candidates. To measure the value of history, change only visibility first. Keep the same dates, candidates, sampling policy, and seeds.
 
-To use a new order before it reaches the snapshot, [send request-time graph context](./predict-after-an-event.mdx#allow-request-time-graph-context).
+To use an event before it reaches the snapshot, [send request-time graph context](./predict-after-an-event.mdx#rank-links-from-one-event-table).
 
 ## Choose a model family
 
-- Use `HeteroCountTimeV2` when other relations or attributes may help. Start with the [graph baseline](./train-a-model.mdx#configure-one-run). To compare experts on that graph, add `relationVisibility` and `linkTraining` from the example below to its model.
-- Try `IndependentTemporalV1` when the history of the target relation may be enough. This experimental CPU model fits separate specialists and learns how to divide places between them. It ignores other graph features.
+In Web, select **Fit independent temporal experts** for a new run or study. **Discovery model** defaults to **IndependentTemporalV2 · Factorized**. Leave independent experts off to use the general graph model.
 
-For the independent model, replace the entire `model` block under `TrainingRun.spec` or `TrainingStudy.spec.template`. Keep the CPU budget and scheduled anchors from the example run.
+| Family | When to choose it |
+| --- | --- |
+| `IndependentTemporalV2` | Rank links from the history of the target relation. Use scheduled observations or [predict after an event](./predict-after-an-event.mdx#rank-links-from-one-event-table). |
+| `IndependentTemporalV1` | Reproduce a legacy run with dense discovery. Select **IndependentTemporalV1 · Legacy** explicitly. Use scheduled observations with every eligible source at each cutoff. |
+| `HeteroCountTimeV2` | Learn from other relations or attributes. This remains the default when you omit `model.family`. To use a mixture with the [graph model](./train-a-model.mdx#configure-one-run), add only `relationVisibility` and `linkTraining` from the example below. |
+
+### Fit independent experts
+
+Replace the entire `model` block under `TrainingRun.spec` or `TrainingStudy.spec.template`. Set the family explicitly in the manifest.
 
 ```yaml
 model:
-  family: IndependentTemporalV1
+  family: IndependentTemporalV2
   hiddenDimension: 32
   layers: 2
   fanout: [16, 4]
@@ -59,11 +66,28 @@ model:
 
 - `family` selects the independent model. The shared schema requires the [graph fields](./set-model-parameters.md#graph-settings) and [optimizer fields](./set-model-parameters.md#optimization-and-checkpoints) from `hiddenDimension` through `earlyStoppingPatience`. Keep valid values. Changing them does not tune the independent specialists.
 - `validationMetric` must be `NdcgAtK`. Use `HistoricalOnly` and set [expert strengths](#set-the-expert-strengths) under `linkTraining.experts`. This example keeps every expert available at prediction time.
-- Supply all eligible sources at each scheduled cutoff, including those with no future links. Use unfiltered relation targets with the same lead time and window length throughout. Omit CUDA resources, hard negative mining, pairwise loss, and `validationIntervalSteps`.
+- Use an unfiltered `LIST_DISTINCT` target with a strictly future window. Keep the lead time and window length fixed. Use durations such as days or hours. Set `split.type` to `TemporalRatio`. Omit hard negative mining, pairwise loss and `validationIntervalSteps`.
+- For `anchors.step`, include every eligible source at each cutoff. For `anchors.event`, V2 learns from the sources that triggered the observation. A source with an event and no later links still contributes an empty outcome. Other sources can supply history.
+- Start with the CPU budget from the example run. For [CUDA training](./set-model-parameters.md#evaluation-and-compute), keep discovery positive in every profile. Choose the device separately for [batch scoring](./run-batch-predictions.mdx#choose-the-scoring-device) and [online serving](./serve-a-model.mdx#choose-the-serving-device).
 
-The last training observation calibrates the allocation. At least one earlier training window must finish by that observation. Earlier windows that extend past it cannot train the specialists. For example, with a seven-day horizon and calibration on April 15, a window ending April 14 can train them. A window ending April 17 cannot.
+The last training observation calibrates how many places go to repeats and discoveries. At least one earlier training window must finish by that observation. Earlier windows that extend past it cannot train the specialists. For example, with a seven-day horizon and calibration on April 15, a window ending April 14 can train them. A window ending April 17 cannot.
 
 Expect one selection step. The training loss is one minus calibration NDCG. Validation and test losses use their respective held-out NDCG values. Compare families with the same ranking metric. Their loss values measure different things.
+
+### How V2 ranks links
+
+The repeat expert uses the source's past links, their frequency and their timing. The discovery expert learns from paths through shared destinations. For example, if two members visited project A, visits by the second member to project B can help rank B for the first. A separate activity score lets the model rank destinations even when the source has no shared neighbors. The allocator learns how to divide the K places between the two lists.
+
+For discovery training, include at least one observation with both a first-time link and an eligible unseen destination outside the target set. V2 keeps all first-time positives and the eligible negatives among the 64 destinations with the most distinct sources. It samples up to 256 other eligible negatives uniformly without replacement. Their weights account for the chance of selection. At prediction time V2 considers every eligible destination.
+
+The index for a cutoff grows linearly with the numbers of sources, destinations and observed pairs. As the cutoff advances, V2 updates which events are visible and recomputes activity from that history. A destination's period of validity must overlap the prediction window for it to appear in the result. Older links can still inform the ranking.
+
+### Move a legacy model to V2
+
+1. Keep the existing V1 model and its snapshot. An upgrade preserves the family of an existing model. V1 uses CPU for batch and online predictions.
+2. Create a new run or study with `family: IndependentTemporalV2`. Reuse the same snapshot, scheduled observations, split, seeds, expert settings and K. Train a new model.
+3. Compare [validation NDCG, repeat recall and discovery precision](#read-the-ranking-report) on the same observations. Evaluate the chosen configuration on the held-out test dates.
+4. Create a batch or endpoint with the new model and its **exact training snapshot**. Check representative rankings before switching callers. If you need to revert, select the original model and snapshot.
 
 ## Choose negatives and loss
 
@@ -88,7 +112,7 @@ Set the following fields under `model.linkTraining` for temporal links. Start wi
 
 ## Set the expert strengths
 
-Supplying any of `repeat`, `discovery`, or `seasonality` under `model.linkTraining.experts` enables the mixture. Omitted strengths then default to 1. Use values from 0 to 1. They need not sum to 1. Use `HistoricalOnly` and omit `negativeSampling`. The mixture uses uniform eligible sampling even if you specify `Uniform`. It also accepts `UniformEligible`.
+Supplying any of `repeat`, `discovery`, or `seasonality` under `model.linkTraining.experts` enables the mixture. Omitted strengths then default to 1. Use values from 0 to 1. They need not sum to 1. Use `HistoricalOnly` and omit `negativeSampling`. The graph mixture uses uniform eligible sampling even if you specify `Uniform`. It also accepts `UniformEligible`. Independent experts use their own training rules.
 
 | Goal | `repeat` | `discovery` | `seasonality` | What changes |
 | --- | ---: | ---: | ---: | --- |
@@ -133,7 +157,7 @@ maxTrials: 8
 
 `grid.expertPlans` adds three profiles to the template. Each entry replaces the full expert configuration. Omitted values take their defaults. The template plus three profiles, each with two seeds, requires eight trials. Use separate studies when changing which pairs are eligible. A first-time-only score has a different target population.
 
-In the Web form, select **Fit independent temporal experts (CPU)** for the independent family. For the graph family, select **Include historical links on the target relation** and **Use temporal link experts**. To reproduce the eight trials, use only width 32 for the graph and clear **Include a trial without experts for each model and seed**. Set the first profile to all ones. Use **Add expert profile** for each of the three alternatives. Check the trial count before submission.
+In the Web form, select **Fit independent temporal experts** and check **Discovery model**. For the graph family, select **Include historical links on the target relation** and **Use temporal link experts**. To reproduce the eight trials, use only width 32 for the graph and clear **Include a trial without experts for each model and seed**. Set the first profile to all ones. Use **Add expert profile** for each of the three alternatives. Check the trial count before submission.
 
 ## Read the ranking report
 
@@ -182,7 +206,7 @@ spec:
 ```
 
 - `apiVersion` and `kind` select the batch API. Give this `PredictionRun` a new `metadata.name`.
-- `modelSource.kind` and `.name` select a published `Model`. Use its actual name from the winning run. `graphSnapshotSource` selects the scoring snapshot by kind and name. This batch can use a newer compatible snapshot of the same graph. `anchorTime` is the decision cutoff in UTC.
+- `modelSource.kind` and `.name` select a published `Model`. Use its actual name from the winning run. `graphSnapshotSource` selects the scoring snapshot by kind and name. For `IndependentTemporalV2`, use the exact training snapshot. The general graph model can use a newer compatible snapshot of the same graph. `anchorTime` is the decision cutoff in UTC.
 - `expertOverrides.repeat` filters out known pairs for this batch. Remove `expertOverrides` to use the trained profile.
 - `output.format` selects Parquet files. `partitionCount` divides the output for parallel reading. Adjust it for the result size. Size the [CPU and memory requests and limits](./set-model-parameters.md#evaluation-and-compute) for this job.
 

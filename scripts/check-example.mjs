@@ -107,10 +107,11 @@ assert.ok(read('docs/user/how-to/connect-a-data-source.mdx')
 const methods = new Set(api.services.flatMap(service =>
   service.methods.map(method => service.name.split('.').at(-1) + '/' + method.name)));
 for (const doc of retailResources) {
-  // The bundled CRDs predate ranking and the standalone GitHub provider.
+  // Keep the SDK schema check for the retail run alongside the installed API schema.
   if (doc === training) {
     assert.equal(gvk(doc.apiVersion, doc.kind), gvk('ml.prokrust.ai/v1beta1', 'TrainingRun'));
     check(JSON.parse(read('contracts/examples/training-run-spec.json')), doc.spec, doc.metadata.name);
+    checkResource(doc);
   } else if (doc !== connection) {
     checkResource(doc);
   }
@@ -149,7 +150,7 @@ assert.deepEqual(createRequest, {namespace: '<workspace>', name: template.metada
 // Check every language offline, including tabs that are only rendered on selection.
 const manifests = JSON.parse(read('static/examples/generated/sdk-manifests.json'));
 // Validate the source, graph, snapshot and scoring guides against the bundled schemas.
-const guideKinds = new Set(['S3Connection', 'Table', 'Graph', 'SnapshotPreparation', 'PredictionRun', 'InferenceEndpoint']);
+const guideKinds = new Set(['S3Connection', 'Table', 'Graph', 'SnapshotPreparation', 'TrainingRun', 'TrainingStudy', 'PredictionRun', 'InferenceEndpoint']);
 const actions = [['report', 'next-products-final'], ['preview', 'next-products-batch'], ['cleanup']];
 for (const file of readdirSync('static/examples/guides').filter(name => name.endsWith('.yaml'))) {
   const doc = parse(read('static/examples/guides/' + file));
@@ -159,6 +160,34 @@ for (const file of readdirSync('static/examples/guides').filter(name => name.end
   const kind = doc.kind.endsWith('Connection') ? 'SourceConnection' : doc.kind;
   actions.push(['create' + kind, doc.metadata.name], ['get' + kind, doc.metadata.name]);
 }
+// Check the documented independent model and device overrides in the guides they modify.
+function settings(guide, key) {
+  const source = read('docs/user/how-to/' + guide);
+  const blocks = [...source.matchAll(/```yaml\n([\s\S]*?)\n```/g)].map(match => parse(match[1]));
+  const matches = blocks.filter(block => block && Object.hasOwn(block, key));
+  assert.equal(matches.length, 1, guide + ' must have one example for ' + key);
+  return matches[0];
+}
+const independent = settings('tune-link-ranking.md', 'model');
+assert.equal(independent.model.family, 'IndependentTemporalV2');
+const eventGuide = 'predict-after-an-event.mdx';
+const anchors = settings(eventGuide, 'anchors');
+const context = settings(eventGuide, 'requestContext');
+assert.deepEqual(context.requestContext.tables.map(t => t.alias), [anchors.anchors.event.table]);
+const gpu = settings('set-model-parameters.md', 'cpuWorkers');
+const run = manifests['post-order-run'];
+const grid = settings('tune-link-ranking.md', 'grid');
+const study = manifests['compare-width'];
+const batch = manifests['next-products-batch'];
+const endpoint = manifests['post-order'];
+for (const budget of [{}, gpu]) {
+  checkResource({...run, spec: {...run.spec, ...anchors, ...independent, ...budget}});
+  const template = {...study.spec.template, ...independent, ...budget};
+  checkResource({...study, spec: {...study.spec, template, ...grid}});
+}
+checkResource({...batch, spec: {...batch.spec, ...settings('run-batch-predictions.mdx', 'predictorResources')}});
+checkResource({...endpoint, spec: {...endpoint.spec, ...context, ...settings('serve-a-model.mdx', 'resources')}});
+
 // Follow the retail example from an S3 object to the aliases used in PQL.
 const retail = manifests['uci-retail'].spec;
 const source = manifests['uci-retail-s3'];

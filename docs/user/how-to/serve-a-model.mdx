@@ -32,6 +32,20 @@ Start with one replica and one customer per request. The replica consumes resour
 
 This endpoint scores against the snapshot alone. To include an order that arrived after the snapshot, follow [Predict after an event](./predict-after-an-event.mdx#allow-request-time-graph-context). That requires a model trained for the additional context.
 
+## Choose the serving device
+
+Use CPU for the example above. CPU is the default for all endpoints. For CUDA, select an [`IndependentTemporalV2` model](./tune-link-ranking.md#fit-independent-experts) trained with positive discovery. A CPU-trained model works on a GPU and a GPU-trained model works on CPU.
+
+Check [workspace GPU support](../../operator/configuration/compute.md#check-gpu-support). In Web, open **Compute budget** and select **Use one NVIDIA GPU per serving replica**. In a manifest, replace `spec.resources` with a per-replica budget.
+
+```yaml
+resources:
+  requests: {cpu: "2", memory: 4Gi, nvidia.com/gpu: "1"}
+  limits: {cpu: "2", memory: 8Gi, nvidia.com/gpu: "1"}
+```
+
+Keep CPU and memory for the graph and concurrent calls. Request and limit one GPU per replica. Allow for the maximum replica count. Wait for `Ready` before sending traffic. A GPU replica runs a discovery scan before reporting readiness. An individual request can still [override expert strengths](./tune-link-ranking.md#online-prediction).
+
 ## Deploy the model
 
 <ActionTabs>
