@@ -1,6 +1,6 @@
 ---
 title: Predict after an event
-description: Train on event-based anchors and send request-time graph context to a KServe endpoint for one entity.
+description: Rank links after a new event using independent experts or the general graph model. Send context to KServe and verify that the next request is unaffected.
 ---
 
 import ActionTabs, {SdkResource} from '@site/src/components/ActionTabs';
@@ -12,7 +12,7 @@ import TabItem from '@theme/TabItem';
 
 After a customer places an order, ask which products they might buy in the next 14 days. Send the customer ID, the order time, and the new rows that the graph snapshot lacks. The endpoint returns ranked product IDs and scores.
 
-If you already have a compatible model, [configure the endpoint](#allow-request-time-graph-context) or [send a request](#send-one-order-to-kserve).
+Use [independent experts](#rank-links-from-one-event-table) when one event table supplies the new links. The order example uses the general graph model to add rows from two tables. If you already have a compatible model, [configure the endpoint](#allow-request-time-graph-context) or [send a request](#send-one-order-to-kserve).
 
 | Question | Where to set it | Example |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ By default, `model.relationVisibility.targetRelation` is `Masked`. This hides th
 
 For example, a shampoo purchase at noon can influence a recommendation at noon. The customer can still buy shampoo again. Use the endpoint's exclusion setting below to omit the submitted product from the results.
 
-This run uses the default `HeteroCountTimeV2` graph model. Use scheduled anchors for the [independent temporal model](./tune-link-ranking.md#choose-a-model-family), which needs the full eligible population at each cutoff. Retrain a masked link model before serving it with context.
+This run uses the default `HeteroCountTimeV2` graph model. Keep **Fit independent temporal experts** off for this two-table example. Retrain a masked link model before serving it with context.
 
 ### Set the training budget
 
@@ -234,7 +234,13 @@ jq '{
     {name: "context", datatype: "BYTES", shape: [1], data: [tojson]}
   ]
 }' order.json > request.json
+```
 
+### Define the scoring function
+
+Use this function for either example. It sends one request file and reads the first ranking.
+
+```bash
 score() (
   set -o pipefail
   curl --fail-with-body -sS "$MODEL_URL/infer" \
@@ -255,16 +261,90 @@ Use a fresh test order and keep the same model revision for all three calls. Fir
 ```bash
 jq '.id = "baseline" | .inputs = .inputs[:2]' request.json > baseline.json &&
   score baseline.json > before.json &&
-  score request.json > with-order.json &&
+  score request.json > with-context.json &&
   score baseline.json > after.json &&
-  jq . with-order.json &&
+  jq . with-context.json &&
   diff -u before.json after.json &&
   echo "Baseline rankings match"
 ```
 
-Check the contextual ranking printed from `with-order.json`. With `excludeContextCandidates` enabled, it must omit product `123` or the product you submitted. Fewer than ten candidates can remain. This exclusion does not apply to either baseline.
+Check the contextual ranking printed from `with-context.json`. With `excludeContextCandidates` enabled, it must omit product `123` or the product you submitted. Fewer than ten candidates can remain. This exclusion does not apply to either baseline.
 
 Expect `Baseline rankings match` only after all three calls return valid link predictions and the two baselines agree. If the message is missing, check for a failed request, an invalid response or a difference in the rankings. The contextual ranking can also be identical. To measure the value of the new facts, compare rankings against later purchases on held-out orders. Keep the cutoff, candidate rules, and history gap fixed.
+
+## Rank links from one event table
+
+Suppose a graph records visits from members to projects. After a visit, return up to five projects the member might visit in the next seven days. Use `IndependentTemporalV2` when the new facts are links in the target relation.
+
+### Select the events
+
+Use an event table `visits` with primary key `id` and event time `visited_at`. Select `RowEventTime`. The foreign keys `member_id` and `project_id` point to `members.id` and `projects.id`. This example assumes integer keys and no additional feature columns.
+
+Replace `spec.graphRef.name` in [the query](#define-the-14-day-target) with your graph. Use this PQL in `spec.pql`.
+
+```sql
+PREDICT LIST_DISTINCT(visits.project_id, 0, 7, days)
+RANK TOP 5
+FOR EACH members.id
+```
+
+The target contains distinct project keys for each member. A visit at the cutoff is visible. The label window opens immediately after the cutoff and closes seven days later.
+
+In [the training run](#train-at-order-times), use this query and its graph snapshot. Set `spec.model` to the [independent model](./tune-link-ranking.md#fit-independent-experts). In Web, select **Fit independent temporal experts** and keep **IndependentTemporalV2 · Factorized**. Replace `spec.anchors` as follows.
+
+```yaml
+anchors:
+  start: "2025-01-01T00:00:00Z"
+  end: "2026-01-01T00:00:00Z"
+  event:
+    table: visits
+    entityRelation: visits-member_id-members
+```
+
+Use `start` and `end` to select a range with complete outcomes. For `event.table`, use the visit alias. Copy `entityRelation` from the forward relation to the member. Each distinct member and visit time gives one observation, even if the member makes no later visits.
+
+### Send a private visit
+
+Give the query, run and endpoint their own names. Point each resource at its new input when you [create the resources](#create-the-resources). Use the exact training snapshot for the endpoint. Replace `spec.requestContext` with a policy for the **single target fact table**.
+
+```yaml
+requestContext:
+  tables:
+    - alias: visits
+      maxRows: 8
+  maxBytes: 4096
+  maxStalenessSeconds: 0
+  excludeContextCandidates: true
+```
+
+Only the `visits` alias is allowed. Here `maxRows` permits eight visits per example and `maxBytes` caps the combined context at 4,096 bytes. The [freshness limit](#choose-a-freshness-limit) keeps the cutoff inside snapshot coverage. Select a time at or after the end of model calibration. With `excludeContextCandidates`, submitted projects inform the ranking but cannot appear in the response.
+
+Set [`MODEL_URL`](#send-one-order-to-kserve) for this endpoint and define the [`score` function](#define-the-scoring-function). Save the following as `visit.json`. Replace the example keys and time with a new visit at your chosen cutoff.
+
+```json
+{
+  "visits": [
+    {"id": 901, "member_id": 42, "project_id": 123, "visited_at": "1793491200000000000"}
+  ]
+}
+```
+
+Use a new fact `id` and existing member and project keys. Set `visited_at` to the visit time in Unix nanoseconds. The command builds the [input tensors](#encode-the-request-and-inspect-the-ranking) for that member and time. It serializes the visit as one context string.
+
+```bash
+jq '{
+  id: "visit-test",
+  inputs: [
+    {name: "entity_id", datatype: "INT64", shape: [1], data: [(.visits[0].member_id | tostring)]},
+    {name: "timestamp_ns", datatype: "INT64", shape: [1], data: [.visits[0].visited_at]},
+    {name: "context", datatype: "BYTES", shape: [1], data: [tojson]}
+  ]
+}' visit.json > request.json
+```
+
+[Run the three verification calls](#verify-the-result) with this `request.json`. Check that the contextual result omits project 123 and both baselines agree. A matching visit already in the snapshot counts once and still triggers exclusion. A conflicting version of the same fact fails.
+
+The visit changes this member's history for this example only. Shared project activity still comes from the snapshot at the cutoff. Send the required visits again on each request. To include new events for all members, train on an updated snapshot and deploy the new model with that snapshot.
 
 ## Troubleshoot a rejected request
 
@@ -272,4 +352,7 @@ Expect `Baseline rankings match` only after all three calls return valid link pr
 | --- | --- |
 | `INVALID_REQUEST_CONTEXT` | Check that each context entry is a JSON string. Compare aliases, keys, feature types, and timestamps with the graph. Check that every row connects to the requested user. |
 | `CUTOFF_OUT_OF_RANGE` | Compare the cutoff with `complete_through_ns`. For a permitted gap, include a new row after coverage ends. Retry a baseline only within coverage. |
+| HTTP 503, `TEMPORAL_INDEX_WARMING` | The server is preparing the cutoff. Wait for the interval in `Retry-After`. Retry with the same timestamp and context. |
+| HTTP 429, `INFERENCE_OVERLOADED` | Back off before retrying. Group calls that use the same cutoff. |
+| HTTP 507, `TEMPORAL_INDEX_CAPACITY` | Ask the operator to check available memory and the number of cutoffs prepared at startup. |
 | `INFERENCE_LIMIT_EXCEEDED` | Check row counts per table and the combined byte size. Reduce the batch size before dropping any facts the model needs. |

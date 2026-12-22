@@ -59,6 +59,8 @@ Start with one question. Does increasing `hiddenDimension` from 32 to 64 help on
 - `grid.hiddenDimensions` adds 64 to the template's 32. Two widths times two seeds give four trials.
 - `maxTrials` must cover the entire grid, from 1 to 16 trials including seeds. A larger grid is rejected. `maxConcurrentTrials` defaults to 1 and cannot exceed `maxTrials`. Check workspace quota and the number of training jobs your installation can run at once. Two concurrent trials can require twice the per-trial resources.
 
+For a temporal link study with **Fit independent temporal experts** enabled, **Discovery model** defaults to `IndependentTemporalV2`. [Compare expert profiles](./tune-link-ranking.md#compare-expert-profiles) in place of model widths. Set `spec.template.model.family` explicitly in a manifest.
+
 ## Set optional constraints
 
 Suppose you want customers to find new products while keeping most of the correct repeat recommendations. **The objective decides which qualifying candidate wins. Each constraint sets a requirement for qualifying.** Omit `spec.constraints` if the objective alone is enough.

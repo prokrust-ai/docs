@@ -18,6 +18,8 @@ The [training example](./train-a-model.mdx#configure-one-run) predicts up to fiv
 
 Select the same `retail-history` preparation as the training run. This example scores customers at **midnight UTC on November 25, 2011**. The snapshot must cover that instant and any history the query needs. You can score customers before the next orders arrive.
 
+For [`IndependentTemporalV2`](./tune-link-ranking.md#choose-a-model-family), select the **exact training snapshot**. Set `anchorTime` at or after the end of calibration and within snapshot coverage. To score a new snapshot, train a new V2 model on it.
+
 The [retail training run](./train-a-model.mdx#train-on-the-retail-export) leaves the November 25 observation out of fitting and evaluation. Compare the ranking for customer `4472` with [the next 14 days of purchases](./write-a-prediction-query.mdx#check-a-recommendation).
 
 | Task | What to set |
@@ -39,6 +41,20 @@ This example writes one Parquet partition to working storage. For Kubernetes, sa
 - `spec.graphSnapshotSource` names the graph data to score. Use `kind: GraphSnapshot` with the published snapshot name to refer to it directly. `spec.anchorTime` sets the cutoff within this data.
 - `spec.output.format` keeps the product rankings in a nested Parquet column. Increase `spec.output.partitionCount` for smaller files. To export to S3, GCS or BigQuery, configure an [output destination](/reference/kubernetes/ml.prokrust.ai/v1beta1/predictionrun/#output) with a connection permitted to write there.
 - `spec.resources.requests` reserves two CPUs and 4 GiB of memory. `spec.resources.limits` caps usage at two CPUs and 8 GiB. Size these for the workload and workspace quota. By default, preparation and scoring use the same budget.
+
+## Choose the scoring device
+
+CPU is the default. To use CUDA for `IndependentTemporalV2`, keep `discovery` positive during training and in [batch overrides](./tune-link-ranking.md#batch-prediction). The same published model works on either device. Keep CPU scoring for legacy `IndependentTemporalV1`.
+
+Check [workspace GPU support](../../operator/configuration/compute.md#check-gpu-support). In Web, open **Compute budget** and select **Use one NVIDIA GPU for scoring**. In a manifest, keep `spec.resources` CPU-only and add the following under `spec`.
+
+```yaml
+predictorResources:
+  requests: {cpu: "2", memory: 4Gi, nvidia.com/gpu: "1"}
+  limits: {cpu: "2", memory: 8Gi, nvidia.com/gpu: "1"}
+```
+
+`predictorResources` replaces the budget for scoring. Copy the CPU and memory requests and limits you need for the predictor. Request and limit one GPU. Data preparation keeps the original `resources` budget. Compatible graph link models with `Last` sampling also support this device setting.
 
 ## Start the run
 

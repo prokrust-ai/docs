@@ -20,6 +20,8 @@ A [training study](/user/how-to/tune-a-model/) compares several configurations u
 | Score all eligible customers for a weekly campaign | A [batch prediction](/user/how-to/run-batch-predictions/) starts a `PredictionRun`. | The workflow saves results in the workspace artifact store. |
 | Get a score while a customer is using your app | An [online endpoint](/user/how-to/serve-a-model/) keeps a model and graph snapshot loaded. | The server returns a response to the application. |
 
-Both paths use the graph snapshot you select. New purchases in the source do not automatically reach the model. For a batch, you can select a newer compatible snapshot of the same graph.
+Both paths use the graph snapshot you select. New purchases in the source do not automatically reach the model. For a batch with the general graph model, you can select a newer compatible snapshot of the same graph.
+
+For temporal links, [independent experts](../how-to/tune-link-ranking.md#choose-a-model-family) rank familiar and new destinations separately. When you enable them in Web, new runs and studies use `IndependentTemporalV2` by default. This family uses the exact training snapshot for both batch and online predictions.
 
 Online link prediction, forecasting and endpoints that accept [request context](/user/how-to/predict-after-an-event/) require the [exact training snapshot](/operator/configuration/model-serving/#choose-the-endpoint-snapshot). Request context lets you supply new facts for one prediction without changing that snapshot.

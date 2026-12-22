@@ -59,6 +59,8 @@ Use the [retail query](./write-a-prediction-query.mdx#save-the-query) and the [r
 - [Optimization and checkpoints](./set-model-parameters.md#optimization-and-checkpoints) explain every remaining model field. The quickstart runs for one epoch and reports NDCG@5. Increase the epoch limit to compare checkpoints. A patience of one stops training after one check without enough improvement.
 - [Evaluation and compute](./set-model-parameters.md#evaluation-and-compute) explain the seed, evaluation mode, CPU workers, and resource budget. `Full` scores the held-out test partition.
 
+This example uses the general graph model. To rank destinations from target events alone, [fit independent temporal experts](./tune-link-ranking.md#fit-independent-experts). In Web, enabling **Fit independent temporal experts** selects `IndependentTemporalV2` by default.
+
 ### Train on the retail export
 
 The example already uses these values. For your own data, change the Web form, manifest or SDK program.

@@ -98,6 +98,19 @@ helm upgrade prokrust-workspace oci://ar.prokrust.io/charts/prokrust-workspace \
 
 Check [enrollment and workspace defaults](../workspaces.mdx#enroll-the-namespace) and [connector access](../workspaces.mdx#check-connector-access-after-installation) in each namespace. Resume submissions when the current resources pass those checks. Run a small, familiar workload and verify its published result.
 
+## Check temporal link models
+
+An upgrade keeps existing model families unchanged. The independent option in Web defaults to `IndependentTemporalV2` for new runs and studies. You can still select `IndependentTemporalV1` explicitly. Check that the installed training API offers the new family.
+
+```bash
+kubectl get crd trainingruns.ml.prokrust.ai -o json |
+  jq -e '.spec.versions[] | select(.name == "v1beta1" and .served) |
+    .schema.openAPIV3Schema.properties.spec.properties.model.properties.family.enum |
+    index("IndependentTemporalV2") != null'
+```
+
+Expect `true`. Check the CRD release if the command fails or returns `false`. To [move a legacy model to V2](../../user/how-to/tune-link-ranking.md#move-a-legacy-model-to-v2), train a new model. [Check GPU support](../configuration/compute.md#check-gpu-support) for each stage that will use CUDA.
+
 ## If an upgrade stops
 
 Keep submissions paused. Use `helm status` and `helm history` with the affected release name and namespace. Compare the last successful revision with the failed step. Correct the cause and retry that step before moving on.
