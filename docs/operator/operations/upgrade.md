@@ -31,7 +31,7 @@ For a configuration change, stop here. Follow the remaining steps when you want 
 - Pause new submissions. Let accepted work finish or cancel it through its owning resource. Wait for publication and cleanup.
 - Review `crds.yaml`, `system.yaml` and each team's `workspace.yaml`. Keep the provider flags, workspace bindings and network rules you need. Use the [System settings](../installation/system.md#configure-the-system-chart) for the target release.
 
-If the target release adds a [bundled provider](../installation/connector-providers.md#use-a-bundled-provider) that you already installed separately, keep its switches off. Leave the existing controller and CRD releases in place. Preserve their discovery and external evidence settings. Before changing ownership, drain accepted work and coordinate the change with the CRD owner. Never start two controllers for the same provider in one System.
+If the target release adds a [bundled provider](../installation/connector-providers.md#use-a-bundled-provider) that you already installed separately, keep its switches off. Leave the existing controller and CRD releases in place. Preserve their [discovery and external evidence settings](./independent-connectors.mdx#enable-discovery). Before changing ownership, drain accepted work and coordinate the change with the CRD owner. Never start two controllers for the same provider in one System.
 
 If `connectors.discovery.enabled` is `true`, check `connectors.discovery.providers`. Explicitly include each enabled bundled provider and each trusted separate controller.
 

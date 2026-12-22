@@ -1,0 +1,202 @@
+---
+title: Install connectors independently
+sidebar_label: Independent connectors
+description: Verify and install a connector with its own Helm releases and upgrade schedule.
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+For most installations, [enable the connector in the core charts](../installation/connector-providers.md#use-a-bundled-provider). System then registers the controller and supplies the signed runtime evidence.
+
+Use this advanced procedure if you manage a connector on its own upgrade schedule. You can also use it if your core charts lack the provider switch and you cannot upgrade yet. Check that your System release supports discovery and can authorize the connector runtime.
+
+## Before you start
+
+- Use Bash, Helm, `kubectl`, Cosign, `curl`, `jq` and `shasum`. [Set the System and workspace namespaces](../installation/system.md#choose-your-namespaces-and-data-source). Run the commands in the same shell from an empty directory.
+- Confirm who owns the cluster-wide connection type (CRD) and the controller in this System. Leave the corresponding `features.connectors` switches off in the core charts. Never install a second controller for the same provider in one System.
+- Ask the System administrator for [signed runtime evidence](https://github.com/prokrust-ai/helm-charts/blob/main/charts/prokrust-system/README.md#external-evidence) for every active and retained runtime, including the new one. Chart signatures alone cannot authorize a runtime. Stop if you lack the evidence.
+- Confirm the installer can create the resources and [register the provider’s ConfigMap](https://github.com/prokrust-ai/helm-charts/blob/main/charts/prokrust-system/README.md#standalone-controllers). Restrict writes to trusted installers.
+
+## Choose a connector
+
+Select one provider. Copy its release settings into your shell. Keep both charts, the image and the descriptor from the same connector release. The System chart has its own version.
+
+<Tabs queryString="provider" className="action-tabs">
+<TabItem value="redshift" label="Redshift">
+
+[Amazon Redshift access](/reference/connectors/redshift/#source-access) · [Signed release](https://github.com/prokrust-ai/connector-redshift/releases/tag/v1.0.1) · [CRD chart](https://github.com/prokrust-ai/connector-redshift/tree/v1.0.1/charts/prokrust-redshift-crds) · [Controller chart](https://github.com/prokrust-ai/connector-redshift/tree/v1.0.1/charts/connector-redshift)
+
+```bash
+PROVIDER=redshift
+SOURCE_GROUP=aws.sources.prokrust.ai
+CONNECTOR_VERSION=1.0.1
+SOURCE_COMMIT=7907a32e7e716687fecba139a3f16e692f4d27be
+CRD_DIGEST=sha256:84df98eec57fedaf019453c6b9c46e8f0601034015cdd17a4efb3f862d5e25d0
+CONTROLLER_DIGEST=sha256:d4585a30dd8c8891d102dee203697a46f73659cf988d414ed8c6ecf6490ac360
+```
+
+</TabItem>
+<TabItem value="adls" label="ADLS">
+
+[Azure Data Lake Storage Gen2 access](/reference/connectors/adls/#source-access) · [Signed release](https://github.com/prokrust-ai/connector-adls/releases/tag/v1.0.1) · [CRD chart](https://github.com/prokrust-ai/connector-adls/tree/v1.0.1/charts/prokrust-adls-crds) · [Controller chart](https://github.com/prokrust-ai/connector-adls/tree/v1.0.1/charts/connector-adls)
+
+```bash
+PROVIDER=adls
+SOURCE_GROUP=azure.sources.prokrust.ai
+CONNECTOR_VERSION=1.0.1
+SOURCE_COMMIT=da285667333396111ee0c97f29856034831bb1fb
+CRD_DIGEST=sha256:7e6ac5043a66b673a4118d099b0fddd3ed4f951da34db4d24228f1e3efcab06a
+CONTROLLER_DIGEST=sha256:943d7d14e2cbfc6f17432720653bc697c0af07d52b91bc4ec911d57d36ada37b
+```
+
+</TabItem>
+<TabItem value="databricks" label="Databricks">
+
+[Databricks SQL access](/reference/connectors/databricks/#source-access) · [Signed release](https://github.com/prokrust-ai/connector-databricks/releases/tag/v1.0.1) · [CRD chart](https://github.com/prokrust-ai/connector-databricks/tree/v1.0.1/charts/prokrust-databricks-crds) · [Controller chart](https://github.com/prokrust-ai/connector-databricks/tree/v1.0.1/charts/connector-databricks)
+
+```bash
+PROVIDER=databricks
+SOURCE_GROUP=sources.prokrust.ai
+CONNECTOR_VERSION=1.0.1
+SOURCE_COMMIT=335d451404cc09c38fb89416e7f8e5e95718e9c9
+CRD_DIGEST=sha256:a1398cc21a4c49e496d33e684f68605772a7dd0ced8a32cc3c61e75b327cdaeb
+CONTROLLER_DIGEST=sha256:cdbe95441788cccb49bea020aa1f649e2323a110aa92febec19960dcbde042c5
+```
+
+</TabItem>
+<TabItem value="github" label="GitHub">
+
+[GitHub access](/reference/connectors/github/#authenticate-to-github) · [Signed release](https://github.com/prokrust-ai/connector-github/releases/tag/v1.1.2) · [CRD chart](https://github.com/prokrust-ai/connector-github/tree/v1.1.2/charts/prokrust-github-crds) · [Controller chart](https://github.com/prokrust-ai/connector-github/tree/v1.1.2/charts/connector-github)
+
+Skip GitHub v1.1.0. The registry rejects `anyOf` in its connection schema. The charts below include the corrected schema.
+
+```bash
+PROVIDER=github
+SOURCE_GROUP=sources.prokrust.ai
+CONNECTOR_VERSION=1.1.2
+SOURCE_COMMIT=080233423edd2bb9da3fce0cd191dabbcec5edc4
+CRD_DIGEST=sha256:a670b059793d868af8569159493dd967622567579e29f83756f7489a10d28490
+CONTROLLER_DIGEST=sha256:1f82866a4b3122045b0fb9a3c3eb6c7e6c2b075ad5ad530a5c954e5240efb320
+```
+
+</TabItem>
+<TabItem value="postgres" label="PostgreSQL">
+
+[PostgreSQL access](/reference/connectors/postgres/#source-access) · [Signed release](https://github.com/prokrust-ai/connector-postgres/releases/tag/v1.0.1) · [CRD chart](https://github.com/prokrust-ai/connector-postgres/tree/v1.0.1/charts/prokrust-postgres-crds) · [Controller chart](https://github.com/prokrust-ai/connector-postgres/tree/v1.0.1/charts/connector-postgres)
+
+```bash
+PROVIDER=postgres
+SOURCE_GROUP=sources.prokrust.ai
+CONNECTOR_VERSION=1.0.1
+SOURCE_COMMIT=f7ea5d5e7c3bc06e6d16d211cd93f2d885063469
+CRD_DIGEST=sha256:52c52ff2b8f23c2357474439c0c80c918b69db3ad1e54ff9fd064809bcaa9929
+CONTROLLER_DIGEST=sha256:081158ad8fd4259575c73af08495dca40737bfd058e6c9dc2295a11f759b0139
+```
+
+</TabItem>
+<TabItem value="snowflake" label="Snowflake">
+
+[Snowflake access](/reference/connectors/snowflake/#source-access) · [Signed release](https://github.com/prokrust-ai/connector-snowflake/releases/tag/v1.0.1) · [CRD chart](https://github.com/prokrust-ai/connector-snowflake/tree/v1.0.1/charts/prokrust-snowflake-crds) · [Controller chart](https://github.com/prokrust-ai/connector-snowflake/tree/v1.0.1/charts/connector-snowflake)
+
+```bash
+PROVIDER=snowflake
+SOURCE_GROUP=sources.prokrust.ai
+CONNECTOR_VERSION=1.0.1
+SOURCE_COMMIT=d9e31ba29cfe534d5f5e87d99adf46915811b135
+CRD_DIGEST=sha256:6904c5a708ab07280b96d139e34808a713f4a909dab1b8e242fcf9008bd36ccb
+CONTROLLER_DIGEST=sha256:8cffcd34bc6b261c3d9c33315c96e0b32aefe11b053fb60d0209a8e4a70df49e
+```
+
+</TabItem>
+</Tabs>
+
+## Verify both signatures
+
+Run the [release settings for your connector](#choose-a-connector) first. Download the release receipt and check its name, version and source commit. Then verify both chart digests against the [publishing workflow](https://github.com/prokrust-ai/github-workflows/blob/v1.6.0/.github/workflows/publish.yml). The signatures bind the charts to the receipt and image digest. The `workflowCommit` value identifies the annotated workflow tag.
+
+```bash
+set -euo pipefail
+REPO="prokrust-ai/connector-${PROVIDER:?Choose a connector first}"
+curl -fsSL "https://github.com/$REPO/releases/download/v$CONNECTOR_VERSION/release.json" -o release.json
+jq -e --arg source "$SOURCE_COMMIT" --arg name "connector-$PROVIDER" \
+  --arg version "$CONNECTOR_VERSION" \
+  '.sourceCommit == $source and .name == $name and .version == $version' release.json
+RECEIPT_SHA256=$(shasum -a 256 release.json | cut -d' ' -f1)
+IMAGE=$(jq -er '.image' release.json)
+CRD_CHART="ar.prokrust.io/charts/prokrust-$PROVIDER-crds@$CRD_DIGEST"
+CONTROLLER_CHART="ar.prokrust.io/charts/connector-$PROVIDER@$CONTROLLER_DIGEST"
+
+cosign verify \
+  --certificate-identity https://github.com/prokrust-ai/github-workflows/.github/workflows/publish.yml@refs/tags/v1.6.0 \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-github-workflow-repository "$REPO" \
+  --certificate-github-workflow-ref "refs/tags/v$CONNECTOR_VERSION" \
+  --certificate-github-workflow-sha "$SOURCE_COMMIT" \
+  -a workflowCommit=042218f7a875cf453aa79ca4b77051602217f3d6 \
+  -a sourceCommit="$SOURCE_COMMIT" -a version="$CONNECTOR_VERSION" \
+  -a receiptSha256="$RECEIPT_SHA256" -a imageDigest="${IMAGE##*@}" \
+  "$CRD_CHART" "$CONTROLLER_CHART"
+echo "$IMAGE"
+```
+
+Expect `true` from `jq` and a successful verification for each chart. Compare the printed image with your System evidence. Stop if any check fails or the image differs.
+
+## Install the verified CRD
+
+Install the CRD once per cluster. If it already exists, confirm compatibility with its owner and skip the `helm install` command.
+
+```bash
+helm install "prokrust-$PROVIDER-crds" "oci://${CRD_CHART:?Verify both charts first}" \
+  --namespace "${SYSTEM_NAMESPACE:?Set SYSTEM_NAMESPACE}" --create-namespace
+kubectl wait --for=condition=Established --timeout=60s \
+  "crd/${PROVIDER}connections.$SOURCE_GROUP"
+```
+
+## Enable discovery
+
+In [System values](../installation/system.md#optional-source-connectors), set `connectors.discovery.enabled` to `true`. This lets System read provider registrations in its namespace. Check any existing registry ConfigMaps before you enable discovery.
+
+Set `connectors.discovery.providers` to the complete list of trusted provider keys. Include the provider you selected and every enabled bundled provider. For example, if you use only bundled S3 and independent PostgreSQL, use `[s3, postgres]`. Setting this list replaces the defaults.
+
+Configure [external evidence](https://github.com/prokrust-ai/helm-charts/blob/main/charts/prokrust-system/README.md#external-evidence) in the same update.
+
+1. Put the full evidence document under `evidence.json` in a dedicated Secret in the System namespace. External evidence replaces the bundled proofs.
+2. Set `releaseVerification.evidenceSecret` to the Secret name. Set `releaseVerification.manifestDigest`, `releaseVerification.trustDigest` and `releaseVerification.trustRevision` to the matching verified values.
+3. [Install System](../installation/system.md#start-the-controllers-and-web-api) or [update the existing installation](./upgrade.md#keep-the-installed-chart).
+
+## Configure the provider controller
+
+[Create the workspace namespace](../installation/system.md#when-to-create-a-namespace-in-advance) before installing the controller. Inspect the signed defaults.
+
+```bash
+helm show values "oci://${CONTROLLER_CHART:?Verify both charts first}"
+```
+
+Create a values file named after the provider key, such as `postgres.yaml`. Put the [controller settings](../installation/connector-providers.md#configure-workspace-access) at the top level. For example, `snowflake.providerConfig.bindings` in System becomes `providerConfig.bindings` in `snowflake.yaml`.
+
+- Use `prokrust-connector-runtime-<provider>` for `runtimeServiceAccountName`. Keep `protectRuntimeRoots` enabled. Omit `controllerImage`, `runtimeImage` and `descriptorDigest` to keep the signed chart defaults.
+- For ADLS, Databricks, Redshift and Snowflake, copy the approved non-secret source settings into `providerConfig.bindings`. Databricks also needs the result storage hosts. PostgreSQL checks the destination against its source Secret. Keep credentials out of Helm values.
+- For a projected source token on ADLS, Databricks, Redshift or Snowflake, set `runtimeSourceTokenAudience` and include it in `runtimeTokenAudiences`. Keep the audiences required for staging.
+- Allow [network access](../configuration/networking.md#choose-the-allowed-routes) to DNS, the source, credential endpoints and staging storage. For GitHub, include the [required GitHub destinations](../configuration/networking.md#github-destinations).
+
+## Install the controller
+
+Install the controller once per System namespace. Check its registry entry against the signed release.
+
+```bash
+helm install "connector-$PROVIDER" "oci://$CONTROLLER_CHART" \
+  --namespace "$SYSTEM_NAMESPACE" -f "$PROVIDER.yaml"
+kubectl -n "$SYSTEM_NAMESPACE" get configmap "prokrust-connector-$PROVIDER-registry" -o json |
+  jq -e --arg id "prokrust.ai/$PROVIDER" --arg version "$CONNECTOR_VERSION" --arg ns "$SYSTEM_NAMESPACE" \
+    '.data["registration.json"] | fromjson |
+      .id == $id and .release == $version and .enabled == true and .controllerNamespace == $ns'
+```
+
+Expect `true`. In [Workspace values](../workspaces.mdx#optional-connector-access), enable the [connection resource](../installation/connector-providers.md#use-a-bundled-provider) and give the runtime its own staging account. After installing the workspace, [create a connection](/user/how-to/connect-a-data-source/#choose-a-connection).
+
+## Check source access separately
+
+[Inspect the connection generation and conditions](../workspaces.mdx#check-connector-access-after-installation). If `ConfigValid` reports `InvalidConnectionSpec`, compare the immutable spec with the provider’s connection fields. If `CredentialsValid` reports `CredentialBindingUnavailable`, check the workspace Secret name.
+
+[Probe the source](/reference/api/provider-catalog-service/probe-source-connection/) and [inspect one table or file](/reference/api/provider-catalog-service/inspect-connector-source/) to confirm remote access. To verify staging, scan a small test table or file. Compare the row count and values with the source.

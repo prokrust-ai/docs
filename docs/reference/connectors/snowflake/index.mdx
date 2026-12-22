@@ -5,21 +5,21 @@ slug: /reference/connectors/snowflake
 description: Read native Snowflake tables through the SQL API with workload identity federation or a programmatic access token.
 ---
 
-import connection from '@site/contracts/snowflake/1.0.0/connection-v1.json';
-import selector from '@site/contracts/snowflake/1.0.0/selector-v1.json';
+import connection from '@site/contracts/snowflake/1.0.1/connection-v1.json';
+import selector from '@site/contracts/snowflake/1.0.1/selector-v1.json';
 
 The `snowflake` provider reads native tables through the Snowflake SQL API. Exclude views, external tables, dynamic tables, hybrid tables and Iceberg tables. Probes and discovery can resume a suspended warehouse. Set warehouse timeouts and spending controls before use.
 
-[Release and schemas](https://github.com/prokrust-ai/connector-snowflake/releases/tag/v1.0.0) · [Controller values](https://github.com/prokrust-ai/connector-snowflake/blob/v1.0.0/charts/connector-snowflake/README.md) · [Enable in the core charts](/operator/installation/connector-providers/#use-a-bundled-provider) · [Verify standalone charts](/reference/connectors/standalone/)
+[Release and schemas](https://github.com/prokrust-ai/connector-snowflake/releases/tag/v1.0.1) · [Controller values](https://github.com/prokrust-ai/connector-snowflake/blob/v1.0.1/charts/connector-snowflake/README.md) · [Enable in the core charts](/operator/installation/connector-providers/#use-a-bundled-provider)
 
-For a bundled installation, put the controller settings below under `snowflake` in `system.yaml`. For a [separate installation](/operator/installation/connector-providers/#standalone-sources), use them at the top level of the controller values file.
+For a bundled installation, put the controller settings below under `snowflake` in `system.yaml`. For a [separate installation](/operator/operations/independent-connectors/?provider=snowflake), use them at the top level of the controller values file.
 
 ## Source access
 
 Give a dedicated service user a reader role. Grant `USAGE` on the warehouse, database and approved schemas. Grant `SELECT` on the required tables. Disable secondary roles and restrict other role grants.
 
-- For `federation`, configure Snowflake OIDC trust for your cluster issuer and exact ServiceAccount subject. This example uses `system:serviceaccount:analytics:prokrust-connector-runtime-snowflake`. Set the audience to `https://example-retail.snowflakecomputing.com` with your own account host. Match `OIDC_AUDIENCE_LIST`, `runtimeSourceTokenAudience` and the entry in `runtimeTokenAudiences`. Use one account host across federated connections in this installation. Omit `credentialsSecretRef`. See the [federation values](https://github.com/prokrust-ai/connector-snowflake/blob/v1.0.0/examples/install-federation.yaml).
-- For `token`, issue a programmatic access token restricted to the reader role. Copy `accountHost`, `expectedUser` and `role` into matching workspace Secret keys. Supply the token in `token`. See the [token connection](https://github.com/prokrust-ai/connector-snowflake/blob/v1.0.0/examples/retail-token.json) and [matching values](https://github.com/prokrust-ai/connector-snowflake/blob/v1.0.0/examples/install-token.yaml).
+- For `federation`, configure Snowflake OIDC trust for your cluster issuer and exact ServiceAccount subject. This example uses `system:serviceaccount:analytics:prokrust-connector-runtime-snowflake`. Set the audience to `https://example-retail.snowflakecomputing.com` with your own account host. Match `OIDC_AUDIENCE_LIST`, `runtimeSourceTokenAudience` and the entry in `runtimeTokenAudiences`. Use one account host across federated connections in this installation. Omit `credentialsSecretRef`. See the [federation values](https://github.com/prokrust-ai/connector-snowflake/blob/v1.0.1/examples/install-federation.yaml).
+- For `token`, issue a programmatic access token restricted to the reader role. Copy `accountHost`, `expectedUser` and `role` into matching workspace Secret keys. Supply the token in `token`. See the [token connection](https://github.com/prokrust-ai/connector-snowflake/blob/v1.0.1/examples/retail-token.json) and [matching values](https://github.com/prokrust-ai/connector-snowflake/blob/v1.0.1/examples/install-token.yaml).
 
 In `providerConfig.bindings`, set `workspace` to the namespace and `spec` to the exact connection spec. Preserve schema order and omit `placementTemplateRef`. Allow TCP 443 to the account host.
 
@@ -46,7 +46,7 @@ spec:
 
 | Field | How to choose it |
 | --- | --- |
-| `apiVersion`, `kind` | The [provider CRD](https://github.com/prokrust-ai/connector-snowflake/blob/v1.0.0/charts/prokrust-snowflake-crds/templates/connection.yaml) defines `sources.prokrust.ai/v1beta1` and `SnowflakeConnection`. |
+| `apiVersion`, `kind` | The [provider CRD](https://github.com/prokrust-ai/connector-snowflake/blob/v1.0.1/charts/prokrust-snowflake-crds/templates/connection.yaml) defines `sources.prokrust.ai/v1beta1` and `SnowflakeConnection`. |
 | `metadata.namespace`, `metadata.name` | Replace `analytics` with the approved workspace namespace. Choose a unique connection name there. |
 | `spec.accountHost` | Use the lowercase account hostname ending in `.snowflakecomputing.com`. Omit the scheme, port and path. |
 | `spec.warehouse`, `spec.database` | Choose the virtual warehouse that runs queries and the database that contains the tables. |
@@ -73,13 +73,13 @@ source:
       table: INVOICES
 ```
 
-Copy the connection’s `apiVersion`, `kind` and `metadata.name` into `source.connectionRef`. Use `source.selector.schemaVersion: v1` for this [selector schema](https://github.com/prokrust-ai/connector-snowflake/blob/v1.0.0/descriptor/selector-v1.json). Set `config.kind` to `table`. Choose one allowed `config.schema` and its exact `config.table`. For another table on this connection, change the selector and review the column definitions.
+Copy the connection’s `apiVersion`, `kind` and `metadata.name` into `source.connectionRef`. Use `source.selector.schemaVersion: v1` for this [selector schema](https://github.com/prokrust-ai/connector-snowflake/blob/v1.0.1/descriptor/selector-v1.json). Set `config.kind` to `table`. Choose one allowed `config.schema` and its exact `config.table`. For another table on this connection, change the selector and review the column definitions.
 
 To browse the schema, use `{"kind":"schema","schema":"RETAIL"}` as the selector configuration. Only a table selector can start a scan. Use the exact stored names for all Snowflake identifiers. Unquoted names normally use uppercase. Start with an ASCII letter or underscore. Later characters can also include digits and dollar signs. Use at most {selector.properties.table.maxLength} characters.
 
 ## Check the read
 
-Probe the effective user, role, database and warehouse. Inspect the columns and project only [supported types](https://github.com/prokrust-ai/connector-snowflake/blob/v1.0.0/README.md#scan-semantics-and-limits). Fixed-point precision can reach 38 digits. Timestamps must fit microsecond precision.
+Probe the effective user, role, database and warehouse. Inspect the columns and project only [supported types](https://github.com/prokrust-ai/connector-snowflake/blob/v1.0.1/README.md#scan-semantics-and-limits). Fixed-point precision can reach 38 digits. Timestamps must fit microsecond precision.
 
 One asynchronous `SELECT` determines the snapshot for one table. Each partition stages Parquet from that statement. A retry can reuse the result for up to 20 hours. Replan sooner if the result changes or expires.
 

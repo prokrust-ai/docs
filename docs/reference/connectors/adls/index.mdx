@@ -5,21 +5,21 @@ slug: /reference/connectors/adls
 description: Read one CSV or Parquet file through Microsoft Entra federation or a client secret and detect changes with an ETag.
 ---
 
-import connection from '@site/contracts/adls/1.0.0/connection-v1.json';
-import selector from '@site/contracts/adls/1.0.0/selector-v1.json';
+import connection from '@site/contracts/adls/1.0.1/connection-v1.json';
+import selector from '@site/contracts/adls/1.0.1/selector-v1.json';
 
 The `adls` provider reads exact paths from one filesystem in Azure public cloud. Enable hierarchical namespace on the storage account. Place the files in that filesystem before you create a connection.
 
-[Release and schemas](https://github.com/prokrust-ai/connector-adls/releases/tag/v1.0.0) · [Controller values](https://github.com/prokrust-ai/connector-adls/blob/v1.0.0/charts/connector-adls/README.md) · [Enable in the core charts](/operator/installation/connector-providers/#use-a-bundled-provider) · [Verify standalone charts](/reference/connectors/standalone/)
+[Release and schemas](https://github.com/prokrust-ai/connector-adls/releases/tag/v1.0.1) · [Controller values](https://github.com/prokrust-ai/connector-adls/blob/v1.0.1/charts/connector-adls/README.md) · [Enable in the core charts](/operator/installation/connector-providers/#use-a-bundled-provider)
 
-For a bundled installation, put the controller settings below under `adls` in `system.yaml`. For a [separate installation](/operator/installation/connector-providers/#standalone-sources), use them at the top level of the controller values file.
+For a bundled installation, put the controller settings below under `adls` in `system.yaml`. For a [separate installation](/operator/operations/independent-connectors/?provider=adls), use them at the top level of the controller values file.
 
 ## Source access
 
 Grant an Entra application or federated managed identity read access to the files. Use Storage Blob Data Reader at filesystem scope if all files are in scope. For narrower access, use file and directory permissions with traversal on each parent. Avoid broader role grants that bypass those permissions.
 
-- For `federation`, configure an Entra federated credential for the cluster issuer and exact runtime ServiceAccount subject. The example uses `system:serviceaccount:analytics:prokrust-connector-runtime-adls`. Set the audience to `api://AzureADTokenExchange`. Use that value in `runtimeSourceTokenAudience` and include it in `runtimeTokenAudiences`. Omit `credentialsSecretRef`. See the [federation values](https://github.com/prokrust-ai/connector-adls/blob/v1.0.0/examples/install-federation.yaml).
-- For `clientSecret`, use the [client secret connection](https://github.com/prokrust-ai/connector-adls/blob/v1.0.0/examples/retail-client-secret.json) and [matching values](https://github.com/prokrust-ai/connector-adls/blob/v1.0.0/examples/install-client-secret.yaml). In the workspace Secret, copy `accountName`, `fileSystem`, `tenantId` and `clientId` from the connection. Put the Entra application secret value in `clientSecret`.
+- For `federation`, configure an Entra federated credential for the cluster issuer and exact runtime ServiceAccount subject. The example uses `system:serviceaccount:analytics:prokrust-connector-runtime-adls`. Set the audience to `api://AzureADTokenExchange`. Use that value in `runtimeSourceTokenAudience` and include it in `runtimeTokenAudiences`. Omit `credentialsSecretRef`. See the [federation values](https://github.com/prokrust-ai/connector-adls/blob/v1.0.1/examples/install-federation.yaml).
+- For `clientSecret`, use the [client secret connection](https://github.com/prokrust-ai/connector-adls/blob/v1.0.1/examples/retail-client-secret.json) and [matching values](https://github.com/prokrust-ai/connector-adls/blob/v1.0.1/examples/install-client-secret.yaml). In the workspace Secret, copy `accountName`, `fileSystem`, `tenantId` and `clientId` from the connection. Put the Entra application secret value in `clientSecret`.
 
 In `providerConfig.bindings`, set `workspace` to the namespace and `spec` to the exact connection spec. Preserve file order and omit `placementTemplateRef`. Allow TCP 443 to `login.microsoftonline.com` and `<accountName>.dfs.core.windows.net`.
 
@@ -48,7 +48,7 @@ spec:
 
 | Field | How to choose it |
 | --- | --- |
-| `apiVersion`, `kind` | The [provider CRD](https://github.com/prokrust-ai/connector-adls/blob/v1.0.0/charts/prokrust-adls-crds/templates/connection.yaml) defines `azure.sources.prokrust.ai/v1beta1` and `AdlsConnection`. |
+| `apiVersion`, `kind` | The [provider CRD](https://github.com/prokrust-ai/connector-adls/blob/v1.0.1/charts/prokrust-adls-crds/templates/connection.yaml) defines `azure.sources.prokrust.ai/v1beta1` and `AdlsConnection`. |
 | `metadata.namespace`, `metadata.name` | Replace `analytics` with the approved workspace namespace. Choose a unique connection name there. |
 | `spec.accountName`, `spec.fileSystem` | Copy the storage account name and container name. Omit the endpoint suffix and path. |
 | `spec.tenantId`, `spec.clientId` | Use lowercase UUIDs for the Entra tenant and application client ID. |
@@ -72,7 +72,7 @@ source:
       path: uci-retail/v1/invoices.parquet
 ```
 
-Copy the connection’s `apiVersion`, `kind` and `metadata.name` into `source.connectionRef`. Use `source.selector.schemaVersion: v1` for this [selector schema](https://github.com/prokrust-ai/connector-adls/blob/v1.0.0/descriptor/selector-v1.json). Copy one entry in `spec.files` into `source.selector.config.path`. For another file, change the path and review the table columns.
+Copy the connection’s `apiVersion`, `kind` and `metadata.name` into `source.connectionRef`. Use `source.selector.schemaVersion: v1` for this [selector schema](https://github.com/prokrust-ai/connector-adls/blob/v1.0.1/descriptor/selector-v1.json). Copy one entry in `spec.files` into `source.selector.config.path`. For another file, change the path and review the table columns.
 
 Use up to {selector.properties.path.maxLength} ASCII characters and the lowercase extension `.csv` or `.parquet`. Start each segment with a letter, digit or underscore. Later characters can also include hyphens, dots and equals signs. URLs, directories, wildcards and query strings are invalid.
 

@@ -30,9 +30,11 @@ export default {
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
   markdown: {format: 'detect', mermaid: true, hooks: {onBrokenMarkdownLinks: 'throw'}},
-  // Preserve the original release links, including their query strings and field anchors.
+  clientModules: ['./src/connectorRedirects.js'],
+  // Forward query strings and field anchors from published URLs.
   plugins: [['@docusaurus/plugin-client-redirects', {
     redirects: [
+      {from: '/reference/connectors/standalone/', to: '/operator/operations/independent-connectors/'},
       ...['adls', 'databricks', 'postgres', 'redshift', 'snowflake'].map(provider => ({
         from: '/reference/connectors/' + provider + '/1.0.0/',
         to: '/reference/connectors/' + provider + '/',

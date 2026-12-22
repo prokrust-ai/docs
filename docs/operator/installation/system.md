@@ -225,7 +225,7 @@ For details, see [network settings](../configuration/networking.md#choose-the-al
 
 ### Optional source connectors
 
-Skip this section if you do not need a source yet. For bundled providers, append the following to `system.yaml`. Uncomment the switches for the controllers this System needs. First check that each connection type is installed in the cluster. Keep the switch off for [separately installed controllers](./connector-providers.md#choose-a-provider).
+Skip this section if you do not need a source yet. For bundled providers, append the following to `system.yaml`. Uncomment the switches for the controllers this System needs. First check that each connection type is installed in the cluster. Keep the switch off for [independently managed controllers](../operations/independent-connectors.mdx).
 
 The `connector-github` chart uses `github` as its [System values key](./connector-providers.md#choose-a-provider). Replace `analytics` with your workspace namespace in both places. [Create that namespace](#when-to-create-a-namespace-in-advance) before installing System. Run `kubectl auth whoami` as the Workspace installer and use the reported username in place of `alice@example.com`.
 
