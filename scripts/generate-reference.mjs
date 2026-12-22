@@ -8,8 +8,15 @@ const input = 'contracts/kubernetes';
 const output = 'docs/reference/kubernetes';
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const releases = json('contracts/releases.json');
-const chart = releases.crds;
 const resources = chartInventory(input);
+const corePins = new Map();
+for (const release of releases.coreReferences ?? []) {
+  for (const id of release.resources) {
+    const entry = resources.get(id);
+    if (!entry || entry.provider || corePins.has(id)) throw new Error('Invalid core resource pin for ' + id);
+    corePins.set(id, release);
+  }
+}
 const references = readBundle(bundlePath, resources);
 const [connection, table] = retailResources;
 const examples = new Map([connection, table].map(doc => [doc.kind, doc]));
@@ -175,11 +182,11 @@ function statusSection(schema, controller) {
   return lines;
 }
 
-function pageFor({crd, version, filename, provider, dependency}, schema, controller) {
+function pageFor({id, crd, version, filename, provider, dependency}, schema, controller) {
   const {group, names, scope} = crd.spec;
   const path = provider ? 'connectors/' + provider + '/' + filename : 'crds/' + filename;
-  const release = dependency ?? chart;
-  const source = dependency?.url ?? 'https://github.com/prokrust-ai/helm-charts/blob/' + chart.revision + '/charts/prokrust-crds/files/' + path;
+  const release = dependency ?? corePins.get(id) ?? releases.crds;
+  const source = dependency?.url ?? 'https://github.com/prokrust-ai/helm-charts/blob/' + release.revision + '/charts/prokrust-crds/files/' + path;
   const lines = ['---', 'title: ' + names.kind, '---', ''];
   lines.push(schema.description.trim(), '');
   lines.push(code(group + '/' + version.name) + ' · ' + scope + ' · ' + code(names.plural));
@@ -195,8 +202,17 @@ function pageFor({crd, version, filename, provider, dependency}, schema, control
     lines.push('', 'Use the [PQL reference](/reference/pql/) to write ' + code('spec.pql') +
       ' and [interpret query diagnostics](/reference/pql/diagnostics/).');
   }
+  if (group === 'ml.prokrust.ai' && ['TrainingRun', 'TrainingStudy'].includes(names.kind)) {
+    lines.push('', 'See [how to choose a model family](/user/how-to/tune-link-ranking/#choose-a-model-family) and [set the training budget](/user/how-to/set-model-parameters/#evaluation-and-compute).');
+  }
+  if (group === 'ml.prokrust.ai' && names.kind === 'PredictionRun') {
+    lines.push('', 'See [how to select the graph snapshot](/user/how-to/run-batch-predictions/#choose-who-to-score-and-when) and [choose the scoring device](/user/how-to/run-batch-predictions/#choose-the-scoring-device).');
+  }
   if (group === 'ml.prokrust.ai' && names.kind === 'InferenceEndpoint') {
-    lines.push('', 'See [when to use the exact training snapshot](/operator/configuration/model-serving/#choose-the-endpoint-snapshot) and [how to find the serving URL](/operator/configuration/model-serving/#find-the-serving-url).');
+    lines.push('', 'See [when to use the exact training snapshot](/operator/configuration/model-serving/#choose-the-endpoint-snapshot), [how to choose the serving device](/user/how-to/serve-a-model/#choose-the-serving-device) and [how to find the serving URL](/operator/configuration/model-serving/#find-the-serving-url).');
+  }
+  if (group === 'platform.prokrust.ai' && names.kind === 'ProkrustPolicy') {
+    lines.push('', 'See [how to check the GPU images for training, batch scoring and serving](/operator/configuration/compute/#check-gpu-support).');
   }
   const example = examples.get(names.kind);
   if (example && example.apiVersion === group + '/' + version.name) {

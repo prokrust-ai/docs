@@ -44,7 +44,7 @@ This example writes one Parquet partition to working storage. For Kubernetes, sa
 
 ## Choose the scoring device
 
-CPU is the default. To use CUDA for `IndependentTemporalV2`, keep `discovery` positive during training and in [batch overrides](./tune-link-ranking.md#batch-prediction). The same published model works on either device. Keep CPU scoring for legacy `IndependentTemporalV1`.
+CPU is the default. To use CUDA for `IndependentTemporalV2`, keep `discovery` positive during training and in [batch overrides](./tune-link-ranking.md#batch-prediction). The same published model works on either device. V2 accepts `temporalStrategy: Last` or `Uniform` because independent experts use the history of the target relation. Keep CPU scoring for legacy `IndependentTemporalV1`.
 
 Check [workspace GPU support](../../operator/configuration/compute.md#check-gpu-support). In Web, open **Compute budget** and select **Use one NVIDIA GPU for scoring**. In a manifest, keep `spec.resources` CPU-only and add the following under `spec`.
 

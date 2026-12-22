@@ -29,7 +29,7 @@ A maintainer adds `ci/run` to build a reviewed pull request. After a push to the
 
 The walkthrough generates GitHub table manifests and Connect requests from the same table definitions as the S3 guide. See `scripts/retail-example.mjs`. Check dataset updates against the [pinned public manifest](https://github.com/prokrust-ai/datasets/blob/e78434217f72860a6c3c2ba698de0693d5b42c9a/uci-retail/v1/manifest.json), including hashes, sizes, row counts and table names.
 
-The bundled reference chart predates the standalone GitHub provider and temporal ranking. Refresh `contracts/examples/github/{connection-v1,selector-v1}.json` from the [provider release assets](https://github.com/prokrust-ai/connector-github/releases/tag/v1.1.2). Verify both files against the schema digests in `descriptor.json`. For each independently installed provider, update the release links in its connector guide. Match the source commit and both OCI digests in `docs/operator/operations/independent-connectors.mdx` to that release. Run its verification commands against the signed charts. For `contracts/examples/training-run-spec.json`, extract the `TrainingRunSpec` entry from the [Go SDK 0.3.0 schemas](https://github.com/prokrust-ai/prokrust-go/blob/v0.3.0/model/schemas.gen.json). Run `pnpm build` to validate both source paths and the prediction workflow.
+The base reference chart predates the standalone GitHub provider. Refresh `contracts/examples/github/{connection-v1,selector-v1}.json` from the [provider release assets](https://github.com/prokrust-ai/connector-github/releases/tag/v1.1.2). Verify both files against the schema digests in `descriptor.json`. For each independently installed provider, update the release links in its connector guide. Match the source commit and both OCI digests in `docs/operator/operations/independent-connectors.mdx` to that release. Run its verification commands against the signed charts. For `contracts/examples/training-run-spec.json`, extract the `TrainingRunSpec` entry from the [Go SDK 0.3.0 schemas](https://github.com/prokrust-ai/prokrust-go/blob/v0.3.0/model/schemas.gen.json). Run `pnpm build` to validate both source paths and the prediction workflow.
 
 The default build consumes the checked-in inputs. Public API examples target the reader's installation and use copyable requests.
 
@@ -65,6 +65,20 @@ pnpm build
 ```
 
 To refresh one existing resource, pass its producer CRD and controller JSON with `--crd FILE --controller FILE`. The importer checks the resource’s identity and validation schema against the pinned chart before replacing its entry. For Graph, the previous `refresh:graph` command uses this same bundle. Review changes in `contracts/resource-reference.json` before adopting a new pin.
+
+### Refresh selected core resources
+
+`contracts/releases.json` records the base chart in `crds`. Each entry in `coreReferences` pins the source chart and System controller exports for the listed resource identities. Retain the base connector lock when updating a subset of core resources. Use the same release for both charts. Copy each selected CRD without editing it. Import its paired controller file and run the drift check. For example, for the training run use the following commands.
+
+```sh
+CRD="$CHARTS_DIR/prokrust-crds/files/crds/ml.prokrust.ai_trainingruns.yaml"
+CONTROLLER="$CHARTS_DIR/prokrust-system/files/reference/trainingrun-v1beta1.json"
+cp "$CRD" contracts/kubernetes/crds/
+pnpm refresh:reference --crd "$CRD" --controller "$CONTROLLER"
+pnpm refresh:reference --crd "$CRD" --controller "$CONTROLLER" --check
+```
+
+Review the generated field descriptions, status example and validation source link. When replacing the entire reference with one release, remove the superseded `coreReferences` entries.
 
 ## Authoring
 

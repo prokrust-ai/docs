@@ -28,37 +28,89 @@ spec:
     name: v1beta1
     schema:
       openAPIV3Schema:
-        description: Auto-generated derived type for PredictionRunSpec via `CustomResource`
+        description: Runs a prediction query for a population using a model and graph snapshot, and records the output.
         properties:
           spec:
+            description: |-
+              Select a model, graph snapshot, and query. Set the population and destination for this batch
+              of predictions.
             maxProperties: 1024
             properties:
               anchorTime:
+                description: |-
+                  Set the observation time for a temporal prediction. Use the point in time for which
+                  predictions are needed.
                 maxLength: 16384
                 nullable: true
                 type: string
+              expertOverrides:
+                description: |-
+                  Adjust trained expert strengths for this prediction. Omit to keep the model's
+                  strengths. Each supplied value must be between zero and one. Requires a temporal
+                  mixture model and cannot re-enable a signal trained at zero.
+                maxProperties: 1024
+                properties:
+                  discovery:
+                    description: |-
+                      Multiply the learned odds of first-time links relative to previously linked pairs.
+                      Zero restricts results to previously linked pairs.
+                    format: double
+                    maximum: 1.0
+                    minimum: 0.0
+                    type: number
+                  repeat:
+                    description: |-
+                      Multiply the learned odds of previously linked pairs relative to first-time links.
+                      Zero restricts results to first-time links.
+                    format: double
+                    maximum: 1.0
+                    minimum: 0.0
+                    type: number
+                  seasonality:
+                    description: Scale the learned share of the seasonal score. Zero disables the seasonal signal.
+                    format: double
+                    maximum: 1.0
+                    minimum: 0.0
+                    type: number
+                type: object
+                x-kubernetes-preserve-unknown-fields: true
+                x-kubernetes-validations:
+                - rule: has(self.repeat) || has(self.discovery) || has(self.seasonality)
+                - rule: '!has(self.repeat) || !has(self.discovery) || self.repeat > 0.0 || self.discovery > 0.0'
               graphSnapshotSource:
+                description: |-
+                  Select the graph snapshot for this workload. Use a producer resource to consume its
+                  published output.
                 maxProperties: 1024
                 properties:
                   expected:
+                    description: |-
+                      Supply the expected identities when the workload must use a previously reviewed source
+                      or output.
                     maxProperties: 1024
                     nullable: true
                     properties:
                       output:
+                        description: Pin the resolved output when a producer must return a specific graph snapshot.
                         maxProperties: 1024
                         nullable: true
                         properties:
                           artifactDigest:
+                            description: Use the published artifact digest to require the same artifact bytes.
                             maxLength: 71
                             nullable: true
                             pattern: ^sha256:[0-9a-f]{64}$
                             type: string
                           dataIdentity:
+                            description: |-
+                              Copy the data identity from the expected snapshot publication when the workload must use
+                              that exact dataset.
                             maxLength: 71
                             nullable: true
                             pattern: ^sha256:[0-9a-f]{64}$
                             type: string
                           uid:
+                            description: Copy the snapshot’s Kubernetes UID to require the exact resource instance.
                             maxLength: 128
                             minLength: 1
                             nullable: true
@@ -68,6 +120,7 @@ spec:
                         x-kubernetes-validations:
                         - rule: has(self.artifactDigest) == has(self.dataIdentity)
                       producerUid:
+                        description: Pin the producer’s Kubernetes UID to detect deletion and recreation under the same name.
                         maxLength: 128
                         minLength: 1
                         nullable: true
@@ -75,12 +128,18 @@ spec:
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
                   kind:
+                    description: |-
+                      Use the Kubernetes kind of the selected resource. Supported kinds are GraphSnapshot and
+                      SnapshotPreparation.
                     enum:
                     - SnapshotPreparation
                     - GraphSnapshot
                     maxLength: 16384
                     type: string
                   name:
+                    description: |-
+                      Use the Kubernetes name of that resource in this workspace. Choose another name to use a
+                      different graph snapshot source.
                     maxLength: 253
                     minLength: 1
                     type: string
@@ -91,23 +150,53 @@ spec:
                 x-kubernetes-preserve-unknown-fields: true
                 x-kubernetes-validations:
                 - rule: self.kind != 'GraphSnapshot' || !has(self.expected) || !has(self.expected.producerUid) || !has(self.expected.output) || !has(self.expected.output.uid) || self.expected.producerUid == self.expected.output.uid
+              materializationPlacementTemplateRef:
+                description: |-
+                  Selects an approved materialization template for preparing prediction inputs. Use it
+                  when data preparation and inference need different nodes.
+                maxProperties: 1024
+                nullable: true
+                properties:
+                  name:
+                    description: |-
+                      Name of a template in spec.execution.placementTemplates of the workspace
+                      ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
+                    maxLength: 63
+                    minLength: 1
+                    pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                    type: string
+                required:
+                - name
+                type: object
+                x-kubernetes-preserve-unknown-fields: true
               modelSource:
+                description: |-
+                  Select the model for this workload. Use a producer resource to consume its published
+                  output.
                 maxProperties: 1024
                 properties:
                   expected:
+                    description: |-
+                      Supply the expected identities when the workload must use a previously reviewed source
+                      or output.
                     maxProperties: 1024
                     nullable: true
                     properties:
                       output:
+                        description: Pin the resolved output when a producer must return a specific model.
                         maxProperties: 1024
                         nullable: true
                         properties:
                           artifactDigest:
+                            description: |-
+                              Use the published artifact digest when the workload must consume the same artifact
+                              bytes.
                             maxLength: 71
                             nullable: true
                             pattern: ^sha256:[0-9a-f]{64}$
                             type: string
                           uid:
+                            description: Use the output resource’s Kubernetes UID to detect a replacement with the same name.
                             maxLength: 128
                             minLength: 1
                             nullable: true
@@ -115,6 +204,7 @@ spec:
                         type: object
                         x-kubernetes-preserve-unknown-fields: true
                       producerUid:
+                        description: Pin the producer’s Kubernetes UID to detect deletion and recreation under the same name.
                         maxLength: 128
                         minLength: 1
                         nullable: true
@@ -122,6 +212,9 @@ spec:
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
                   kind:
+                    description: |-
+                      Use the Kubernetes kind of the selected resource. Supported kinds are Model,
+                      TrainingRun, and TrainingStudy.
                     enum:
                     - TrainingStudy
                     - TrainingRun
@@ -129,6 +222,9 @@ spec:
                     maxLength: 16384
                     type: string
                   name:
+                    description: |-
+                      Use the Kubernetes name of that resource in this workspace. Choose another name to use a
+                      different model source.
                     maxLength: 253
                     minLength: 1
                     type: string
@@ -140,25 +236,38 @@ spec:
                 x-kubernetes-validations:
                 - rule: self.kind != 'Model' || !has(self.expected) || !has(self.expected.producerUid) || !has(self.expected.output) || !has(self.expected.output.uid) || self.expected.producerUid == self.expected.output.uid
               output:
+                description: |-
+                  Set the output representation, partition count, and optional external destination for
+                  predictions.
                 maxProperties: 1024
                 properties:
                   destination:
+                    description: Configure an external write target when predictions must go to a source system.
                     maxProperties: 1024
                     nullable: true
                     properties:
                       connectionRef:
-                        description: A connection is always in the referring resource's workspace; namespaces are not accepted.
+                        description: Select a connection in this workspace that can write to the destination.
                         maxProperties: 1024
                         properties:
                           apiVersion:
+                            description: |-
+                              Copy the API group and version from the selected connection. Different providers can use
+                              different API groups.
                             maxLength: 253
                             minLength: 1
                             type: string
                           kind:
+                            description: |-
+                              Copy the Kubernetes kind from the selected connection to select its provider resource
+                              type.
                             maxLength: 63
                             minLength: 1
                             type: string
                           name:
+                            description: |-
+                              Use the connection’s Kubernetes name in this workspace. Choose another connection to
+                              change the access scope.
                             maxLength: 253
                             minLength: 1
                             type: string
@@ -169,27 +278,41 @@ spec:
                         type: object
                         x-kubernetes-preserve-unknown-fields: true
                       dataset:
+                        description: Choose the BigQuery dataset that contains the destination table.
                         maxLength: 16384
                         nullable: true
                         type: string
                       prefix:
+                        description: Choose the object key prefix under which to write the exported prediction files.
                         maxLength: 16384
                         nullable: true
                         type: string
                       stagingConnectionRef:
-                        description: A connection is always in the referring resource's workspace; namespaces are not accepted.
+                        description: |-
+                          For a BigQuery export with an S3 artifact store, select a workspace `GCSConnection`
+                          (`google.sources.prokrust.ai/v1beta1`) that can write the staging objects. A GCS
+                          artifact store can provide staging if you omit this reference.
                         maxProperties: 1024
                         nullable: true
                         properties:
                           apiVersion:
+                            description: |-
+                              Copy the API group and version from the selected connection. Different providers can use
+                              different API groups.
                             maxLength: 253
                             minLength: 1
                             type: string
                           kind:
+                            description: |-
+                              Copy the Kubernetes kind from the selected connection to select its provider resource
+                              type.
                             maxLength: 63
                             minLength: 1
                             type: string
                           name:
+                            description: |-
+                              Use the connection’s Kubernetes name in this workspace. Choose another connection to
+                              change the access scope.
                             maxLength: 253
                             minLength: 1
                             type: string
@@ -200,10 +323,12 @@ spec:
                         type: object
                         x-kubernetes-preserve-unknown-fields: true
                       table:
+                        description: Select the BigQuery table that should receive these predictions.
                         maxLength: 16384
                         nullable: true
                         type: string
                       type:
+                        description: Select S3 or GCS for object storage, or BigQuery for a destination table.
                         enum:
                         - S3
                         - GCS
@@ -211,6 +336,9 @@ spec:
                         maxLength: 16384
                         type: string
                       writeMode:
+                        description: |-
+                          For BigQuery, omission uses WriteIfEmpty. Select Append to add rows or Overwrite to
+                          replace the contents. Both require explicit workspace policy permission.
                         enum:
                         - WriteIfEmpty
                         - Append
@@ -229,6 +357,9 @@ spec:
                     - rule: (self.type == 'S3' && self.connectionRef.kind == 'S3Connection' && self.connectionRef.apiVersion == 'aws.sources.prokrust.ai/v1beta1') || (self.type == 'GCS' && self.connectionRef.kind == 'GCSConnection' && self.connectionRef.apiVersion == 'google.sources.prokrust.ai/v1beta1') || (self.type == 'BigQuery' && self.connectionRef.kind == 'BigQueryConnection' && self.connectionRef.apiVersion == 'google.sources.prokrust.ai/v1beta1')
                     - rule: '!has(self.stagingConnectionRef) || (self.type == ''BigQuery'' && self.stagingConnectionRef.kind == ''GCSConnection'' && self.stagingConnectionRef.apiVersion == ''google.sources.prokrust.ai/v1beta1'')'
                   format:
+                    description: |-
+                      Choose Parquet for typed columnar output, or Csv or Tsv for a consumer that expects
+                      delimited text.
                     enum:
                     - Parquet
                     - Csv
@@ -236,6 +367,9 @@ spec:
                     maxLength: 16384
                     type: string
                   partitionCount:
+                    description: |-
+                      Set the number of output partitions. Adjust it for the output size and downstream
+                      reader.
                     format: int32
                     type: integer
                 required:
@@ -243,8 +377,29 @@ spec:
                 - partitionCount
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
+              placementTemplateRef:
+                description: |-
+                  Selects an approved predictor template for batch inference Pods. Use it to place
+                  model execution on nodes with suitable memory or accelerators.
+                maxProperties: 1024
+                nullable: true
+                properties:
+                  name:
+                    description: |-
+                      Name of a template in spec.execution.placementTemplates of the workspace
+                      ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
+                    maxLength: 63
+                    minLength: 1
+                    pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                    type: string
+                required:
+                - name
+                type: object
+                x-kubernetes-preserve-unknown-fields: true
               population:
-                description: Omitted selects missing static labels; AllEligible includes labeled rows.
+                description: |-
+                  Choose `AllEligible` to include rows with labels. Omission selects missing static
+                  labels for a static prediction task.
                 enum:
                 - GeneratedMissing
                 - AllEligible
@@ -253,6 +408,11 @@ spec:
                 nullable: true
                 type: string
               predictorResources:
+                description: |-
+                  Override resources for scoring only. For exact link prediction with Last sampling,
+                  set nvidia.com/gpu to "1" in both requests and limits to select the workspace’s
+                  CUDA predictor. Keep spec.resources CPU-only for materialization. Omit this override
+                  to use spec.resources for scoring.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -260,6 +420,9 @@ spec:
                     additionalProperties:
                       maxLength: 16384
                       type: string
+                    description: |-
+                      Set the CPU or memory ceiling for the workload. Choose limits that fit the namespace
+                      quota and allow the work to complete.
                     maxProperties: 1024
                     nullable: true
                     type: object
@@ -268,6 +431,9 @@ spec:
                     additionalProperties:
                       maxLength: 16384
                       type: string
+                    description: |-
+                      Set the minimum CPU and memory that the Kubernetes scheduler must reserve for the
+                      workload.
                     maxProperties: 1024
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
@@ -276,11 +442,12 @@ spec:
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               queryRef:
-                description: Optional compatible scoring query; absent uses the model's training query.
+                description: Select a compatible scoring query. Omit it to use the model’s training query.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   name:
+                    description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                     maxLength: 253
                     type: string
                 required:
@@ -288,12 +455,18 @@ spec:
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               resources:
+                description: |-
+                  Set Kubernetes resource quantities for the prediction workflow. Size them for this
+                  workload and the namespace quota.
                 maxProperties: 1024
                 properties:
                   limits:
                     additionalProperties:
                       maxLength: 16384
                       type: string
+                    description: |-
+                      Set the CPU or memory ceiling for the workload. Choose limits that fit the namespace
+                      quota and allow the work to complete.
                     maxProperties: 1024
                     nullable: true
                     type: object
@@ -302,6 +475,9 @@ spec:
                     additionalProperties:
                       maxLength: 16384
                       type: string
+                    description: |-
+                      Set the minimum CPU and memory that the Kubernetes scheduler must reserve for the
+                      workload.
                     maxProperties: 1024
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
@@ -318,11 +494,15 @@ spec:
             x-kubernetes-preserve-unknown-fields: true
             x-kubernetes-validations:
             - rule: self.output.partitionCount > 0
+            - rule: '!has(self.expertOverrides) || has(self.anchorTime)'
           status:
             maxProperties: 1024
             nullable: true
             properties:
               ballista:
+                description: |-
+                  Observations about distributed query attempts and their cleanup. Inspect them before
+                  retrying work with uncertain termination.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -344,6 +524,9 @@ spec:
                 - queryAttemptIds
                 type: object
               conditions:
+                description: |-
+                  Controller checks for this resource. Read the type, status, reason, and observed
+                  generation to diagnose the current state.
                 items:
                   maxProperties: 1024
                   properties:
@@ -380,6 +563,9 @@ spec:
                 maxItems: 8
                 type: array
               diagnostics:
+                description: |-
+                  Controller findings about this resource. Use the message and field, when available, to
+                  locate a validation or execution problem.
                 items:
                   maxProperties: 1024
                   properties:
@@ -398,6 +584,7 @@ spec:
                       nullable: true
                       properties:
                         name:
+                          description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                           maxLength: 253
                           type: string
                       required:
@@ -448,11 +635,15 @@ spec:
                 maxItems: 12
                 type: array
               executionDigest:
+                description: |-
+                  Identifies the resolved inputs for this execution. Compare it when matching an attempt
+                  with its recorded inputs.
                 maxLength: 71
                 nullable: true
                 pattern: ^sha256:[0-9a-f]{64}$
                 type: string
               failure:
+                description: Recorded failure details. Inspect the reason and message to locate the failed operation.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -467,18 +658,24 @@ spec:
                     nullable: true
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -558,18 +755,24 @@ spec:
                       nullable: true
                       properties:
                         digest:
+                          description: |-
+                            SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                            the artifact.
                           maxLength: 71
                           pattern: ^sha256:[0-9a-f]{64}$
                           type: string
                           x-kubernetes-validations:
                           - rule: self.matches('^sha256:[0-9a-f]{64}$')
                         mediaType:
+                          description: Use the recorded media type to identify the artifact representation.
                           maxLength: 2048
                           type: string
                         sizeBytes:
+                          description: Use the published byte count when verifying a transferred artifact.
                           format: int64
                           type: integer
                         uri:
+                          description: Use this location to identify the published artifact during retrieval or diagnostics.
                           maxLength: 2048
                           type: string
                       required:
@@ -636,26 +839,38 @@ spec:
                 maxItems: 32
                 type: array
               finishedAt:
+                description: |-
+                  Time the controller recorded the terminal outcome. Use it with the start time to
+                  determine elapsed execution time.
                 maxLength: 2048
                 nullable: true
                 type: string
               input:
+                description: |-
+                  Reference to the recorded execution input. Use it to trace the input actually passed to
+                  a workflow.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   digest:
+                    description: |-
+                      SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                      the artifact.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   mediaType:
+                    description: Use the recorded media type to identify the artifact representation.
                     maxLength: 2048
                     type: string
                   sizeBytes:
+                    description: Use the published byte count when verifying a transferred artifact.
                     format: int64
                     type: integer
                   uri:
+                    description: Use this location to identify the published artifact during retrieval or diagnostics.
                     maxLength: 2048
                     type: string
                 required:
@@ -667,11 +882,17 @@ spec:
                 x-kubernetes-validations:
                 - rule: self.sizeBytes >= 0 && self.sizeBytes <= 9007199254740991
               observedGeneration:
+                description: |-
+                  Resource generation evaluated by the controller. Compare it with metadata.generation to
+                  check whether the status covers the current spec.
                 format: int64
                 nullable: true
                 type: integer
               outputs:
                 default: {}
+                description: |-
+                  Published output references. Use these to select a result by identity after the workload
+                  succeeds.
                 maxProperties: 1024
                 properties:
                   model:
@@ -695,6 +916,9 @@ spec:
                     type: object
                 type: object
               phase:
+                description: |-
+                  Current stage reported by the controller. Use the conditions or failure details to
+                  diagnose why progress stopped.
                 enum:
                 - Pending
                 - Validating
@@ -714,6 +938,9 @@ spec:
                 nullable: true
                 type: string
               policyRef:
+                description: |-
+                  Policy revision used for this execution. Inspect it to trace the rules applied to the
+                  workload.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -727,12 +954,18 @@ spec:
                     maxProperties: 1024
                     properties:
                       digest:
+                        description: |-
+                          Use the SHA-256 digest of the artifact at the selected URI to verify the downloaded
+                          bytes.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       uri:
+                        description: |-
+                          Use the immutable URI of the selected artifact. Update it together with its digest when
+                          adopting another version.
                         maxLength: 2048
                         type: string
                     required:
@@ -756,6 +989,9 @@ spec:
                 - uid
                 type: object
               progress:
+                description: |-
+                  Execution progress reported by the workflow. Inspect it to locate work that is waiting
+                  or still running.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -791,6 +1027,9 @@ spec:
                     type: integer
                 type: object
               publication:
+                description: |-
+                  Current publication state. Inspect the committed artifact when selecting the completed
+                  output of this workflow.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -799,18 +1038,24 @@ spec:
                     nullable: true
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -826,18 +1071,24 @@ spec:
                     nullable: true
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -860,26 +1111,38 @@ spec:
                 - phase
                 type: object
               recoveryCount:
+                description: |-
+                  Number of recorded recoveries. Inspect it when a workflow repeatedly resumes after a
+                  failure.
                 format: int32
                 nullable: true
                 type: integer
               result:
+                description: |-
+                  Reference to the published result when available. Inspect the artifact to retrieve the
+                  completed output.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   digest:
+                    description: |-
+                      SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                      the artifact.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   mediaType:
+                    description: Use the recorded media type to identify the artifact representation.
                     maxLength: 2048
                     type: string
                   sizeBytes:
+                    description: Use the published byte count when verifying a transferred artifact.
                     format: int64
                     type: integer
                   uri:
+                    description: Use this location to identify the published artifact during retrieval or diagnostics.
                     maxLength: 2048
                     type: string
                 required:
@@ -892,6 +1155,9 @@ spec:
                 - rule: self.sizeBytes >= 0 && self.sizeBytes <= 9007199254740991
               sourceBindings:
                 default: {}
+                description: |-
+                  Resource identities and publications selected from the configured sources. Inspect them
+                  to trace the exact inputs.
                 maxProperties: 1024
                 properties:
                   graphSnapshot:
@@ -904,17 +1170,27 @@ spec:
                         nullable: true
                         properties:
                           artifactDigest:
+                            description: |-
+                              Use the artifact digest from the snapshot publication. This checks that the build
+                              consumes the intended published artifact.
                             maxLength: 71
                             pattern: ^sha256:[0-9a-f]{64}$
                             type: string
                           dataIdentity:
+                            description: Use the data identity from the same publication. This pins the selected source data.
                             maxLength: 71
                             pattern: ^sha256:[0-9a-f]{64}$
                             type: string
                           name:
+                            description: |-
+                              Workspace name of the snapshot. Check the UID as well when selecting a specific
+                              publication.
                             maxLength: 253
                             type: string
                           uid:
+                            description: |-
+                              Kubernetes UID of the published snapshot. Use it to detect a replacement with the same
+                              name.
                             maxLength: 128
                             type: string
                         required:
@@ -1008,9 +1284,13 @@ spec:
                         nullable: true
                         properties:
                           name:
+                            description: |-
+                              Workspace name of the TrainingRun. Use the UID as well when identifying a specific trial
+                              or model producer.
                             maxLength: 253
                             type: string
                           uid:
+                            description: Kubernetes UID of that TrainingRun. Use it to detect a replacement with the same name.
                             maxLength: 128
                             type: string
                         required:
@@ -1022,22 +1302,29 @@ spec:
                     type: object
                 type: object
               sourceResolution:
+                description: Recorded source resolution. Inspect it to identify the data selected for this operation.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   digest:
+                    description: |-
+                      SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                      the artifact.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   mediaType:
+                    description: Use the recorded media type to identify the artifact representation.
                     maxLength: 2048
                     type: string
                   sizeBytes:
+                    description: Use the published byte count when verifying a transferred artifact.
                     format: int64
                     type: integer
                   uri:
+                    description: Use this location to identify the published artifact during retrieval or diagnostics.
                     maxLength: 2048
                     type: string
                 required:
@@ -1049,11 +1336,16 @@ spec:
                 x-kubernetes-validations:
                 - rule: self.sizeBytes >= 0 && self.sizeBytes <= 9007199254740991
               startedAt:
+                description: |-
+                  Time the controller recorded the start of execution. Use it when investigating an active
+                  or delayed operation.
                 maxLength: 2048
                 nullable: true
                 type: string
               trainingDiagnostics:
-                description: Registered before dispatch. Contains only storage and execution identities.
+                description: |-
+                  Diagnostics recorded for training. Inspect them to investigate the training inputs,
+                  evaluation, or model result.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -1070,18 +1362,24 @@ spec:
                           nullable: true
                           properties:
                             digest:
+                              description: |-
+                                SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                                the artifact.
                               maxLength: 71
                               pattern: ^sha256:[0-9a-f]{64}$
                               type: string
                               x-kubernetes-validations:
                               - rule: self.matches('^sha256:[0-9a-f]{64}$')
                             mediaType:
+                              description: Use the recorded media type to identify the artifact representation.
                               maxLength: 2048
                               type: string
                             sizeBytes:
+                              description: Use the published byte count when verifying a transferred artifact.
                               format: int64
                               type: integer
                             uri:
+                              description: Use this location to identify the published artifact during retrieval or diagnostics.
                               maxLength: 2048
                               type: string
                           required:
@@ -1144,18 +1442,24 @@ spec:
                         maxProperties: 1024
                         properties:
                           digest:
+                            description: |-
+                              SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                              the artifact.
                             maxLength: 71
                             pattern: ^sha256:[0-9a-f]{64}$
                             type: string
                             x-kubernetes-validations:
                             - rule: self.matches('^sha256:[0-9a-f]{64}$')
                           mediaType:
+                            description: Use the recorded media type to identify the artifact representation.
                             maxLength: 2048
                             type: string
                           sizeBytes:
+                            description: Use the published byte count when verifying a transferred artifact.
                             format: int64
                             type: integer
                           uri:
+                            description: Use this location to identify the published artifact during retrieval or diagnostics.
                             maxLength: 2048
                             type: string
                         required:
@@ -1174,18 +1478,24 @@ spec:
                     maxProperties: 1024
                     properties:
                       generation:
+                        description: |-
+                          Copy the selected resource’s Kubernetes generation to pin the revision that this
+                          operation uses.
                         format: int64
                         type: integer
                       name:
+                        description: Use the name of the selected resource in the workspace.
                         maxLength: 253
                         type: string
                       semanticDigest:
+                        description: Use the published semantic digest to require the reviewed resource definition.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       uid:
+                        description: Copy the selected resource’s Kubernetes UID to detect replacement under the same name.
                         maxLength: 128
                         type: string
                     required:
@@ -1199,6 +1509,9 @@ spec:
                 - store
                 type: object
               workflowRef:
+                description: |-
+                  Reference to the workload workflow. Inspect that workflow when a run waits, fails, or
+                  needs cleanup.
                 maxProperties: 1024
                 nullable: true
                 properties:

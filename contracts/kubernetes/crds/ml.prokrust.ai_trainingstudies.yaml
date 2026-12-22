@@ -25,29 +25,107 @@ spec:
     name: v1beta1
     schema:
       openAPIV3Schema:
-        description: Auto-generated derived type for TrainingStudySpec via `CustomResource`
+        description: Runs a set of training trials from a template, parameter grid, and seeds, and compares them against an objective.
         properties:
           spec:
+            description: |-
+              Define the training template, candidate parameters, objective, and trial budget to compare
+              related runs.
             maxProperties: 1024
             properties:
+              constraints:
+                description: |-
+                  Require every bound to hold before comparing candidates by objective. Use only for
+                  temporal link prediction with HistoricalOnly visibility. Trials still run for all
+                  seeds. Missing scores or an undefined baseline ratio exclude the candidate.
+                items:
+                  maxProperties: 1024
+                  properties:
+                    baseline:
+                      description: |-
+                        Choose PersonalFrequency to compare against the same metric for a ranking based on
+                        visible event counts. Supply minRatio with this field.
+                      enum:
+                      - PersonalFrequency
+                      - null
+                      maxLength: 16384
+                      nullable: true
+                      type: string
+                    max:
+                      description: |-
+                        Set an inclusive upper bound on the mean score across seeds, from zero to one.
+                        Set it at or above min when using both bounds.
+                      format: double
+                      maximum: 1.0
+                      minimum: 0.0
+                      nullable: true
+                      type: number
+                    metric:
+                      description: |-
+                        Choose a final validation score at the query's TOP K. Repeat links have visible
+                        history at the anchor and discovery links do not. Share measures the fraction of
+                        recommendations in that group.
+                      enum:
+                      - ValidationNdcgAtK
+                      - ValidationRepeatRecallAtK
+                      - ValidationDiscoveryRecallAtK
+                      - ValidationRepeatPrecisionAtK
+                      - ValidationDiscoveryPrecisionAtK
+                      - ValidationRepeatShareAtK
+                      - ValidationDiscoveryShareAtK
+                      maxLength: 16384
+                      type: string
+                    min:
+                      description: |-
+                        Set an inclusive lower bound on the mean score across seeds, from zero to one.
+                        Omit both absolute bounds when comparing against a baseline.
+                      format: double
+                      maximum: 1.0
+                      minimum: 0.0
+                      nullable: true
+                      type: number
+                    minRatio:
+                      description: |-
+                        Require the mean score to reach this nonnegative multiple of the mean baseline.
+                        For example, use 1.05 to require at least five percent improvement.
+                      format: double
+                      minimum: 0.0
+                      nullable: true
+                      type: number
+                  required:
+                  - metric
+                  type: object
+                  x-kubernetes-preserve-unknown-fields: true
+                  x-kubernetes-validations:
+                  - rule: has(self.baseline) == has(self.minRatio) && (has(self.baseline) != (has(self.min) || has(self.max)))
+                  - rule: '!has(self.min) || !has(self.max) || self.min <= self.max'
+                maxItems: 8
+                type: array
               control:
                 description: |-
-                  One-shot deletion intent. Admission separately checks the actual requester
-                  and rejects intent while a child-creation reservation is outstanding.
+                  Request deletion of the reviewed child runs when retiring the study. Admission
+                  verifies the requester and rejects this one-time command while a child-creation
+                  reservation is outstanding.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   deleteChildren:
+                    description: Supply the reviewed study and child identities to request deletion of those runs.
                     maxProperties: 1024
                     properties:
                       children:
+                        description: List the exact child runs approved for deletion. Build the list from the reviewed study.
                         items:
                           maxProperties: 1024
                           properties:
                             name:
+                              description: |-
+                                Workspace name of the TrainingRun. Use the UID as well when identifying a specific trial
+                                or model producer.
                               maxLength: 253
                               type: string
                             uid:
+                              description: Kubernetes UID of that TrainingRun. Use it to detect a replacement with the same name.
                               maxLength: 128
                               type: string
                           required:
@@ -58,14 +136,17 @@ spec:
                         maxItems: 16
                         type: array
                       requestId:
+                        description: Identify this deletion request. Reuse the request ID when retrying the same intent.
                         maxLength: 64
                         minLength: 8
                         type: string
                       reviewedResourceVersion:
+                        description: Copy the study resource version that you reviewed for the deletion decision.
                         maxLength: 128
                         minLength: 1
                         type: string
                       studyUid:
+                        description: Copy the study UID so the request applies to this instance of the study.
                         maxLength: 128
                         minLength: 1
                         type: string
@@ -83,63 +164,167 @@ spec:
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               grid:
+                description: |-
+                  List the settings to compare across trials. Keep other training settings in the
+                  template.
                 maxProperties: 1024
                 properties:
                   batchSizes:
+                    description: Try these batch sizes to compare training speed, memory use, and validation results.
                     items:
                       format: int32
                       type: integer
                     maxItems: 16
                     type: array
                   dropouts:
+                    description: Try these dropout probabilities to compare regularization strengths.
                     items:
                       format: double
                       type: number
                     maxItems: 16
                     type: array
                   earlyStoppingPatiences:
+                    description: Compare how long trials wait for validation improvement.
                     items:
                       format: int32
                       type: integer
                     maxItems: 16
                     type: array
+                  expertPlans:
+                    description: |-
+                      Compare temporal link expert profiles against the template, retaining the template as
+                      a candidate. Each profile replaces the entire experts object. Omitted strengths use
+                      one for the mixture and omitted feature scales use 1000. Keep repeat and discovery
+                      eligibility identical across profiles. Budget one trial per distinct
+                      combination of model settings and seed, including the template.
+                    items:
+                      description: |-
+                        Supply at least one fractional strength to select the temporal mixture. Other
+                        strengths default to one. Positive repeat and discovery strengths change the
+                        odds between groups while preserving each specialist's score. The independent
+                        advanced feature scales use thousandths.
+                        Without any strengths the existing HistoryV1 profile stays in effect.
+                      maxProperties: 1024
+                      properties:
+                        contextWeight:
+                          default: 1000
+                          description: Scale the source's historical propensity for new links and its recent change.
+                          format: uint32
+                          maximum: 4000.0
+                          minimum: 0.0
+                          type: integer
+                        discovery:
+                          description: |-
+                            Multiply the learned odds of first-time links relative to previously linked pairs.
+                            Zero restricts results to previously linked pairs.
+                          format: double
+                          maximum: 1.0
+                          minimum: 0.0
+                          type: number
+                        discoveryWeight:
+                          default: 1000
+                          description: Scale all expert features for unseen pairs. Zero disables that adjustment.
+                          format: uint32
+                          maximum: 4000.0
+                          minimum: 0.0
+                          type: integer
+                        peerWeight:
+                          default: 1000
+                          description: Scale affinity and new-link propensity from similar sources. Zero removes both peer signals.
+                          format: uint32
+                          maximum: 4000.0
+                          minimum: 0.0
+                          type: integer
+                        recencyScale:
+                          default: 1000
+                          description: Scale the recency timescale relative to the forecast horizon. Use larger values for longer memory.
+                          format: uint32
+                          maximum: 4000.0
+                          minimum: 1.0
+                          type: integer
+                        repeat:
+                          description: |-
+                            Multiply the learned odds of previously linked pairs relative to first-time links.
+                            Zero restricts results to first-time links.
+                          format: double
+                          maximum: 1.0
+                          minimum: 0.0
+                          type: number
+                        repeatWeight:
+                          default: 1000
+                          description: Scale all expert features for previously observed pairs. Zero disables that adjustment.
+                          format: uint32
+                          maximum: 4000.0
+                          minimum: 0.0
+                          type: integer
+                        seasonality:
+                          description: Scale the learned share of the seasonal score. Zero disables the seasonal signal.
+                          format: double
+                          maximum: 1.0
+                          minimum: 0.0
+                          type: number
+                      type: object
+                      x-kubernetes-preserve-unknown-fields: true
+                      x-kubernetes-validations:
+                      - rule: '!has(self.repeatWeight) || !has(self.discoveryWeight) || self.repeatWeight > 0 || self.discoveryWeight > 0'
+                      - rule: '!has(self.repeat) || !has(self.discovery) || self.repeat > 0.0 || self.discovery > 0.0'
+                    maxItems: 16
+                    type: array
                   hiddenDimensions:
+                    description: Compare model widths with different capacity and memory requirements.
                     items:
                       format: int32
                       type: integer
                     maxItems: 16
                     type: array
                   learningRates:
+                    description: Compare optimizer step sizes across otherwise equivalent trials.
                     items:
                       format: double
                       type: number
                     maxItems: 16
                     type: array
                   maxEpochs:
+                    description: Try these epoch limits to compare training duration and validation results.
                     items:
                       format: int32
                       type: integer
                     maxItems: 16
                     type: array
                   samplingPlans:
+                    description: |-
+                      Compare combinations of graph depth and neighbor counts. Keep each layer count and its
+                      fanout together.
                     items:
                       maxProperties: 1024
                       properties:
                         fanout:
+                          description: |-
+                            Set the number of neighbors sampled at each hop. Supply one count per layer. Smaller
+                            counts reduce work.
                           items:
                             format: int32
                             type: integer
                           maxItems: 3
                           type: array
                         fanoutByEdge:
+                          description: |-
+                            For HeteroCountTimeV2, set per-edge counts when relations need different sample sizes.
+                            Supply one entry for every graph edge type, in ascending ID order.
                           items:
                             maxProperties: 1024
                             properties:
                               edgeTypeId:
+                                description: |-
+                                  Use the graph edge type ID for this entry. IDs start at zero and must appear in order
+                                  without gaps.
                                 format: uint32
                                 minimum: 0.0
                                 type: integer
                               fanout:
+                                description: |-
+                                  Supply one count per layer for this edge type. Use smaller positive counts to sample
+                                  fewer neighbors from a dense relation.
                                 items:
                                   format: int32
                                   type: integer
@@ -154,6 +339,7 @@ spec:
                           nullable: true
                           type: array
                         layers:
+                          description: Set the number of graph hops. Use another layer to include more distant neighbors.
                           format: int32
                           type: integer
                       required:
@@ -167,6 +353,7 @@ spec:
                     maxItems: 16
                     type: array
                   temporalStrategies:
+                    description: Compare sampling the latest eligible neighbors with uniform sampling.
                     items:
                       enum:
                       - Uniform
@@ -176,10 +363,13 @@ spec:
                     maxItems: 16
                     type: array
                   validationMetrics:
+                    description: Compare the metrics used to choose each trial’s best checkpoint.
                     items:
                       enum:
                       - TaskLoss
                       - Mae
+                      - NdcgAtK
+                      - RecallAtK
                       maxLength: 16384
                       type: string
                     maxItems: 16
@@ -188,94 +378,182 @@ spec:
                 x-kubernetes-preserve-unknown-fields: true
               maxConcurrentTrials:
                 default: 1
+                description: |-
+                  Limit the trials allowed to run at the same time. Increase this limit when the cluster
+                  can run more training jobs.
                 format: int32
                 type: integer
               maxTrials:
+                description: |-
+                  Cap the total number of trials across candidates and seeds. Use it to bound the study
+                  budget.
                 format: int32
                 type: integer
               objective:
+                description: |-
+                  Rank candidates by their mean validation score across seeds, independently of the
+                  metric used to select each checkpoint. Minimize loss and error scores or maximize
+                  accuracy. For category ranking and link prediction, ValidationNdcgAtK and
+                  ValidationRecallAtK maximize the final validation ranking score at the query's TOP K.
+                  For temporal links with HistoricalOnly visibility, maximize repeat or discovery
+                  precision, recall or recommendation share. Undefined scores exclude a candidate.
                 enum:
                 - ValidationMae
                 - ValidationMse
                 - ValidationLoss
                 - ValidationAccuracy
+                - ValidationNdcgAtK
+                - ValidationRecallAtK
+                - ValidationRepeatRecallAtK
+                - ValidationDiscoveryRecallAtK
+                - ValidationRepeatPrecisionAtK
+                - ValidationDiscoveryPrecisionAtK
+                - ValidationRepeatShareAtK
+                - ValidationDiscoveryShareAtK
                 maxLength: 16384
                 type: string
               seeds:
+                description: |-
+                  Run each candidate with these seeds. Use several seeds to measure how results vary
+                  between runs.
                 items:
                   maxLength: 16384
                   type: string
                 maxItems: 16
                 type: array
               template:
+                description: |-
+                  Set the baseline configuration inherited by the trial runs. Use the grid to vary
+                  selected settings.
                 maxProperties: 1024
                 properties:
                   anchors:
+                    description: |-
+                      For a temporal task, choose the times at which to build training examples. Omit for a
+                      static task.
                     maxProperties: 1024
                     nullable: true
                     properties:
                       end:
+                        description: |-
+                          Exclusive end of the observation range. Keep each future target window within
+                          complete source coverage.
                         maxLength: 16384
                         type: string
+                      event:
+                        description: Select one observation per distinct entity and event time instead of using a step.
+                        maxProperties: 1024
+                        nullable: true
+                        properties:
+                          entityRelation:
+                            description: Name of the forward Graph relation from the event table to the query's root table.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-z0-9_-]+$
+                            type: string
+                          table:
+                            description: Alias in the query Graph of a table with a primary key and row event time.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-z0-9_-]+$
+                            type: string
+                        required:
+                        - entityRelation
+                        - table
+                        type: object
+                        x-kubernetes-preserve-unknown-fields: true
+                        x-kubernetes-validations:
+                        - rule: '!self.entityRelation.endsWith(''__reverse'')'
                       start:
+                        description: Inclusive beginning of the observation range as an RFC 3339 timestamp.
                         maxLength: 16384
                         type: string
                       step:
+                        description: |-
+                          Use a positive interval in minutes, hours, days or months, such as 30d.
+                          Omit when selecting observations from events.
                         maxLength: 16384
+                        nullable: true
+                        pattern: ^0*[1-9][0-9]*(m|h|d|mo)$
                         type: string
                     required:
                     - end
                     - start
-                    - step
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
+                    x-kubernetes-validations:
+                    - rule: has(self.step) != has(self.event)
                   cpuWorkers:
+                    description: |-
+                      Size CPU training for the CPUs available to the pod. Omission uses one worker. For CUDA
+                      training, omit this field or set it to one.
                     format: uint32
                     minimum: 0.0
                     nullable: true
                     type: integer
                   forecast:
-                    description: Forecast generation settings inherited by every trial and the final run.
+                    description: |-
+                      Every trial and the final run inherit these forecast settings. Omitted fields use
+                      query or runtime defaults.
                     maxProperties: 1024
                     nullable: true
                     properties:
                       forecastLength:
+                        description: |-
+                          Set the number of future time steps to predict. Increase it for a longer forecast
+                          horizon.
                         format: uint32
                         minimum: 0.0
                         nullable: true
                         type: integer
                       lagTimesteps:
+                        description: |-
+                          Choose how many prior time steps contribute lag features. Increase this value to include
+                          more history.
                         format: uint32
                         minimum: 0.0
                         nullable: true
                         type: integer
                       yearOverYear:
+                        description: Enable year-over-year features when the time series has annual seasonality.
                         nullable: true
                         type: boolean
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
                   graphSnapshotSource:
+                    description: |-
+                      Select the graph snapshot for this workload. Use a producer resource to consume its
+                      published output.
                     maxProperties: 1024
                     properties:
                       expected:
+                        description: |-
+                          Supply the expected identities when the workload must use a previously reviewed source
+                          or output.
                         maxProperties: 1024
                         nullable: true
                         properties:
                           output:
+                            description: Pin the resolved output when a producer must return a specific graph snapshot.
                             maxProperties: 1024
                             nullable: true
                             properties:
                               artifactDigest:
+                                description: Use the published artifact digest to require the same artifact bytes.
                                 maxLength: 71
                                 nullable: true
                                 pattern: ^sha256:[0-9a-f]{64}$
                                 type: string
                               dataIdentity:
+                                description: |-
+                                  Copy the data identity from the expected snapshot publication when the workload must use
+                                  that exact dataset.
                                 maxLength: 71
                                 nullable: true
                                 pattern: ^sha256:[0-9a-f]{64}$
                                 type: string
                               uid:
+                                description: Copy the snapshot’s Kubernetes UID to require the exact resource instance.
                                 maxLength: 128
                                 minLength: 1
                                 nullable: true
@@ -285,6 +563,7 @@ spec:
                             x-kubernetes-validations:
                             - rule: has(self.artifactDigest) == has(self.dataIdentity)
                           producerUid:
+                            description: Pin the producer’s Kubernetes UID to detect deletion and recreation under the same name.
                             maxLength: 128
                             minLength: 1
                             nullable: true
@@ -292,12 +571,18 @@ spec:
                         type: object
                         x-kubernetes-preserve-unknown-fields: true
                       kind:
+                        description: |-
+                          Use the Kubernetes kind of the selected resource. Supported kinds are GraphSnapshot and
+                          SnapshotPreparation.
                         enum:
                         - SnapshotPreparation
                         - GraphSnapshot
                         maxLength: 16384
                         type: string
                       name:
+                        description: |-
+                          Use the Kubernetes name of that resource in this workspace. Choose another name to use a
+                          different graph snapshot source.
                         maxLength: 253
                         minLength: 1
                         type: string
@@ -308,39 +593,102 @@ spec:
                     x-kubernetes-preserve-unknown-fields: true
                     x-kubernetes-validations:
                     - rule: self.kind != 'GraphSnapshot' || !has(self.expected) || !has(self.expected.producerUid) || !has(self.expected.output) || !has(self.expected.output.uid) || self.expected.producerUid == self.expected.output.uid
+                  materializationPlacementTemplateRef:
+                    description: |-
+                      Selects an approved materialization template for preparing the trial inputs. Use it
+                      to run data preparation on a different node pool from the training trials.
+                    maxProperties: 1024
+                    nullable: true
+                    properties:
+                      name:
+                        description: |-
+                          Name of a template in spec.execution.placementTemplates of the workspace
+                          ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
+                        maxLength: 63
+                        minLength: 1
+                        pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                        type: string
+                    required:
+                    - name
+                    type: object
+                    x-kubernetes-preserve-unknown-fields: true
                   model:
+                    description: |-
+                      Choose the model architecture, neighborhood sampling, and optimization settings for this
+                      training job.
                     maxProperties: 1024
                     properties:
                       batchSize:
+                        description: |-
+                          Set the number of examples per training batch. Reduce it if a batch exceeds available
+                          memory.
                         format: int32
                         type: integer
                       dropout:
+                        description: |-
+                          Set the dropout probability during training. Raise it when testing stronger
+                          regularization.
                         format: double
                         type: number
+                      earlyStoppingMinDelta:
+                        description: |-
+                          Require an improvement greater than this absolute difference in the selected score.
+                          Defaults to 0.000001 for TaskLoss and Mae, and zero for NdcgAtK and RecallAtK.
+                        format: double
+                        minimum: 0.0
+                        nullable: true
+                        type: number
                       earlyStoppingPatience:
+                        description: |-
+                          Stop after this many consecutive validation checks without sufficient improvement.
+                          Set zero to disable early stopping when policy allows it. With step-based validation,
+                          several checks may occur in one epoch.
                         format: int32
                         type: integer
                       family:
+                        default: HeteroCountTimeV2
+                        description: |-
+                          Omit to use HeteroCountTimeV2. For independent temporal ranking, select
+                          IndependentTemporalV2, the default in the independent training form.
+                          Select IndependentTemporalV1 to train a legacy dense model.
+                          Both default to CPU. For CUDA, request and limit nvidia.com/gpu to "1", use one
+                          CPU worker and keep discovery positive (default one).
+                          Both independent families require temporal anchors, HistoricalOnly,
+                          at least one expert strength and NdcgAtK. Omit validationIntervalSteps,
+                          BprWithBce and hard-negative mining. Validation runs after the full fit.
                         enum:
-                        - HeteroMeanV1
                         - HeteroCountTimeV2
+                        - IndependentTemporalV1
+                        - IndependentTemporalV2
                         maxLength: 16384
                         type: string
                       fanout:
+                        description: |-
+                          Set the number of neighbors sampled at each hop. Supply one count per layer. Smaller
+                          counts reduce work.
                         items:
                           format: int32
                           type: integer
                         maxItems: 256
                         type: array
                       fanoutByEdge:
+                        description: |-
+                          Set per-edge counts when relations need different sample sizes.
+                          Supply one entry for every graph edge type, in ascending ID order.
                         items:
                           maxProperties: 1024
                           properties:
                             edgeTypeId:
+                              description: |-
+                                Use the graph edge type ID for this entry. IDs start at zero and must appear in order
+                                without gaps.
                               format: uint32
                               minimum: 0.0
                               type: integer
                             fanout:
+                              description: |-
+                                Supply one count per layer for this edge type. Use smaller positive counts to sample
+                                fewer neighbors from a dense relation.
                               items:
                                 format: int32
                                 type: integer
@@ -355,27 +703,218 @@ spec:
                         nullable: true
                         type: array
                       hiddenDimension:
+                        description: Set the width of the hidden representations. A larger width needs more memory.
                         format: int32
                         type: integer
                       layers:
+                        description: Set the number of graph hops. Use another layer to include more distant neighbors.
                         format: int32
                         type: integer
                       learningRate:
+                        description: Set the optimizer step size. Try a smaller rate if training updates are unstable.
                         format: double
                         type: number
+                      linkTraining:
+                        description: |-
+                          Configure temporal link prediction with scheduled or event anchors.
+                          Omit to preserve the default uniform sampling and binary cross-entropy.
+                        maxProperties: 1024
+                        nullable: true
+                        properties:
+                          excludeSeen:
+                            description: |-
+                              Legacy first-time-only filter for a graph or HistoryV1 model. Exclude previously
+                              linked pairs from training, evaluation and predictions. Requires HistoricalOnly
+                              with Uniform (default) or UniformEligible. Use UniformEligible for HistoryV1.
+                              For the temporal mixture, set experts.repeat to zero and omit this filter.
+                            type: boolean
+                          experts:
+                            description: |-
+                              Set repeat, discovery or seasonality from zero to one to enable temporal experts.
+                              Use HistoricalOnly and omit the sampler for uniform eligible sampling. Profiles
+                              with only integer feature scales retain the earlier HistoryV1 behavior.
+                            maxProperties: 1024
+                            nullable: true
+                            properties:
+                              contextWeight:
+                                default: 1000
+                                description: Scale the source's historical propensity for new links and its recent change.
+                                format: uint32
+                                maximum: 4000.0
+                                minimum: 0.0
+                                type: integer
+                              discovery:
+                                description: |-
+                                  Multiply the learned odds of first-time links relative to previously linked pairs.
+                                  Zero restricts results to previously linked pairs.
+                                format: double
+                                maximum: 1.0
+                                minimum: 0.0
+                                type: number
+                              discoveryWeight:
+                                default: 1000
+                                description: Scale all expert features for unseen pairs. Zero disables that adjustment.
+                                format: uint32
+                                maximum: 4000.0
+                                minimum: 0.0
+                                type: integer
+                              peerWeight:
+                                default: 1000
+                                description: Scale affinity and new-link propensity from similar sources. Zero removes both peer signals.
+                                format: uint32
+                                maximum: 4000.0
+                                minimum: 0.0
+                                type: integer
+                              recencyScale:
+                                default: 1000
+                                description: Scale the recency timescale relative to the forecast horizon. Use larger values for longer memory.
+                                format: uint32
+                                maximum: 4000.0
+                                minimum: 1.0
+                                type: integer
+                              repeat:
+                                description: |-
+                                  Multiply the learned odds of previously linked pairs relative to first-time links.
+                                  Zero restricts results to first-time links.
+                                format: double
+                                maximum: 1.0
+                                minimum: 0.0
+                                type: number
+                              repeatWeight:
+                                default: 1000
+                                description: Scale all expert features for previously observed pairs. Zero disables that adjustment.
+                                format: uint32
+                                maximum: 4000.0
+                                minimum: 0.0
+                                type: integer
+                              seasonality:
+                                description: Scale the learned share of the seasonal score. Zero disables the seasonal signal.
+                                format: double
+                                maximum: 1.0
+                                minimum: 0.0
+                                type: number
+                            type: object
+                            x-kubernetes-preserve-unknown-fields: true
+                            x-kubernetes-validations:
+                            - rule: '!has(self.repeatWeight) || !has(self.discoveryWeight) || self.repeatWeight > 0 || self.discoveryWeight > 0'
+                            - rule: '!has(self.repeat) || !has(self.discovery) || self.repeat > 0.0 || self.discovery > 0.0'
+                          hardPoolSize:
+                            description: |-
+                              Number of eligible candidates to consider for each hard negative, from 2 through 32.
+                              Supply only with MixedHard. Larger pools require more scoring work.
+                            format: uint32
+                            maximum: 32.0
+                            minimum: 2.0
+                            nullable: true
+                            type: integer
+                          loss:
+                            description: |-
+                              Omit to train with BinaryCrossEntropyWithLogits. BprWithBce adds a pairwise
+                              ranking loss for positive and negative candidates at the same observation.
+                              It requires NdcgAtK or RecallAtK for checkpoint selection.
+                            enum:
+                            - BinaryCrossEntropyWithLogits
+                            - BprWithBce
+                            - null
+                            maxLength: 16384
+                            nullable: true
+                            type: string
+                          negativeSampling:
+                            description: |-
+                              Uniform (default) excludes prior links except for the temporal mixture, where it
+                              behaves as UniformEligible. MixedHard uses the previous checkpoint after warmup
+                              to mine about half the negatives on nonempty rows. UniformEligible samples all
+                              non-targets that pass the model's eligibility restrictions.
+                              Stratified balances previously linked and
+                              unseen non-targets. Both latter options require HistoricalOnly and a fully
+                              observed future window in which links can recur.
+                            enum:
+                            - Uniform
+                            - MixedHard
+                            - UniformEligible
+                            - Stratified
+                            - null
+                            maxLength: 16384
+                            nullable: true
+                            type: string
+                          pairFeatures:
+                            description: |-
+                              HistoryV1 adds the count and recency of facts available for the source and
+                              candidate by each cutoff. Use UniformEligible or Stratified without a mixture.
+                              Temporal mixtures already include history and can omit this setting.
+                            enum:
+                            - HistoryV1
+                            - null
+                            maxLength: 16384
+                            nullable: true
+                            type: string
+                        type: object
+                        x-kubernetes-preserve-unknown-fields: true
+                        x-kubernetes-validations:
+                        - rule: (has(self.negativeSampling) && self.negativeSampling == 'MixedHard') == has(self.hardPoolSize)
+                        - rule: '!has(self.pairFeatures) || (has(self.negativeSampling) && self.negativeSampling in [''UniformEligible'', ''Stratified'']) || (has(self.experts) && (has(self.experts.repeat) || has(self.experts.discovery) || has(self.experts.seasonality)))'
+                        - rule: '!has(self.experts) || ((has(self.experts.repeat) || has(self.experts.discovery) || has(self.experts.seasonality)) ? ((!has(self.excludeSeen) || !self.excludeSeen) && (!has(self.negativeSampling) || self.negativeSampling in [''Uniform'',''UniformEligible''])) : has(self.pairFeatures))'
+                        - rule: '!has(self.excludeSeen) || !self.excludeSeen || !has(self.negativeSampling) || self.negativeSampling in [''Uniform'', ''UniformEligible'']'
                       maxEpochs:
+                        description: |-
+                          Limit the number of passes over the training data. Raise the limit if validation
+                          performance still improves.
                         format: int32
                         type: integer
+                      relationVisibility:
+                        description: Control access to earlier links on the target relation. Omit to keep it masked.
+                        maxProperties: 1024
+                        nullable: true
+                        properties:
+                          targetRelation:
+                            description: |-
+                              Masked excludes the predicted relation. HistoricalOnly permits links known by
+                              the observation time for temporal link prediction with a strictly future target.
+                            enum:
+                            - Masked
+                            - HistoricalOnly
+                            maxLength: 16384
+                            type: string
+                        required:
+                        - targetRelation
+                        type: object
+                        x-kubernetes-preserve-unknown-fields: true
+                      reportRankingMetrics:
+                        description: |-
+                          Compute full ranking metrics at every validation check for category ranking or
+                          link prediction even when selecting by loss. Omit or set false to avoid these
+                          extra rankings unless the selected metric requires them. Final evaluation is unchanged.
+                        nullable: true
+                        type: boolean
                       temporalStrategy:
+                        description: |-
+                          Choose how to sample neighbors over time. Last favors the latest eligible neighbors.
+                          Uniform samples across eligible neighbors.
                         enum:
                         - Uniform
                         - Last
                         maxLength: 16384
                         type: string
+                      validationIntervalSteps:
+                        description: |-
+                          Validate after each multiple of this many optimizer steps across epochs, as well
+                          as at each epoch end. Omit to validate only at epoch ends. Smaller intervals can
+                          catch earlier checkpoints and increase evaluation cost.
+                        format: uint64
+                        minimum: 1.0
+                        nullable: true
+                        type: integer
                       validationMetric:
+                        description: |-
+                          Choose checkpoints and stop training by this score. Omit to minimize TaskLoss.
+                          Choose Mae to minimize absolute error for regression, or NdcgAtK or RecallAtK
+                          to maximize ranking quality for category ranking and static or temporal link
+                          prediction. The query's TOP sets K. Ranking scores require full validation rankings.
                         enum:
                         - TaskLoss
                         - Mae
+                        - NdcgAtK
+                        - RecallAtK
                         - null
                         maxLength: 16384
                         nullable: true
@@ -384,7 +923,6 @@ spec:
                     - batchSize
                     - dropout
                     - earlyStoppingPatience
-                    - family
                     - fanout
                     - hiddenDimension
                     - layers
@@ -393,10 +931,36 @@ spec:
                     - temporalStrategy
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
+                    x-kubernetes-validations:
+                    - rule: '!has(self.linkTraining) || !has(self.linkTraining.negativeSampling) || !(self.linkTraining.negativeSampling in [''UniformEligible'', ''Stratified'']) || (has(self.relationVisibility) && self.relationVisibility.targetRelation == ''HistoricalOnly'')'
+                    - rule: '!has(self.linkTraining) || !has(self.linkTraining.excludeSeen) || !self.linkTraining.excludeSeen || (has(self.relationVisibility) && self.relationVisibility.targetRelation == ''HistoricalOnly'')'
+                    - rule: '!has(self.linkTraining) || !has(self.linkTraining.experts) || (has(self.relationVisibility) && self.relationVisibility.targetRelation == ''HistoricalOnly'')'
+                    - rule: '!has(self.family) || !(self.family in [''IndependentTemporalV1'', ''IndependentTemporalV2'']) || (has(self.linkTraining) && has(self.linkTraining.experts) && (has(self.linkTraining.experts.repeat) || has(self.linkTraining.experts.discovery) || has(self.linkTraining.experts.seasonality)) && (!has(self.linkTraining.loss) || self.linkTraining.loss != ''BprWithBce'') && has(self.validationMetric) && self.validationMetric == ''NdcgAtK'' && !has(self.validationIntervalSteps))'
+                  placementTemplateRef:
+                    description: |-
+                      Selects an approved trainer template for the TrainingRuns created by this study. Set
+                      it once when all trials need the same training node pool.
+                    maxProperties: 1024
+                    nullable: true
+                    properties:
+                      name:
+                        description: |-
+                          Name of a template in spec.execution.placementTemplates of the workspace
+                          ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
+                        maxLength: 63
+                        minLength: 1
+                        pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                        type: string
+                    required:
+                    - name
+                    type: object
+                    x-kubernetes-preserve-unknown-fields: true
                   queryRef:
+                    description: Select the prediction query that defines the training task and target.
                     maxProperties: 1024
                     properties:
                       name:
+                        description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                         maxLength: 253
                         type: string
                     required:
@@ -404,12 +968,18 @@ spec:
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
                   resources:
+                    description: |-
+                      Set Kubernetes resource quantities for the training workload. Size them for this
+                      workload and the namespace quota.
                     maxProperties: 1024
                     properties:
                       limits:
                         additionalProperties:
                           maxLength: 16384
                           type: string
+                        description: |-
+                          Set the CPU or memory ceiling for the workload. Choose limits that fit the namespace
+                          quota and allow the work to complete.
                         maxProperties: 1024
                         nullable: true
                         type: object
@@ -418,6 +988,9 @@ spec:
                         additionalProperties:
                           maxLength: 16384
                           type: string
+                        description: |-
+                          Set the minimum CPU and memory that the Kubernetes scheduler must reserve for the
+                          workload.
                         maxProperties: 1024
                         type: object
                         x-kubernetes-preserve-unknown-fields: true
@@ -426,21 +999,32 @@ spec:
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
                   split:
+                    description: |-
+                      Divide the examples into training, validation, and test partitions. The three fractions
+                      must sum to one.
                     maxProperties: 1024
                     properties:
                       test:
+                        description: |-
+                          Set the fraction held out for final evaluation. Keep these examples separate from
+                          checkpoint selection.
                         format: double
                         type: number
                       train:
+                        description: |-
+                          Set the fraction of examples used to fit the model. Increase it when the holdout sets
+                          remain large enough.
                         format: double
                         type: number
                       type:
+                        description: Use TemporalRatio for time-ordered examples or HashRatio for a static task.
                         enum:
                         - TemporalRatio
                         - HashRatio
                         maxLength: 16384
                         type: string
                       validation:
+                        description: Set the fraction reserved for model selection and validation metrics.
                         format: double
                         type: number
                     required:
@@ -463,6 +1047,10 @@ spec:
                 x-kubernetes-validations:
                 - rule: self.model.layers == self.model.fanout.size()
                 - rule: '!has(self.forecast) || ((!has(self.forecast.forecastLength) || (self.forecast.forecastLength >= 1 && self.forecast.forecastLength <= 10000)) && (!has(self.forecast.lagTimesteps) || self.forecast.lagTimesteps >= 1))'
+                - rule: '!has(self.model.relationVisibility) || self.model.relationVisibility.targetRelation == ''Masked'' || has(self.anchors)'
+                - rule: '!has(self.model.linkTraining) || has(self.anchors)'
+                - rule: (has(self.anchors) && self.split.type == 'TemporalRatio') || (!has(self.anchors) && self.split.type == 'HashRatio')
+                - rule: '!has(self.model.family) || !(self.model.family in [''IndependentTemporalV1'', ''IndependentTemporalV2'']) || (!(''nvidia.com/gpu'' in self.resources.requests) ? (!has(self.resources.limits) || !(''nvidia.com/gpu'' in self.resources.limits)) : (self.resources.requests[''nvidia.com/gpu''] == ''1'' && has(self.resources.limits) && ''nvidia.com/gpu'' in self.resources.limits && self.resources.limits[''nvidia.com/gpu''] == ''1'' && (!has(self.cpuWorkers) || self.cpuWorkers == 1) && has(self.model.linkTraining) && has(self.model.linkTraining.experts) && (!has(self.model.linkTraining.experts.discovery) || self.model.linkTraining.experts.discovery > 0.0)))'
             required:
             - grid
             - maxTrials
@@ -476,11 +1064,44 @@ spec:
             - rule: self.seeds.size() >= 1 && self.seeds.size() <= 16 && self.seeds.all(s, s.matches('^(0|[1-9][0-9]*)$'))
             - rule: self.seeds.all(s, self.seeds.filter(x, x == s).size() == 1)
             - rule: (has(self.template.anchors) && self.template.split.type == 'TemporalRatio') || (!has(self.template.anchors) && self.template.split.type == 'HashRatio')
+            - rule: '!has(self.template.model.linkTraining) || !has(self.template.model.linkTraining.loss) || self.template.model.linkTraining.loss != ''BprWithBce'' || (has(self.template.model.validationMetric) && self.template.model.validationMetric in [''NdcgAtK'', ''RecallAtK''] && (!has(self.grid.validationMetrics) || self.grid.validationMetrics.all(m, m in [''NdcgAtK'', ''RecallAtK''])))'
+            - rule: '!has(self.grid.expertPlans) || self.grid.expertPlans.size() == 0 || (has(self.template.anchors) && has(self.template.model.relationVisibility) && self.template.model.relationVisibility.targetRelation == ''HistoricalOnly'')'
+            - rule: '!has(self.template.model.family) || !(self.template.model.family in [''IndependentTemporalV1'', ''IndependentTemporalV2'']) || ((!has(self.grid.validationMetrics) || self.grid.validationMetrics.all(m, m == ''NdcgAtK'')) && (!has(self.grid.expertPlans) || self.grid.expertPlans.all(p, has(p.repeat) || has(p.discovery) || has(p.seasonality))))'
+            - rule: '!has(self.template.model.family) || !(self.template.model.family in [''IndependentTemporalV1'', ''IndependentTemporalV2'']) || !(''nvidia.com/gpu'' in self.template.resources.requests) || !has(self.grid.expertPlans) || self.grid.expertPlans.all(p, !has(p.discovery) || p.discovery > 0.0)'
+            - rule: ((!has(self.constraints) || self.constraints.size() == 0) && self.objective in ['ValidationMae', 'ValidationMse', 'ValidationLoss', 'ValidationAccuracy', 'ValidationNdcgAtK', 'ValidationRecallAtK']) || (has(self.template.anchors) && has(self.template.model.relationVisibility) && self.template.model.relationVisibility.targetRelation == 'HistoricalOnly')
           status:
             maxProperties: 1024
             nullable: true
             properties:
+              candidateExclusions:
+                description: |-
+                  Candidates excluded from final ranking. Inspect the reasons when fewer candidates
+                  qualify than expected or no winner is selected.
+                items:
+                  maxProperties: 1024
+                  properties:
+                    candidateIndex:
+                      description: Index identifying the candidate across all seeds.
+                      format: uint32
+                      minimum: 0.0
+                      type: integer
+                    reasons:
+                      description: Missing scores, incomplete trials or unmet bounds preventing selection.
+                      items:
+                        maxLength: 2048
+                        type: string
+                      maxItems: 32
+                      type: array
+                  required:
+                  - candidateIndex
+                  - reasons
+                  type: object
+                maxItems: 32
+                type: array
               conditions:
+                description: |-
+                  Controller checks for this resource. Read the type, status, reason, and observed
+                  generation to diagnose the current state.
                 items:
                   maxProperties: 1024
                   properties:
@@ -517,6 +1138,7 @@ spec:
                 maxItems: 8
                 type: array
               failure:
+                description: Recorded failure details. Inspect the reason and message to locate the failed operation.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -531,18 +1153,24 @@ spec:
                     nullable: true
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -607,11 +1235,17 @@ spec:
                 - retryable
                 type: object
               observedGeneration:
+                description: |-
+                  Resource generation evaluated by the controller. Compare it with metadata.generation to
+                  check whether the status covers the current spec.
                 format: int64
                 nullable: true
                 type: integer
               outputs:
                 default: {}
+                description: |-
+                  Published output references. Use these to select a result by identity after the workload
+                  succeeds.
                 maxProperties: 1024
                 properties:
                   model:
@@ -636,8 +1270,8 @@ spec:
                 type: object
               pendingTrial:
                 description: |-
-                  Persisted before the only POST for this reservation. An uncertain POST must
-                  remain reserved until its exact child is observed or failure is definitive.
+                  Trial the controller is preparing to create. Inspect it while a study waits for the next
+                  child run.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -667,6 +1301,9 @@ spec:
                 - specDigest
                 type: object
               phase:
+                description: |-
+                  Current stage reported by the controller. Use the conditions or failure details to
+                  diagnose why progress stopped.
                 enum:
                 - Pending
                 - Running
@@ -678,6 +1315,9 @@ spec:
                 nullable: true
                 type: string
               pinnedInputs:
+                description: |-
+                  Input identities selected for the study. Use them to determine which inputs its trials
+                  share.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -689,18 +1329,24 @@ spec:
                     maxProperties: 1024
                     properties:
                       generation:
+                        description: |-
+                          Copy the selected resource’s Kubernetes generation to pin the revision that this
+                          operation uses.
                         format: int64
                         type: integer
                       name:
+                        description: Use the name of the selected resource in the workspace.
                         maxLength: 253
                         type: string
                       semanticDigest:
+                        description: Use the published semantic digest to require the reviewed resource definition.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       uid:
+                        description: Copy the selected resource’s Kubernetes UID to detect replacement under the same name.
                         maxLength: 128
                         type: string
                     required:
@@ -713,18 +1359,24 @@ spec:
                     maxProperties: 1024
                     properties:
                       generation:
+                        description: |-
+                          Copy the selected resource’s Kubernetes generation to pin the revision that this
+                          operation uses.
                         format: int64
                         type: integer
                       name:
+                        description: Use the name of the selected resource in the workspace.
                         maxLength: 253
                         type: string
                       semanticDigest:
+                        description: Use the published semantic digest to require the reviewed resource definition.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       uid:
+                        description: Copy the selected resource’s Kubernetes UID to detect replacement under the same name.
                         maxLength: 128
                         type: string
                     required:
@@ -737,18 +1389,24 @@ spec:
                     maxProperties: 1024
                     properties:
                       generation:
+                        description: |-
+                          Copy the selected resource’s Kubernetes generation to pin the revision that this
+                          operation uses.
                         format: int64
                         type: integer
                       name:
+                        description: Use the name of the selected resource in the workspace.
                         maxLength: 253
                         type: string
                       semanticDigest:
+                        description: Use the published semantic digest to require the reviewed resource definition.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       uid:
+                        description: Copy the selected resource’s Kubernetes UID to detect replacement under the same name.
                         maxLength: 128
                         type: string
                     required:
@@ -764,6 +1422,9 @@ spec:
                 - query
                 type: object
               plannedTrials:
+                description: |-
+                  Number of trials in the study plan. Compare with reported trials to follow study
+                  progress.
                 items:
                   maxProperties: 1024
                   properties:
@@ -781,22 +1442,31 @@ spec:
                 maxItems: 32
                 type: array
               resolvedInputRef:
+                description: |-
+                  Reference to the resolved study inputs. Use it to identify the execution inputs shared
+                  by the study’s trials.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   digest:
+                    description: |-
+                      SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                      the artifact.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   mediaType:
+                    description: Use the recorded media type to identify the artifact representation.
                     maxLength: 2048
                     type: string
                   sizeBytes:
+                    description: Use the published byte count when verifying a transferred artifact.
                     format: int64
                     type: integer
                   uri:
+                    description: Use this location to identify the published artifact during retrieval or diagnostics.
                     maxLength: 2048
                     type: string
                 required:
@@ -809,6 +1479,9 @@ spec:
                 - rule: self.sizeBytes >= 0 && self.sizeBytes <= 9007199254740991
               sourceBindings:
                 default: {}
+                description: |-
+                  Resource identities and publications selected from the configured sources. Inspect them
+                  to trace the exact inputs.
                 maxProperties: 1024
                 properties:
                   graphSnapshot:
@@ -821,17 +1494,27 @@ spec:
                         nullable: true
                         properties:
                           artifactDigest:
+                            description: |-
+                              Use the artifact digest from the snapshot publication. This checks that the build
+                              consumes the intended published artifact.
                             maxLength: 71
                             pattern: ^sha256:[0-9a-f]{64}$
                             type: string
                           dataIdentity:
+                            description: Use the data identity from the same publication. This pins the selected source data.
                             maxLength: 71
                             pattern: ^sha256:[0-9a-f]{64}$
                             type: string
                           name:
+                            description: |-
+                              Workspace name of the snapshot. Check the UID as well when selecting a specific
+                              publication.
                             maxLength: 253
                             type: string
                           uid:
+                            description: |-
+                              Kubernetes UID of the published snapshot. Use it to detect a replacement with the same
+                              name.
                             maxLength: 128
                             type: string
                         required:
@@ -925,9 +1608,13 @@ spec:
                         nullable: true
                         properties:
                           name:
+                            description: |-
+                              Workspace name of the TrainingRun. Use the UID as well when identifying a specific trial
+                              or model producer.
                             maxLength: 253
                             type: string
                           uid:
+                            description: Kubernetes UID of that TrainingRun. Use it to detect a replacement with the same name.
                             maxLength: 128
                             type: string
                         required:
@@ -939,6 +1626,9 @@ spec:
                     type: object
                 type: object
               trials:
+                description: |-
+                  Per-trial progress and outcomes recorded by the study. Compare these when investigating
+                  missing or failed trials.
                 items:
                   maxProperties: 1024
                   properties:
@@ -946,6 +1636,24 @@ spec:
                       format: uint32
                       minimum: 0.0
                       type: integer
+                    constraintScores:
+                      description: Final validation scores in the same order as the study constraints.
+                      items:
+                        maxProperties: 1024
+                        properties:
+                          baseline:
+                            description: Corresponding reference score for relative comparisons, when available.
+                            format: double
+                            nullable: true
+                            type: number
+                          value:
+                            description: Final validation score for this seed. An absent score is undefined.
+                            format: double
+                            nullable: true
+                            type: number
+                        type: object
+                      maxItems: 8
+                      type: array
                     failureCode:
                       maxLength: 2048
                       nullable: true
@@ -993,9 +1701,13 @@ spec:
                       maxProperties: 1024
                       properties:
                         name:
+                          description: |-
+                            Workspace name of the TrainingRun. Use the UID as well when identifying a specific trial
+                            or model producer.
                           maxLength: 253
                           type: string
                         uid:
+                          description: Kubernetes UID of that TrainingRun. Use it to detect a replacement with the same name.
                           maxLength: 128
                           type: string
                       required:
@@ -1015,6 +1727,9 @@ spec:
                 maxItems: 16
                 type: array
               winner:
+                description: |-
+                  Selected trial for the study objective. Inspect its model output before using it for
+                  inference.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -1047,9 +1762,13 @@ spec:
                     maxProperties: 1024
                     properties:
                       name:
+                        description: |-
+                          Workspace name of the TrainingRun. Use the UID as well when identifying a specific trial
+                          or model producer.
                         maxLength: 253
                         type: string
                       uid:
+                        description: Kubernetes UID of that TrainingRun. Use it to detect a replacement with the same name.
                         maxLength: 128
                         type: string
                     required:
@@ -1072,7 +1791,7 @@ spec:
         type: object
         x-kubernetes-validations:
         - rule: '!has(oldSelf.status) || !has(oldSelf.status.outputs) || !has(oldSelf.status.outputs.model) || (has(self.status) && has(self.status.outputs) && has(self.status.outputs.model) && self.status.outputs.model == oldSelf.status.outputs.model)'
-        - rule: self.spec.template == oldSelf.spec.template && self.spec.objective == oldSelf.spec.objective && self.spec.seeds == oldSelf.spec.seeds && self.spec.grid == oldSelf.spec.grid && self.spec.maxTrials == oldSelf.spec.maxTrials && self.spec.maxConcurrentTrials == oldSelf.spec.maxConcurrentTrials
+        - rule: self.spec.template == oldSelf.spec.template && self.spec.objective == oldSelf.spec.objective && self.spec.seeds == oldSelf.spec.seeds && self.spec.grid == oldSelf.spec.grid && self.spec.maxTrials == oldSelf.spec.maxTrials && self.spec.maxConcurrentTrials == oldSelf.spec.maxConcurrentTrials && has(self.spec.constraints) == has(oldSelf.spec.constraints) && (!has(self.spec.constraints) || self.spec.constraints == oldSelf.spec.constraints)
         - rule: '!has(oldSelf.spec.control) || (has(self.spec.control) && self.spec.control == oldSelf.spec.control)'
     served: true
     storage: true

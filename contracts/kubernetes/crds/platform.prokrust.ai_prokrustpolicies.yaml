@@ -28,39 +28,70 @@ spec:
     name: v1beta1
     schema:
       openAPIV3Schema:
-        description: Auto-generated derived type for ProkrustPolicySpec via `CustomResource`
+        description: Configures Prokrust admission, authorization, and execution policies.
         properties:
           spec:
+            description: |-
+              Set the workspace rules for accepting resources, authorizing access, and executing
+              workloads.
             maxProperties: 1024
             properties:
               admission:
+                description: |-
+                  Limit which workloads the workspace accepts. Choose the bounds that its compute,
+                  storage, and serving capacity can support.
                 maxProperties: 1024
                 properties:
                   graph:
+                    description: |-
+                      Limit graph size and the size of each materialized shard. Choose these limits together
+                      when admitting larger graphs.
                     maxProperties: 1024
                     properties:
                       edgesMax:
+                        description: |-
+                          Cap the total number of graph edges. Increase the cap for a graph with more
+                          relationships between rows.
                         format: int64
                         type: integer
                       nodesMax:
+                        description: |-
+                          Cap the total number of graph nodes. Increase the cap to admit larger node tables after
+                          checking storage and compute capacity.
                         format: int64
                         type: integer
                       shards:
+                        description: |-
+                          Set separate size limits for parts of the graph written to storage. Reduce shard limits
+                          when a worker cannot process one part in memory.
                         maxProperties: 1024
                         properties:
                           arrowBufferBytesMax:
+                            description: |-
+                              Cap the bytes in an Arrow buffer within a shard. Lower the cap to limit large contiguous
+                              allocations.
                             format: int64
                             type: integer
                           destinationNodesMax:
+                            description: |-
+                              Cap destination nodes per adjacency shard. Lower it to split a large set of edge
+                              destinations across smaller shards.
                             format: int64
                             type: integer
                           edgesMax:
+                            description: |-
+                              Cap edges per adjacency shard. Lower it when a densely connected region produces a large
+                              shard.
                             format: int64
                             type: integer
                           nodeRowsMax:
+                            description: Cap node rows per node shard. Lower it to split a large node table into smaller parts.
                             format: int64
                             type: integer
                           objectBytesMax:
+                            description: |-
+                              Cap the bytes in one stored graph object. Select a bound compatible with the worker
+                              memory and object storage.
                             format: int64
                             type: integer
                         required:
@@ -76,12 +107,21 @@ spec:
                     - shards
                     type: object
                   prediction:
+                    description: |-
+                      Limit the number of output partitions a prediction run may request. Choose the range for
+                      the expected output size.
                     maxProperties: 1024
                     properties:
                       outputPartitionsMax:
+                        description: |-
+                          Cap output partitions per prediction run. Lower this cap to limit the number of small
+                          output files.
                         format: int32
                         type: integer
                       outputPartitionsMin:
+                        description: |-
+                          Set the lowest accepted output partition count. Raise this floor when a large result
+                          needs to be split.
                         format: int32
                         type: integer
                     required:
@@ -89,18 +129,33 @@ spec:
                     - outputPartitionsMin
                     type: object
                   serving:
+                    description: |-
+                      Set the request and replica bounds for inference endpoints. Adjust them when the
+                      workspace serving capacity changes.
                     maxProperties: 1024
                     properties:
                       maxBatchSize:
+                        description: |-
+                          Cap the batch size requested by an endpoint. Lower it to limit the work and memory
+                          needed for one batch.
                         format: int32
                         type: integer
                       maxReplicas:
+                        description: |-
+                          Cap replicas per endpoint. Lower the cap to limit the workspace capacity one endpoint
+                          can consume.
                         format: int32
                         type: integer
                       maxTimeoutSeconds:
+                        description: |-
+                          Set the longest timeout an endpoint may request. Increase it only for requests expected
+                          to take longer.
                         format: int32
                         type: integer
                       minReplicas:
+                        description: |-
+                          Set the minimum replicas an endpoint may request. Raise the floor when an endpoint must
+                          keep more copies available.
                         format: int32
                         type: integer
                     required:
@@ -110,60 +165,105 @@ spec:
                     - minReplicas
                     type: object
                   training:
+                    description: |-
+                      Set limits on training data quality and requested model settings. Choose limits that fit
+                      the workspace and the training task.
                     maxProperties: 1024
                     properties:
                       maxNullLabelRatio:
+                        description: |-
+                          Cap the fraction of training examples with missing labels. Lower it when training must
+                          reject data with incomplete labels.
                         format: double
                         type: number
                       model:
+                        description: |-
+                          Set the accepted range for each training parameter. These bounds constrain values
+                          requested by training runs.
                         maxProperties: 1024
                         properties:
                           batchSizeMax:
+                            description: Set the maximum allowed training batch size. Lower the cap when batch memory is limited.
                             format: int32
                             type: integer
                           batchSizeMin:
+                            description: Set the minimum allowed training batch size. Lower the floor to allow smaller batches.
                             format: int32
                             type: integer
                           dropoutMaxExclusive:
+                            description: |-
+                              Set an exclusive upper bound on dropout probability. Lower the ceiling to keep runs from
+                              discarding too many activations.
                             format: double
                             type: number
                           dropoutMin:
+                            description: Set the minimum allowed dropout probability. Raise the floor to require some dropout.
                             format: double
                             type: number
                           earlyStoppingPatienceMax:
+                            description: |-
+                              Set the maximum allowed early-stopping patience. Lower the cap to limit how long
+                              training waits for improvement.
                             format: int32
                             type: integer
                           earlyStoppingPatienceMin:
+                            description: |-
+                              Set the minimum allowed early-stopping patience. Raise the floor to allow more
+                              evaluations before stopping.
                             format: int32
                             type: integer
                           fanoutPerLayerMax:
+                            description: |-
+                              Set the maximum allowed neighbor fanout per layer. Lower the cap to limit how many
+                              neighbors training samples at each layer.
                             format: int32
                             type: integer
                           fanoutPerLayerMin:
+                            description: |-
+                              Set the minimum allowed neighbor fanout per layer. Lower the floor to allow smaller
+                              neighborhoods.
                             format: int32
                             type: integer
                           hiddenDimensionMax:
+                            description: Set the maximum allowed hidden dimension. Lower the cap to bound model size and memory.
                             format: int32
                             type: integer
                           hiddenDimensionMin:
+                            description: |-
+                              Set the minimum allowed hidden dimension. Lower the floor to allow a narrower
+                              representation.
                             format: int32
                             type: integer
                           layersMax:
+                            description: Set the maximum allowed number of model layers. Lower the cap to bound model depth.
                             format: int32
                             type: integer
                           layersMin:
+                            description: |-
+                              Set the minimum allowed number of model layers. Lower the floor to allow shallower
+                              models.
                             format: int32
                             type: integer
                           learningRateMax:
+                            description: |-
+                              Set the maximum allowed learning rate. Lower the cap to prevent runs from requesting
+                              larger optimization steps.
                             format: double
                             type: number
                           learningRateMinExclusive:
+                            description: |-
+                              Set an exclusive lower bound on learning rate. Lower the floor to permit smaller
+                              optimization steps.
                             format: double
                             type: number
                           maxEpochsMax:
+                            description: |-
+                              Set the maximum allowed requested epoch limit. Lower the cap to limit the number of
+                              training passes.
                             format: int32
                             type: integer
                           maxEpochsMin:
+                            description: Set the minimum allowed requested epoch limit. Lower the floor to allow short test runs.
                             format: int32
                             type: integer
                         required:
@@ -195,9 +295,15 @@ spec:
                 - training
                 type: object
               authorization:
+                description: |-
+                  Define which connections, identities, and storage locations workspace workloads may use.
+                  Add a rule when a workload needs a new source or destination.
                 maxProperties: 1024
                 properties:
                   connectionProfile:
+                    description: |-
+                      Select the S3 deployment profile used to check endpoints and TLS. Match the
+                      installation’s AWS, SeaweedFS, or GCP S3-compatible storage deployment.
                     enum:
                     - seaweedfs
                     - aws
@@ -205,14 +311,23 @@ spec:
                     maxLength: 16384
                     type: string
                   connections:
+                    description: |-
+                      List connection permissions by provider and purpose. Add an entry for each connection
+                      the workload must use.
                     maxProperties: 1024
                     properties:
                       catalogRules:
+                        description: |-
+                          Authorize REST catalog access. An empty list denies catalog access. Add a rule when
+                          tables must be resolved through a catalog.
                         items:
                           description: Explicit catalog allowlist. Empty rules deny catalog access.
                           maxProperties: 1024
                           properties:
                             allowedNamespaces:
+                              description: |-
+                                List the catalog namespaces the connection may access. Restrict the list when a catalog
+                                contains several teams’ tables.
                               items:
                                 items:
                                   maxLength: 16384
@@ -222,20 +337,31 @@ spec:
                               maxItems: 256
                               type: array
                             allowedTables:
-                              description: Empty permits all tables within the listed namespaces.
+                              description: |-
+                                Limit access to named tables in the permitted namespaces. An empty list permits all
+                                tables in those namespaces.
                               items:
                                 maxLength: 16384
                                 type: string
                               maxItems: 256
                               type: array
                             bearerSecretRefs:
+                              description: |-
+                                List the permitted bearer-token Secret references. Supply a reference for a catalog that
+                                needs token authentication.
                               items:
                                 maxProperties: 1024
                                 properties:
                                   key:
+                                    description: |-
+                                      Select the key inside that Secret containing the token. Match the key referenced by the
+                                      connection.
                                     maxLength: 16384
                                     type: string
                                   name:
+                                    description: |-
+                                      Name the workspace Secret containing the approved catalog bearer token. Use the Secret
+                                      for this endpoint.
                                     maxLength: 253
                                     type: string
                                 required:
@@ -245,26 +371,44 @@ spec:
                               maxItems: 256
                               type: array
                             connectionName:
+                              description: |-
+                                Name the connection permitted to access this catalog. Use the exact name of the
+                                workspace resource.
                               maxLength: 253
                               type: string
                             endpoint:
+                              description: |-
+                                Constrain the catalog endpoint before the workload connects. Use values for the approved
+                                deployment.
                               maxProperties: 1024
                               properties:
                                 allowRedirects:
+                                  description: |-
+                                    Keep false to restrict calls to the approved origin. Authorize the new origin if the
+                                    service moves.
                                   type: boolean
                                 allowedResolvedCidrs:
+                                  description: |-
+                                    List the IP network ranges where the approved endpoint can resolve. Adjust them when the
+                                    service moves to another network.
                                   items:
                                     maxLength: 16384
                                     type: string
                                   maxItems: 256
                                   type: array
                                 denyCidrs:
+                                  description: |-
+                                    List IP network ranges that DNS responses must avoid. Use this to exclude a subnet
+                                    inside a broader allowed range.
                                   items:
                                     maxLength: 16384
                                     type: string
                                   maxItems: 256
                                   type: array
                                 origin:
+                                  description: |-
+                                    Use the approved origin of this endpoint. Update it when the operator moves the
+                                    authorized service.
                                   maxLength: 16384
                                   type: string
                               required:
@@ -274,6 +418,9 @@ spec:
                               - origin
                               type: object
                             serviceAccounts:
+                              description: |-
+                                List Kubernetes service accounts allowed to use this catalog rule. Add the account used
+                                by the approved workload.
                               items:
                                 maxLength: 16384
                                 type: string
@@ -289,16 +436,25 @@ spec:
                         maxItems: 256
                         type: array
                       gcpRules:
+                        description: |-
+                          Authorize native GCS or BigQuery connections. Use a rule for the provider, identity, and
+                          operation the workspace needs.
                         items:
                           maxProperties: 1024
                           properties:
                             allowedPrefixes:
+                              description: |-
+                                For GCS, limit permitted object keys to these prefixes. Add an export directory when a
+                                destination needs to write there.
                               items:
                                 maxLength: 16384
                                 type: string
                               maxItems: 256
                               type: array
                             bigQueryWriteModes:
+                              description: |-
+                                For a BigQuery destination, list the permitted write operations. Permit Append to add
+                                rows or Overwrite only when replacement is intended.
                               items:
                                 enum:
                                 - WriteIfEmpty
@@ -309,11 +465,16 @@ spec:
                               maxItems: 256
                               type: array
                             bucket:
+                              description: |-
+                                For GCS, name the approved bucket. Use a separate rule to grant access to another
+                                bucket.
                               maxLength: 16384
                               nullable: true
                               type: string
                             connectionKind:
-                              description: Namespace-local connector reference. Legacy references default to S3.
+                              description: |-
+                                Select GCSConnection for object storage or BigQueryConnection for dataset access. The
+                                GCP rule rejects S3Connection.
                               enum:
                               - S3Connection
                               - GCSConnection
@@ -321,43 +482,65 @@ spec:
                               maxLength: 16384
                               type: string
                             connectionName:
+                              description: Use the Kubernetes name of the GCS or BigQuery connection governed by this rule.
                               maxLength: 253
                               type: string
                             datasets:
+                              description: |-
+                                For BigQuery, list the datasets a workload may access. Add a dataset before admitting a
+                                connection that needs it.
                               items:
                                 maxLength: 16384
                                 type: string
                               maxItems: 256
                               type: array
                             federationAudiences:
+                              description: |-
+                                Allow the token audiences used by federated workloads. Match the audience configured for
+                                the approved identity provider.
                               items:
                                 maxLength: 16384
                                 type: string
                               maxItems: 256
                               type: array
                             federationConfigMaps:
+                              description: |-
+                                Allow the names of federation configuration ConfigMaps a workload may use. Include the
+                                approved ConfigMap for external Kubernetes federation.
                               items:
                                 maxLength: 16384
                                 type: string
                               maxItems: 256
                               type: array
                             jobProjects:
+                              description: |-
+                                For BigQuery, allow the projects where the workload may run jobs. Use a separate job
+                                project when billing or job permissions are separate from the data project.
                               items:
                                 maxLength: 16384
                                 type: string
                               maxItems: 256
                               type: array
                             locations:
+                              description: |-
+                                For BigQuery, allow the locations for the configured datasets and jobs. Include another
+                                location only when the data there is in scope.
                               items:
                                 maxLength: 16384
                                 type: string
                               maxItems: 256
                               type: array
                             project:
+                              description: |-
+                                For BigQuery, name the approved source or destination data project. Choose the project
+                                containing the permitted datasets.
                               maxLength: 16384
                               nullable: true
                               type: string
                             purpose:
+                              description: |-
+                                Select Source for reads, Artifact for working storage, or Destination for result export.
+                                Match the connection’s intended operation.
                               enum:
                               - Source
                               - Artifact
@@ -365,6 +548,9 @@ spec:
                               maxLength: 16384
                               type: string
                             serviceAccounts:
+                              description: |-
+                                List Kubernetes service accounts allowed to use this connection. Include the workload
+                                account that performs the approved operation.
                               items:
                                 maxLength: 16384
                                 type: string
@@ -381,32 +567,56 @@ spec:
                         maxItems: 256
                         type: array
                       rules:
+                        description: |-
+                          Authorize S3 connections. Give each admitted connection its own name, purpose, endpoint,
+                          storage scope, and authentication settings.
                         items:
                           maxProperties: 1024
                           properties:
                             allowedPrefixes:
+                              description: |-
+                                List the object key prefixes admitted inside this bucket. Add a prefix when a workload
+                                needs a new source directory or output location.
                               items:
                                 maxLength: 16384
                                 type: string
                               maxItems: 256
                               type: array
                             auth:
+                              description: |-
+                                Authorize the credential or workload identity that may access the bucket. Declare an
+                                allowed Secret selector or workload identity binding.
                               maxProperties: 1024
                               properties:
                                 secretRefs:
+                                  description: |-
+                                    List the Secret names and keys approved for AWS credentials. Supply an entry when a
+                                    connection uses Secret-based authentication.
                                   items:
                                     maxProperties: 1024
                                     properties:
                                       accessKeyIdKey:
+                                        description: |-
+                                          Name the Secret key that contains the AWS access key ID. Match the key naming convention
+                                          used by the selected Secret.
                                         maxLength: 16384
                                         type: string
                                       name:
+                                        description: |-
+                                          Name the workspace Secret containing the approved AWS credentials. Update the rule if
+                                          the selected Secret name changes.
                                         maxLength: 253
                                         type: string
                                       secretAccessKeyKey:
+                                        description: |-
+                                          Name the Secret key that contains the AWS secret access key. Use the same key naming
+                                          convention as the access key ID.
                                         maxLength: 16384
                                         type: string
                                       sessionTokenKey:
+                                        description: |-
+                                          Name the session-token key when the credentials are temporary. Omit it for credentials
+                                          without a session token.
                                         maxLength: 16384
                                         nullable: true
                                         type: string
@@ -420,32 +630,50 @@ spec:
                                   maxItems: 256
                                   type: array
                                 serviceAccounts:
+                                  description: |-
+                                    List Kubernetes service accounts a Secret-authenticated connection may select. Include
+                                    the custom account the connection uses to run its workload.
                                   items:
                                     maxLength: 16384
                                     type: string
                                   maxItems: 256
                                   type: array
                                 workloadIdentityBindings:
+                                  description: |-
+                                    Authorize exact Kubernetes-account, AWS-role, and provider combinations. Use a binding
+                                    when the workload obtains AWS credentials through its pod identity.
                                   items:
                                     maxProperties: 1024
                                     properties:
                                       namespace:
+                                        description: |-
+                                          Restrict the binding to accounts in this namespace. Set it when the same account name
+                                          exists in several namespaces.
                                         maxLength: 63
                                         minLength: 1
                                         nullable: true
                                         pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
                                         type: string
                                       provider:
+                                        description: |-
+                                          Match the identity mechanism configured on the cluster. Select IRSA for IAM roles for
+                                          service accounts or EKSPodIdentity for EKS Pod Identity.
                                         enum:
                                         - IRSA
                                         - EKSPodIdentity
                                         maxLength: 16384
                                         type: string
                                       roleArn:
+                                        description: |-
+                                          Use the IAM role ARN the pod may assume. Specify another role for a different permission
+                                          set.
                                         maxLength: 2048
                                         pattern: ^arn:(aws|aws-us-gov|aws-cn):iam::[0-9]{12}:role/([A-Za-z0-9+=,.@_-]+/)*[A-Za-z0-9+=,.@_-]{1,64}$
                                         type: string
                                       serviceAccount:
+                                        description: |-
+                                          Use the Kubernetes service account name bound to the approved role. Add a separate
+                                          binding for another workload account.
                                         maxLength: 253
                                         minLength: 1
                                         pattern: ^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$
@@ -463,29 +691,50 @@ spec:
                               x-kubernetes-validations:
                               - rule: self.secretRefs.size() > 0 || (has(self.workloadIdentityBindings) && self.workloadIdentityBindings.size() > 0)
                             bucket:
+                              description: |-
+                                Limit the rule to the exact S3 bucket named by the connection. Use a different rule when
+                                the workload needs a different bucket.
                               maxLength: 16384
                               type: string
                             connectionName:
+                              description: |-
+                                Use the Kubernetes name of the S3 connection this rule authorizes. Add a separate rule
+                                for a different connection.
                               maxLength: 253
                               type: string
                             endpoint:
+                              description: |-
+                                Constrain the storage endpoint before the workload connects. Use values for the approved
+                                deployment.
                               maxProperties: 1024
                               properties:
                                 allowRedirects:
+                                  description: |-
+                                    Keep false to restrict calls to the approved origin. Authorize the new origin if the
+                                    service moves.
                                   type: boolean
                                 allowedResolvedCidrs:
+                                  description: |-
+                                    List the IP network ranges where the approved endpoint can resolve. Adjust them when the
+                                    service moves to another network.
                                   items:
                                     maxLength: 16384
                                     type: string
                                   maxItems: 256
                                   type: array
                                 denyCidrs:
+                                  description: |-
+                                    List IP network ranges that DNS responses must avoid. Use this to exclude a subnet
+                                    inside a broader allowed range.
                                   items:
                                     maxLength: 16384
                                     type: string
                                   maxItems: 256
                                   type: array
                                 origin:
+                                  description: |-
+                                    Use the approved origin of this endpoint. Update it when the operator moves the
+                                    authorized service.
                                   maxLength: 16384
                                   type: string
                               required:
@@ -495,8 +744,14 @@ spec:
                               - origin
                               type: object
                             forcePathStyle:
+                              description: |-
+                                Match the connection’s bucket addressing mode. Enable path-style addressing when the
+                                approved S3-compatible service requires the bucket in the URL path.
                               type: boolean
                             purpose:
+                              description: |-
+                                Identify the permitted use of this S3 connection. Select Source for input data, Artifact
+                                for working storage, or Destination for exported results.
                               enum:
                               - Source
                               - Artifact
@@ -522,34 +777,64 @@ spec:
                 - connections
                 type: object
               execution:
+                description: |-
+                  Select the release, programs, and identities that run approved work. Use settings from
+                  the release installed in this cluster.
                 maxProperties: 1024
                 properties:
                   ballista:
+                    description: |-
+                      Bind workflows to a Ballista cluster and its protocol, dependency versions, and
+                      capacity. Match the installed cluster when setting these values.
                     maxProperties: 1024
                     properties:
                       clusterName:
+                        description: |-
+                          Select the BallistaCluster resource used for distributed work. Use the name installed
+                          for this workspace.
                         maxLength: 253
                         type: string
                       configurationDigest:
+                        description: |-
+                          Pin the cluster configuration digest. Update it with the release when adopting a new
+                          cluster configuration.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                       crateVersions:
+                        description: |-
+                          Pin the Rust library versions used by the engine and its clients. Use matching builds to
+                          keep plans and data formats compatible.
                         maxProperties: 1024
                         properties:
                           arrow:
+                            description: |-
+                              Record the installed version of Arrow for columnar data exchange. Change it with a
+                              compatible engine and client release.
                             maxLength: 16384
                             type: string
                           ballista:
+                            description: |-
+                              Record the installed version of Ballista for distributed plans. Change it with a
+                              compatible engine and client release.
                             maxLength: 16384
                             type: string
                           datafusion:
+                            description: |-
+                              Record the installed version of DataFusion for query execution. Change it with a
+                              compatible engine and client release.
                             maxLength: 16384
                             type: string
                           objectStore:
+                            description: |-
+                              Record the installed version of object_store for storage access. Change it with a
+                              compatible engine and client release.
                             maxLength: 16384
                             type: string
                           parquet:
+                            description: |-
+                              Record the installed version of Parquet for file encoding and decoding. Change it with a
+                              compatible engine and client release.
                             maxLength: 16384
                             type: string
                         required:
@@ -560,23 +845,41 @@ spec:
                         - parquet
                         type: object
                       maxConcurrentProducers:
+                        description: |-
+                          Limit concurrent Ballista producers. Set the value to the concurrency supported by the
+                          cluster and configured for its producer semaphore.
                         format: int32
                         maximum: 16.0
                         minimum: 1.0
                         type: integer
                       ports:
+                        description: |-
+                          Record the service ports used by workflows and executors. Use the ports configured on
+                          the installed cluster.
                         maxProperties: 1024
                         properties:
                           executorFlight:
+                            description: |-
+                              Set the port used for Arrow Flight on the executor. Match the executor’s configured
+                              Flight endpoint.
                             format: int32
                             type: integer
                           executorShuffle:
+                            description: |-
+                              Set the port for exchange of shuffle data. Match the shuffle port configured on the
+                              executors.
                             format: int32
                             type: integer
                           workflowGrpc:
+                            description: |-
+                              Set the gRPC port used by workflow clients. Match the scheduler endpoint for submitting
+                              distributed work.
                             format: int32
                             type: integer
                           workflowRest:
+                            description: |-
+                              Set the REST port used by workflow clients. Match the scheduler endpoint for job status
+                              requests.
                             format: int32
                             type: integer
                         required:
@@ -586,15 +889,27 @@ spec:
                         - workflowRest
                         type: object
                       release:
+                        description: |-
+                          Select the Ballista release running in this cluster. Change it with the scheduler,
+                          executors, and compatible clients.
                         maxLength: 16384
                         type: string
                       serviceAccounts:
+                        description: |-
+                          Select separate Kubernetes identities for the scheduler and executors. Match the
+                          accounts assigned to their workloads.
                         maxProperties: 1024
                         properties:
                           executor:
+                            description: |-
+                              Use the service account assigned to Ballista executor pods. Change it when moving
+                              executors to a different approved identity.
                             maxLength: 16384
                             type: string
                           scheduler:
+                            description: |-
+                              Use the service account assigned to the Ballista scheduler. Change it with its RBAC and
+                              deployment.
                             maxLength: 16384
                             type: string
                         required:
@@ -602,6 +917,9 @@ spec:
                         - scheduler
                         type: object
                       upstreamCommit:
+                        description: |-
+                          Pin the upstream Ballista source revision. Copy it from the build used by the selected
+                          release.
                         maxLength: 16384
                         type: string
                     required:
@@ -616,37 +934,60 @@ spec:
                     type: object
                   contractVersion:
                     default: prokrust.policy/v3
+                    description: |-
+                      Names the policy execution contract. This resource accepts prokrust.policy/v3. Use the
+                      value required by the installed CRD.
                     maxLength: 16384
                     type: string
                   controller:
+                    description: |-
+                      Set controller timeouts, retention, and conversion capacity. Tune them for the workload
+                      duration and available cluster capacity.
                     maxProperties: 1024
                     properties:
                       artifactStoreProbeTtlSeconds:
                         default: 300
+                        description: |-
+                          Set how long a successful artifact store probe remains current. Shorten it when changes
+                          to storage access must be detected sooner.
                         format: int32
                         type: integer
                       cancellationGraceSeconds:
                         default: 30
+                        description: |-
+                          Set the time in seconds allowed for graceful cancellation. Allow more time when the
+                          workload needs longer to stop.
                         format: int32
                         type: integer
                       connectionProbeTtlSeconds:
                         default: 300
+                        description: |-
+                          Set how long a successful connection probe remains current. Shorten it to recheck source
+                          access more often.
                         format: int32
                         type: integer
                       conversionParallelism:
-                        description: Aggregate conversion-pod cap. None preserves the legacy policy payload.
+                        description: |-
+                          Cap concurrent conversion pods across the workspace. Lower the cap to fit workspace
+                          quotas. Omit it to preserve the legacy policy payload.
                         format: uint32
                         maximum: 128.0
                         minimum: 1.0
                         nullable: true
                         type: integer
                       conversionWorkerDeadlineSeconds:
+                        description: |-
+                          Limit how long one conversion worker can run. Increase the deadline when a large input
+                          partition legitimately takes longer.
                         format: uint32
                         maximum: 172800.0
                         minimum: 60.0
                         nullable: true
                         type: integer
                       workflowActiveDeadlineSeconds:
+                        description: |-
+                          Limit the active duration of a workflow. Choose a deadline that covers the longest
+                          workload the workspace should admit.
                         format: uint32
                         maximum: 604800.0
                         minimum: 60.0
@@ -654,51 +995,90 @@ spec:
                         type: integer
                       workflowRecoveryLimit:
                         default: 1
+                        description: |-
+                          Limit how many times the controller may recover a workflow. Lower the limit when an
+                          interrupted run needs operator review before recovery.
                         format: int32
                         type: integer
                       workflowTtlAfterTerminalSeconds:
                         default: 86400
+                        description: |-
+                          Set how long finished workflows remain available before cleanup. Increase the retention
+                          period when operators need more time to inspect failures.
                         format: int32
                         type: integer
                     type: object
                   events:
+                    description: |-
+                      Configure event-triggered table snapshot requests. Omit this section when workloads only
+                      request snapshots directly.
                     maxProperties: 1024
                     nullable: true
                     properties:
                       eventBusName:
+                        description: |-
+                          Select the Argo Events EventBus for this workspace. Use the Kubernetes name of the bus
+                          that links the event source and sensor.
                         maxLength: 253
                         type: string
                       profiles:
+                        description: |-
+                          Define which storage notifications may produce which snapshot requests. Add a profile
+                          for an approved source and table.
                         items:
                           maxProperties: 1024
                           properties:
                             name:
+                              description: |-
+                                Give the profile a unique name. Use separate names when different events or target
+                                tables need separate rules.
                               maxLength: 253
                               type: string
                             request:
+                              description: |-
+                                Define the table and time coverage for snapshot requests generated by this profile.
+                                Change these together when the target dataset changes.
                               maxProperties: 1024
                               properties:
                                 coverage:
+                                  description: |-
+                                    Declare the period for which this publication supplies complete data. Use the period
+                                    covered by the source, even if the event arrives later.
                                   maxProperties: 1024
                                   properties:
                                     completeFrom:
+                                      description: |-
+                                        Set a lower bound when completeness begins at a known timestamp. Omit it if the request
+                                        has no lower coverage bound.
                                       maxLength: 16384
                                       nullable: true
                                       type: string
                                     completeThrough:
+                                      description: |-
+                                        Set the timestamp through which the source is complete. Advance it for a publication
+                                        covering a later period.
                                       maxLength: 16384
                                       type: string
                                   required:
                                   - completeThrough
                                   type: object
                                 table:
+                                  description: |-
+                                    Select and pin the target table. Use a separate profile when an event must create a
+                                    request for a different table.
                                   maxProperties: 1024
                                   properties:
                                     expectedDigest:
+                                      description: |-
+                                        Pin the expected table definition by its semantic digest. Update it after approving a
+                                        changed table definition.
                                       maxLength: 71
                                       pattern: ^sha256:[0-9a-f]{64}$
                                       type: string
                                     name:
+                                      description: |-
+                                        Name the workspace table that the snapshot request targets. Match the table for this
+                                        source publication.
                                       maxLength: 253
                                       type: string
                                   required:
@@ -710,18 +1090,29 @@ spec:
                               - table
                               type: object
                             transport:
+                              description: |-
+                                Define how notifications reach the event source. Supply the transport for this event
+                                profile.
                               maxProperties: 1024
                               properties:
                                 aws:
+                                  description: |-
+                                    Select the AWS SQS queue that receives the source notifications. Use the queue for this
+                                    source publication.
                                   maxProperties: 1024
                                   properties:
                                     queueArn:
+                                      description: Identify the permitted queue by ARN. Use the ARN from the same queue as the queue URL.
                                       maxLength: 16384
                                       type: string
                                     queueUrl:
+                                      description: |-
+                                        Set the SQS URL used to read notifications. Choose the queue receiving the bucket’s
+                                        events.
                                       maxLength: 16384
                                       type: string
                                     region:
+                                      description: Set the AWS Region for the queue. Match the Region in its ARN and URL.
                                       maxLength: 16384
                                       type: string
                                   required:
@@ -733,15 +1124,27 @@ spec:
                               - aws
                               type: object
                             trigger:
+                              description: |-
+                                Filter object notifications to the markers that signal a publication is ready. Match the
+                                publisher’s bucket and key convention.
                               maxProperties: 1024
                               properties:
                                 bucket:
+                                  description: |-
+                                    Select the S3 bucket that contains the ready marker. Match the bucket used by the source
+                                    publisher.
                                   maxLength: 16384
                                   type: string
                                 readyKeyPrefix:
+                                  description: |-
+                                    Limit matching markers to keys under this prefix. Set it to the publication path for
+                                    this table.
                                   maxLength: 16384
                                   type: string
                                 readyObjectSuffix:
+                                  description: |-
+                                    Select the suffix used for a ready marker. Use the suffix written after the publisher
+                                    finishes the data files.
                                   maxLength: 16384
                                   type: string
                               required:
@@ -762,59 +1165,113 @@ spec:
                     - profiles
                     type: object
                   identities:
+                    description: |-
+                      Bind each workload to a Kubernetes service account. Match the namespace RBAC when
+                      installing or changing workload identities.
                     maxProperties: 1024
                     properties:
                       argoEventSource:
+                        description: |-
+                          Use the Kubernetes service account assigned to the Argo Events source that consumes
+                          storage notifications. Match the account with this workload’s permissions.
                         maxLength: 16384
                         nullable: true
                         type: string
                       argoSensor:
+                        description: |-
+                          Use the Kubernetes service account assigned to the Argo Events sensor that submits
+                          requests from matching events. Match the account with this workload’s permissions.
                         maxLength: 16384
                         nullable: true
                         type: string
                       artifactStoreProbe:
+                        description: |-
+                          Use the Kubernetes service account assigned to the job that checks artifact storage
+                          access. Match the account with this workload’s permissions.
                         maxLength: 16384
                         type: string
                       artifactWriter:
+                        description: |-
+                          Use the Kubernetes service account assigned to the workload that publishes artifacts.
+                          Match the account with this workload’s permissions.
                         maxLength: 16384
                         type: string
                       ballistaClusterController:
+                        description: |-
+                          Use the Kubernetes service account assigned to the controller that reconciles Ballista
+                          clusters. Match the account with this workload’s permissions.
                         maxLength: 16384
                         type: string
                       ballistaHealthProbe:
+                        description: |-
+                          Use the Kubernetes service account assigned to the job that checks Ballista cluster
+                          health. Match the account with this workload’s permissions.
                         maxLength: 16384
                         type: string
                       batchPredictor:
+                        description: |-
+                          Use the Kubernetes service account assigned to the worker that computes batch
+                          predictions. Match the account with this workload’s permissions.
                         maxLength: 16384
                         type: string
                       connectionProbe:
+                        description: |-
+                          Use the Kubernetes service account assigned to the job that checks a connection. Match
+                          the account with this workload’s permissions.
                         maxLength: 16384
                         type: string
                       controllerManager:
+                        description: |-
+                          Use the Kubernetes service account assigned to the Prokrust operator controller manager.
+                          Match the account with this workload’s permissions.
                         maxLength: 16384
                         type: string
                       graphMaterializer:
+                        description: |-
+                          Use the Kubernetes service account assigned to the workload that materializes graph
+                          data. Match the account with this workload’s permissions.
                         maxLength: 16384
                         type: string
                       kserveRuntime:
+                        description: |-
+                          Use the Kubernetes service account assigned to the KServe workload that serves the
+                          model. Match the account with this workload’s permissions.
                         maxLength: 16384
                         type: string
                       predictionMaterializer:
+                        description: |-
+                          Use the Kubernetes service account assigned to the workload that prepares prediction
+                          data. Match the account with this workload’s permissions.
                         maxLength: 16384
                         type: string
                       tableMaterializer:
+                        description: |-
+                          Use the Kubernetes service account assigned to the workload that materializes table
+                          data. Match the account with this workload’s permissions.
                         maxLength: 16384
                         type: string
                       tableStaging:
+                        description: |-
+                          Use the Kubernetes service account assigned to the workload that stages table inputs.
+                          Match the account with this workload’s permissions.
                         maxLength: 16384
                         type: string
                       trainer:
+                        description: |-
+                          Use the Kubernetes service account assigned to the training worker that produces a
+                          model. Match the account with this workload’s permissions.
                         maxLength: 16384
                         type: string
                       trainingMaterializer:
+                        description: |-
+                          Use the Kubernetes service account assigned to the workload that prepares training data.
+                          Match the account with this workload’s permissions.
                         maxLength: 16384
                         type: string
                       workflowExecutor:
+                        description: |-
+                          Use the Kubernetes service account assigned to the executor that runs workflow steps.
+                          Match the account with this workload’s permissions.
                         maxLength: 16384
                         type: string
                     required:
@@ -835,30 +1292,69 @@ spec:
                     - workflowExecutor
                     type: object
                   images:
+                    description: |-
+                      Select the container images for the approved release. Use immutable image digests in
+                      Qualified mode.
                     maxProperties: 1024
                     properties:
                       ballistaExecutor:
+                        description: |-
+                          Select the release image for the Ballista executor pods. Update the image reference when
+                          adopting a compatible build for that workload.
                         maxLength: 16384
                         type: string
                       ballistaScheduler:
+                        description: |-
+                          Select the release image for the Ballista scheduler. Update the image reference when
+                          adopting a compatible build for that workload.
                         maxLength: 16384
                         type: string
                       batchPredictor:
+                        description: Select the CPU batch prediction worker from the installed release.
                         maxLength: 16384
                         type: string
+                      batchPredictorCuda:
+                        description: |-
+                          Pin the CUDA batch prediction image by digest from the same release. Omit this
+                          reference to disable GPU PredictionRuns in this workspace.
+                        maxLength: 16384
+                        nullable: true
+                        type: string
                       dataJob:
+                        description: |-
+                          Select the release image for workers that stage and materialize data. Update the image
+                          reference when adopting a compatible build for that workload.
                         maxLength: 16384
                         type: string
                       modelServer:
+                        description: |-
+                          Select the release image for the inference model server. Update the image reference when
+                          adopting a compatible build for that workload.
                         maxLength: 16384
                         type: string
+                      modelServerCuda:
+                        description: |-
+                          Pin the CUDA model server by digest for single-GPU IndependentTemporalV2
+                          endpoints. Omit this setting to disable GPU serving in this workspace.
+                        maxLength: 16384
+                        nullable: true
+                        type: string
                       operator:
+                        description: |-
+                          Select the release image for the Prokrust operator. Update the image reference when
+                          adopting a compatible build for that workload.
                         maxLength: 16384
                         type: string
                       trainer:
+                        description: |-
+                          Select the release image for the CPU training worker. Update the image reference when
+                          adopting a compatible build for that workload.
                         maxLength: 16384
                         type: string
                       trainerCuda:
+                        description: |-
+                          Select the release image for the CUDA training worker. Update the image reference when
+                          adopting a compatible build for that workload.
                         maxLength: 16384
                         nullable: true
                         type: string
@@ -871,16 +1367,965 @@ spec:
                     - operator
                     - trainer
                     type: object
+                  placementDefaults:
+                    description: |-
+                      Selects the default template for each workload role. Set a role here to apply
+                      placement when a resource omits its explicit reference. A role without either choice
+                      uses installation placement.
+                    maxProperties: 1024
+                    properties:
+                      artifactStoreProbe:
+                        description: |-
+                          Selects a named placement template approved for the requested Pod role. Omit an explicit
+                          reference to use the workspace role default, if one exists.
+                        maxProperties: 1024
+                        properties:
+                          name:
+                            description: |-
+                              Name of a template in spec.execution.placementTemplates of the workspace
+                              ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                            type: string
+                        required:
+                        - name
+                        type: object
+                      ballistaExecutor:
+                        description: |-
+                          Selects a named placement template approved for the requested Pod role. Omit an explicit
+                          reference to use the workspace role default, if one exists.
+                        maxProperties: 1024
+                        properties:
+                          name:
+                            description: |-
+                              Name of a template in spec.execution.placementTemplates of the workspace
+                              ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                            type: string
+                        required:
+                        - name
+                        type: object
+                      ballistaProbe:
+                        description: |-
+                          Selects a named placement template approved for the requested Pod role. Omit an explicit
+                          reference to use the workspace role default, if one exists.
+                        maxProperties: 1024
+                        properties:
+                          name:
+                            description: |-
+                              Name of a template in spec.execution.placementTemplates of the workspace
+                              ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                            type: string
+                        required:
+                        - name
+                        type: object
+                      ballistaScheduler:
+                        description: |-
+                          Selects a named placement template approved for the requested Pod role. Omit an explicit
+                          reference to use the workspace role default, if one exists.
+                        maxProperties: 1024
+                        properties:
+                          name:
+                            description: |-
+                              Name of a template in spec.execution.placementTemplates of the workspace
+                              ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                            type: string
+                        required:
+                        - name
+                        type: object
+                      connectorProbe:
+                        description: |-
+                          Selects a named placement template approved for the requested Pod role. Omit an explicit
+                          reference to use the workspace role default, if one exists.
+                        maxProperties: 1024
+                        properties:
+                          name:
+                            description: |-
+                              Name of a template in spec.execution.placementTemplates of the workspace
+                              ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                            type: string
+                        required:
+                        - name
+                        type: object
+                      connectorRuntime:
+                        description: |-
+                          Selects a named placement template approved for the requested Pod role. Omit an explicit
+                          reference to use the workspace role default, if one exists.
+                        maxProperties: 1024
+                        properties:
+                          name:
+                            description: |-
+                              Name of a template in spec.execution.placementTemplates of the workspace
+                              ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                            type: string
+                        required:
+                        - name
+                        type: object
+                      materialization:
+                        description: |-
+                          Selects a named placement template approved for the requested Pod role. Omit an explicit
+                          reference to use the workspace role default, if one exists.
+                        maxProperties: 1024
+                        properties:
+                          name:
+                            description: |-
+                              Name of a template in spec.execution.placementTemplates of the workspace
+                              ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                            type: string
+                        required:
+                        - name
+                        type: object
+                      predictor:
+                        description: |-
+                          Selects a named placement template approved for the requested Pod role. Omit an explicit
+                          reference to use the workspace role default, if one exists.
+                        maxProperties: 1024
+                        properties:
+                          name:
+                            description: |-
+                              Name of a template in spec.execution.placementTemplates of the workspace
+                              ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                            type: string
+                        required:
+                        - name
+                        type: object
+                      serving:
+                        description: |-
+                          Selects a named placement template approved for the requested Pod role. Omit an explicit
+                          reference to use the workspace role default, if one exists.
+                        maxProperties: 1024
+                        properties:
+                          name:
+                            description: |-
+                              Name of a template in spec.execution.placementTemplates of the workspace
+                              ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                            type: string
+                        required:
+                        - name
+                        type: object
+                      snapshotGraph:
+                        description: |-
+                          Selects a named placement template approved for the requested Pod role. Omit an explicit
+                          reference to use the workspace role default, if one exists.
+                        maxProperties: 1024
+                        properties:
+                          name:
+                            description: |-
+                              Name of a template in spec.execution.placementTemplates of the workspace
+                              ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                            type: string
+                        required:
+                        - name
+                        type: object
+                      snapshotTable:
+                        description: |-
+                          Selects a named placement template approved for the requested Pod role. Omit an explicit
+                          reference to use the workspace role default, if one exists.
+                        maxProperties: 1024
+                        properties:
+                          name:
+                            description: |-
+                              Name of a template in spec.execution.placementTemplates of the workspace
+                              ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                            type: string
+                        required:
+                        - name
+                        type: object
+                      trainer:
+                        description: |-
+                          Selects a named placement template approved for the requested Pod role. Omit an explicit
+                          reference to use the workspace role default, if one exists.
+                        maxProperties: 1024
+                        properties:
+                          name:
+                            description: |-
+                              Name of a template in spec.execution.placementTemplates of the workspace
+                              ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                            type: string
+                        required:
+                        - name
+                        type: object
+                    type: object
+                  placementTemplates:
+                    additionalProperties:
+                      description: A named group of Kubernetes scheduling rules and the Pod roles permitted to use them.
+                      maxProperties: 1024
+                      properties:
+                        affinity:
+                          description: |-
+                            Adds Kubernetes node or Pod affinity rules to installation placement. Use required
+                            rules for a scheduling constraint or preferred rules for a preference.
+                          maxProperties: 1024
+                          nullable: true
+                          properties:
+                            nodeAffinity:
+                              description: Describes node affinity scheduling rules for the pod.
+                              maxProperties: 1024
+                              properties:
+                                preferredDuringSchedulingIgnoredDuringExecution:
+                                  description: The scheduler will prefer to schedule pods to nodes that satisfy the affinity expressions specified by this field, but it may choose a node that violates one or more of the expressions. The node that is most preferred is the one with the greatest sum of weights, i.e. for each node that meets all of the scheduling requirements (resource request, requiredDuringScheduling affinity expressions, etc.), compute a sum by iterating through the elements of this field and adding "weight" to the sum if the node matches the corresponding matchExpressions; the node(s) with the highest sum are the most preferred.
+                                  items:
+                                    description: An empty preferred scheduling term matches all objects with implicit weight 0 (i.e. it's a no-op). A null preferred scheduling term matches no objects (i.e. is also a no-op).
+                                    maxProperties: 1024
+                                    properties:
+                                      preference:
+                                        description: A node selector term, associated with the corresponding weight.
+                                        maxProperties: 1024
+                                        properties:
+                                          matchExpressions:
+                                            description: A list of node selector requirements by node's labels.
+                                            items:
+                                              description: A node selector requirement is a selector that contains values, a key, and an operator that relates the key and values.
+                                              maxProperties: 1024
+                                              properties:
+                                                key:
+                                                  description: The label key that the selector applies to.
+                                                  maxLength: 16384
+                                                  type: string
+                                                operator:
+                                                  description: Represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.
+                                                  maxLength: 16384
+                                                  type: string
+                                                values:
+                                                  description: An array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. If the operator is Gt or Lt, the values array must have a single element, which will be interpreted as an integer. This array is replaced during a strategic merge patch.
+                                                  items:
+                                                    maxLength: 16384
+                                                    type: string
+                                                  maxItems: 256
+                                                  type: array
+                                              required:
+                                              - key
+                                              - operator
+                                              type: object
+                                            maxItems: 256
+                                            type: array
+                                          matchFields:
+                                            description: A list of node selector requirements by node's fields.
+                                            items:
+                                              description: A node selector requirement is a selector that contains values, a key, and an operator that relates the key and values.
+                                              maxProperties: 1024
+                                              properties:
+                                                key:
+                                                  description: The label key that the selector applies to.
+                                                  maxLength: 16384
+                                                  type: string
+                                                operator:
+                                                  description: Represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.
+                                                  maxLength: 16384
+                                                  type: string
+                                                values:
+                                                  description: An array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. If the operator is Gt or Lt, the values array must have a single element, which will be interpreted as an integer. This array is replaced during a strategic merge patch.
+                                                  items:
+                                                    maxLength: 16384
+                                                    type: string
+                                                  maxItems: 256
+                                                  type: array
+                                              required:
+                                              - key
+                                              - operator
+                                              type: object
+                                            maxItems: 256
+                                            type: array
+                                        type: object
+                                      weight:
+                                        description: Weight associated with matching the corresponding nodeSelectorTerm, in the range 1-100.
+                                        format: int32
+                                        type: integer
+                                    required:
+                                    - preference
+                                    - weight
+                                    type: object
+                                  maxItems: 256
+                                  type: array
+                                requiredDuringSchedulingIgnoredDuringExecution:
+                                  description: If the affinity requirements specified by this field are not met at scheduling time, the pod will not be scheduled onto the node. If the affinity requirements specified by this field cease to be met at some point during pod execution (e.g. due to an update), the system may or may not try to eventually evict the pod from its node.
+                                  maxProperties: 1024
+                                  properties:
+                                    nodeSelectorTerms:
+                                      description: Required. A list of node selector terms. The terms are ORed.
+                                      items:
+                                        description: A null or empty node selector term matches no objects. The requirements of them are ANDed. The TopologySelectorTerm type implements a subset of the NodeSelectorTerm.
+                                        maxProperties: 1024
+                                        properties:
+                                          matchExpressions:
+                                            description: A list of node selector requirements by node's labels.
+                                            items:
+                                              description: A node selector requirement is a selector that contains values, a key, and an operator that relates the key and values.
+                                              maxProperties: 1024
+                                              properties:
+                                                key:
+                                                  description: The label key that the selector applies to.
+                                                  maxLength: 16384
+                                                  type: string
+                                                operator:
+                                                  description: Represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.
+                                                  maxLength: 16384
+                                                  type: string
+                                                values:
+                                                  description: An array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. If the operator is Gt or Lt, the values array must have a single element, which will be interpreted as an integer. This array is replaced during a strategic merge patch.
+                                                  items:
+                                                    maxLength: 16384
+                                                    type: string
+                                                  maxItems: 256
+                                                  type: array
+                                              required:
+                                              - key
+                                              - operator
+                                              type: object
+                                            maxItems: 256
+                                            type: array
+                                          matchFields:
+                                            description: A list of node selector requirements by node's fields.
+                                            items:
+                                              description: A node selector requirement is a selector that contains values, a key, and an operator that relates the key and values.
+                                              maxProperties: 1024
+                                              properties:
+                                                key:
+                                                  description: The label key that the selector applies to.
+                                                  maxLength: 16384
+                                                  type: string
+                                                operator:
+                                                  description: Represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists, DoesNotExist. Gt, and Lt.
+                                                  maxLength: 16384
+                                                  type: string
+                                                values:
+                                                  description: An array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. If the operator is Gt or Lt, the values array must have a single element, which will be interpreted as an integer. This array is replaced during a strategic merge patch.
+                                                  items:
+                                                    maxLength: 16384
+                                                    type: string
+                                                  maxItems: 256
+                                                  type: array
+                                              required:
+                                              - key
+                                              - operator
+                                              type: object
+                                            maxItems: 256
+                                            type: array
+                                        type: object
+                                      maxItems: 256
+                                      type: array
+                                  required:
+                                  - nodeSelectorTerms
+                                  type: object
+                              type: object
+                            podAffinity:
+                              description: Describes pod affinity scheduling rules (e.g. co-locate this pod in the same node, zone, etc. as some other pod(s)).
+                              maxProperties: 1024
+                              properties:
+                                preferredDuringSchedulingIgnoredDuringExecution:
+                                  description: The scheduler will prefer to schedule pods to nodes that satisfy the affinity expressions specified by this field, but it may choose a node that violates one or more of the expressions. The node that is most preferred is the one with the greatest sum of weights, i.e. for each node that meets all of the scheduling requirements (resource request, requiredDuringScheduling affinity expressions, etc.), compute a sum by iterating through the elements of this field and adding "weight" to the sum if the node has pods which matches the corresponding podAffinityTerm; the node(s) with the highest sum are the most preferred.
+                                  items:
+                                    description: The weights of all of the matched WeightedPodAffinityTerm fields are added per-node to find the most preferred node(s)
+                                    maxProperties: 1024
+                                    properties:
+                                      podAffinityTerm:
+                                        description: Required. A pod affinity term, associated with the corresponding weight.
+                                        maxProperties: 1024
+                                        properties:
+                                          labelSelector:
+                                            description: A label query over a set of resources, in this case pods. If it's null, this PodAffinityTerm matches with no Pods.
+                                            maxProperties: 1024
+                                            properties:
+                                              matchExpressions:
+                                                description: matchExpressions is a list of label selector requirements. The requirements are ANDed.
+                                                items:
+                                                  description: A label selector requirement is a selector that contains values, a key, and an operator that relates the key and values.
+                                                  maxProperties: 1024
+                                                  properties:
+                                                    key:
+                                                      description: key is the label key that the selector applies to.
+                                                      maxLength: 16384
+                                                      type: string
+                                                    operator:
+                                                      description: operator represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists and DoesNotExist.
+                                                      maxLength: 16384
+                                                      type: string
+                                                    values:
+                                                      description: values is an array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. This array is replaced during a strategic merge patch.
+                                                      items:
+                                                        maxLength: 16384
+                                                        type: string
+                                                      maxItems: 256
+                                                      type: array
+                                                  required:
+                                                  - key
+                                                  - operator
+                                                  type: object
+                                                maxItems: 256
+                                                type: array
+                                              matchLabels:
+                                                additionalProperties:
+                                                  maxLength: 16384
+                                                  type: string
+                                                description: matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels map is equivalent to an element of matchExpressions, whose key field is "key", the operator is "In", and the values array contains only "value". The requirements are ANDed.
+                                                maxProperties: 1024
+                                                type: object
+                                            type: object
+                                          matchLabelKeys:
+                                            description: MatchLabelKeys is a set of pod label keys to select which pods will be taken into consideration. The keys are used to lookup values from the incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)` to select the group of existing pods which pods will be taken into consideration for the incoming pod's pod (anti) affinity. Keys that don't exist in the incoming pod labels will be ignored. The default value is empty. The same key is forbidden to exist in both matchLabelKeys and labelSelector. Also, matchLabelKeys cannot be set when labelSelector isn't set.
+                                            items:
+                                              maxLength: 16384
+                                              type: string
+                                            maxItems: 256
+                                            type: array
+                                          mismatchLabelKeys:
+                                            description: MismatchLabelKeys is a set of pod label keys to select which pods will be taken into consideration. The keys are used to lookup values from the incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)` to select the group of existing pods which pods will be taken into consideration for the incoming pod's pod (anti) affinity. Keys that don't exist in the incoming pod labels will be ignored. The default value is empty. The same key is forbidden to exist in both mismatchLabelKeys and labelSelector. Also, mismatchLabelKeys cannot be set when labelSelector isn't set.
+                                            items:
+                                              maxLength: 16384
+                                              type: string
+                                            maxItems: 256
+                                            type: array
+                                          namespaceSelector:
+                                            description: A label query over the set of namespaces that the term applies to. The term is applied to the union of the namespaces selected by this field and the ones listed in the namespaces field. null selector and null or empty namespaces list means "this pod's namespace". An empty selector ({}) matches all namespaces.
+                                            maxProperties: 1024
+                                            properties:
+                                              matchExpressions:
+                                                description: matchExpressions is a list of label selector requirements. The requirements are ANDed.
+                                                items:
+                                                  description: A label selector requirement is a selector that contains values, a key, and an operator that relates the key and values.
+                                                  maxProperties: 1024
+                                                  properties:
+                                                    key:
+                                                      description: key is the label key that the selector applies to.
+                                                      maxLength: 16384
+                                                      type: string
+                                                    operator:
+                                                      description: operator represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists and DoesNotExist.
+                                                      maxLength: 16384
+                                                      type: string
+                                                    values:
+                                                      description: values is an array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. This array is replaced during a strategic merge patch.
+                                                      items:
+                                                        maxLength: 16384
+                                                        type: string
+                                                      maxItems: 256
+                                                      type: array
+                                                  required:
+                                                  - key
+                                                  - operator
+                                                  type: object
+                                                maxItems: 256
+                                                type: array
+                                              matchLabels:
+                                                additionalProperties:
+                                                  maxLength: 16384
+                                                  type: string
+                                                description: matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels map is equivalent to an element of matchExpressions, whose key field is "key", the operator is "In", and the values array contains only "value". The requirements are ANDed.
+                                                maxProperties: 1024
+                                                type: object
+                                            type: object
+                                          namespaces:
+                                            description: namespaces specifies a static list of namespace names that the term applies to. The term is applied to the union of the namespaces listed in this field and the ones selected by namespaceSelector. null or empty namespaces list and null namespaceSelector means "this pod's namespace".
+                                            items:
+                                              maxLength: 16384
+                                              type: string
+                                            maxItems: 256
+                                            type: array
+                                          topologyKey:
+                                            description: This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching the labelSelector in the specified namespaces, where co-located is defined as running on a node whose value of the label with key topologyKey matches that of any node on which any of the selected pods is running. Empty topologyKey is not allowed.
+                                            maxLength: 16384
+                                            type: string
+                                        required:
+                                        - topologyKey
+                                        type: object
+                                      weight:
+                                        description: weight associated with matching the corresponding podAffinityTerm, in the range 1-100.
+                                        format: int32
+                                        type: integer
+                                    required:
+                                    - podAffinityTerm
+                                    - weight
+                                    type: object
+                                  maxItems: 256
+                                  type: array
+                                requiredDuringSchedulingIgnoredDuringExecution:
+                                  description: If the affinity requirements specified by this field are not met at scheduling time, the pod will not be scheduled onto the node. If the affinity requirements specified by this field cease to be met at some point during pod execution (e.g. due to a pod label update), the system may or may not try to eventually evict the pod from its node. When there are multiple elements, the lists of nodes corresponding to each podAffinityTerm are intersected, i.e. all terms must be satisfied.
+                                  items:
+                                    description: Defines a set of pods (namely those matching the labelSelector relative to the given namespace(s)) that this pod should be co-located (affinity) or not co-located (anti-affinity) with, where co-located is defined as running on a node whose value of the label with key <topologyKey> matches that of any node on which a pod of the set of pods is running
+                                    maxProperties: 1024
+                                    properties:
+                                      labelSelector:
+                                        description: A label query over a set of resources, in this case pods. If it's null, this PodAffinityTerm matches with no Pods.
+                                        maxProperties: 1024
+                                        properties:
+                                          matchExpressions:
+                                            description: matchExpressions is a list of label selector requirements. The requirements are ANDed.
+                                            items:
+                                              description: A label selector requirement is a selector that contains values, a key, and an operator that relates the key and values.
+                                              maxProperties: 1024
+                                              properties:
+                                                key:
+                                                  description: key is the label key that the selector applies to.
+                                                  maxLength: 16384
+                                                  type: string
+                                                operator:
+                                                  description: operator represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists and DoesNotExist.
+                                                  maxLength: 16384
+                                                  type: string
+                                                values:
+                                                  description: values is an array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. This array is replaced during a strategic merge patch.
+                                                  items:
+                                                    maxLength: 16384
+                                                    type: string
+                                                  maxItems: 256
+                                                  type: array
+                                              required:
+                                              - key
+                                              - operator
+                                              type: object
+                                            maxItems: 256
+                                            type: array
+                                          matchLabels:
+                                            additionalProperties:
+                                              maxLength: 16384
+                                              type: string
+                                            description: matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels map is equivalent to an element of matchExpressions, whose key field is "key", the operator is "In", and the values array contains only "value". The requirements are ANDed.
+                                            maxProperties: 1024
+                                            type: object
+                                        type: object
+                                      matchLabelKeys:
+                                        description: MatchLabelKeys is a set of pod label keys to select which pods will be taken into consideration. The keys are used to lookup values from the incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)` to select the group of existing pods which pods will be taken into consideration for the incoming pod's pod (anti) affinity. Keys that don't exist in the incoming pod labels will be ignored. The default value is empty. The same key is forbidden to exist in both matchLabelKeys and labelSelector. Also, matchLabelKeys cannot be set when labelSelector isn't set.
+                                        items:
+                                          maxLength: 16384
+                                          type: string
+                                        maxItems: 256
+                                        type: array
+                                      mismatchLabelKeys:
+                                        description: MismatchLabelKeys is a set of pod label keys to select which pods will be taken into consideration. The keys are used to lookup values from the incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)` to select the group of existing pods which pods will be taken into consideration for the incoming pod's pod (anti) affinity. Keys that don't exist in the incoming pod labels will be ignored. The default value is empty. The same key is forbidden to exist in both mismatchLabelKeys and labelSelector. Also, mismatchLabelKeys cannot be set when labelSelector isn't set.
+                                        items:
+                                          maxLength: 16384
+                                          type: string
+                                        maxItems: 256
+                                        type: array
+                                      namespaceSelector:
+                                        description: A label query over the set of namespaces that the term applies to. The term is applied to the union of the namespaces selected by this field and the ones listed in the namespaces field. null selector and null or empty namespaces list means "this pod's namespace". An empty selector ({}) matches all namespaces.
+                                        maxProperties: 1024
+                                        properties:
+                                          matchExpressions:
+                                            description: matchExpressions is a list of label selector requirements. The requirements are ANDed.
+                                            items:
+                                              description: A label selector requirement is a selector that contains values, a key, and an operator that relates the key and values.
+                                              maxProperties: 1024
+                                              properties:
+                                                key:
+                                                  description: key is the label key that the selector applies to.
+                                                  maxLength: 16384
+                                                  type: string
+                                                operator:
+                                                  description: operator represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists and DoesNotExist.
+                                                  maxLength: 16384
+                                                  type: string
+                                                values:
+                                                  description: values is an array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. This array is replaced during a strategic merge patch.
+                                                  items:
+                                                    maxLength: 16384
+                                                    type: string
+                                                  maxItems: 256
+                                                  type: array
+                                              required:
+                                              - key
+                                              - operator
+                                              type: object
+                                            maxItems: 256
+                                            type: array
+                                          matchLabels:
+                                            additionalProperties:
+                                              maxLength: 16384
+                                              type: string
+                                            description: matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels map is equivalent to an element of matchExpressions, whose key field is "key", the operator is "In", and the values array contains only "value". The requirements are ANDed.
+                                            maxProperties: 1024
+                                            type: object
+                                        type: object
+                                      namespaces:
+                                        description: namespaces specifies a static list of namespace names that the term applies to. The term is applied to the union of the namespaces listed in this field and the ones selected by namespaceSelector. null or empty namespaces list and null namespaceSelector means "this pod's namespace".
+                                        items:
+                                          maxLength: 16384
+                                          type: string
+                                        maxItems: 256
+                                        type: array
+                                      topologyKey:
+                                        description: This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching the labelSelector in the specified namespaces, where co-located is defined as running on a node whose value of the label with key topologyKey matches that of any node on which any of the selected pods is running. Empty topologyKey is not allowed.
+                                        maxLength: 16384
+                                        type: string
+                                    required:
+                                    - topologyKey
+                                    type: object
+                                  maxItems: 256
+                                  type: array
+                              type: object
+                            podAntiAffinity:
+                              description: Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).
+                              maxProperties: 1024
+                              properties:
+                                preferredDuringSchedulingIgnoredDuringExecution:
+                                  description: The scheduler will prefer to schedule pods to nodes that satisfy the anti-affinity expressions specified by this field, but it may choose a node that violates one or more of the expressions. The node that is most preferred is the one with the greatest sum of weights, i.e. for each node that meets all of the scheduling requirements (resource request, requiredDuringScheduling anti-affinity expressions, etc.), compute a sum by iterating through the elements of this field and subtracting "weight" from the sum if the node has pods which matches the corresponding podAffinityTerm; the node(s) with the highest sum are the most preferred.
+                                  items:
+                                    description: The weights of all of the matched WeightedPodAffinityTerm fields are added per-node to find the most preferred node(s)
+                                    maxProperties: 1024
+                                    properties:
+                                      podAffinityTerm:
+                                        description: Required. A pod affinity term, associated with the corresponding weight.
+                                        maxProperties: 1024
+                                        properties:
+                                          labelSelector:
+                                            description: A label query over a set of resources, in this case pods. If it's null, this PodAffinityTerm matches with no Pods.
+                                            maxProperties: 1024
+                                            properties:
+                                              matchExpressions:
+                                                description: matchExpressions is a list of label selector requirements. The requirements are ANDed.
+                                                items:
+                                                  description: A label selector requirement is a selector that contains values, a key, and an operator that relates the key and values.
+                                                  maxProperties: 1024
+                                                  properties:
+                                                    key:
+                                                      description: key is the label key that the selector applies to.
+                                                      maxLength: 16384
+                                                      type: string
+                                                    operator:
+                                                      description: operator represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists and DoesNotExist.
+                                                      maxLength: 16384
+                                                      type: string
+                                                    values:
+                                                      description: values is an array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. This array is replaced during a strategic merge patch.
+                                                      items:
+                                                        maxLength: 16384
+                                                        type: string
+                                                      maxItems: 256
+                                                      type: array
+                                                  required:
+                                                  - key
+                                                  - operator
+                                                  type: object
+                                                maxItems: 256
+                                                type: array
+                                              matchLabels:
+                                                additionalProperties:
+                                                  maxLength: 16384
+                                                  type: string
+                                                description: matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels map is equivalent to an element of matchExpressions, whose key field is "key", the operator is "In", and the values array contains only "value". The requirements are ANDed.
+                                                maxProperties: 1024
+                                                type: object
+                                            type: object
+                                          matchLabelKeys:
+                                            description: MatchLabelKeys is a set of pod label keys to select which pods will be taken into consideration. The keys are used to lookup values from the incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)` to select the group of existing pods which pods will be taken into consideration for the incoming pod's pod (anti) affinity. Keys that don't exist in the incoming pod labels will be ignored. The default value is empty. The same key is forbidden to exist in both matchLabelKeys and labelSelector. Also, matchLabelKeys cannot be set when labelSelector isn't set.
+                                            items:
+                                              maxLength: 16384
+                                              type: string
+                                            maxItems: 256
+                                            type: array
+                                          mismatchLabelKeys:
+                                            description: MismatchLabelKeys is a set of pod label keys to select which pods will be taken into consideration. The keys are used to lookup values from the incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)` to select the group of existing pods which pods will be taken into consideration for the incoming pod's pod (anti) affinity. Keys that don't exist in the incoming pod labels will be ignored. The default value is empty. The same key is forbidden to exist in both mismatchLabelKeys and labelSelector. Also, mismatchLabelKeys cannot be set when labelSelector isn't set.
+                                            items:
+                                              maxLength: 16384
+                                              type: string
+                                            maxItems: 256
+                                            type: array
+                                          namespaceSelector:
+                                            description: A label query over the set of namespaces that the term applies to. The term is applied to the union of the namespaces selected by this field and the ones listed in the namespaces field. null selector and null or empty namespaces list means "this pod's namespace". An empty selector ({}) matches all namespaces.
+                                            maxProperties: 1024
+                                            properties:
+                                              matchExpressions:
+                                                description: matchExpressions is a list of label selector requirements. The requirements are ANDed.
+                                                items:
+                                                  description: A label selector requirement is a selector that contains values, a key, and an operator that relates the key and values.
+                                                  maxProperties: 1024
+                                                  properties:
+                                                    key:
+                                                      description: key is the label key that the selector applies to.
+                                                      maxLength: 16384
+                                                      type: string
+                                                    operator:
+                                                      description: operator represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists and DoesNotExist.
+                                                      maxLength: 16384
+                                                      type: string
+                                                    values:
+                                                      description: values is an array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. This array is replaced during a strategic merge patch.
+                                                      items:
+                                                        maxLength: 16384
+                                                        type: string
+                                                      maxItems: 256
+                                                      type: array
+                                                  required:
+                                                  - key
+                                                  - operator
+                                                  type: object
+                                                maxItems: 256
+                                                type: array
+                                              matchLabels:
+                                                additionalProperties:
+                                                  maxLength: 16384
+                                                  type: string
+                                                description: matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels map is equivalent to an element of matchExpressions, whose key field is "key", the operator is "In", and the values array contains only "value". The requirements are ANDed.
+                                                maxProperties: 1024
+                                                type: object
+                                            type: object
+                                          namespaces:
+                                            description: namespaces specifies a static list of namespace names that the term applies to. The term is applied to the union of the namespaces listed in this field and the ones selected by namespaceSelector. null or empty namespaces list and null namespaceSelector means "this pod's namespace".
+                                            items:
+                                              maxLength: 16384
+                                              type: string
+                                            maxItems: 256
+                                            type: array
+                                          topologyKey:
+                                            description: This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching the labelSelector in the specified namespaces, where co-located is defined as running on a node whose value of the label with key topologyKey matches that of any node on which any of the selected pods is running. Empty topologyKey is not allowed.
+                                            maxLength: 16384
+                                            type: string
+                                        required:
+                                        - topologyKey
+                                        type: object
+                                      weight:
+                                        description: weight associated with matching the corresponding podAffinityTerm, in the range 1-100.
+                                        format: int32
+                                        type: integer
+                                    required:
+                                    - podAffinityTerm
+                                    - weight
+                                    type: object
+                                  maxItems: 256
+                                  type: array
+                                requiredDuringSchedulingIgnoredDuringExecution:
+                                  description: If the anti-affinity requirements specified by this field are not met at scheduling time, the pod will not be scheduled onto the node. If the anti-affinity requirements specified by this field cease to be met at some point during pod execution (e.g. due to a pod label update), the system may or may not try to eventually evict the pod from its node. When there are multiple elements, the lists of nodes corresponding to each podAffinityTerm are intersected, i.e. all terms must be satisfied.
+                                  items:
+                                    description: Defines a set of pods (namely those matching the labelSelector relative to the given namespace(s)) that this pod should be co-located (affinity) or not co-located (anti-affinity) with, where co-located is defined as running on a node whose value of the label with key <topologyKey> matches that of any node on which a pod of the set of pods is running
+                                    maxProperties: 1024
+                                    properties:
+                                      labelSelector:
+                                        description: A label query over a set of resources, in this case pods. If it's null, this PodAffinityTerm matches with no Pods.
+                                        maxProperties: 1024
+                                        properties:
+                                          matchExpressions:
+                                            description: matchExpressions is a list of label selector requirements. The requirements are ANDed.
+                                            items:
+                                              description: A label selector requirement is a selector that contains values, a key, and an operator that relates the key and values.
+                                              maxProperties: 1024
+                                              properties:
+                                                key:
+                                                  description: key is the label key that the selector applies to.
+                                                  maxLength: 16384
+                                                  type: string
+                                                operator:
+                                                  description: operator represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists and DoesNotExist.
+                                                  maxLength: 16384
+                                                  type: string
+                                                values:
+                                                  description: values is an array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. This array is replaced during a strategic merge patch.
+                                                  items:
+                                                    maxLength: 16384
+                                                    type: string
+                                                  maxItems: 256
+                                                  type: array
+                                              required:
+                                              - key
+                                              - operator
+                                              type: object
+                                            maxItems: 256
+                                            type: array
+                                          matchLabels:
+                                            additionalProperties:
+                                              maxLength: 16384
+                                              type: string
+                                            description: matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels map is equivalent to an element of matchExpressions, whose key field is "key", the operator is "In", and the values array contains only "value". The requirements are ANDed.
+                                            maxProperties: 1024
+                                            type: object
+                                        type: object
+                                      matchLabelKeys:
+                                        description: MatchLabelKeys is a set of pod label keys to select which pods will be taken into consideration. The keys are used to lookup values from the incoming pod labels, those key-value labels are merged with `labelSelector` as `key in (value)` to select the group of existing pods which pods will be taken into consideration for the incoming pod's pod (anti) affinity. Keys that don't exist in the incoming pod labels will be ignored. The default value is empty. The same key is forbidden to exist in both matchLabelKeys and labelSelector. Also, matchLabelKeys cannot be set when labelSelector isn't set.
+                                        items:
+                                          maxLength: 16384
+                                          type: string
+                                        maxItems: 256
+                                        type: array
+                                      mismatchLabelKeys:
+                                        description: MismatchLabelKeys is a set of pod label keys to select which pods will be taken into consideration. The keys are used to lookup values from the incoming pod labels, those key-value labels are merged with `labelSelector` as `key notin (value)` to select the group of existing pods which pods will be taken into consideration for the incoming pod's pod (anti) affinity. Keys that don't exist in the incoming pod labels will be ignored. The default value is empty. The same key is forbidden to exist in both mismatchLabelKeys and labelSelector. Also, mismatchLabelKeys cannot be set when labelSelector isn't set.
+                                        items:
+                                          maxLength: 16384
+                                          type: string
+                                        maxItems: 256
+                                        type: array
+                                      namespaceSelector:
+                                        description: A label query over the set of namespaces that the term applies to. The term is applied to the union of the namespaces selected by this field and the ones listed in the namespaces field. null selector and null or empty namespaces list means "this pod's namespace". An empty selector ({}) matches all namespaces.
+                                        maxProperties: 1024
+                                        properties:
+                                          matchExpressions:
+                                            description: matchExpressions is a list of label selector requirements. The requirements are ANDed.
+                                            items:
+                                              description: A label selector requirement is a selector that contains values, a key, and an operator that relates the key and values.
+                                              maxProperties: 1024
+                                              properties:
+                                                key:
+                                                  description: key is the label key that the selector applies to.
+                                                  maxLength: 16384
+                                                  type: string
+                                                operator:
+                                                  description: operator represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists and DoesNotExist.
+                                                  maxLength: 16384
+                                                  type: string
+                                                values:
+                                                  description: values is an array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. This array is replaced during a strategic merge patch.
+                                                  items:
+                                                    maxLength: 16384
+                                                    type: string
+                                                  maxItems: 256
+                                                  type: array
+                                              required:
+                                              - key
+                                              - operator
+                                              type: object
+                                            maxItems: 256
+                                            type: array
+                                          matchLabels:
+                                            additionalProperties:
+                                              maxLength: 16384
+                                              type: string
+                                            description: matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels map is equivalent to an element of matchExpressions, whose key field is "key", the operator is "In", and the values array contains only "value". The requirements are ANDed.
+                                            maxProperties: 1024
+                                            type: object
+                                        type: object
+                                      namespaces:
+                                        description: namespaces specifies a static list of namespace names that the term applies to. The term is applied to the union of the namespaces listed in this field and the ones selected by namespaceSelector. null or empty namespaces list and null namespaceSelector means "this pod's namespace".
+                                        items:
+                                          maxLength: 16384
+                                          type: string
+                                        maxItems: 256
+                                        type: array
+                                      topologyKey:
+                                        description: This pod should be co-located (affinity) or not co-located (anti-affinity) with the pods matching the labelSelector in the specified namespaces, where co-located is defined as running on a node whose value of the label with key topologyKey matches that of any node on which any of the selected pods is running. Empty topologyKey is not allowed.
+                                        maxLength: 16384
+                                        type: string
+                                    required:
+                                    - topologyKey
+                                    type: object
+                                  maxItems: 256
+                                  type: array
+                              type: object
+                          type: object
+                        allowedRoles:
+                          description: |-
+                            Lists the distinct Pod roles that may select this template. Include each role that
+                            needs the scheduling rules, such as trainer or snapshotGraph.
+                          items:
+                            enum:
+                            - trainer
+                            - materialization
+                            - predictor
+                            - snapshotTable
+                            - snapshotGraph
+                            - serving
+                            - ballistaScheduler
+                            - ballistaExecutor
+                            - ballistaProbe
+                            - artifactStoreProbe
+                            - connectorRuntime
+                            - connectorProbe
+                            maxLength: 16384
+                            type: string
+                          maxItems: 12
+                          minItems: 1
+                          type: array
+                        nodeSelector:
+                          additionalProperties:
+                            maxLength: 16384
+                            type: string
+                          description: |-
+                            Requires matching Kubernetes node labels in addition to the installation selector.
+                            Use a label from the intended node pool. Conflicting values for an installation
+                            label are rejected.
+                          maxProperties: 1024
+                          type: object
+                        tolerations:
+                          description: |-
+                            Adds Kubernetes tolerations for eligible tainted nodes. Use a toleration to let a
+                            Pod run on a dedicated pool. It cannot extend an installation NoExecute eviction
+                            deadline.
+                          items:
+                            description: The pod this Toleration is attached to tolerates any taint that matches the triple <key,value,effect> using the matching operator <operator>.
+                            maxProperties: 1024
+                            properties:
+                              effect:
+                                description: Effect indicates the taint effect to match. Empty means match all taint effects. When specified, allowed values are NoSchedule, PreferNoSchedule and NoExecute.
+                                maxLength: 16384
+                                type: string
+                              key:
+                                description: Key is the taint key that the toleration applies to. Empty means match all taint keys. If the key is empty, operator must be Exists; this combination means to match all values and all keys.
+                                maxLength: 16384
+                                type: string
+                              operator:
+                                description: Operator represents a key's relationship to the value. Valid operators are Exists, Equal, Lt, and Gt. Defaults to Equal. Exists is equivalent to wildcard for value, so that a pod can tolerate all taints of a particular category. Lt and Gt perform numeric comparisons (requires feature gate TaintTolerationComparisonOperators).
+                                maxLength: 16384
+                                type: string
+                              tolerationSeconds:
+                                description: TolerationSeconds represents the period of time the toleration (which must be of effect NoExecute, otherwise this field is ignored) tolerates the taint. By default, it is not set, which means tolerate the taint forever (do not evict). Zero and negative values will be treated as 0 (evict immediately) by the system.
+                                format: int64
+                                type: integer
+                              value:
+                                description: Value is the taint value the toleration matches to. If the operator is Exists, the value should be empty, otherwise just a regular string.
+                                maxLength: 16384
+                                type: string
+                            type: object
+                          maxItems: 256
+                          type: array
+                      required:
+                      - allowedRoles
+                      type: object
+                    description: |-
+                      Maps approved, workspace-local template names to Pod scheduling rules and the roles
+                      allowed to use them. Define a template when workloads need a distinct node pool or
+                      scheduling constraint. The installation must authorize the template definition.
+                    maxProperties: 1024
+                    type: object
                   programs:
+                    description: |-
+                      Select the workflow programs supplied by the operator. Use the IDs and versions
+                      supported by the installed release.
                     maxProperties: 1024
                     properties:
                       graphSnapshot:
+                        description: |-
+                          Use the operator-owned `prokrust.graph-snapshot` program to build workflows for graph
+                          snapshots. Select the program version from the installed operator release.
                         maxProperties: 1024
                         properties:
                           programId:
+                            description: Use the program identifier supplied for this workflow by the selected operator release.
                             maxLength: 16384
                             type: string
                           version:
+                            description: |-
+                              Pin the program version for this workflow. Update it when adopting a release with a
+                              different program version.
                             maxLength: 16384
                             type: string
                         required:
@@ -888,12 +2333,19 @@ spec:
                         - version
                         type: object
                       predictionRun:
+                        description: |-
+                          Use the operator-owned `prokrust.prediction-run` program to build workflows for
+                          prediction runs. Select the program version from the installed operator release.
                         maxProperties: 1024
                         properties:
                           programId:
+                            description: Use the program identifier supplied for this workflow by the selected operator release.
                             maxLength: 16384
                             type: string
                           version:
+                            description: |-
+                              Pin the program version for this workflow. Update it when adopting a release with a
+                              different program version.
                             maxLength: 16384
                             type: string
                         required:
@@ -901,12 +2353,19 @@ spec:
                         - version
                         type: object
                       tableSnapshot:
+                        description: |-
+                          Use the operator-owned `prokrust.table-snapshot` program to build workflows for table
+                          snapshots. Select the program version from the installed operator release.
                         maxProperties: 1024
                         properties:
                           programId:
+                            description: Use the program identifier supplied for this workflow by the selected operator release.
                             maxLength: 16384
                             type: string
                           version:
+                            description: |-
+                              Pin the program version for this workflow. Update it when adopting a release with a
+                              different program version.
                             maxLength: 16384
                             type: string
                         required:
@@ -914,12 +2373,19 @@ spec:
                         - version
                         type: object
                       trainingRun:
+                        description: |-
+                          Use the operator-owned `prokrust.training-run` program to build workflows for training
+                          runs. Select the program version from the installed operator release.
                         maxProperties: 1024
                         properties:
                           programId:
+                            description: Use the program identifier supplied for this workflow by the selected operator release.
                             maxLength: 16384
                             type: string
                           version:
+                            description: |-
+                              Pin the program version for this workflow. Update it when adopting a release with a
+                              different program version.
                             maxLength: 16384
                             type: string
                         required:
@@ -933,18 +2399,30 @@ spec:
                     - trainingRun
                     type: object
                   release:
+                    description: |-
+                      Identify the release used to run workloads. Update these references together when
+                      switching releases.
                     maxProperties: 1024
                     properties:
                       lock:
+                        description: |-
+                          Select the release lock that records the approved component versions. Use the lock
+                          published with the release.
                         maxProperties: 1024
                         properties:
                           digest:
+                            description: |-
+                              Use the SHA-256 digest of the artifact at the selected URI to verify the downloaded
+                              bytes.
                             maxLength: 71
                             pattern: ^sha256:[0-9a-f]{64}$
                             type: string
                             x-kubernetes-validations:
                             - rule: self.matches('^sha256:[0-9a-f]{64}$')
                           uri:
+                            description: |-
+                              Use the immutable URI of the selected artifact. Update it together with its digest when
+                              adopting another version.
                             maxLength: 2048
                             type: string
                         required:
@@ -952,22 +2430,34 @@ spec:
                         - uri
                         type: object
                       mode:
+                        description: |-
+                          Use Qualification while testing a release. Use Qualified for workloads that require its
+                          promoted release and immutable images.
                         enum:
                         - Qualification
                         - Qualified
                         maxLength: 16384
                         type: string
                       promotion:
+                        description: |-
+                          Reference the evidence for a qualified release. Supply the matching promotion artifact
+                          when selecting Qualified mode.
                         maxProperties: 1024
                         nullable: true
                         properties:
                           digest:
+                            description: |-
+                              Use the SHA-256 digest of the artifact at the selected URI to verify the downloaded
+                              bytes.
                             maxLength: 71
                             pattern: ^sha256:[0-9a-f]{64}$
                             type: string
                             x-kubernetes-validations:
                             - rule: self.matches('^sha256:[0-9a-f]{64}$')
                           uri:
+                            description: |-
+                              Use the immutable URI of the selected artifact. Update it together with its digest when
+                              adopting another version.
                             maxLength: 2048
                             type: string
                         required:
@@ -979,30 +2469,49 @@ spec:
                     - mode
                     type: object
                   serving:
+                    description: |-
+                      Select the KServe runtime and deployment settings used for inference endpoints. Match
+                      the serving installation approved for this workspace.
                     maxProperties: 1024
                     properties:
                       autoscalerClass:
                         default: HPA
+                        description: |-
+                          Select the endpoint autoscaler. This release supports HPA, the Kubernetes Horizontal Pod
+                          Autoscaler.
                         enum:
                         - HPA
                         maxLength: 16384
                         type: string
                       clusterLocal:
                         default: true
+                        description: |-
+                          Keep true. The supported serving deployment exposes inference endpoints within the
+                          cluster.
                         type: boolean
                       deploymentMode:
                         default: Standard
+                        description: Select how KServe deploys the endpoint. This release supports Standard mode.
                         enum:
                         - Standard
                         maxLength: 16384
                         type: string
                       runtime:
+                        description: |-
+                          Select the workspace ServingRuntime that hosts inference. Pin its specification to
+                          detect changes to the deployment.
                         maxProperties: 1024
                         properties:
                           name:
+                            description: |-
+                              Use the Kubernetes name of the approved ServingRuntime in this namespace. Choose another
+                              name when adopting another approved runtime.
                             maxLength: 253
                             type: string
                           specDigest:
+                            description: |-
+                              Pin the canonical identity and spec digest of the selected ServingRuntime. Update the
+                              digest after approving a runtime spec change.
                             maxLength: 71
                             pattern: ^sha256:[0-9a-f]{64}$
                             type: string
@@ -1012,6 +2521,9 @@ spec:
                         type: object
                       storageHelperDisabled:
                         default: true
+                        description: |-
+                          Keep true. The supported custom predictor loads model artifacts without the KServe
+                          storage helper.
                         type: boolean
                     required:
                     - runtime
@@ -1037,6 +2549,9 @@ spec:
             nullable: true
             properties:
               conditions:
+                description: |-
+                  Controller checks for this resource. Read the type, status, reason, and observed
+                  generation to diagnose the current state.
                 items:
                   maxProperties: 1024
                   properties:
@@ -1073,10 +2588,16 @@ spec:
                 maxItems: 8
                 type: array
               observedGeneration:
+                description: |-
+                  Resource generation evaluated by the controller. Compare it with metadata.generation to
+                  check whether the status covers the current spec.
                 format: int64
                 nullable: true
                 type: integer
               resolved:
+                description: |-
+                  Resolved policy configuration. Inspect it to see the settings used by dependent
+                  resources.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -1090,12 +2611,18 @@ spec:
                     maxProperties: 1024
                     properties:
                       digest:
+                        description: |-
+                          Use the SHA-256 digest of the artifact at the selected URI to verify the downloaded
+                          bytes.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       uri:
+                        description: |-
+                          Use the immutable URI of the selected artifact. Update it together with its digest when
+                          adopting another version.
                         maxLength: 2048
                         type: string
                     required:
@@ -1107,12 +2634,18 @@ spec:
                     nullable: true
                     properties:
                       digest:
+                        description: |-
+                          Use the SHA-256 digest of the artifact at the selected URI to verify the downloaded
+                          bytes.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       uri:
+                        description: |-
+                          Use the immutable URI of the selected artifact. Update it together with its digest when
+                          adopting another version.
                         maxLength: 2048
                         type: string
                     required:
@@ -1152,6 +2685,9 @@ spec:
                 - validatedAt
                 type: object
               semanticDigest:
+                description: |-
+                  Digest of the interpreted definition. Check readiness and generation before using it to
+                  pin a dependent resource.
                 maxLength: 71
                 nullable: true
                 pattern: ^sha256:[0-9a-f]{64}$
