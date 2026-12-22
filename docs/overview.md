@@ -1,8 +1,12 @@
 ---
 title: What is Prokrust?
 sidebar_label: Overview
+mdx:
+  format: mdx
 description: See how Prokrust uses graph neural networks to learn from connected tables and recommend products to individual customers.
 ---
+
+import {PurchasesDiagram} from '@site/src/components/RetailDiagrams';
 
 Prokrust uses **graph neural networks (GNNs)** to make predictions from related tables. A GNN learns how to combine the values in each row with information from connected rows. This approach to learning from tables is called [relational deep learning](https://proceedings.mlr.press/v235/fey24a.html).
 
@@ -16,37 +20,7 @@ In a typical tabular workflow, you decide how to summarize each customer’s pur
 
 In Prokrust, each row becomes a **node** in a graph. The keys you specify connect related rows with **edges**. In this example, each order item connects a customer to an inventory item that records the product category.
 
-```mermaid
-flowchart LR
-  accTitle: How product categories reach customers in two GNN layers
-  accDescr: Each customer bought a $40 item and a $60 item. Both of Maya’s purchases were sweaters. Both of Leo’s were jeans. Information flows from inventory items through order items to customers.
-
-  subgraph inventory["Inventory items"]
-    s1["Sweater"]
-    s2["Sweater"]
-    j1["Jeans"]
-    j2["Jeans"]
-  end
-  subgraph orders["Order items"]
-    a["$40"]
-    b["$60"]
-    c["$40"]
-    d["$60"]
-  end
-  subgraph customers["Customers"]
-    maya([Maya])
-    leo([Leo])
-  end
-
-  s1 --> a --> maya
-  s2 --> b --> maya
-  j1 --> c --> leo
-  j2 --> d --> leo
-
-  class s1,s2,j1,j2 cyan
-  class a,b,c,d rust
-  class maya,leo moss
-```
+<PurchasesDiagram />
 
 ## How the network learns
 

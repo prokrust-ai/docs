@@ -1,0 +1,157 @@
+.figure {
+  container-type: inline-size;
+  margin: 2rem auto;
+  max-width: 58rem;
+}
+
+.purchases, .relations {
+  --gap: clamp(1rem, 7cqi, 4rem);
+  --inset: .7em;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--gap);
+  text-align: center;
+  font-size: clamp(.875rem, 1.85cqi, 1rem);
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.inventory, .product {--accent: var(--cyan-text); --icon: url('~lucide-static/icons/package.svg');}
+.items, .parent, .line {--accent: var(--rust-text); --icon: url('~lucide-static/icons/receipt-text.svg');}
+.customers, .customer {--accent: var(--ifm-color-primary); --icon: url('~lucide-static/icons/user-round.svg');}
+.customers {--icon: url('~lucide-static/icons/users-round.svg');}
+.line {--icon: url('~lucide-static/icons/list.svg'); grid-column: 1 / -1;}
+
+.purchases > div, .relations > div {
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: .75rem;
+  background: color-mix(in srgb, var(--accent) 7%, var(--ifm-background-color));
+  color: var(--accent);
+}
+
+.relations > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .4em;
+  padding: .9em .4em;
+}
+
+.purchases strong::before, .relations > div::before {
+  content: '';
+  width: 1.4em;
+  height: 1.4em;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* Each order item has its own path from inventory to a customer. */
+.purchases > div {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  row-gap: .6em;
+  padding: var(--inset);
+}
+
+.purchases strong {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  place-items: center;
+  gap: .4em;
+  padding: .15em 0 .3em;
+}
+
+.purchases span {
+  display: grid;
+  place-items: center;
+  padding: .75em 0;
+  background: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: .5rem;
+}
+
+.customers span {grid-row: span 2;}
+
+.items span {position: relative;}
+.items span::before, .items span::after {
+  content: '';
+  position: absolute;
+  height: 9px;
+  width: var(--gap);
+  background: var(--code-muted);
+  --tip: calc(100% - 7px);
+  clip-path: polygon(0 4px, var(--tip) 4px, var(--tip) 0, 100% 50%, var(--tip) 100%, var(--tip) 5px, 0 5px);
+}
+.items span::before {right: calc(100% + var(--inset) + 2px);}
+.items span::after {left: calc(100% + var(--inset) + 2px);}
+
+/* Three foreign keys leave the line. Only the full graphs show the fourth edge. */
+.relations {--gap: clamp(.375rem, 1.5cqi, 1rem);}
+.relations small {font-size: .9em; color: var(--ifm-font-color-base);}
+.relations samp {font-family: var(--ifm-font-family-monospace);}
+.key, .customerLink {
+  font: .9em/1.35 var(--ifm-font-family-monospace);
+  color: var(--code-muted);
+}
+
+.key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .3em;
+}
+
+.key::before, .key::after {
+  content: '';
+  height: 1.4rem;
+  width: 1px;
+  background: currentColor;
+}
+.key::after {
+  width: 9px;
+  --tip: calc(100% - 7px);
+  clip-path: polygon(50% 100%, 100% var(--tip), 5px var(--tip), 5px 0, 4px 0, 4px var(--tip), 0 var(--tip));
+}
+
+.customerLink {
+  grid-column: 1 / -1;
+  position: relative;
+  margin-inline: calc((100% - 2 * var(--gap)) / 6);
+  height: 2rem;
+  border: solid currentColor;
+  border-width: 0 1px 1px;
+  border-radius: 0 0 .875rem .875rem;
+  margin-bottom: .75em;
+}
+
+.customerLink::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -4.5px;
+  border: 4px solid transparent;
+  border-width: 0 4px 7px;
+  border-bottom-color: currentColor;
+}
+
+.customerLink span {
+  position: relative;
+  top: 100%;
+  display: inline-block;
+  transform: translateY(-50%);
+  padding-inline: .5em;
+  background: var(--ifm-background-color);
+}
+
+@container (width < 26rem) {
+  .purchases, .relations {font-size: clamp(.75rem, 3.85cqi, .875rem);}
+  .purchases {--gap: 5.5cqi; --inset: .3rem;}
+  .relations > div {padding-inline: 0;}
+  .relations > div > span {width: min-content;}
+  .purchases > div {row-gap: .4rem;}
+  .key, .customerLink {font-size: max(.75rem, .9em);}
+}

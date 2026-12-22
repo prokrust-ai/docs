@@ -2,8 +2,12 @@
 title: Prediction Query Language (PQL)
 sidebar_label: PQL
 slug: /reference/pql
+mdx:
+  format: mdx
 description: Define what to predict, for whom, and over which time period. Look up PQL clauses, functions, types and errors.
 ---
+
+import {PqlDiagram} from '@site/src/components/RetailDiagrams';
 
 PQL defines the question a model learns to answer. Prokrust uses a graph snapshot to find known answers, called **labels**, for training. At prediction time the model estimates the answer for each eligible entity.
 
@@ -44,17 +48,7 @@ Suppose a customer has three orders in those 30 days. Two are paid, for $20 and 
 
 The examples use this small retail graph. Substitute the **aliases and columns in your graph**. The names describe example data and carry no special meaning in PQL.
 
-```mermaid
-flowchart TD
-  L["invoice_lines"] -->|order_id| O["orders"]
-  O -->|customer_id| C["customers"]
-  L -->|customer_id| C
-  L -->|product_id| P["products"]
-
-  class P cyan
-  class L,O rust
-  class C moss
-```
+<PqlDiagram />
 
 Each arrow connects a foreign key to an `id` primary key. All keys use semantic type `Id` and physical type `Int64`. Each table has a UTC event time, `created_at`. The [static link example](./targets.md#static-links) uses a copy of the graph without timestamps.
 
