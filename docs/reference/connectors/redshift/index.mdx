@@ -5,14 +5,14 @@ slug: /reference/connectors/redshift
 description: Use the Redshift Data API to read a table in a provisioned cluster or a Serverless workgroup.
 ---
 
-import connection from '@site/contracts/redshift/1.0.0/connection-v1.json';
-import selector from '@site/contracts/redshift/1.0.0/selector-v1.json';
+import connection from '@site/contracts/redshift/1.0.1/connection-v1.json';
+import selector from '@site/contracts/redshift/1.0.1/selector-v1.json';
 
 The `redshift` provider uses the Redshift Data API. Both database authentication modes exchange the runtime ServiceAccount token for a short-lived AWS role session. The database principal needs read access to the intended schemas and tables.
 
-[Release and schemas](https://github.com/prokrust-ai/connector-redshift/releases/tag/v1.0.0) · [Controller values](https://github.com/prokrust-ai/connector-redshift/blob/v1.0.0/charts/connector-redshift/README.md) · [Enable in the core charts](/operator/installation/connector-providers/#use-a-bundled-provider) · [Verify standalone charts](/reference/connectors/standalone/)
+[Release and schemas](https://github.com/prokrust-ai/connector-redshift/releases/tag/v1.0.1) · [Controller values](https://github.com/prokrust-ai/connector-redshift/blob/v1.0.1/charts/connector-redshift/README.md) · [Enable in the core charts](/operator/installation/connector-providers/#use-a-bundled-provider)
 
-For a bundled installation, put the controller settings below under `redshift` in `system.yaml`. For a [separate installation](/operator/installation/connector-providers/#standalone-sources), use them at the top level of the controller values file.
+For a bundled installation, put the controller settings below under `redshift` in `system.yaml`. For a [separate installation](/operator/operations/independent-connectors/?provider=redshift), use them at the top level of the controller values file.
 
 ## Source access
 
@@ -21,9 +21,9 @@ Trust the cluster issuer, exact runtime ServiceAccount subject and `sts.amazonaw
 Grant `redshift-data:ExecuteStatement`, `redshift-data:DescribeStatement`, `redshift-data:GetStatementResult` and `redshift-data:CancelStatement` for this workload. Choose one database login method.
 
 - For `iam`, use temporary database credentials. Allow `redshift-serverless:GetCredentials` on the workgroup or `redshift:GetClusterCredentialsWithIAM` on the cluster. Omit `secretArn`.
-- For `secretsManager`, store the database username and password in AWS Secrets Manager. Grant the role access to that secret and its encryption key. See the [cluster example](https://github.com/prokrust-ai/connector-redshift/blob/v1.0.0/examples/retail-secret.json).
+- For `secretsManager`, store the database username and password in AWS Secrets Manager. Grant the role access to that secret and its encryption key. See the [cluster example](https://github.com/prokrust-ai/connector-redshift/blob/v1.0.1/examples/retail-secret.json).
 
-For each [installer binding](https://github.com/prokrust-ai/connector-redshift/blob/v1.0.0/charts/connector-redshift/README.md#source-access-and-egress), set `providerConfig.bindings[].workspace` to the namespace. Set `spec` in the same entry to the exact connection spec, excluding `placementTemplateRef`. Include the role, expected user and any secret ARN.
+For each [installer binding](https://github.com/prokrust-ai/connector-redshift/blob/v1.0.1/charts/connector-redshift/README.md#source-access-and-egress), set `providerConfig.bindings[].workspace` to the namespace. Set `spec` in the same entry to the exact connection spec, excluding `placementTemplateRef`. Include the role, expected user and any secret ARN.
 
 ## Connection fields
 
@@ -49,7 +49,7 @@ spec:
 
 | Field | How to choose it |
 | --- | --- |
-| `apiVersion`, `kind` | The [provider CRD](https://github.com/prokrust-ai/connector-redshift/blob/v1.0.0/charts/prokrust-redshift-crds/templates/connection.yaml) defines `aws.sources.prokrust.ai/v1beta1` and `RedshiftConnection`. |
+| `apiVersion`, `kind` | The [provider CRD](https://github.com/prokrust-ai/connector-redshift/blob/v1.0.1/charts/prokrust-redshift-crds/templates/connection.yaml) defines `aws.sources.prokrust.ai/v1beta1` and `RedshiftConnection`. |
 | `metadata.namespace`, `metadata.name` | Replace `analytics` with the approved workspace namespace. Choose a unique connection name there. |
 | `spec.region`, `spec.roleArn` | Copy the target’s AWS region and the full ARN of the dedicated role. Both login methods require this role. |
 | `spec.targetType`, `spec.targetName` | Use `workgroup` with its Serverless workgroup name or `cluster` with its provisioned cluster identifier. |
@@ -76,13 +76,13 @@ source:
       table: invoices
 ```
 
-Copy the connection’s `apiVersion`, `kind` and `metadata.name` into `source.connectionRef`. Use `source.selector.schemaVersion: v1` for this [selector schema](https://github.com/prokrust-ai/connector-redshift/blob/v1.0.0/descriptor/selector-v1.json). Set `config.kind` to `table`. Choose one allowed `config.schema` and its exact `config.table`. For another table on this connection, change the selector and review the column definitions.
+Copy the connection’s `apiVersion`, `kind` and `metadata.name` into `source.connectionRef`. Use `source.selector.schemaVersion: v1` for this [selector schema](https://github.com/prokrust-ai/connector-redshift/blob/v1.0.1/descriptor/selector-v1.json). Set `config.kind` to `table`. Choose one allowed `config.schema` and its exact `config.table`. For another table on this connection, change the selector and review the column definitions.
 
 To browse the schema, use `{"kind":"schema","schema":"retail"}` as the selector configuration. Only a table selector can start a scan. Use lowercase ASCII names for the database, schemas, tables and columns. Start with a letter or underscore. Later characters can include digits. The limit is {selector.properties.table.maxLength} characters.
 
 ## Check the read
 
-Set warehouse timeouts and cost controls before probing. Discovery can start compute. Probe the identity, browse accessible tables and inspect the projected columns. Choose up to 128 [supported fields](https://github.com/prokrust-ai/connector-redshift/blob/v1.0.0/README.md#read-contract).
+Set warehouse timeouts and cost controls before probing. Discovery can start compute. Probe the identity, browse accessible tables and inspect the projected columns. Choose up to 128 [supported fields](https://github.com/prokrust-ai/connector-redshift/blob/v1.0.1/README.md#read-contract).
 
 Planning runs one generated query per table. A single partition reads its cached result into Parquet. A retry starts at page zero on the same result. Replan if the result disappears or reaches the local 20-hour limit. Prokrust cleanup leaves the Data API result cache under AWS control.
 

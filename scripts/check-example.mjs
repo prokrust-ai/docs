@@ -45,7 +45,7 @@ for (const {spec: {source}} of retailTables) {
   assert.equal(source.selector.schemaVersion, 'v1');
   check(githubSchema('selector'), source.selector.config, 'GitHub selector');
 }
-// Standalone providers ship their own schemas outside the core CRD chart.
+// These providers postdate the CRD chart pinned for the Kubernetes reference.
 for (const [provider, apiVersion, kind] of [
   ['adls', 'azure.sources.prokrust.ai/v1beta1', 'AdlsConnection'],
   ['databricks', 'sources.prokrust.ai/v1beta1', 'DatabricksConnection'],
@@ -54,7 +54,7 @@ for (const [provider, apiVersion, kind] of [
   ['snowflake', 'sources.prokrust.ai/v1beta1', 'SnowflakeConnection'],
 ]) {
   const page = read(`docs/reference/connectors/${provider}/index.mdx`);
-  const schema = name => JSON.parse(read(`contracts/${provider}/1.0.0/${name}-v1.json`));
+  const schema = name => JSON.parse(read(`contracts/${provider}/1.0.1/${name}-v1.json`));
   const [resource, {source}] = [...page.matchAll(/^```yaml\n([\s\S]+?)^```$/gm)].map(([, yaml]) => parse(yaml));
   assert.equal(resource.apiVersion, apiVersion);
   assert.equal(resource.kind, kind);

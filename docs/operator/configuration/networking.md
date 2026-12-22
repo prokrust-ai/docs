@@ -25,7 +25,7 @@ A provider can require separate access to its source. Check the [provider settin
 
 ## GitHub destinations
 
-List the approved destination ranges in `github.egress` in `system.yaml`. For [a separate GitHub controller](../installation/connector-providers.md#install-the-controller), set `egress` in its own values file. For hostname rules, use a network plugin that enforces them. Preserve DNS, staging and identity routes when replacing the list.
+List the approved destination ranges in `github.egress` in `system.yaml`. For [a separate GitHub controller](/operator/operations/independent-connectors/?provider=github#configure-the-provider-controller), set `egress` in its own values file. For hostname rules, use a network plugin that enforces them. Preserve DNS, staging and identity routes when replacing the list.
 
 | Connection | HTTPS destination on TCP 443 |
 | --- | --- |

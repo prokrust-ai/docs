@@ -1,7 +1,7 @@
 ---
 title: Configure connector providers
 sidebar_label: Connector providers
-description: Enable any of twelve bundled connector providers, grant workspace access or use a separate controller.
+description: Enable a bundled connector, grant workspace access and check provider registration.
 ---
 
 Connectors are optional. Enable one when a team needs to read a source. A **provider** supports one type of data source. A **connection** gives a workspace access to a specific source. For example, the BigQuery controller can manage connections to several projects.
@@ -20,9 +20,9 @@ for chart in prokrust-crds prokrust-system; do
 done
 ```
 
-If both charts list your provider, [use the bundled charts](#use-a-bundled-provider). If the switch is absent, [upgrade the core charts](../operations/upgrade.md#plan-the-upgrade) or install [GitHub](#install-github-separately) or a [database, warehouse or lake provider](#standalone-sources) separately.
+If both charts list your provider, [use the bundled charts](#use-a-bundled-provider). If the switch is missing, [upgrade the core charts](../operations/upgrade.md#plan-the-upgrade).
 
-If another Helm release owns a CRD or controller, leave its corresponding core switch off. A core upgrade does not transfer Helm ownership.
+If you cannot upgrade yet or another Helm release owns the provider, see [Install connectors independently](../operations/independent-connectors.mdx). Leave the corresponding core switches off. A core upgrade does not transfer Helm ownership.
 
 ## Use a bundled provider
 
@@ -45,7 +45,7 @@ Use the same provider key in `features.connectors` in both charts. In `system.ya
 
 System registers enabled bundled controllers automatically when `connectors.discovery.enabled` is `false`, the default. Keep the signed runtime evidence that System supplies. Leave `controllerImage`, `runtimeImage` and `descriptorDigest` at their packaged values.
 
-If you also install separate controllers, [enable discovery](#enable-discovery). When discovery is on, `connectors.discovery.providers` must include every trusted separate provider and every enabled bundled provider. Its default list contains only `bigquery`, `gcs`, `iceberg`, `paimon`, `s3` and `synthetic`. Add the other keys you use explicitly.
+If discovery is already on, [include every enabled provider](../operations/independent-connectors.mdx#enable-discovery) in `connectors.discovery.providers`.
 
 You can pull stable connector controller and runtime images from `ar.prokrust.io/connectors/` without signing in. Leave the connector's `imagePullSecrets` unset for these images. Keep the [pull Secrets for private Prokrust images](./system.md#image-pull-secrets) in System and each workspace. The connector still needs the access required by your data source.
 
@@ -61,125 +61,9 @@ The [GitHub connector](/reference/connectors/github/) reads files at a specific 
 
 [Check registration](#check-the-provider) after installation. To use another provider, substitute its key, controller chart and workspace resource from the table. Give each runtime its own staging account and configure the source permissions linked above.
 
-## Install GitHub separately
-
-Use this path for an earlier release without the GitHub switch or an independently managed controller. For a local check without Kubernetes, [verify the retail files from source](https://github.com/prokrust-ai/connector-github#verify-the-retail-files).
-
-### Verify the release
-
-Ask your System administrator for [external evidence](https://github.com/prokrust-ai/helm-charts/blob/main/charts/prokrust-system/README.md#external-evidence) that covers the GitHub runtime and every other active or retained connector. System uses this evidence to authorize runtime images. The chart signatures alone cannot authorize a runtime. If you lack this evidence, use the [bundled S3 path](/user/how-to/connect-a-data-source/).
-
-[Verify both GitHub charts](/reference/connectors/github/#verify-the-signed-charts) with Cosign. Keep `GITHUB_CRD_CHART` and `GITHUB_CONTROLLER_CHART` in the same shell. Set [the System and workspace namespaces](./system.md#choose-your-namespaces-and-data-source). Use the same GitHub release for both charts. The [System release](./system.md#choose-a-chart-release) has its own version.
-
-### Install the connection type
-
-Install the CRD once per cluster. If another System already uses it, confirm compatibility with the CRD owner and skip the install command.
-
-```bash
-helm install prokrust-github-crds "oci://${GITHUB_CRD_CHART:?Verify the GitHub charts first}" \
-  --namespace "${SYSTEM_NAMESPACE:?Set SYSTEM_NAMESPACE}" --create-namespace
-kubectl wait --for=condition=Established --timeout=60s crd/githubconnections.sources.prokrust.ai
-```
-
-### Enable discovery
-
-Add these settings to [System values](./system.md#optional-source-connectors). Configure the [evidence Secret and digest pins](https://github.com/prokrust-ai/helm-charts/blob/main/charts/prokrust-system/README.md#external-evidence) in the same update.
-
-```yaml
-connectors:
-  discovery:
-    enabled: true
-    providers: [github]
-```
-
-`connectors.discovery.enabled` makes System read provider registrations in its namespace. List every trusted provider under `connectors.discovery.providers`, including any enabled bundled controllers. Preserve the existing names on upgrade.
-
-[Install System](./system.md#start-the-controllers-and-web-api) or [update the existing installation](../operations/upgrade.md#keep-the-installed-chart).
-
-### Install the controller
-
-Inspect the controller defaults before preparing your values file.
-
-```bash
-helm show values "oci://${GITHUB_CONTROLLER_CHART:?Verify the GitHub charts first}"
-```
-
-Save only your [workspace access settings](#configure-workspace-access) in `github.yaml`. Put them at the top level. Omit `controllerImage`, `runtimeImage` and `descriptorDigest` so Helm uses the pins in the signed chart.
-
-Allow [network routes](../configuration/networking.md#choose-the-allowed-routes) for workspace storage and [the required GitHub destinations](../configuration/networking.md#github-destinations). [Create the workspace namespace](./system.md#when-to-create-a-namespace-in-advance) before installing the controller.
-
-```bash
-helm install connector-github "oci://${GITHUB_CONTROLLER_CHART:?Verify the GitHub charts first}" \
-  --namespace "${SYSTEM_NAMESPACE:?Set SYSTEM_NAMESPACE}" -f github.yaml
-```
-
-[Check the provider registration](#check-the-provider). Add `githubconnections` and its [staging account](../workspaces.mdx#optional-connector-access) to the workspace before creating a connection.
-
-## Install a standalone warehouse, database or lake provider {#standalone-sources}
-
-Use this path when your release lacks the provider switch or you manage the provider separately. Install its CRD once per cluster and its controller once per System namespace. Leave the matching switches off in the core charts.
-
-Use [workspace access settings](#configure-workspace-access) at the top level of the standalone controller values file.
-
-| Source and required access | Provider key | Reads | Authentication |
-| --- | --- | --- | --- |
-| [Amazon Redshift](/reference/connectors/redshift/#source-access) | `redshift` | A cluster or Serverless table | AWS role with IAM database credentials or a Secrets Manager secret |
-| [Azure Data Lake Storage Gen2](/reference/connectors/adls/#source-access) | `adls` | One approved CSV or Parquet file | Entra federation or application client secret |
-| [Databricks SQL](/reference/connectors/databricks/#source-access) | `databricks` | A managed Delta table in Unity Catalog | Federation, OAuth client credentials or personal access token |
-| [PostgreSQL](/reference/connectors/postgres/#source-access) | `postgres` | An ordinary permanent table | TLS client certificate or password |
-| [Snowflake](/reference/connectors/snowflake/#source-access) | `snowflake` | A native table | Federation or programmatic access token |
-
-### Install the verified CRD
-
-Choose the [System and workspace namespaces](./system.md#choose-your-namespaces-and-data-source). [Verify both charts](/reference/connectors/standalone/#verify-both-signatures) for one provider. Stay in that shell for the remaining commands. If the CRD already exists, confirm compatibility with its owner and skip the first command.
-
-```bash
-helm install "prokrust-$PROVIDER-crds" "oci://${CRD_CHART:?Verify both charts first}" \
-  --namespace "${SYSTEM_NAMESPACE:?Set SYSTEM_NAMESPACE}" --create-namespace
-kubectl wait --for=condition=Established --timeout=60s \
-  "crd/${PROVIDER}connections.$SOURCE_GROUP"
-```
-
-### Authorize discovery and the runtime
-
-Set `connectors.discovery.enabled` to `true` in [System values](./system.md#optional-source-connectors). Add the provider key to `connectors.discovery.providers`. Preserve every trusted provider still in use. Update the [System evidence Secret and digest pins](https://github.com/prokrust-ai/helm-charts/blob/main/charts/prokrust-system/README.md) to cover the new runtime and all active or retained versions.
-
-[Install System](./system.md#start-the-controllers-and-web-api) or [upgrade the existing installation](../operations/upgrade.md#keep-the-installed-chart). [Create the workspace namespace](./system.md#when-to-create-a-namespace-in-advance) before installing the provider.
-
-### Configure the provider controller
-
-Review the signed chart defaults. Create one values file named after the provider key, for example `postgres.yaml`.
-
-```bash
-helm show values "oci://${CONTROLLER_CHART:?Verify both charts first}"
-```
-
-1. Set the [workspace access settings](#configure-workspace-access). Use `prokrust-connector-runtime-<provider>` for `runtimeServiceAccountName`. Keep `protectRuntimeRoots` enabled. Preserve `controllerImage`, `runtimeImage` and `descriptorDigest` from the chart by omitting those keys from your file.
-2. Follow the source access link in the table above. For each source that requires a binding, add the exact non-secret connection settings to `providerConfig.bindings`. Databricks also needs the result storage hosts. PostgreSQL checks the destination against its source Secret.
-3. For a projected source token, set `runtimeSourceTokenAudience` and include that value in `runtimeTokenAudiences`. Otherwise, omit `runtimeSourceTokenAudience`. Keep any audiences required for staging. Allow [network access](../configuration/networking.md#choose-the-allowed-routes) to both source and staging endpoints. Keep source credentials out of Helm values.
-
-Install the controller in the System namespace. Check its registration against the signed release.
-
-```bash
-helm install "connector-$PROVIDER" "oci://$CONTROLLER_CHART" \
-  --namespace "$SYSTEM_NAMESPACE" -f "$PROVIDER.yaml"
-kubectl -n "$SYSTEM_NAMESPACE" get configmap "prokrust-connector-$PROVIDER-registry" -o json |
-  jq -e --arg id "prokrust.ai/$PROVIDER" --arg version "$CONNECTOR_VERSION" --arg ns "$SYSTEM_NAMESPACE" \
-    '.data["registration.json"] | fromjson |
-      .id == $id and .release == $version and .enabled == true and .controllerNamespace == $ns'
-```
-
-Expect `true`. In [Workspace values](../workspaces.mdx#optional-connector-access), enable the corresponding connection resource and grant the runtime its own staging account. After workspace installation, [choose a connection](/user/how-to/connect-a-data-source/#choose-a-connection) and adapt the provider’s example.
-
-### Check source access separately
-
-[Inspect the current generation and conditions](../workspaces.mdx#check-connector-access-after-installation) using your connection’s resource and name. If `ConfigValid` reports `InvalidConnectionSpec`, compare the immutable spec with the provider’s connection fields. If `CredentialsValid` reports `CredentialBindingUnavailable`, check the workspace Secret name.
-
-A valid credential reference cannot confirm remote access. [Probe the source](/reference/api/provider-catalog-service/probe-source-connection/) and [inspect one table or file](/reference/api/provider-catalog-service/inspect-connector-source/). To verify staging, scan a small test table or file and compare the row count and values with the source.
-
 ## Configure workspace access
 
-The controller runs in System. Its runtime reads the source from your workspace. Put controller settings under the provider key in `system.yaml`, as in the [GitHub example](./system.md#optional-source-connectors). For a separate controller, set these keys at the top level of its own values file. For example, `snowflake.providerConfig.bindings` in System becomes `providerConfig.bindings` in the Snowflake chart.
+The controller runs in System. Its runtime reads the source from your workspace. Put controller settings under the provider key in `system.yaml`, as in the [GitHub example](./system.md#optional-source-connectors).
 
 | Controller setting | How to choose it |
 | --- | --- |
