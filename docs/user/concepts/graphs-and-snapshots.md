@@ -1,7 +1,11 @@
 ---
 title: Graphs and snapshots
+mdx:
+  format: mdx
 description: Understand how keys connect rows and how a graph snapshot preserves the data used for training and prediction.
 ---
+
+import {InvoiceLineDiagram} from '@site/src/components/RetailDiagrams';
 
 A **graph** describes how rows in your tables relate to each other. A **graph snapshot** captures the rows and links from a particular set of table snapshots. You can build several snapshots from one graph as new data arrives.
 
@@ -9,18 +13,7 @@ A **graph** describes how rows in your tables relate to each other. A **graph sn
 
 In the [UCI Retail example](/user/how-to/write-a-prediction-query/), customer `4472` bought 30 red bags on invoice `36447`. The purchase occupies one invoice line. Its three foreign keys connect it to three other rows.
 
-```mermaid
-flowchart LR
-  accTitle: The rows connected to one invoice line
-  accDescr: One invoice line links to customer 4472, invoice 36447 and product 149 through its foreign keys.
-  L["Invoice line<br/>Quantity 30"] -->|customer_id| C["Customer 4472"]
-  L -->|invoice_id| I["Invoice 36447"]
-  L -->|product_id| P["Product 149"]
-
-  class P cyan
-  class L,I rust
-  class C moss
-```
+<InvoiceLineDiagram detail="Quantity 30" />
 
 Each row becomes a **node**. Each matching pair of keys creates an **edge** for the declared relation. The model can use these edges to learn from related rows. The quantity belongs to the invoice line, so buying 30 bags still gives the graph one line node.
 

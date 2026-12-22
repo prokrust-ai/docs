@@ -5,6 +5,7 @@ description: Follow a real customer’s purchases to see how a query defines the
 ---
 
 import ActionTabs, {SdkResource} from '@site/src/components/ActionTabs';
+import {InvoiceLineDiagram} from '@site/src/components/RetailDiagrams';
 import CodeBlock from '@theme/CodeBlock';
 import next_products_14d from '!!raw-loader!@site/static/examples/guides/next-products-14d.yaml';
 import TabItem from '@theme/TabItem';
@@ -34,17 +35,7 @@ The correct answers for this customer are **149, 333 and 377**. Each product cou
 
 Each invoice line tells you who bought which product and when. The [retail graph](https://github.com/prokrust-ai/demo-cd/blob/45c941c10c4dc7bcb864c9717ea36751a06efd51/apps/uci-retail/definitions/graphs/uci-retail.yaml) connects it to three other rows.
 
-```mermaid
-flowchart LR
-  L["Invoice line<br/>30 red bags"] -->|customer_id| C["Customer 4472"]
-  L -->|product_id| P["Product 149"]
-  L -->|invoice_id| I["Invoice 36447"]
-  I -->|customer_id| C
-
-  class P cyan
-  class L,I rust
-  class C moss
-```
+<InvoiceLineDiagram detail="30 red bags" linkCustomer />
 
 | Table definition | What one row represents |
 | --- | --- |
