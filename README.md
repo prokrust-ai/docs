@@ -15,7 +15,7 @@ pnpm start
 
 ## Publishing
 
-Pull requests run the production build. On each push to `main`, GitHub Actions uploads the built site and deploys it to [docs.prokrust.ai](https://docs.prokrust.ai/) through GitHub Pages.
+A maintainer adds `ci/run` to build a reviewed pull request. After a push to the PR, review the new commit and remove and reapply the label. On each push to `main`, GitHub Actions uploads the built site and deploys it to [docs.prokrust.ai](https://docs.prokrust.ai/) through GitHub Pages.
 
 ## Update contract inputs
 
