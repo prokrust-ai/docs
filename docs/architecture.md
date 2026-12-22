@@ -1,44 +1,17 @@
 ---
 title: Architecture
+mdx:
+  format: mdx
 description: See where Prokrust runs on Kubernetes, how it turns source tables into graph snapshots and models, and how batch and online predictions use them.
 ---
+
+import ArchitectureDiagram from '@site/src/components/ArchitectureDiagram';
 
 Prokrust runs in your [Kubernetes](https://kubernetes.io/) cluster. One installation can manage several **workspaces**. Each workspace is a Kubernetes namespace where a team defines its data, trains models, and runs predictions.
 
 Kubernetes stores workload definitions and status. The workspace’s [`ArtifactStore`](/reference/kubernetes/platform.prokrust.ai/v1beta1/artifactstore/) identifies where Prokrust saves snapshots, model files, and batch results in Amazon S3 or Google Cloud Storage.
 
-```mermaid
-flowchart TB
-  accTitle: One Prokrust installation and one of its workspaces
-  accDescr: The Web API and Operator manage workspace resources through the Kubernetes API and access the workspace artifact store directly. Connector runtimes read source data and stage it in the artifact store. Workflows read and write artifacts. The optional model server loads a model and graph snapshot from the store.
-
-  subgraph system["System namespace"]
-    providers["Connector<br/>controllers"]
-    operator["Prokrust<br/>Operator"]
-    web["Web API"]
-  end
-
-  api([Kubernetes API])
-  providers & operator & web <--> api
-
-  subgraph workspace["Workspace namespace"]
-    runtime["Connector<br/>runtimes"]
-    jobs["Workflows<br/>and Ballista"]
-    server["Model server<br/>(optional)"]
-  end
-
-  api <--> workspace
-  runtime -->|Read| sources[(Data sources)]
-  runtime -->|Stage| store[(Artifact store)]
-  jobs -->|Read and<br/>write| store
-  server -->|Load model<br/>and graph| store
-  web -->|Read results| store
-  operator -->|Read and publish| store
-
-  class web,operator,providers cyan
-  class runtime,jobs,server moss
-  class sources,store rust
-```
+<ArchitectureDiagram />
 
 ## Where components run
 

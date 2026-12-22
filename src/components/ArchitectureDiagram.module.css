@@ -1,0 +1,174 @@
+.figure {
+  container-type: inline-size;
+  margin: 2rem auto;
+  max-width: 58rem;
+}
+
+.diagram {
+  --line: var(--code-muted);
+  --api-width: max(7.25rem, 18%);
+  --bend: 4.5em;
+  --space: 1.25rem;
+  --overhang: 0px;
+  display: grid;
+  grid-template-columns: var(--api-width) minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto auto 1fr;
+  text-align: center;
+  font-size: clamp(.875rem, 1.85cqi, 1rem);
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.system, .workspace, .api, .storage span {
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: .75rem;
+  background: color-mix(in srgb, var(--accent) 7%, var(--ifm-background-color));
+}
+
+.system, .workspace {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  gap: .6em;
+  padding: .7em;
+}
+
+.system {--accent: var(--cyan-text);}
+.workspace {--accent: var(--ifm-color-primary); grid-template-rows: 1fr auto;}
+
+.diagram strong {
+  color: var(--accent);
+  grid-column: 1 / -1;
+  align-self: center;
+  font-size: 1.05em;
+}
+
+.workspace strong {grid-row: 2;}
+
+.storage span, .api, .up span, .down span {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: .5em;
+}
+
+.system span, .workspace span {
+  background: var(--ifm-background-color);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: .5rem;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  place-items: center;
+  gap: .4em;
+  padding: .75em .4em;
+}
+
+.diagram :is(.system, .workspace, .storage) span::before, .api::before {
+  content: '';
+  flex: none;
+  width: 1.4em;
+  height: 1.4em;
+  background: var(--accent);
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.controllers {--icon: url('~lucide-static/icons/waypoints.svg');}
+.operator {--icon: url('~lucide-static/icons/settings.svg');}
+.web {--icon: url('~lucide-static/icons/globe.svg');}
+.runtimes {--icon: url('~lucide-static/icons/plug.svg');}
+.jobs {--icon: url('~lucide-static/icons/workflow.svg');}
+.server {--icon: url('~lucide-static/icons/server.svg');}
+.sources {--icon: url('~lucide-static/icons/database.svg');}
+.store {--icon: url('~lucide-static/icons/box.svg');}
+
+.storage {
+  --accent: var(--rust-text);
+  color: var(--accent);
+  display: grid;
+  grid-template-columns: 20% 1fr;
+  gap: .5rem;
+}
+
+.storage span {padding: .75em .25em;}
+
+.api {
+  --icon: url('~lucide-static/icons/ship-wheel.svg');
+  --accent: var(--code-muted);
+  padding: .85em .25em;
+  margin-right: var(--space);
+  grid-row: 3;
+  grid-column: 1;
+}
+
+/* Mirror the two-way connection across the Kubernetes API. */
+.link {
+  position: relative;
+  grid-column: 1;
+  margin: var(--bend) 0 var(--overhang) calc((100% - var(--space)) / 2);
+  border: solid var(--line);
+  border-width: 1px 0 0 1px;
+  border-top-left-radius: .875rem;
+}
+.link:first-child {grid-row: 1 / 3;}
+.link:last-child {grid-row: 4 / 6; transform: scaleY(-1); margin-block: var(--overhang) var(--bend);}
+.link::before, .link::after {
+  content: '';
+  position: absolute;
+  border: 4px solid transparent;
+}
+.link::before {top: -4.5px; right: 0; border-left: 7px solid var(--line); border-right: 0;}
+.link::after {bottom: 0; left: -4.5px; border-top: 7px solid var(--line); border-bottom: 0;}
+
+/* Split the first column so the runtime can read sources and stage artifacts. */
+.down, .up {
+  display: grid;
+  grid-template-columns: minmax(2.85rem, 1fr) 1fr 2fr 2fr;
+  padding: 0 .5rem;
+  font-size: max(.8125rem, .875em);
+  color: var(--line);
+  font-weight: 450;
+}
+
+.down span:first-child {grid-column: 3;}
+
+.up span, .down span {
+  gap: .3em;
+  padding: 0 .2em;
+}
+
+.up span::before, .up span::after, .down span::before, .down span::after {
+  content: '';
+  flex: 1 0 1.15rem;
+  width: 1px;
+  background: currentColor;
+}
+.up span::before, .down span::after {
+  width: 9px;
+  clip-path: polygon(50% 0, 100% 7px, 56% 7px, 56% 100%, 44% 100%, 44% 7px, 0 7px);
+}
+.down span::after {transform: rotate(180deg);}
+
+@container (width < 29rem) {
+  .diagram {--api-width: 3.25rem; --space: 1rem; --bend: 5em; --overhang: 1.75rem;}
+  .api {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    flex-direction: row;
+    white-space: nowrap;
+    margin-inline: calc(-1 * var(--overhang));
+  }
+}
+
+@container (width < 26rem) {
+  .diagram {font-size: clamp(.75rem, 3.85cqi, .875rem); --api-width: 2.8rem; --space: .7rem;}
+  .system, .workspace {padding: .375rem; gap: .25rem;}
+  .diagram span {padding-inline: 0;}
+  .diagram .api {padding-inline: .75em;}
+  .storage {gap: .375rem; grid-template-columns: minmax(3.1rem, 20%) 1fr;}
+  .storage, .down, .up {font-size: max(.75rem, .925em);}
+  .down, .up {padding: 0 .2rem;}
+  .up span:last-child {padding-inline: .15rem;}
+}
