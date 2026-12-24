@@ -29,6 +29,7 @@ export default {
     doc('architecture', 'architecture'),
     section('Operator guide', '/operator', [
       section('Installation', '/operator/installation', [
+        doc('operator/installation/security', 'verify'),
         doc('operator/installation/system', 'operator'),
         doc('operator/installation/connector-providers', 'connectors'),
         doc('operator/workspaces', 'workspace'),

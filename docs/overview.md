@@ -52,6 +52,7 @@ FOR EACH users.id
 
 ## Where to start
 
+- [Review data access and outbound connections](./operator/installation/security.md) to see where your data goes and what the license server receives.
 - [Install Prokrust](./operator/installation/system.md) and [enroll a workspace](./operator/workspaces.mdx) if your team needs a new installation.
 - [Follow a UCI Retail customer](./user/how-to/write-a-prediction-query.mdx) to see how a shop can check its recommendations against real purchases.
 - [Run the retail quickstart](./user/retail-quickstart.mdx) to recommend five products using public purchase histories.

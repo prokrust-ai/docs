@@ -18,6 +18,8 @@ The System chart includes signed image information. The Operator automatically v
 
 ## Before you start
 
+[Review data access and outbound connections](./security.md) before granting permissions. Check the license requests, image sources and network rules for your installation.
+
 Use Helm and `kubectl` with permission to manage namespaces, custom resource definitions (CRDs), admission policies and cluster-wide roles. The System chart also runs a setup Job in `kube-system`. The examples use Bash and `jq`.
 
 | What you need | Why Prokrust needs it |
@@ -161,7 +163,7 @@ The controllers call the Kubernetes API to watch resources. The API server also 
 | Controllers to Kubernetes | **Required.** Set `global.networkPolicy.apiServerEndpoints` to the API addresses and ports that the Pods use. |
 | Kubernetes to Prokrust | **Required for direct webhook calls.** Set `licensing.webhook.apiServerIngressCIDRs` to the source ranges your cluster uses for those calls. |
 | Prokrust to storage | **Required.** Allow the storage endpoints in `global.networkPolicy.artifactStore.cidrs`. |
-| Prokrust to the license server | **HTTPS access is required.** The `licensing.serverEgressCIDRs` restriction is optional. If omitted, the application controller can reach any destination on TCP port 443. |
+| Prokrust to the license server | Allow outbound HTTPS to `license.prokrust.ai` on TCP 443. [Restrict the destination ranges](./security.md#restrict-and-verify-outbound-traffic) with `licensing.serverEgressCIDRs`. By default the license rules permit any destination on this port. |
 
 Use the IP ranges your network plugin sees. The [networking guide](../configuration/networking.md#choose-the-allowed-routes) covers DNS, storage and cloud authentication.
 
@@ -212,7 +214,7 @@ global:
       stsCIDRs: [192.0.2.40/32]  # STS issues temporary AWS credentials.
 
 licensing:
-  serverEgressCIDRs: [203.0.113.10/32]  # Optional limit on HTTPS destinations.
+  serverEgressCIDRs: [203.0.113.10/32]  # Replace with approved license server ranges.
   webhook:
     apiServerIngressCIDRs: [192.0.2.20/32]  # Where webhook calls come from.
 

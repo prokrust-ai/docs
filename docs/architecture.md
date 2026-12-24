@@ -25,6 +25,8 @@ The Operator watches workspace resources and creates workflows for snapshot buil
 
 ## The trusted System
 
+The application controller [activates and renews the license](./operator/installation/security.md#what-does-the-license-server-receive) over HTTPS. Training and prediction run in your infrastructure. The license requests contain no source rows, model files or predictions.
+
 **The application controller and Web API can access all artifact data in every workspace enrolled in their System.** This includes snapshots, models and prediction results. The controller checks job output and publishes results. The Web API reads stored data when a user opens a table profile, for example.
 
 [Workspace permissions](./operator/configuration/rbac.md) control what each user can see and do. A user with access to one workspace does not inherit System's access to other workspaces.
