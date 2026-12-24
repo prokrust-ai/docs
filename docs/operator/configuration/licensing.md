@@ -47,7 +47,7 @@ Expect `Ready=True` with reason `Active` for the current generation. The control
 
 ## Monitor renewal
 
-The controller signs renewal requests with the installation key. Normal renewal needs no new DNS record. Check both conditions and the expiry time.
+The controller signs [renewal requests](../installation/security.md#what-does-the-license-server-receive) with the installation key. Normal renewal needs no new DNS record. The hosted service typically schedules renewal every 12 hours. Use the times below to [verify outbound traffic](../installation/security.md#restrict-and-verify-outbound-traffic).
 
 ```bash
 kubectl -n "$SYSTEM_NAMESPACE" get licenseactivation/default -o json |
